@@ -4,7 +4,20 @@ This is not your PC and not a GPU test. It is Windows Server 2025 on a GitHub-ho
 processors, 16 GiB, no NVIDIA device, **no OpenCL platform**). Nothing here is evidence about a graphics card, and
 nothing here runs the interface by hand.
 
-## The run
+## The delivered archive
+
+Workflow `eightmax-5.21-windows.yml`, run 46735012947, job 142956393029, commit `0bcaa78`. Archive SHA-256
+`754cd2d4579f1ce5ca35d8fd803cb25425c23eb68ffa3d5f21f708c165a47b90`, equal to the identity file; build
+`a03b4ec393af1d3a`. Windows Server 2025, AMD EPYC 9V74, 4 logical processors.
+
+| Launcher | Result |
+|---|---|
+| `Run 5.11 to 5.21 validation.bat` | **exit 0.** The fourteen self-tests: every check passed. The script, every section: **480 passed, 0 failed, 2 skipped, 0 untested** (the skips: the CUDA section and the OpenCL section of method exact-hu). "fixes 5.21": **7 of 7** |
+
+Log: `windows-ci/job-142956393029-delivered.log.gz`.
+
+## The pre-release run (before packaging the documents)
+
 
 Workflow `eightmax-5.21-windows.yml`, run 46718151058, job 142895863222, commit `fc9a8d4`. Archive: the pre-release
 archive of build `a03b4ec393af1d3a` (`ci/EightMax-5.21-prerelease.zip`, SHA-256
