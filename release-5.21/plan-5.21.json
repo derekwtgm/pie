@@ -15,8 +15,18 @@
   "question": "Why R2 of 5.15 failed on bubble4 pko, ko, fgs1 and pko+fgs1: a defect, or slow convergence?",
   "ladderL1": {
    "games": "bubble4 (source/tools/eqtime-specs/bubble4-<seed>.json) under the variants of validation/5.15/convergence515.py: plain, pko, ko, fgs1, pko+fgs1",
-   "seeds": [5141, 5142, 5143, 5144, 5145],
-   "budgetsDeals": [2000000, 8000000, 40000000],
+   "seeds": [
+    5141,
+    5142,
+    5143,
+    5144,
+    5145
+   ],
+   "budgetsDeals": [
+    2000000,
+    8000000,
+    40000000
+   ],
    "budgetNote": "40,000,000 deals is the default trainer's ceiling (10,000,000 updates of 4 deals). 2,000,000 repeats the largest 5.15 budget: it must reproduce 5.15's exact NashConv for every unit (the trainer is unchanged); otherwise the ladder is invalid and reported so.",
    "trainer": "default trainer (5.10 streams), one thread, fresh training per budget, exact NashConv of the average strategy (mwcli --gain, method exact), divided by the unit (prizes, plus all bounties), as in 5.15"
   },
@@ -38,7 +48,15 @@
  "fix4 heads-up cores without rake": {
   "cores": "JavaScript core (double arithmetic, float32 storage of regrets and strategy sums), wasm-simd and wasm-scalar (float32 arithmetic and storage), native solver (float32 arithmetic and storage; one thread and four threads)",
   "spots": "the four presets Ks7d2c, Qh8s4d, Jc9c3h, Td6s5s with tree fast and the ranges of tools/hu520_bits.js (as C1(d) of 5.20), without rake",
-  "checkpoints": [1, 5, 10, 30, 100, 300, 1000],
+  "checkpoints": [
+   1,
+   5,
+   10,
+   30,
+   100,
+   300,
+   1000
+  ],
   "newCheck": "Native: a full-precision (double) evaluation of the root values and best responses of the stored average strategy (no change to training or saves), reachable from the desktop host. WebAssembly: the JavaScript core's double evaluator applied to the WebAssembly core's stored strategy sums. JavaScript: its evaluator is already double.",
   "agreementRuleA1": "Theorem (two-player zero-sum): for any strategy profile s, the game value v* lies in [-BR1(s0), BR0(s1)] (root values, chips, divided by the compatible-pair normaliser Z). So for every pair of cores X, Y and every checkpoint, the intervals of X and Y, both computed in double, must intersect, within 1e-9 x P0. A violation is a proven defect of a core or of the evaluator.",
   "agreementRuleA2": "Each core's own reported exploitability (its native precision) is within 1e-3 points of the pot of the double evaluation of the same stored strategy, at every checkpoint.",
@@ -51,5 +69,15 @@
  "small fixes": {
   "timing test": "the 5.3 test that gives a study of 100 seeds a limit of 0.15 seconds and expects the limit to be hit: made deterministic (it must not depend on the speed of the machine); rule: passes 20 of 20 runs alone and in the full suite run",
   "script comment": "the stale status paragraph and report names at the top of validate_windows520.ps1 corrected (comment lines only; the rest of the file byte for byte)"
- }
+ },
+ "amendments": [
+  {
+   "number": 1,
+   "written": "2026-12-01, before the 2,000,000-deal and 40,000,000-deal rungs of L1 and before any of L2 were run",
+   "what": "Units. The budgets of fix 2 are written in DEALS, as their names say. ladder521.py passed them to mwcli as its second argument, which counts UPDATES (4 deals each in these specs); so did convergence515.py in 5.15, whose table headed \"deals\" (20,000 / 200,000 / 2,000,000) is in updates: its raw records hold trainingDeals = 4 x the label (80,000 / 800,000 / 8,000,000 deals). Corrected: ladder521.py passes deals / batchDeals. L1 is 2,000,000, 8,000,000 and 40,000,000 deals (500,000, 2,000,000 and 10,000,000 updates; 10,000,000 updates is the default trainer's ceiling, as the plan said). L2 is 40,000,000 to 400,000,000 deals (10,000,000 to 100,000,000 updates).",
+   "reproduction": "The 5.15 reproduction check applies to the 8,000,000-deal rung (5.15's largest budget, labelled 2,000,000 there).",
+   "alreadyRun": "Before this amendment the script had run, under the wrong unit, 2,000,000 and 8,000,000 updates (8,000,000 and 32,000,000 deals) for all 25 seed-variant pairs, and the 10,000,000-update units were refused by mwcli. Those results were seen (the progress lines). They are kept: the 8,000,000-deal units are the rung of the plan; the 32,000,000-deal units are reported as an extra, descriptive point and enter no rule.",
+   "rulesUnchanged": "No rule, threshold or game changes."
+  }
+ ]
 }
