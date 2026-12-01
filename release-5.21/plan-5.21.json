@@ -1,0 +1,55 @@
+{
+ "release": "EightMax 5.21 (four fixes, no new features)",
+ "written": "2026-12-01, before any measurement of fix 2, fix 3 or fix 4 (fix 1 is a defect with a pass/fail regression test, below)",
+ "writtenBefore": "any run of the fix-2 ladders, the fix-3 cost runs or the fix-4 core comparisons. Before this file: the 5.20 baseline was rebuilt (10 of 10 artifacts identical) and its self-tests started; fix 1's test was run against 5.20 (it fails there, as intended) and against the fix. No pilot of fixes 2-4 was run; their costs below are estimated from the seconds recorded in CONVERGENCE-5.15.md and CONVERGENCE-5.20.md.",
+ "general": {
+  "B0": "Without the options of the fixes, every program of 5.21 writes the bytes of 5.20: the multiway trainer's states and checkpoints, mwcli's outputs, the heads-up solver's solutions (EM8SOL2/EM8SOL3) and the fixtures. Checked by: every recorded identity check of 5.20 (tools/identity57.py against 5.20's mwcli, the fixtures default and rbes, the 26 fixtures with gen --check, the heads-up solver's 12 recorded spots for JS, wasm-simd, wasm-scalar and native, the self-test recordings), run against the 5.20 programs. Any difference that is not an option of a fix is a failure of the release.",
+  "identifiers": "5.21 changes no training rule and no checkpoint format. If any fix needed one, it would get its own identifier and header, and the old files would load or be refused with a reason. Expected: none needed (fix 1 changes which identifier the page accepts, not what any program writes; fix 3 changes the page's preset; fix 4 adds a read-only check).",
+  "reporting": "Every rule below is reported as it comes out, failures plainly; no rule is changed after measuring. No percentage of GTO is stated anywhere. Results are separated into proven, tested (on the development machine, Linux, 4 logical processors) and untested on the target PC."
+ },
+ "fix1 import of host state (tour-5.15, satellite)": {
+  "test": "source/tests/v521_import.test.js: for pko6-bb-call-small, fgs4-bubble-bb-call-small and satfield-bb-call-small, (a) host to page: the page imports the state the desktop host trained (twice, as the worker does after every chunk); (b) page to host: a study trained by the page continues on the host; control: icm6-bb-call-small (no derivation). Also: the page's own saves keep their identifier and no payoff fields (5.20 bytes); the JavaScript derivation equals the host's; a state of another bounty model, of another study, or with an altered payoffKey is refused.",
+  "rule": "PASS when every test of the file passes on 5.21 and the six transfer tests of the three derived studies fail on 5.20 (the defect reproduced), while the control passes on both."
+ },
+ "fix2 bounty training (bubble4)": {
+  "question": "Why R2 of 5.15 failed on bubble4 pko, ko, fgs1 and pko+fgs1: a defect, or slow convergence?",
+  "ladderL1": {
+   "games": "bubble4 (source/tools/eqtime-specs/bubble4-<seed>.json) under the variants of validation/5.15/convergence515.py: plain, pko, ko, fgs1, pko+fgs1",
+   "seeds": [5141, 5142, 5143, 5144, 5145],
+   "budgetsDeals": [2000000, 8000000, 40000000],
+   "budgetNote": "40,000,000 deals is the default trainer's ceiling (10,000,000 updates of 4 deals). 2,000,000 repeats the largest 5.15 budget: it must reproduce 5.15's exact NashConv for every unit (the trainer is unchanged); otherwise the ladder is invalid and reported so.",
+   "trainer": "default trainer (5.10 streams), one thread, fresh training per budget, exact NashConv of the average strategy (mwcli --gain, method exact), divided by the unit (prizes, plus all bounties), as in 5.15"
+  },
+  "ladderL2": {
+   "what": "pko and ko only (the two variants whose NashConv fell slowly and not monotonically in 5.15), seeds 5141, 5142, 5143, counter-based streams (trainingStreams philox64, trainingSeed = the seed in hexadecimal), which have no 10,000,000-update ceiling; one training per seed continued in steps, exact NashConv after 40,000,000, 100,000,000, 200,000,000 and 400,000,000 deals",
+   "note": "different streams from L1, so L2 is not paired with L1; it is a separate descriptive series. If philox64 refuses the tour-5.15 spec, L2 is not run and this is reported."
+  },
+  "defectRule": "A DEFECT is indicated (and searched for) if, for a variant: (i) the geometric mean over seeds of relative NashConv at 40,000,000 deals is not below its value at 8,000,000 by at least a factor 2, or (ii) in L2 the geometric mean at 400,000,000 is not below the one at 40,000,000 by at least a factor 2 (a floor: training and evaluation disagree about the game), or (iii) the values of the trained strategy at the largest budget differ between seeds by more than 1e-4 of the unit (different limits).",
+  "slowRule": "SLOW CONVERGENCE is established for a variant when no part of the defect rule triggers. Then report the fitted rate b (relative NashConv proportional to deals^-b, least squares on the log geometric means of L1, and separately of L2) and the deals needed, by extrapolation of that fit, to reach (a) 4.2e-10 (3 times plain bubble4 at 2,000,000 deals: the level the 5.15 rule asked for), (b) 1e-8 and (c) 1e-6 of the unit. An extrapolation is labelled as one.",
+  "mechanism": "Descriptive, no verdict: count the information sets of the average strategy at the largest budget whose largest action probability is below 0.99 (mixed) for every variant. The explanation 'the bounty variants have a mixed equilibrium, the plain game a pure one' is stated only if pko and ko have at least one such information set in every seed and plain has none in any seed.",
+  "fiveFifteenRule": "Whatever the outcome, R2 of 5.15 stays failed as written; 5.21 does not re-grade it."
+ },
+ "fix3 Compact grouping": {
+  "change": "The Multiway form shows a warning whenever Compact is the selected hand grouping (with the 5.16 result); the Fast precision preset chooses Detailed instead of Compact where Detailed fits (rule below). Saved studies and the 26 fixtures load with the grouping they were saved with (their bytes and their recorded results unchanged).",
+  "costMeasurement": "For each of the 13 shipped fixtures that use Compact (variant 0 of each), the native trainer (mwcli, one thread) on the fixture's spec as shipped (Compact) and the same spec with Detailed grouping: 3 paired seeds (state.rng = 5211, 5212, 5213), 200,000 deals each; measured: table rows and table MiB at the end (the engine's own report), and deals per second (wall time of training). Reported per game: Detailed / Compact for memory and for speed, median over seeds.",
+  "fitRule": "Detailed 'fits in 16 GB' for a game when its table after the measured budget, scaled linearly in rows to the fixture's largest recorded deal budget, is at most 8,192 MiB (half of 16 GB, the rest left to the system, the browser and evaluations). The Fast preset (1 deal per update, 1,000 updates, 48 MiB) switches to Detailed if Detailed's table after 1,000 updates of the Fast preset fits in 48 MiB on every Compact fixture game (JavaScript engine, the page's own path); if not, the preset's memory is raised to the smallest of 112, 224, 448, 896 MiB that holds it on every game; games where Detailed does not fit in 8,192 MiB by the fitRule keep Compact in the warning text as the only choice that fits.",
+  "speedNote": "Equal time is not re-measured for accuracy: 5.16 already compared the groupings at equal time (R2 of 5.16). 5.21 reports the cost only."
+ },
+ "fix4 heads-up cores without rake": {
+  "cores": "JavaScript core (double arithmetic, float32 storage of regrets and strategy sums), wasm-simd and wasm-scalar (float32 arithmetic and storage), native solver (float32 arithmetic and storage; one thread and four threads)",
+  "spots": "the four presets Ks7d2c, Qh8s4d, Jc9c3h, Td6s5s with tree fast and the ranges of tools/hu520_bits.js (as C1(d) of 5.20), without rake",
+  "checkpoints": [1, 5, 10, 30, 100, 300, 1000],
+  "newCheck": "Native: a full-precision (double) evaluation of the root values and best responses of the stored average strategy (no change to training or saves), reachable from the desktop host. WebAssembly: the JavaScript core's double evaluator applied to the WebAssembly core's stored strategy sums. JavaScript: its evaluator is already double.",
+  "agreementRuleA1": "Theorem (two-player zero-sum): for any strategy profile s, the game value v* lies in [-BR1(s0), BR0(s1)] (root values, chips, divided by the compatible-pair normaliser Z). So for every pair of cores X, Y and every checkpoint, the intervals of X and Y, both computed in double, must intersect, within 1e-9 x P0. A violation is a proven defect of a core or of the evaluator.",
+  "agreementRuleA2": "Each core's own reported exploitability (its native precision) is within 1e-3 points of the pot of the double evaluation of the same stored strategy, at every checkpoint.",
+  "agreementRuleA3": "At 1,000 iterations every core's double-evaluated exploitability is below 0.5 points of the pot (they all converge).",
+  "agreement": "The cores AGREE on a spot when A1, A2 and A3 hold for every pair and checkpoint. Equal exploitability at a fixed iteration is NOT required: different rounding gives different, equally valid CFR trajectories.",
+  "causeExperiment": "Two extra runs of the JavaScript core, test options only (off by default, nothing else changes): js64 (regrets and strategy sums stored in double) and js64p (js64 with every range weight of player 0 changed by one float32 unit in the last place before the first iteration). Native with one thread against native with four threads (different summation order).",
+  "causeRule": "The cause is PRECISION AMPLIFICATION (not a defect) when, on each preset: (i) all cores agree within 1e-4 points after 1 iteration; (ii) the largest |exploitability difference| over the checkpoints between js64 and js64p, or between js64 and the JavaScript core, is at least one third of the largest difference between the JavaScript core and wasm-simd (the same size of drift appears from rounding alone, in one code); and (iii) A1 holds. For native against JavaScript on Jc9c3h the same with native one thread against four threads in place of (ii). If (ii) fails on a preset, precision does not explain that preset and a defect is searched for and reported.",
+  "trust": "Until the cores agree by A1-A3 on every preset, the core to trust for reported numbers is the one whose own exploitability matches its double evaluation best (largest |reported - double| over presets and checkpoints, smallest wins); for strategies, any core whose double-evaluated exploitability is lower. Stated in the release notes with the numbers."
+ },
+ "small fixes": {
+  "timing test": "the 5.3 test that gives a study of 100 seeds a limit of 0.15 seconds and expects the limit to be hit: made deterministic (it must not depend on the speed of the machine); rule: passes 20 of 20 runs alone and in the full suite run",
+  "script comment": "the stale status paragraph and report names at the top of validate_windows520.ps1 corrected (comment lines only; the rest of the file byte for byte)"
+ }
+}
