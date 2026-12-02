@@ -1,5 +1,12 @@
 # EightMax 5.23: final report
 
+> **Correction (written after this report, before any run on your PC).** The finding below, "the memory budget
+> limits the table, not the program", is **withdrawn**. The peaks of 4.4 to 9.5 GB were those of the measuring tool,
+> `mwcli --monitor`, which parses every saved state into a second full copy. With the engine alone, on the path the
+> app uses (train, then save the state once), a 1,024 MiB budget peaks at about 0.85 to 1.2 GB, and 2,048 MiB at
+> about 2.1 to 2.3 GB. You chose a new build. 5.23 is now a build that measures memory with the engine's own path
+> (plan-5.23.json, "5.23 build" and "B amendment 3"). Do not run this kit; the 5.23 build replaces it.
+
 5.23 is a **measurement kit**, not a new build. It runs the unchanged programs of release 5.22 (build
 `f238e05a4e03243f`, validated on your PC: 502 passed, 0 failed). Every script checks the SHA-256 and the build id of
 `eqtime.exe` and `mwcli.exe` and refuses anything else. No study, fixture, state or checkpoint is touched.
