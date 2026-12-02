@@ -1,0 +1,26 @@
+EightMax 5.23: peak memory of the default trainer and rbes
+Program: mwcli of release 5.22, build f238e05a4e03243f. Processor: Intel(R) Xeon(R) Processor @ 2.10GHz (4 logical), 16087 MiB.
+Studies: the form's Turn and River examples with eight players (turn8-all, river8-all), all hands, Exact cards, External sampling (plan, amendment 2).
+Each run: every logical processor, at most 600 s, 10,000,000 updates, or the table limit (memory budget).
+
+study         MiB trainer     updates table MiB   peak MiB stop                                          
+turn8-all    1024 default      305536       770       4673 memory budget                                 
+turn8-all    1024 rbes            544       700       4438 memory budget                                 
+river8-all   1024 default     1116794       685       4466 memory budget                                 
+river8-all   1024 rbes           1785       696       4782 memory budget                                 
+turn8-all    1536 default      324855       994       5041 memory budget                                 
+turn8-all    1536 rbes            560       906       4709 memory budget                                 
+river8-all   1536 default     1258924       909       4837 memory budget                                 
+river8-all   1536 rbes           1892       906       5072 memory budget                                 
+turn8-all    2048 default      644494      1483       9056 memory budget                                 
+turn8-all    2048 rbes           1164      1397       8766 memory budget                                 
+river8-all   2048 default     4949934      1334       8695 maximum elapsed training time (LOWER BOUND)   
+river8-all   2048 rbes           7842      1394       9541 memory budget                                 
+
+By budget (M1a: rbes peak <= default peak + 300 MiB; M1b: largest peak <= 8,192 MiB, every run at the table limit):
+  1024 MiB: largest peak 4782 MiB; rbes - default -234.9 / +315.8 MiB; every run complete: yes; M1a fails; M1b holds
+  1536 MiB: largest peak 5072 MiB; rbes - default -332.0 / +235.0 MiB; every run complete: yes; M1a holds; M1b holds
+  2048 MiB: largest peak 9541 MiB; rbes - default -289.8 MiB; every run complete: NO (a lower bound only); M1a fails; M1b fails
+
+DECISION BY THE RULE OF THE PLAN: M1a or M1b fails at 1,024 MiB: the cap is lowered to 224 MiB in the next release.
+FINDING: the default trainer also peaked above 8,192 MiB (9056 MiB): the memory budget of the form bounds the table, not the program. This is separate from the cap of rbes.
