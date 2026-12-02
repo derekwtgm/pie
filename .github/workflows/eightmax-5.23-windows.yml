@@ -1,49 +1,108 @@
-name: EightMax 5.23 - the measurement kit on a hosted Windows runner
-# Extracts the delivered 5.22 archive (checked against its identity file), extracts the 5.23 kit into its EightMax
-# folder, runs "Run 5.23 kit check.bat" and then "Run 5.23 memory measurement.bat" (information: a hosted runner is a
-# virtual machine with 4 logical processors; it is not the user's PC and decides nothing). The 1,024 s comparison is
-# not run here (about 23 hours with one unit at a time).
+name: EightMax 5.23 - the delivered archive on a hosted Windows runner
+# Two jobs on the DELIVERED archive release-5.23/EightMax-Windows-5.23.zip (checked against its identity file,
+# extracted into an empty folder):
+#   launcher: "Run 5.11 to 5.23 validation.bat" (the launcher a user double-clicks), then "Run 5.23 measurement check.bat".
+#   memory:   "Run 5.23 memory measurement.bat" (information only: a hosted runner is a virtual machine with
+#             4 logical processors; it is not the user's PC and decides nothing).
+# The 1,024 s comparison is not run here (about 23 hours with one unit at a time). No NVIDIA GPU on the runner: the
+# GPU sections report themselves as skipped. The earlier kit workflow of this file was replaced by the 5.23 build.
 on:
   push:
     branches: ['claude/pensive-newton-v5vxf6']
-    paths: ['release-5.23/EightMax-5.23-kit.zip', '.github/workflows/eightmax-5.23-windows.yml']
+    paths: ['release-5.23/EightMax-Windows-5.23.zip', '.github/workflows/eightmax-5.23-windows.yml']
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  kit:
+  launcher:
     runs-on: windows-latest
     timeout-minutes: 300
     steps:
       - uses: actions/checkout@v4
         with:
           sparse-checkout: |
-            release-5.22
             release-5.23
-      - name: The 5.22 archive and the 5.23 kit
+      - name: Identity; extraction
         shell: powershell
         run: |
-          $id = Get-Content release-5.22/EightMax-Windows-5.22.identity.json -Raw | ConvertFrom-Json
-          $h = (Get-FileHash release-5.22/EightMax-Windows-5.22.zip -Algorithm SHA256).Hash.ToLower()
-          "5.22 archive: sha256 $h; identity file $($id.archiveSha256)"
-          if ($h -ne $id.archiveSha256) { exit 1 }
-          "5.23 kit: sha256 " + (Get-FileHash release-5.23/EightMax-5.23-kit.zip -Algorithm SHA256).Hash.ToLower()
-          Expand-Archive release-5.22/EightMax-Windows-5.22.zip -DestinationPath $env:RUNNER_TEMP\em523
-          Expand-Archive release-5.23/EightMax-5.23-kit.zip -DestinationPath $env:RUNNER_TEMP\em523 -Force
+          $rel = 'release-5.23/EightMax-Windows-5.23.zip'
+          $id = Get-Content release-5.23/EightMax-Windows-5.23.identity.json -Raw | ConvertFrom-Json
+          $h = (Get-FileHash $rel -Algorithm SHA256).Hash.ToLower()
+          "DELIVERED archive: sha256 $h; identity file $($id.archiveSha256); build $($id.build)"
+          if ($h -ne $id.archiveSha256) { 'the archive is not the one the identity file describes'; exit 1 }
+          Expand-Archive $rel -DestinationPath $env:RUNNER_TEMP\em523
           Get-CimInstance Win32_OperatingSystem | ForEach-Object { $_.Caption + ' ' + $_.Version }
           Get-CimInstance Win32_Processor | ForEach-Object { $_.Name + '; ' + $_.NumberOfLogicalProcessors + ' logical processors' }
           'RAM GiB: ' + [math]::Round((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1GB, 1)
           $PSVersionTable.PSVersion.ToString()
-      - name: Run 5.23 kit check.bat
+          & "$env:RUNNER_TEMP\em523\EightMax\mwcli.exe" --build-id
+      - name: Run 5.11 to 5.23 validation.bat (no GPU on the runner)
         shell: cmd
         env:
           EIGHTMAX_NO_PAUSE: '1'
         run: |
           cd /d "%RUNNER_TEMP%\em523\EightMax"
-          call "Run 5.23 kit check.bat"
-          echo kit check exit status %errorlevel% > kit-check-exit.txt
-          type kit-check-exit.txt
+          call "Run 5.11 to 5.23 validation.bat"
+          echo launcher exit status %errorlevel% > launcher-exit.txt
+          type launcher-exit.txt
           exit /b 0
+      - name: Report
+        if: always()
+        shell: powershell
+        run: |
+          cd "$env:RUNNER_TEMP\em523\EightMax"
+          if (Test-Path Windows-validation-5.23.txt) { Get-Content Windows-validation-5.23.txt } else { 'no report was written' }
+      - name: Run 5.23 measurement check.bat
+        shell: cmd
+        env:
+          EIGHTMAX_NO_PAUSE: '1'
+        run: |
+          cd /d "%RUNNER_TEMP%\em523\EightMax"
+          call "Run 5.23 measurement check.bat"
+          echo measurement check exit status %errorlevel% > check-exit.txt
+          type check-exit.txt
+          exit /b 0
+      - name: Collect the reports
+        if: always()
+        shell: powershell
+        run: |
+          $d = "$env:RUNNER_TEMP\em523\EightMax"
+          New-Item -ItemType Directory -Force reports | Out-Null
+          Copy-Item "$d\Windows-*.json", "$d\Windows-*.txt", "$d\*-exit.txt", "$d\EightMax-5.23-results.zip", "$d\hardware-validation.json" reports -ErrorAction SilentlyContinue
+          foreach ($f in 'rbes-1024-quick', 'memory-5.23-quick') { if (Test-Path "$d\$f") { Copy-Item -Recurse "$d\$f" reports } }
+          if (Test-Path "$d\memory-5.23-quick\summary.txt") { Get-Content "$d\memory-5.23-quick\summary.txt" }
+          Get-ChildItem -Recurse reports | ForEach-Object { $_.FullName + ' ' + $_.Length }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: EightMax-5.23-windows-runner-reports
+          path: reports/
+      - name: Result (fails the job unless both launchers returned 0)
+        shell: powershell
+        run: |
+          $a = Get-Content "$env:RUNNER_TEMP\em523\EightMax\launcher-exit.txt" -ErrorAction SilentlyContinue
+          $b = Get-Content "$env:RUNNER_TEMP\em523\EightMax\check-exit.txt" -ErrorAction SilentlyContinue
+          "$a"; "$b"
+          if ("$a" -notmatch 'status 0\s*$' -or "$b" -notmatch 'status 0\s*$') { exit 1 }
+  memory:
+    runs-on: windows-latest
+    timeout-minutes: 200
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            release-5.23
+      - name: Identity; extraction
+        shell: powershell
+        run: |
+          $rel = 'release-5.23/EightMax-Windows-5.23.zip'
+          $id = Get-Content release-5.23/EightMax-Windows-5.23.identity.json -Raw | ConvertFrom-Json
+          $h = (Get-FileHash $rel -Algorithm SHA256).Hash.ToLower()
+          "DELIVERED archive: sha256 $h; identity file $($id.archiveSha256)"
+          if ($h -ne $id.archiveSha256) { exit 1 }
+          Expand-Archive $rel -DestinationPath $env:RUNNER_TEMP\em523
+          Get-CimInstance Win32_Processor | ForEach-Object { $_.Name + '; ' + $_.NumberOfLogicalProcessors + ' logical processors' }
+          'RAM GiB: ' + [math]::Round((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1GB, 1)
       - name: Run 5.23 memory measurement.bat (information)
         shell: cmd
         env:
@@ -58,17 +117,13 @@ jobs:
         if: always()
         shell: powershell
         run: |
-          $d = "$env:RUNNER_TEMP\em523\EightMax"; $o = "$env:RUNNER_TEMP\out"; New-Item -ItemType Directory -Force $o | Out-Null
-          foreach ($f in 'rbes-1024-quick', 'memory-5.23-quick', 'memory-5.23-results') { if (Test-Path "$d\$f") { Copy-Item -Recurse "$d\$f" $o } }
-          Copy-Item "$d\kit-check-exit.txt", "$d\memory-exit.txt" $o -ErrorAction SilentlyContinue
+          $d = "$env:RUNNER_TEMP\em523\EightMax"; New-Item -ItemType Directory -Force out | Out-Null
+          if (Test-Path "$d\memory-5.23-results") { Copy-Item -Recurse "$d\memory-5.23-results" out }
+          Copy-Item "$d\memory-exit.txt" out -ErrorAction SilentlyContinue
           if (Test-Path "$d\memory-5.23-results\summary.txt") { Get-Content "$d\memory-5.23-results\summary.txt" }
+          if (Test-Path "$d\memory-5.23-results\rows.jsonl") { Get-Content "$d\memory-5.23-results\rows.jsonl" }
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: eightmax-5.23-kit
-          path: ${{ runner.temp }}\out
-      - name: Result (fails the job if the kit check did not return 0)
-        shell: powershell
-        run: |
-          $t = Get-Content "$env:RUNNER_TEMP\em523\EightMax\kit-check-exit.txt"; $t
-          if ($t -notmatch 'status 0') { exit 1 }
+          name: EightMax-5.23-memory-information
+          path: out/
