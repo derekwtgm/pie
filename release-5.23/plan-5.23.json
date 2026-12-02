@@ -27,5 +27,13 @@
   "information": "Whether a 2,048 MiB study with the default trainer (allowed since 5.21) fits in 16 GB: if any peak exceeds 12,288 MiB it is reported as a finding for the form (no rule changes it in 5.23). The development machine runs the same 12 runs (Linux, 4 logical processors, 15 GiB): information, and a check of the kit.",
   "runtime": "Measured on the development machine before delivery and stated in the kit; at most 12 x 600 s = 2 hours."
  },
- "neverStated": "a percentage of GTO; a result on the user's PC before it has run there"
+ "neverStated": "a percentage of GTO; a result on the user's PC before it has run there",
+ "B amendment 1": {
+  "written": "2026-12-02, after the first memory run on the development machine and before any run on the user's PC (the decision runs). It replaces the study list and widens the completeness criterion of B; nothing else of B changes.",
+  "seenBefore": "Development machine (information): turn3-all, default trainer, 1,024 MiB: 10,000,000 updates, table 316 MiB, peak 2,024 MiB; turn3-all, rbes, 1,024 MiB, stopped by me before its end: the table stopped growing at 3,749,472 rows (325 MiB). The kit's quick trial at 48 and 112 MiB: turn2-all stops growing at about 627,000 rows (62 MiB).",
+  "why": "The whole game tree of turn3-all fits in about 325 MiB of table and that of turn2-all in about 62 MiB, so above those sizes these two studies measure their tree, not the budget: they cannot show the peak of a study that fills 1,024 to 2,048 MiB. Automatic chooses rbes only for turn and river starts, so the studies that matter are larger turn studies. Without this amendment the rule would also lower the cap on runs that stopped at the time limit only because their table was already complete.",
+  "studies": "the form's Turn example, all hands (1,128 a seat), Exact cards, External sampling, with three, four and five players: turn3-all, turn4-all, turn5-all (spec files generated from the 5.22 page, as in 5.22 M1; turn3-all byte for byte the file of 5.22 M1). turn2-all is dropped. 18 runs, at most 600 s each: at most 3 hours.",
+  "complete": "A run is complete if it ended at the table limit, at the update bound, or if its table stopped growing: the table rows of its last evaluation are at most 0.1% above those of the evaluation before it (at half the updates or fewer). A run stopped by the time limit with a growing table gives a lower bound only.",
+  "unchanged": "budgets, trainers, threads, time and update limits, M1a, M1b, the rule for the cap, the information threshold of 12,288 MiB."
+ }
 }
