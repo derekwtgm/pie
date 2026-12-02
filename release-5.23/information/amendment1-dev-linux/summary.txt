@@ -1,0 +1,31 @@
+EightMax 5.23: peak memory of the default trainer and rbes
+Program: mwcli of release 5.22, build f238e05a4e03243f. Processor: Intel(R) Xeon(R) Processor @ 2.10GHz (4 logical), 16087 MiB.
+Studies: the form's Turn example with three, four and five players (turn3-all, turn4-all, turn5-all), all hands, Exact cards, External sampling.
+Each run: every logical processor, at most 600 s, 10,000,000 updates, or the table limit (memory budget).
+
+study         MiB trainer     updates table MiB   peak MiB stop                                          
+turn3-all    1024 default    10000000       316       2024 maximum updates                               
+turn3-all    1024 rbes         511608       325       2144 maximum elapsed training time (table complete)
+turn4-all    1024 default    10000000       149        995 maximum updates                               
+turn4-all    1024 rbes         974961       152       1091 maximum elapsed training time (table complete)
+turn5-all    1024 default    10000000       325       2221 maximum updates                               
+turn5-all    1024 rbes         730672       449       2615 maximum elapsed training time (LOWER BOUND)   
+turn3-all    1536 default    10000000       316       2024 maximum updates                               
+turn3-all    1536 rbes         487247       325       2143 maximum elapsed training time (table complete)
+turn4-all    1536 default    10000000       149        995 maximum updates                               
+turn4-all    1536 rbes        1047681       152       1090 maximum elapsed training time (table complete)
+turn5-all    1536 default    10000000       325       2221 maximum updates                               
+turn5-all    1536 rbes         779366       449       2615 maximum elapsed training time (LOWER BOUND)   
+turn3-all    2048 default    10000000       316       2024 maximum updates                               
+turn3-all    2048 rbes         523075       325       2144 maximum elapsed training time (table complete)
+turn4-all    2048 default    10000000       149        995 maximum updates                               
+turn4-all    2048 rbes        1049555       152       1090 maximum elapsed training time (table complete)
+turn5-all    2048 default    10000000       325       2221 maximum updates                               
+turn5-all    2048 rbes         774744       449       2615 maximum elapsed training time (LOWER BOUND)   
+
+By budget (M1a: rbes peak <= default peak + 300 MiB; M1b: largest peak <= 8,192 MiB, every run complete):
+  1024 MiB: largest peak 2221 MiB; rbes - default +119.6 / +96.1 MiB; every run complete: NO (a lower bound only); M1a fails; M1b fails
+  1536 MiB: largest peak 2221 MiB; rbes - default +119.0 / +95.0 MiB; every run complete: NO (a lower bound only); M1a fails; M1b fails
+  2048 MiB: largest peak 2221 MiB; rbes - default +119.4 / +95.9 MiB; every run complete: NO (a lower bound only); M1a fails; M1b fails
+
+DECISION BY THE RULE OF THE PLAN: M1a or M1b fails at 1,024 MiB: the cap is lowered to 224 MiB in the next release.

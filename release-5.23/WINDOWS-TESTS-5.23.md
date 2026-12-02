@@ -20,11 +20,11 @@ shrank from 1 s to 256 s. First the 12-value self-check of 5.22 (L1), then 40 un
 
 Send back from `rbes-1024-results`: **`summary.txt`, `summary.json`, `raw.jsonl`, `plan.json`, `machine.txt`**.
 
-## Step 3: `Run 5.23 memory measurement.bat` (at most 3 hours)
+## Step 3: `Run 5.23 memory measurement.bat` (at most 2 hours)
 
-The peak memory of both trainers at 1,024, 1,536 and 2,048 MiB on the form's Turn example with three, four and five
-players, all hands, every logical processor, one run at a time. **Close other programs**: a 2,048 MiB run can use
-10 GB or more. Run it after step 2, not at the same time.
+The peak memory of both trainers at 1,024, 1,536 and 2,048 MiB on the form's Turn and River examples with eight
+players, all hands, every logical processor, one run at a time (12 runs). **Close other programs**: a 2,048 MiB run
+uses about 9 GB on the development machine. Run it after step 2, not at the same time.
 
 Send back from `memory-5.23-results`: **`summary.txt`, `summary.json`, `rows.jsonl`, `plan.json`, `machine.txt`**.
 
@@ -37,6 +37,9 @@ Send back from `memory-5.23-results`: **`summary.txt`, `summary.json`, `rows.jso
 * **Memory:** Automatic may choose rbes up to the largest budget at which (M1a) rbes peaks at most 300 MiB above the
   default and (M1b) every peak is at most 8,192 MiB with every run complete. 2,048 MiB: the cap of 1,536 MiB is removed
   in the next release; 1,536 MiB: it stays; 1,024 MiB: lowered to 1,024 MiB; neither: lowered to 224 MiB.
-  Amendment 1 (committed before any run on your PC): the studies are the Turn example with 3, 4 and 5 players (the
-  2-player study fits in 62 MiB of table and measures nothing at these budgets), and a run whose table has stopped
-  growing counts as complete.
+  Amendment 1 (committed before any run on your PC): the Turn example with 3, 4 and 5 players, and a table that
+  stopped growing counts as complete.
+  Amendment 2 (committed before any run on your PC; it replaces amendment 1's studies and completeness): those
+  trees fit in less than 450 MiB of table, so the three budgets measured the same tree three times. The studies are
+  now the Turn and River examples with **eight** players, which reach the table limit at every budget, and only a run
+  that ends at the table limit counts as complete. M1a, M1b and the cap rule are unchanged.
