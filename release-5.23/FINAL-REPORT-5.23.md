@@ -12,7 +12,7 @@ Windows runner is information: those machines are not your PC and decide nothing
 | `EightMax-5.23-kit.zip` | the kit: extract into the folder that holds your 5.22 `EightMax` folder |
 | `WINDOWS-TESTS-5.23.md` | the three steps on your PC and the files to send back |
 | `plan-5.23.json` | the rules, written before any measurement, with amendments 1 and 2 (both before any run on your PC) |
-| `information/` | development-machine and hosted-runner runs (information) |
+| `information/` | development-machine runs and hosted-runner logs (information) |
 | `SHA256SUMS-delivery.txt` | checksums |
 
 ## A. rbes against the default trainer at 1,024 s (rg-turn4, rg-river3)
@@ -88,7 +88,12 @@ PC's run decides.
 * Kit check, original kit and amendment-2 kit: **PASSED** both times.
 * Memory run with amendment 1: the same pattern as this machine, the same rule output, and every peak within about
   100 MiB of this machine's.
-* Memory run with amendment 2: see `WINDOWS-CI-5.23.md` when it is there.
+* Memory run with amendment 2 (run 46948164523, job 143702026146, log in `information/`):
+  * Every run reached the table limit, with the same update counts as this machine; peaks are within 35 MiB of it.
+  * The one difference: river8-all with the default trainer at 2,048 MiB filled its table here, peaking at 6,575 MiB.
+  * Same rule output, cap to 224 MiB. At 1,024 MiB, river8-all rbes peaked +310 MiB above the default; at 2,048 MiB,
+    the largest peak was 9,568 MiB.
+  * Information only.
 
 ## Proven, tested, untested
 
