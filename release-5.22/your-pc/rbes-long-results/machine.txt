@@ -1,0 +1,2 @@
+processor: 13th Gen Intel(R) Core(TM) i7-13700F; logical processors: 24; jobs: 6; units to run: 240
+processor: 13th Gen Intel(R) Core(TM) i7-13700F; logical processors: 24; jobs: 6; units to run: 66

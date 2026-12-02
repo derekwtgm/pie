@@ -1,0 +1,38 @@
+EightMax 5.22: rbes against the default trainer at 64 s and 256 s
+Program build f238e05a4e03243f. Processor: 13th Gen Intel(R) Core(TM) i7-13700F (24 logical).
+Rows 492, errors 0.
+L1 self-check (after 20000 deals of seed 5131 both arms reproduce the 5.13 Linux values): 12 of 12 identical: PASSED
+
+Ratio = geometric mean over seeds of NashConv(rbes) / NashConv(default); below 1 favours rbes.
+One family: 12 interval(s), each at level 0.05/12.
+
+game            budget seeds    ratio              interval verdict     deals r/d  NC default     NC rbes     NC s
+rg-hu-river        64s    20    0.642        [0.582, 0.708] better          0.060     0.00409     0.00248      0.0
+rg-hu-river       256s    20    0.666        [0.569, 0.781] better          0.060     0.00199     0.00132      0.0
+rg-river3          64s    20    0.621        [0.407, 0.949] better          0.133    0.000876    0.000512      0.1
+rg-river3         256s    20    0.776        [0.582, 1.035] unresolved      0.132    0.000319    0.000255      0.1
+rg-hu-turn         64s    20    0.715        [0.653, 0.783] better          0.128     0.00839     0.00588      0.0
+rg-hu-turn        256s    20    0.709        [0.671, 0.750] better          0.128     0.00408     0.00282      0.0
+rg-turn3           64s    20    0.814        [0.761, 0.870] better          0.225       0.152       0.124      5.6
+rg-turn3          256s    20    0.796        [0.743, 0.852] better          0.227      0.0933      0.0715      5.7
+rg-turn4           64s    20    0.941        [0.728, 1.216] unresolved      0.301      0.0207      0.0192      5.9
+rg-turn4          256s    20    0.990        [0.743, 1.320] unresolved      0.301      0.0137      0.0145      5.9
+rg-icm3-river      64s    20    0.388        [0.283, 0.532] better          0.144     0.00634     0.00253      0.1
+rg-icm3-river     256s    20    0.301        [0.210, 0.432] better          0.144     0.00322    0.000981      0.1
+
+Trend (information): ratio by budget; 1, 4 and 16 s are the 5.13 results from this PC.
+game               1 s     4 s    16 s    64 s   256 s
+rg-hu-river      0.677   0.634   0.593   0.642   0.666
+rg-river3        0.445   0.480   0.463   0.621   0.776
+rg-hu-turn       0.857   0.790   0.763   0.715   0.709
+rg-turn3         0.659   0.692   0.773   0.814   0.796
+rg-turn4         0.567   0.667   0.888   0.941   0.990
+rg-icm3-river    0.304   0.331   0.414   0.388   0.301
+
+By budget:
+  64s: better 5, unresolved 1, worse 0 of 6 games; fewest valid seeds 20; HOLDS
+  256s: better 4, unresolved 2, worse 0 of 6 games; fewest valid seeds 20; HOLDS
+
+DECISION BY THE RULE OF THE PLAN: HOLDS at 256 s (better on at least 4 of 6 WIDE games, worse on none). The automatic choice stays.
+
+No percentage of GTO follows from any of this. The games are small reference games with exact evaluation.

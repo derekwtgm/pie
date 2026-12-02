@@ -1,0 +1,2776 @@
+{
+    "tool":  "validate_windows522.ps1",
+    "release":  "5.22",
+    "mode":  "full",
+    "started":  "2026-12-02T01:53:09.2169213-07:00",
+    "root":  "C:\\Users\\derek\\Desktop\\solver\\EightMax-Windows-5.22\\EightMax",
+    "quick":  false,
+    "scriptCompleted":  true,
+    "environment":  {
+                        "windows":  "Microsoft Windows 11 Home",
+                        "windowsVersion":  "10.0.26300",
+                        "build":  "26300",
+                        "architecture":  "64-bit",
+                        "is64BitProcess":  true,
+                        "is64BitOperatingSystem":  true,
+                        "cpu":  "13th Gen Intel(R) Core(TM) i7-13700F",
+                        "physicalCores":  16,
+                        "logicalProcessors":  24,
+                        "ramGiB":  15.8,
+                        "gpus":  [
+                                     {
+                                         "name":  "NVIDIA GeForce RTX 4060 Ti",
+                                         "driver":  "32.0.16.2101",
+                                         "adapterRamMiBAtMost4GiBField":  4095
+                                     }
+                                 ],
+                        "nvidiaSmi":  "NVIDIA GeForce RTX 4060 Ti, 8188 MiB, 621.01",
+                        "manufacturer":  "Micro-Star International Co., Ltd.",
+                        "model":  "US Desktop Aegis RS",
+                        "wineDetected":  false,
+                        "virtualMachineIndicators":  false,
+                        "hardwareQueriesAnswered":  true,
+                        "powershell":  "5.1.26100.9818"
+                    },
+    "physicalWindows":  true,
+    "finished":  "2026-12-02T01:58:00.2507788-07:00",
+    "seconds":  291,
+    "summary":  {
+                    "passed":  44,
+                    "failed":  103,
+                    "skipped":  2,
+                    "untested":  36,
+                    "gateFailed":  83,
+                    "gateUntested":  36,
+                    "environmentFailed":  0,
+                    "hardwareFailed":  0,
+                    "allGatesPassed":  false
+                },
+    "sections":  [
+                     {
+                         "section":  "environment",
+                         "seconds":  1.65,
+                         "error":  null
+                     },
+                     {
+                         "section":  "integrity",
+                         "seconds":  5.33,
+                         "error":  "The file \u0027C:\\Users\\derek\\Desktop\\solver\\EightMax-Windows-5.22\\EightMax\\mwcli.exe\u0027 cannot be read: Operation did not complete successfully because the file contains a virus or potentially unwanted software.\r\n (line 515)"
+                     },
+                     {
+                         "section":  "self-test 5.7",
+                         "seconds":  0.01,
+                         "error":  null
+                     },
+                     {
+                         "section":  "golden states",
+                         "seconds":  0.05,
+                         "error":  null
+                     },
+                     {
+                         "section":  "threads",
+                         "seconds":  0.06,
+                         "error":  null
+                     },
+                     {
+                         "section":  "evaluator",
+                         "seconds":  0.01,
+                         "error":  null
+                     },
+                     {
+                         "section":  "study",
+                         "seconds":  0.01,
+                         "error":  null
+                     },
+                     {
+                         "section":  "recovery",
+                         "seconds":  0.02,
+                         "error":  null
+                     },
+                     {
+                         "section":  "self-test 5.7.1",
+                         "seconds":  0.02,
+                         "error":  null
+                     },
+                     {
+                         "section":  "self-test 5.8",
+                         "seconds":  0.01,
+                         "error":  null
+                     },
+                     {
+                         "section":  "self-test 5.9",
+                         "seconds":  0.01,
+                         "error":  null
+                     },
+                     {
+                         "section":  "trained response",
+                         "seconds":  0.07,
+                         "error":  null
+                     },
+                     {
+                         "section":  "self-test 5.10",
+                         "seconds":  0.01,
+                         "error":  null
+                     },
+                     {
+                         "section":  "estimator 5.10",
+                         "seconds":  0.08,
+                         "error":  null
+                     },
+                     {
+                         "section":  "self-test 5.11",
+                         "seconds":  0.01,
+                         "error":  null
+                     },
+                     {
+                         "section":  "streams 5.11",
+                         "seconds":  0.06,
+                         "error":  null
+                     },
+                     {
+                         "section":  "self-test 5.12",
+                         "seconds":  0.01,
+                         "error":  null
+                     },
+                     {
+                         "section":  "table 5.12",
+                         "seconds":  5.86,
+                         "error":  null
+                     },
+                     {
+                         "section":  "self-test 5.13",
+                         "seconds":  0.01,
+                         "error":  null
+                     },
+                     {
+                         "section":  "satellite 5.13",
+                         "seconds":  0.08,
+                         "error":  null
+                     },
+                     {
+                         "section":  "self-test 5.14",
+                         "seconds":  0.01,
+                         "error":  null
+                     },
+                     {
+                         "section":  "equal time 5.14",
+                         "seconds":  109.99,
+                         "error":  null
+                     },
+                     {
+                         "section":  "self-test 5.15",
+                         "seconds":  0.01,
+                         "error":  null
+                     },
+                     {
+                         "section":  "tournament 5.15",
+                         "seconds":  0.07,
+                         "error":  null
+                     },
+                     {
+                         "section":  "self-test 5.16",
+                         "seconds":  0.01,
+                         "error":  null
+                     },
+                     {
+                         "section":  "grouping 5.16",
+                         "seconds":  0.07,
+                         "error":  null
+                     },
+                     {
+                         "section":  "self-test 5.17",
+                         "seconds":  0.01,
+                         "error":  null
+                     },
+                     {
+                         "section":  "exact best response 5.17",
+                         "seconds":  0.02,
+                         "error":  null
+                     },
+                     {
+                         "section":  "self-test 5.18",
+                         "seconds":  0.01,
+                         "error":  null
+                     },
+                     {
+                         "section":  "preflop 5.19",
+                         "seconds":  0.12,
+                         "error":  null
+                     },
+                     {
+                         "section":  "cash 5.20",
+                         "seconds":  1.53,
+                         "error":  null
+                     },
+                     {
+                         "section":  "fixes 5.21",
+                         "seconds":  122.32,
+                         "error":  null
+                     },
+                     {
+                         "section":  "5.22",
+                         "seconds":  34.25,
+                         "error":  null
+                     },
+                     {
+                         "section":  "configuration",
+                         "seconds":  0.04,
+                         "error":  null
+                     },
+                     {
+                         "section":  "throughput",
+                         "seconds":  0.05,
+                         "error":  null
+                     },
+                     {
+                         "section":  "desktop host",
+                         "seconds":  5.49,
+                         "error":  null
+                     },
+                     {
+                         "section":  "GPU",
+                         "seconds":  0.01,
+                         "error":  null
+                     },
+                     {
+                         "section":  "refused study",
+                         "seconds":  2.51,
+                         "error":  null
+                     }
+                 ],
+    "checks":  [
+                   {
+                       "section":  "environment",
+                       "name":  "machine",
+                       "status":  "info",
+                       "class":  "information",
+                       "detail":  "Microsoft Windows 11 Home; 13th Gen Intel(R) Core(TM) i7-13700F; 24 logical processors; 15.8 GiB RAM; GPU: NVIDIA GeForce RTX 4060 Ti",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "environment",
+                       "name":  "64-bit Windows",
+                       "status":  "passed",
+                       "class":  "gate",
+                       "detail":  "64-bit operating system: True 64-bit",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "environment",
+                       "name":  "physical hardware",
+                       "status":  "info",
+                       "class":  "information",
+                       "detail":  "no Wine or virtual-machine indicator",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "integrity",
+                       "name":  "mwcli.exe present",
+                       "status":  "passed",
+                       "class":  "gate",
+                       "detail":  "C:\\Users\\derek\\Desktop\\solver\\EightMax-Windows-5.22\\EightMax\\mwcli.exe",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "integrity",
+                       "name":  "EightMax.exe present",
+                       "status":  "passed",
+                       "class":  "gate",
+                       "detail":  "C:\\Users\\derek\\Desktop\\solver\\EightMax-Windows-5.22\\EightMax\\EightMax.exe",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "integrity",
+                       "name":  "gpustress.exe present",
+                       "status":  "passed",
+                       "class":  "gate",
+                       "detail":  "C:\\Users\\derek\\Desktop\\solver\\EightMax-Windows-5.22\\EightMax\\gpustress.exe",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "integrity",
+                       "name":  "BUILD-INFO.json version",
+                       "status":  "passed",
+                       "class":  "gate",
+                       "detail":  "5.22",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "integrity",
+                       "name":  "mwcli.exe build id",
+                       "status":  "failed",
+                       "class":  "gate",
+                       "detail":  "exit -998: could not start: Exception calling \"Start\" with \"0\" argument(s): \"Operation did not complete successfully because the file contains a virus or potentially unwanted software\"",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "integrity",
+                       "name":  "EightMax.exe build id",
+                       "status":  "passed",
+                       "class":  "gate",
+                       "detail":  "exit 0: EightMaxBuild=f238e05a4e03243f",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "integrity",
+                       "name":  "gpustress.exe starts",
+                       "status":  "passed",
+                       "class":  "gate",
+                       "detail":  "exit 2 (it prints its usage and exits when given no arguments)",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "self-test 5.7",
+                       "name":  "mwcli --selftest57 ran and wrote its report",
+                       "status":  "failed",
+                       "class":  "gate",
+                       "detail":  "exit -998, 0 s; no report: could not start: Exception calling \"Start\" with \"0\" argument(s): \"Operation did not complete successfully because the file contains a virus or potentially unwanted software\"",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "golden states",
+                       "name":  "golden state g00-hu-river",
+                       "status":  "failed",
+                       "class":  "gate",
+                       "detail":  "exit -998, sha256 , expected e1e09be035ba31966fb62961fc8390c370ac5a6e03f68c3f26d0a3b7a9f46320 could not start: Exception calling \"Start\" with \"0\" argument(s): \"Operation did not complete successfully because the file contains a virus or potentially unwanted software\"",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "golden states",
+                       "name":  "golden state g01-hu-turn",
+                       "status":  "failed",
+                       "class":  "gate",
+                       "detail":  "exit -998, sha256 , expected ce5609601ba51ca0fcbc70cd6675d1c3ede2123b04fb507590529ff3b1e5d0ba could not start: Exception calling \"Start\" with \"0\" argument(s): \"Operation did not complete successfully because the file contains a virus or potentially unwanted software\"",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "golden states",
+                       "name":  "golden state g02-river3-chip",
+                       "status":  "failed",
+                       "class":  "gate",
+                       "detail":  "exit -998, sha256 , expected 1bbcf277a7e1a3896a9c06bf476e268be92c3c7ec633e341eb20f500374d720b could not start: Exception calling \"Start\" with \"0\" argument(s): \"Operation did not complete successfully because the file contains a virus or potentially unwanted software\"",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "golden states",
+                       "name":  "golden state g03-turn4",
+                       "status":  "failed",
+                       "class":  "gate",
+                       "detail":  "exit -998, sha256 , expected 85c3e2897b50aa86f595cc65d81a5377f3c1be533841e1efa2391d740725157d could not start: Exception calling \"Start\" with \"0\" argument(s): \"Operation did not complete successfully because the file contains a virus or potentially unwanted software\"",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "golden states",
+                       "name":  "golden state g04-bubble4",
+                       "status":  "failed",
+                       "class":  "gate",
+                       "detail":  "exit -998, sha256 , expected 7a90dc053274cfa50feefc513be3ee500c6578c8aba045def0eed2b14484f423 could not start: Exception calling \"Start\" with \"0\" argument(s): \"Operation did not complete successfully because the file contains a virus or potentially unwanted software\"",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "golden states",
+                       "name":  "golden state g05-flop6",
+                       "status":  "failed",
+                       "class":  "gate",
+                       "detail":  "exit -998, sha256 , expected d34b83f8859f6630c83d5427d99485634874ecfb33bf922bea2901676b37820b could not start: Exception calling \"Start\" with \"0\" argument(s): \"Operation did not complete successfully because the file contains a virus or potentially unwanted software\"",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "golden states",
+                       "name":  "golden state g06-final8",
+                       "status":  "failed",
+                       "class":  "gate",
+                       "detail":  "exit -998, sha256 , expected 87a2bfda800e357a9b3b2738cbf532c65a8db62de3706ad5067fea5dc3fc298f could not start: Exception calling \"Start\" with \"0\" argument(s): \"Operation did not complete successfully because the file contains a virus or potentially unwanted software\"",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "golden states",
+                       "name":  "golden state g07-flop6w",
+                       "status":  "failed",
+                       "class":  "gate",
+                       "detail":  "exit -998, sha256 , expected a49c6c237ddec8e9f5ef5aca6f6821862ff9140c4cb4c0dbd95ba7bf55660a83 could not start: Exception calling \"Start\" with \"0\" argument(s): \"Operation did not complete successfully because the file contains a virus or potentially unwanted software\"",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "golden states",
+                       "name":  "golden state g08-hu-turn",
+                       "status":  "failed",
+                       "class":  "gate",
+                       "detail":  "exit -998, sha256 , expected 3036a53713b0e1c19590dd2c4dfe4ec9a9ea81eaa0eeec33c11cfdd03a878f10 could not start: Exception calling \"Start\" with \"0\" argument(s): \"Operation did not complete successfully because the file contains a virus or potentially unwanted software\"",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "golden states",
+                       "name":  "golden state g09-flop5",
+                       "status":  "failed",
+                       "class":  "gate",
+                       "detail":  "exit -998, sha256 , expected fa8206a4a7361edf5060b73afa94c33d147c5f486d2ddc4c987368d70667138e could not start: Exception calling \"Start\" with \"0\" argument(s): \"Operation did not complete successfully because the file contains a virus or potentially unwanted software\"",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "golden states",
+                       "name":  "golden state g10-turn4",
+                       "status":  "failed",
+                       "class":  "gate",
+                       "detail":  "exit -998, sha256 , expected f7aeeee5e84a69b536037cdb2c030d46c8e41de3ce4d2d09bf984fda794c8127 could not start: Exception calling \"Start\" with \"0\" argument(s): \"Operation did not complete successfully because the file contains a virus or potentially unwanted software\"",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "golden states",
+                       "name":  "every golden state reproduced",
+                       "status":  "failed",
+                       "class":  "gate",
+                       "detail":  "0 of 11",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "threads",
+                       "name":  "identical state for every thread count",
+                       "status":  "failed",
+                       "class":  "gate",
+                       "detail":  "1, 2, 4, 8, 24 threads and the measured choice: 1 distinct state(s)",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "threads",
+                       "name":  "state equals the 5.6 binary",
+                       "status":  "failed",
+                       "class":  "gate",
+                       "detail":  " (expected 49a85891f13552d0ac9e01ace04cbdec952d0de42efaa34bf7d8c786c86021af)",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "threads",
+                       "name":  "thread scaling on this PC",
+                       "status":  "info",
+                       "class":  "information",
+                       "detail":  "1 threads (every update on all threads):  s; 2 threads (every update on all threads):  s; 4 threads (every update on all threads):  s; 8 threads (every update on all threads):  s; 24 threads (every update on all threads):  s; 24 threads (measured thread choice):  s",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "evaluator",
+                       "name":  "g04-bubble4: exact NashConv",
+                       "status":  "untested",
+                       "class":  "gate",
+                       "detail":  "its golden state was not produced",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "evaluator",
+                       "name":  "g05-flop6: exact NashConv",
+                       "status":  "untested",
+                       "class":  "gate",
+                       "detail":  "its golden state was not produced",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "evaluator",
+                       "name":  "g06-final8: exact NashConv",
+                       "status":  "untested",
+                       "class":  "gate",
+                       "detail":  "its golden state was not produced",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "evaluator",
+                       "name":  "exact NashConv with 32 and 1,024 MiB caches",
+                       "status":  "failed",
+                       "class":  "gate",
+                       "detail":  "0 of 3 games evaluated with both caches",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "study",
+                       "name":  "study of the known game completes",
+                       "status":  "failed",
+                       "class":  "gate",
+                       "detail":  "exit -998, 0 s could not start: Exception calling \"Start\" with \"0\" argument(s): \"Operation did not complete successfully because the file contains a virus or potentially unwanted software\"",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "recovery",
+                       "name":  "uninterrupted reference",
+                       "status":  "failed",
+                       "class":  "gate",
+                       "detail":  "exit -998, 0 s could not start: Exception calling \"Start\" with \"0\" argument(s): \"Operation did not complete successfully because the file contains a virus or potentially unwanted software\"",
+                       "evidence":  {
+                                        "process":  "the uninterrupted study",
+                                        "exitCode":  -998,
+                                        "timedOut":  false,
+                                        "seconds":  0,
+                                        "standardOutput":  "",
+                                        "standardError":  "could not start: Exception calling \"Start\" with \"0\" argument(s): \"Operation did not complete successfully because the file contains a virus or potentially unwanted software\""
+                                    }
+                   },
+                   {
+                       "section":  "self-test 5.7.1",
+                       "name":  "mwcli --selftest571 ran and wrote its report",
+                       "status":  "failed",
+                       "class":  "gate",
+                       "detail":  "exit -998, 0 s; report file written: False; no readable report: could not start: Exception calling \"Start\" with \"0\" argument(s): \"Operation did not complete successfully because the file contains a virus or potentially unwanted software\"",
+                       "evidence":  {
+                                        "process":  "mwcli --selftest571",
+                                        "exitCode":  -998,
+                                        "timedOut":  false,
+                                        "seconds":  0,
+                                        "standardOutput":  "",
+                                        "standardError":  "could not start: Exception calling \"Start\" with \"0\" argument(s): \"Operation did not complete successfully because the file contains a virus or potentially unwanted software\""
+                                    }
+                   },
+                   {
+                       "section":  "self-test 5.8",
+                       "name":  "mwcli --selftest58 ran and wrote its report",
+                       "status":  "failed",
+                       "class":  "gate",
+                       "detail":  "exit -998, 0 s; report file written: False; no readable report: could not start: Exception calling \"Start\" with \"0\" argument(s): \"Operation did not complete successfully because the file contains a virus or potentially unwanted software\"",
+                       "evidence":  {
+                                        "process":  "mwcli --selftest58",
+                                        "exitCode":  -998,
+                                        "timedOut":  false,
+                                        "seconds":  0,
+                                        "standardOutput":  "",
+                                        "standardError":  "could not start: Exception calling \"Start\" with \"0\" argument(s): \"Operation did not complete successfully because the file contains a virus or potentially unwanted software\""
+                                    }
+                   },
+                   {
+                       "section":  "self-test 5.9",
+                       "name":  "mwcli --selftest59 ran and wrote its report",
+                       "status":  "failed",
+                       "class":  "gate",
+                       "detail":  "exit -998, 0 s; report file written: False; no readable report: could not start: Exception calling \"Start\" with \"0\" argument(s): \"Operation did not complete successfully because the file contains a virus or potentially unwanted software\"",
+                       "evidence":  {
+                                        "process":  "mwcli --selftest59",
+                                        "exitCode":  -998,
+                                        "timedOut":  false,
+                                        "seconds":  0,
+                                        "standardOutput":  "",
+                                        "standardError":  "could not start: Exception calling \"Start\" with \"0\" argument(s): \"Operation did not complete successfully because the file contains a virus or potentially unwanted software\""
+                                    }
+                   },
+                   {
+                       "section":  "trained response",
+                       "name":  "5.9 reference response hu-river",
+                       "status":  "failed",
+                       "class":  "gate",
+                       "detail":  "training exit -998, state sha256  (expected 0a776ad81d68f38d0f4d501be9816d638411fad4a0fe5721314f2cc13fac8083); could not start: Exception calling \"Start\" with \"0\" argument(s): \"Operation did not complete successfully because the file contains a virus or potentially unwanted software\"",
+                       "evidence":  {
+                                        "process":  "mwcli (training)",
+                                        "exitCode":  -998,
+                                        "timedOut":  false,
+                                        "seconds":  0,
+                                        "standardOutput":  "",
+                                        "standardError":  "could not start: Exception calling \"Start\" with \"0\" argument(s): \"Operation did not complete successfully because the file contains a virus or potentially unwanted software\""
+                                    }
+                   },
+                   {
+                       "section":  "trained response",
+                       "name":  "5.9 reference response river3-chip",
+                       "status":  "failed",
+                       "class":  "gate",
+                       "detail":  "training exit -998, state sha256  (expected 1010178716024a53c93666e7cd26ace8f3ab567607fd52e7b40bdb48494833b1); could not start: Exception calling \"Start\" with \"0\" argument(s): \"Operation did not complete successfully because the file contains a virus or potentially unwanted software\"",
+                       "evidence":  {
+                                        "process":  "mwcli (training)",
+                                        "exitCode":  -998,
+                                        "timedOut":  false,
+                                        "seconds":  0,
+                                        "standardOutput":  "",
+                                        "standardError":  "could not start: Exception calling \"Start\" with \"0\" argument(s): \"Operation did not complete successfully because the file contains a virus or potentially unwanted software\""
+                                    }
+                   },
+                   {
+                       "section":  "trained response",
+                       "name":  "5.9 reference response turn4",
+                       "status":  "failed",
+                       "class":  "gate",
+                       "detail":  "training exit -998, state sha256  (expected 112072d4fa99558fd8b00c83dc5111ce51c097d47cd46477a15580bdef4f14fb); could not start: Exception calling \"Start\" with \"0\" argument(s): \"Operation did not complete successfully because the file contains a virus or potentially unwanted software\"",
+                       "evidence":  {
+                                        "process":  "mwcli (training)",
+                                        "exitCode":  -998,
+                                        "timedOut":  false,
+                                        "seconds":  0,
+                                        "standardOutput":  "",
+                                        "standardError":  "could not start: Exception calling \"Start\" with \"0\" argument(s): \"Operation did not complete successfully because the file contains a virus or potentially unwanted software\""
+                                    }
+                   },
+                   {
+                       "section":  "trained response",
+                       "name":  "5.9 reference response flop6",
+                       "status":  "failed",
+                       "class":  "gate",
+                       "detail":  "training exit -998, state sha256  (expected 44485406d135139fd1086bf4ee64023ca9e110b95d4a0da65377df6e238ba46c); could not start: Exception calling \"Start\" with \"0\" argument(s): \"Operation did not complete successfully because the file contains a virus or potentially unwanted software\"",
+                       "evidence":  {
+                                        "process":  "mwcli (training)",
+                                        "exitCode":  -998,
+                                        "timedOut":  false,
+                                        "seconds":  0,
+                                        "standardOutput":  "",
+                                        "standardError":  "could not start: Exception calling \"Start\" with \"0\" argument(s): \"Operation did not complete successfully because the file contains a virus or potentially unwanted software\""
+                                    }
+                   },
+                   {
+                       "section":  "trained response",
+                       "name":  "5.9 reference response mid3-turn",
+                       "status":  "failed",
+                       "class":  "gate",
+                       "detail":  "training exit -998, state sha256  (expected b0c3fc84085ca76ae23e155202b25ad4bcfd7ff42598ac15867885af508206d8); could not start: Exception calling \"Start\" with \"0\" argument(s): \"Operation did not complete successfully because the file contains a virus or potentially unwanted software\"",
+                       "evidence":  {
+                                        "process":  "mwcli (training)",
+                                        "exitCode":  -998,
+                                        "timedOut":  false,
+                                        "seconds":  0,
+                                        "standardOutput":  "",
+                                        "standardError":  "could not start: Exception calling \"Start\" with \"0\" argument(s): \"Operation did not complete successfully because the file contains a virus or potentially unwanted software\""
+                                    }
+                   },
+                   {
+                       "section":  "trained response",
+                       "name":  "5.9 reference response sidepot3-icm",
+                       "status":  "failed",
+                       "class":  "gate",
+                       "detail":  "training exit -998, state sha256  (expected b2ab100d0e4481c2f0388836078b321c5fde7946b2c41de69978ed415d076de5); could not start: Exception calling \"Start\" with \"0\" argument(s): \"Operation did not complete successfully because the file contains a virus or potentially unwanted software\"",
+                       "evidence":  {
+                                        "process":  "mwcli (training)",
+                                        "exitCode":  -998,
+                                        "timedOut":  false,
+                                        "seconds":  0,
+                                        "standardOutput":  "",
+                                        "standardError":  "could not start: Exception calling \"Start\" with \"0\" argument(s): \"Operation did not complete successfully because the file contains a virus or potentially unwanted software\""
+                                    }
+                   },
+                   {
+                       "section":  "trained response",
+                       "name":  "5.9 reference response bubble4",
+                       "status":  "failed",
+                       "class":  "gate",
+                       "detail":  "training exit -998, state sha256  (expected 6fcad44a8b622b8f8575d302e3986a0e29fd71a1de0a6849ba071375690d5f38); could not start: Exception calling \"Start\" with \"0\" argument(s): \"Operation did not complete successfully because the file contains a virus or potentially unwanted software\"",
+                       "evidence":  {
+                                        "process":  "mwcli (training)",
+                                        "exitCode":  -998,
+                                        "timedOut":  false,
+                                        "seconds":  0,
+                                        "standardOutput":  "",
+                                        "standardError":  "could not start: Exception calling \"Start\" with \"0\" argument(s): \"Operation did not complete successfully because the file contains a virus or potentially unwanted software\""
+                                    }
+                   },
+                   {
+                       "section":  "trained response",
+                       "name":  "every 5.9 reference response reproduced",
+                       "status":  "failed",
+                       "class":  "gate",
+                       "detail":  "0 of 7",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "trained response",
+                       "name":  "parallel seats give the same bits",
+                       "status":  "failed",
+                       "class":  "gate",
+                       "detail":  "0 of 0 requests with parallelSeats gave the bits of the sequential request",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "trained response",
+                       "name":  "every statement of the references holds against the exact values",
+                       "status":  "failed",
+                       "class":  "gate",
+                       "detail":  "0 of 0 results: every seat bound, the simultaneous bounds and the pooled bounds are at most the exact values",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "trained response",
+                       "name":  "5.8 reference response hu-river",
+                       "status":  "failed",
+                       "class":  "gate",
+                       "detail":  "state sha256  (expected 0a776ad81d68f38d0f4d501be9816d638411fad4a0fe5721314f2cc13fac8083); got ; expected 0:3fbdb5a286cef393:3fc11a4d18bedd60:3fc36a0e351df820 1:3fba0361fb2a6f9e:3fbc88934142bf40:3fbe8ddd6ba10d80",
+                       "evidence":  {
+                                        "process":  "mwcli (training)",
+                                        "exitCode":  -998,
+                                        "timedOut":  false,
+                                        "seconds":  0,
+                                        "standardOutput":  "",
+                                        "standardError":  "could not start: Exception calling \"Start\" with \"0\" argument(s): \"Operation did not complete successfully because the file contains a virus or potentially unwanted software\""
+                                    }
+                   },
+                   {
+                       "section":  "trained response",
+                       "name":  "5.8 reference response river3-chip",
+                       "status":  "failed",
+                       "class":  "gate",
+                       "detail":  "state sha256  (expected 1010178716024a53c93666e7cd26ace8f3ab567607fd52e7b40bdb48494833b1); got ; expected 0:3f9833a8ded47aee:3f99c63b2257c400:3f9a87931694b680 1:3f958eae7135f31d:3f9d65de44e85f80:3f9e82bcec8da800 2:3f93f30201c11894:3fa3ecc578b49100:3fa7aa18c77ea640",
+                       "evidence":  {
+                                        "process":  "mwcli (training)",
+                                        "exitCode":  -998,
+                                        "timedOut":  false,
+                                        "seconds":  0,
+                                        "standardOutput":  "",
+                                        "standardError":  "could not start: Exception calling \"Start\" with \"0\" argument(s): \"Operation did not complete successfully because the file contains a virus or potentially unwanted software\""
+                                    }
+                   },
+                   {
+                       "section":  "trained response",
+                       "name":  "5.8 reference response turn4",
+                       "status":  "failed",
+                       "class":  "gate",
+                       "detail":  "state sha256  (expected 112072d4fa99558fd8b00c83dc5111ce51c097d47cd46477a15580bdef4f14fb); got ; expected 0:3fa05a54d4b46d70:3fa107a812c89a00:3fa10ec578d91c00 1:3f89e22421577f36:3f899edddcdaca89:3f9223b29e162744 2:3f7c92cbd167bbb2:3f7c00fccb78b504:3f84ed250613b637 3:3f719f18940738ba:3f720a1468ccc1f0:3f7ebf18572fe974",
+                       "evidence":  {
+                                        "process":  "mwcli (training)",
+                                        "exitCode":  -998,
+                                        "timedOut":  false,
+                                        "seconds":  0,
+                                        "standardOutput":  "",
+                                        "standardError":  "could not start: Exception calling \"Start\" with \"0\" argument(s): \"Operation did not complete successfully because the file contains a virus or potentially unwanted software\""
+                                    }
+                   },
+                   {
+                       "section":  "trained response",
+                       "name":  "5.8 reference response flop6",
+                       "status":  "failed",
+                       "class":  "gate",
+                       "detail":  "state sha256  (expected 44485406d135139fd1086bf4ee64023ca9e110b95d4a0da65377df6e238ba46c); got ; expected 0:3fc23e8c724e512e:3fc4d70fb6bcf000:3fc6a9450988b300 1:3fb3291bb8f4a5d7:3fb2cae774a10140:3fb37046f6454aa0 2:3fc6f64663ca9879:3fc201161a07e5ec:3fc23390476a32a4 3:3f72b2241bf25a22:3f72df3b0cc268c0:3f74b3790c0de7e0 4:3f97de1faef5142a:3f99926210e7a580:3fa1c47def0eba00 5:3f9fbefeb53e8350:3fa240945bee8a60:3fa47c135a70f7e0",
+                       "evidence":  {
+                                        "process":  "mwcli (training)",
+                                        "exitCode":  -998,
+                                        "timedOut":  false,
+                                        "seconds":  0,
+                                        "standardOutput":  "",
+                                        "standardError":  "could not start: Exception calling \"Start\" with \"0\" argument(s): \"Operation did not complete successfully because the file contains a virus or potentially unwanted software\""
+                                    }
+                   },
+                   {
+                       "section":  "trained response",
+                       "name":  "5.8 reference response mid3-turn",
+                       "status":  "failed",
+                       "class":  "gate",
+                       "detail":  "state sha256  (expected b0c3fc84085ca76ae23e155202b25ad4bcfd7ff42598ac15867885af508206d8); got ; expected 0:3ffdae08caf42a62:3ffdd5bda4b504c0:4000535a14bcaf84 1:3ff05cc90792273a:3fefbc1b847cd67a:3ff1dc6fd2b0811f 2:3fef6c9fb991472b:3fefa2370ab86ad4:3ff3379ddfabfa86",
+                       "evidence":  {
+                                        "process":  "mwcli (training)",
+                                        "exitCode":  -998,
+                                        "timedOut":  false,
+                                        "seconds":  0,
+                                        "standardOutput":  "",
+                                        "standardError":  "could not start: Exception calling \"Start\" with \"0\" argument(s): \"Operation did not complete successfully because the file contains a virus or potentially unwanted software\""
+                                    }
+                   },
+                   {
+                       "section":  "trained response",
+                       "name":  "5.8 reference response sidepot3-icm",
+                       "status":  "failed",
+                       "class":  "gate",
+                       "detail":  "state sha256  (expected b2ab100d0e4481c2f0388836078b321c5fde7946b2c41de69978ed415d076de5); got ; expected 0:3f998622947bf998:3f991da2f33b7400:3fa49c3c25245e00 1:3fc4057d74c2a114:3fc44dbae1e9ff00:3fc8176b18c1b300 2:3fb219df89d9b709:3fb137096b02ac00:3fb44821f8728000",
+                       "evidence":  {
+                                        "process":  "mwcli (training)",
+                                        "exitCode":  -998,
+                                        "timedOut":  false,
+                                        "seconds":  0,
+                                        "standardOutput":  "",
+                                        "standardError":  "could not start: Exception calling \"Start\" with \"0\" argument(s): \"Operation did not complete successfully because the file contains a virus or potentially unwanted software\""
+                                    }
+                   },
+                   {
+                       "section":  "trained response",
+                       "name":  "5.8 reference response bubble4",
+                       "status":  "failed",
+                       "class":  "gate",
+                       "detail":  "state sha256  (expected 6fcad44a8b622b8f8575d302e3986a0e29fd71a1de0a6849ba071375690d5f38); got ; expected 0:3ed7296781956c00:3ed55109d6800000:3f007d04a1f00000 1:3ef2693394279c33:3ef273745d600000:3ef38eca60e00000 2:bee05d0b4f43e400:bee00f2ba3c00000:3ed0b2adeb000000 3:bf0d659695832bf3:bf1690ff2d960000:3ef4a67a29800000",
+                       "evidence":  {
+                                        "process":  "mwcli (training)",
+                                        "exitCode":  -998,
+                                        "timedOut":  false,
+                                        "seconds":  0,
+                                        "standardOutput":  "",
+                                        "standardError":  "could not start: Exception calling \"Start\" with \"0\" argument(s): \"Operation did not complete successfully because the file contains a virus or potentially unwanted software\""
+                                    }
+                   },
+                   {
+                       "section":  "trained response",
+                       "name":  "the 5.8 streams reproduce the 5.8 reference responses",
+                       "status":  "failed",
+                       "class":  "gate",
+                       "detail":  "0 of 7 reference responses of the 5.8 release reproduced with {\"randomStreams\":\"5.8\"}",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "self-test 5.10",
+                       "name":  "mwcli --selftest510 ran and wrote its report",
+                       "status":  "failed",
+                       "class":  "gate",
+                       "detail":  "exit -998, 0 s; report file written: False; no readable report: could not start: Exception calling \"Start\" with \"0\" argument(s): \"Operation did not complete successfully because the file contains a virus or potentially unwanted software\"",
+                       "evidence":  {
+                                        "process":  "mwcli --selftest510",
+                                        "exitCode":  -998,
+                                        "timedOut":  false,
+                                        "seconds":  0,
+                                        "standardOutput":  "",
+                                        "standardError":  "could not start: Exception calling \"Start\" with \"0\" argument(s): \"Operation did not complete successfully because the file contains a virus or potentially unwanted software\""
+                                    }
+                   },
+                   {
+                       "section":  "estimator 5.10",
+                       "name":  "identical rbes state for every thread count",
+                       "status":  "failed",
+                       "class":  "gate",
+                       "detail":  "1, 2, 4, 8, 24 threads and the measured choice: 1 distinct state(s)",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "estimator 5.10",
+                       "name":  "rbes state equals the Linux build",
+                       "status":  "failed",
+                       "class":  "gate",
+                       "detail":  " (expected 1f735090f17f55fb18ca1f33430660125286294388d0e1437f50be80c1c8cfb4)",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "estimator 5.10",
+                       "name":  "rbes thread scaling on this PC",
+                       "status":  "info",
+                       "class":  "information",
+                       "detail":  "1 threads (every update on all threads):  s; 2 threads (every update on all threads):  s; 4 threads (every update on all threads):  s; 8 threads (every update on all threads):  s; 24 threads (every update on all threads):  s; 24 threads (measured thread choice):  s",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "estimator 5.10",
+                       "name":  "rbes: every processing mode writes the same state",
+                       "status":  "failed",
+                       "class":  "gate",
+                       "detail":  "cpu, auto, hybrid, gpu: 1 distinct state(s);  (expected 1f735090f17f55fb18ca1f33430660125286294388d0e1437f50be80c1c8cfb4)",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "estimator 5.10",
+                       "name":  "rbes processing modes on this PC",
+                       "status":  "info",
+                       "class":  "information",
+                       "detail":  "cpu:  (CUDA opened: ); auto:  (CUDA opened: ); hybrid:  (CUDA opened: ); gpu:  (CUDA opened: )",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "estimator 5.10",
+                       "name":  "exact check of the estimator on a table trained on this PC",
+                       "status":  "failed",
+                       "class":  "gate",
+                       "detail":  "exit -998; could not start: Exception calling \"Start\" with \"0\" argument(s): \"Operation did not complete successfully because the file contains a virus or potentially unwanted software\"",
+                       "evidence":  {
+                                        "process":  "mwcli --estimator-check",
+                                        "exitCode":  -998,
+                                        "timedOut":  false,
+                                        "seconds":  0,
+                                        "standardOutput":  "",
+                                        "standardError":  "could not start: Exception calling \"Start\" with \"0\" argument(s): \"Operation did not complete successfully because the file contains a virus or potentially unwanted software\""
+                                    }
+                   },
+                   {
+                       "section":  "estimator 5.10",
+                       "name":  "default and rbes training throughput on this PC",
+                       "status":  "info",
+                       "class":  "information",
+                       "detail":  "flop6-jack, default, 1 thread(s): exit -998; flop6-jack, default, 24 thread(s): exit -998; flop6-jack, rbes, 1 thread(s): exit -998; flop6-jack, rbes, 24 thread(s): exit -998; flop3-kings, default, 1 thread(s): exit -998; flop3-kings, default, 24 thread(s): exit -998; flop3-kings, rbes, 1 thread(s): exit -998; flop3-kings, rbes, 24 thread(s): exit -998",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "self-test 5.11",
+                       "name":  "mwcli --selftest511 ran and wrote its report",
+                       "status":  "failed",
+                       "class":  "gate",
+                       "detail":  "exit -998, 0 s; report file written: False; no readable report: could not start: Exception calling \"Start\" with \"0\" argument(s): \"Operation did not complete successfully because the file contains a virus or potentially unwanted software\"",
+                       "evidence":  {
+                                        "process":  "mwcli --selftest511",
+                                        "exitCode":  -998,
+                                        "timedOut":  false,
+                                        "seconds":  0,
+                                        "standardOutput":  "",
+                                        "standardError":  "could not start: Exception calling \"Start\" with \"0\" argument(s): \"Operation did not complete successfully because the file contains a virus or potentially unwanted software\""
+                                    }
+                   },
+                   {
+                       "section":  "streams 5.11",
+                       "name":  "identical philox64 state for every thread count",
+                       "status":  "failed",
+                       "class":  "gate",
+                       "detail":  "1, 2, 4, 8, 24 threads and the measured choice: 1 distinct state(s); streams named by the program: ",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "streams 5.11",
+                       "name":  "philox64 state equals the Linux build",
+                       "status":  "failed",
+                       "class":  "gate",
+                       "detail":  " (expected 515fa40cffde1c86e04efaca3b447064f2a8eafd31ac86156930e5eb399fe5eb)",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "streams 5.11",
+                       "name":  "philox64 thread scaling on this PC",
+                       "status":  "info",
+                       "class":  "information",
+                       "detail":  "1 threads (every update on all threads):  s; 2 threads (every update on all threads):  s; 4 threads (every update on all threads):  s; 8 threads (every update on all threads):  s; 24 threads (every update on all threads):  s; 24 threads (measured thread choice):  s",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "streams 5.11",
+                       "name":  "philox64: every processing mode writes the same state",
+                       "status":  "failed",
+                       "class":  "gate",
+                       "detail":  "cpu, auto, hybrid, gpu: 1 distinct state(s);  (expected 515fa40cffde1c86e04efaca3b447064f2a8eafd31ac86156930e5eb399fe5eb)",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "streams 5.11",
+                       "name":  "philox64 processing modes on this PC",
+                       "status":  "info",
+                       "class":  "information",
+                       "detail":  "cpu:  (CUDA opened: ); auto:  (CUDA opened: ); hybrid:  (CUDA opened: ); gpu:  (CUDA opened: )",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "streams 5.11",
+                       "name":  "training throughput with the 5.10 streams and with philox64 on this PC",
+                       "status":  "info",
+                       "class":  "information",
+                       "detail":  "flop6-jack, streams510, 1 thread(s): exit -998; flop6-jack, streams510, 24 thread(s): exit -998; flop6-jack, philox64, 1 thread(s): exit -998; flop6-jack, philox64, 24 thread(s): exit -998; flop3-kings, streams510, 1 thread(s): exit -998; flop3-kings, streams510, 24 thread(s): exit -998; flop3-kings, philox64, 1 thread(s): exit -998; flop3-kings, philox64, 24 thread(s): exit -998; known-akq-river, streams510, 1 thread(s): exit -998; known-akq-river, philox64, 1 thread(s): exit -998",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "self-test 5.12",
+                       "name":  "mwcli --selftest512 ran and wrote its report",
+                       "status":  "failed",
+                       "class":  "gate",
+                       "detail":  "exit -998, 0 s; report file written: False; no readable report: could not start: Exception calling \"Start\" with \"0\" argument(s): \"Operation did not complete successfully because the file contains a virus or potentially unwanted software\"",
+                       "evidence":  {
+                                        "process":  "mwcli --selftest512",
+                                        "exitCode":  -998,
+                                        "timedOut":  false,
+                                        "seconds":  0,
+                                        "standardOutput":  "",
+                                        "standardError":  "could not start: Exception calling \"Start\" with \"0\" argument(s): \"Operation did not complete successfully because the file contains a virus or potentially unwanted software\""
+                                    }
+                   },
+                   {
+                       "section":  "table 5.12",
+                       "name":  "the interface file carries the 6-max library, the switch and the six 6-max studies",
+                       "status":  "passed",
+                       "class":  "gate",
+                       "detail":  "EightMax-Offline.html, 2576916 characters; missing: 0 ",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "table 5.12",
+                       "name":  "the library lines of the interface file are the lines of the Linux build",
+                       "status":  "passed",
+                       "class":  "gate",
+                       "detail":  "8-max and 6-max, push/fold and 15-100 BB: 4 of 4 lines identical",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "table 5.12",
+                       "name":  "EightMax.exe serves the same library and the switch",
+                       "status":  "passed",
+                       "class":  "gate",
+                       "detail":  "status 200, 2576940 characters, version 5.22; differences: 0 ",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "table 5.12",
+                       "name":  "identical 6-max state for every thread count",
+                       "status":  "failed",
+                       "class":  "gate",
+                       "detail":  "1, 2, 4, 8, 24 threads and the measured choice; flop3-queens-6max: 1 distinct state(s),  (expected a34c36788670f81d5ce612db7f1e1d0b54c926998376bb5ebb32d37b8ee5771e); icm6-bb-call: 1 distinct state(s),  (expected f67b4818cd48af8736131af4fcbc3c2088c99f4a03b7d9bc80d520d07b83fa4d); streams named by the program: ",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "table 5.12",
+                       "name":  "6-max state equals the Linux build",
+                       "status":  "failed",
+                       "class":  "gate",
+                       "detail":  "flop3-queens-6max: 1 distinct state(s),  (expected a34c36788670f81d5ce612db7f1e1d0b54c926998376bb5ebb32d37b8ee5771e); icm6-bb-call: 1 distinct state(s),  (expected f67b4818cd48af8736131af4fcbc3c2088c99f4a03b7d9bc80d520d07b83fa4d)",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "table 5.12",
+                       "name":  "6-max thread scaling on this PC",
+                       "status":  "info",
+                       "class":  "information",
+                       "detail":  "flop3-queens-6max 1 threads (every update on all threads):  s; flop3-queens-6max 2 threads (every update on all threads):  s; flop3-queens-6max 4 threads (every update on all threads):  s; flop3-queens-6max 8 threads (every update on all threads):  s; flop3-queens-6max 24 threads (every update on all threads):  s; flop3-queens-6max 24 threads (measured thread choice):  s; icm6-bb-call 1 threads (every update on all threads):  s; icm6-bb-call 2 threads (every update on all threads):  s; icm6-bb-call 4 threads (every update on all threads):  s; icm6-bb-call 8 threads (every update on all threads):  s; icm6-bb-call 24 threads (every update on all threads):  s; icm6-bb-call 24 threads (measured thread choice):  s",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "table 5.12",
+                       "name":  "6-max: every processing mode writes the same state",
+                       "status":  "failed",
+                       "class":  "gate",
+                       "detail":  "cpu, auto, hybrid, gpu on 2 six-handed studies: NOT one state",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "table 5.12",
+                       "name":  "6-max processing modes on this PC",
+                       "status":  "info",
+                       "class":  "information",
+                       "detail":  "flop3-queens-6max cpu:  (CUDA opened: ); flop3-queens-6max auto:  (CUDA opened: ); flop3-queens-6max hybrid:  (CUDA opened: ); flop3-queens-6max gpu:  (CUDA opened: ); flop3-queens-6max: 1 distinct state(s),  (expected a34c36788670f81d5ce612db7f1e1d0b54c926998376bb5ebb32d37b8ee5771e); icm6-bb-call cpu:  (CUDA opened: ); icm6-bb-call auto:  (CUDA opened: ); icm6-bb-call hybrid:  (CUDA opened: ); icm6-bb-call gpu:  (CUDA opened: ); icm6-bb-call: 1 distinct state(s),  (expected f67b4818cd48af8736131af4fcbc3c2088c99f4a03b7d9bc80d520d07b83fa4d)",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "table 5.12",
+                       "name":  "6-max training throughput on this PC",
+                       "status":  "info",
+                       "class":  "information",
+                       "detail":  "btn25-open-6max, streams510, 1 thread(s): exit -998; btn25-open-6max, streams510, 24 thread(s): exit -998; btn25-open-6max, philox64, 1 thread(s): exit -998; btn25-open-6max, philox64, 24 thread(s): exit -998; flop3-queens-6max, streams510, 1 thread(s): exit -998; flop3-queens-6max, streams510, 24 thread(s): exit -998; flop3-queens-6max, philox64, 1 thread(s): exit -998; flop3-queens-6max, philox64, 24 thread(s): exit -998; icm6-bb-call, streams510, 1 thread(s): exit -998; icm6-bb-call, streams510, 24 thread(s): exit -998; icm6-bb-call, philox64, 1 thread(s): exit -998; icm6-bb-call, philox64, 24 thread(s): exit -998",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "self-test 5.13",
+                       "name":  "mwcli --selftest513 ran and wrote its report",
+                       "status":  "failed",
+                       "class":  "gate",
+                       "detail":  "exit -998, 0 s; report file written: False; no readable report: could not start: Exception calling \"Start\" with \"0\" argument(s): \"Operation did not complete successfully because the file contains a virus or potentially unwanted software\"",
+                       "evidence":  {
+                                        "process":  "mwcli --selftest513",
+                                        "exitCode":  -998,
+                                        "timedOut":  false,
+                                        "seconds":  0,
+                                        "standardOutput":  "",
+                                        "standardError":  "could not start: Exception calling \"Start\" with \"0\" argument(s): \"Operation did not complete successfully because the file contains a virus or potentially unwanted software\""
+                                    }
+                   },
+                   {
+                       "section":  "satellite 5.13",
+                       "name":  "mwcli --satfield prints the bits of the Linux build",
+                       "status":  "failed",
+                       "class":  "gate",
+                       "detail":  "-3 of 0 values identical in three fields (4, 121 and 2,000 players at other tables); request-1.json: exit -998; request-2.json: exit -998; request-3.json: exit -998",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "satellite 5.13",
+                       "name":  "the interface file carries the satellite card and the satellite fixtures",
+                       "status":  "passed",
+                       "class":  "gate",
+                       "detail":  "EightMax-Offline.html, 2576916 characters; missing: 0 ",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "satellite 5.13",
+                       "name":  "identical satellite state for every thread count",
+                       "status":  "failed",
+                       "class":  "gate",
+                       "detail":  "1, 2, 4, 8, 24 threads; satfield-bb-call: 1 distinct state(s),  (expected 9942c32b0fbad4c95f6ffd406e5030a89dc462c99a5d7bb7d4c5f541f0add85b); sat5-bubble-bb-call: 1 distinct state(s),  (expected b9d81e45b01a46778595de1793f33389b3195a244f79fbd787d7dd7d87f367e1); payoff model named by the program: True",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "satellite 5.13",
+                       "name":  "satellite state equals the Linux build",
+                       "status":  "failed",
+                       "class":  "gate",
+                       "detail":  "satfield-bb-call: 1 distinct state(s),  (expected 9942c32b0fbad4c95f6ffd406e5030a89dc462c99a5d7bb7d4c5f541f0add85b); sat5-bubble-bb-call: 1 distinct state(s),  (expected b9d81e45b01a46778595de1793f33389b3195a244f79fbd787d7dd7d87f367e1)",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "satellite 5.13",
+                       "name":  "satellite: every processing mode writes the same state",
+                       "status":  "failed",
+                       "class":  "gate",
+                       "detail":  "cpu, auto, hybrid, gpu on 2 satellite studies: NOT one state",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "satellite 5.13",
+                       "name":  "satellite processing modes and times on this PC",
+                       "status":  "info",
+                       "class":  "information",
+                       "detail":  "satfield-bb-call cpu:  (CUDA opened: ); satfield-bb-call auto:  (CUDA opened: ); satfield-bb-call hybrid:  (CUDA opened: ); satfield-bb-call gpu:  (CUDA opened: ); satfield-bb-call: 1 distinct state(s),  (expected 9942c32b0fbad4c95f6ffd406e5030a89dc462c99a5d7bb7d4c5f541f0add85b); sat5-bubble-bb-call cpu:  (CUDA opened: ); sat5-bubble-bb-call auto:  (CUDA opened: ); sat5-bubble-bb-call hybrid:  (CUDA opened: ); sat5-bubble-bb-call gpu:  (CUDA opened: ); sat5-bubble-bb-call: 1 distinct state(s),  (expected b9d81e45b01a46778595de1793f33389b3195a244f79fbd787d7dd7d87f367e1)",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "self-test 5.14",
+                       "name":  "mwcli --selftest514 ran and wrote its report",
+                       "status":  "failed",
+                       "class":  "gate",
+                       "detail":  "exit -998, 0 s; report file written: False; no readable report: could not start: Exception calling \"Start\" with \"0\" argument(s): \"Operation did not complete successfully because the file contains a virus or potentially unwanted software\"",
+                       "evidence":  {
+                                        "process":  "mwcli --selftest514",
+                                        "exitCode":  -998,
+                                        "timedOut":  false,
+                                        "seconds":  0,
+                                        "standardOutput":  "",
+                                        "standardError":  "could not start: Exception calling \"Start\" with \"0\" argument(s): \"Operation did not complete successfully because the file contains a virus or potentially unwanted software\""
+                                    }
+                   },
+                   {
+                       "section":  "equal time 5.14",
+                       "name":  "eqtime.exe is present and names this build",
+                       "status":  "passed",
+                       "class":  "gate",
+                       "detail":  "exit 0: EightMaxBuild=f238e05a4e03243f (expected EightMaxBuild=f238e05a4e03243f)",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "equal time 5.14",
+                       "name":  "eqtime quick trial of the pruning experiment",
+                       "status":  "passed",
+                       "class":  "gate",
+                       "detail":  "exit 0, 49.143 s; rows 63, errors 0; equal-deals check: 9 of 9 values identical to the Linux build ; engine build f238e05a4e03243f",
+                       "evidence":  {
+                                        "process":  "eqtime pruning --quick",
+                                        "exitCode":  0,
+                                        "timedOut":  false,
+                                        "seconds":  49.143,
+                                        "standardOutput":  "EightMax 5.14 equal training time, part pruning (QUICK TRIAL)\r\nProcessor: 13th Gen Intel(R) Core(TM) i7-13700F, 24 logical processors; 2 unit(s) at a time.\r\n0 units done earlier, 9 to run; about 0 minutes of training plus the exact evaluations (which take about as long again).\r\nResults: C:\\Users\\derek\\AppData\\Local\\Temp\\EightMax-5.22-validation-40b95879070c4400b9968045111c85c8\\eqtime-pruning\r\n\r\n     1 / 9  hu-river       seed 9001   elapsed 0.1 min, about 0.9 min left\r\n     2 / 9  mid3-turn      seed 9001   elapsed 0.2 min, about 0.5 min left\r\n     3 / 9  hu-river       seed 9002   elapsed 0.2 min, about 0.4 min left\r\n     4 / 9  rg-turn4       seed 9002   elapsed 0.5 min, about 0.6 min left\r\n     5 / 9  rg-turn4       seed 9001   elapsed 0.5 min, about 0.4 min left\r\n     6 / 9  hu-river       seed 9003   elapsed 0.5 min, about 0.3 min left\r\n     7 / 9  mid3-turn      seed 9002   elapsed 0.5 min, about 0.2 min left\r\n     8 / 9  mid3-turn      seed 9003   elapsed 0.6 min, about 0.1 min left\r\n     9 / 9  rg-turn4       seed 9003   elapsed 0.8 min, about 0.0 min left\r\n\r\nEightMax 5.14 equal training time, part pruning  [QUICK TRIAL - NOT A RESULT]\r\nEngine build f238e05a4e03243f. Processor: 13th Gen Intel(R) Core(TM) i7-13700F (24 logical).\r\nRows 63, errors 0.\r\nEqual-deals check (the program is the program that was validated): 9 of 9 values identical to the Linux build: PASSED\r\n\r\nRatio = geometric mean over seeds of NashConv(candidate) / NashConv(default); below 1 favours the candidate.\r\nPrimary family: 0.6 s, level 0.05/6. Secondary: every budget, level 0.05/12.\r\n\r\ngame           class      candidate      budget seeds    ratio    primary interval primary    secondary  deals c/b     NC base     NC cand\r\nhu-river       few hands  nrp              0.2s     3    0.982                   -            unresolved     0.994      0.0532      0.0507\r\nhu-river       few hands  nrp              0.6s     3    1.011     [0.023, 43.485] unresolved unresolved     0.977      0.0214      \n...[808 characters omitted]...\nsolved     1.050      0.0214      0.0236\r\nrg-turn4       WIDE       nrpc             0.2s     3    0.989                   -            unresolved     1.050       0.454       0.467\r\nrg-turn4       WIDE       nrpc             0.6s     3    1.025      [0.278, 3.781] unresolved unresolved     1.063       0.175       0.188\r\nmid3-turn      tournament nrpc             0.2s     3    1.034                   -            unresolved     1.021        1.16        1.17\r\nmid3-turn      tournament nrpc             0.6s     3    1.206      [0.229, 6.340] unresolved unresolved     1.006       0.771        0.84\r\n\r\n  nrp            WIDE      : 1 games; primary better 0, unresolved 1, worse 0; secondary worse 0; fewest valid seeds 3\r\n  nrp            all games : 3 games; primary better 0, unresolved 3, worse 0; secondary worse 0; fewest valid seeds 3\r\n  nrp            few hands : 1 games; primary better 0, unresolved 1, worse 0; secondary worse 0; fewest valid seeds 3\r\n  nrp            ranges    : 1 games; primary better 0, unresolved 1, worse 0; secondary worse 0; fewest valid seeds 3\r\n  nrp            tournament: 1 games; primary better 0, unresolved 1, worse 0; secondary worse 0; fewest valid seeds 3\r\n  DECISION for nrp: QUICK TRIAL: no decision.\r\n\r\n  nrpc           WIDE      : 1 games; primary better 0, unresolved 1, worse 0; secondary worse 0; fewest valid seeds 3\r\n  nrpc           all games : 3 games; primary better 0, unresolved 3, worse 0; secondary worse 0; fewest valid seeds 3\r\n  nrpc           few hands : 1 games; primary better 0, unresolved 1, worse 0; secondary worse 0; fewest valid seeds 3\r\n  nrpc           ranges    : 1 games; primary better 0, unresolved 1, worse 0; secondary worse 0; fewest valid seeds 3\r\n  nrpc           tournament: 1 games; primary better 0, unresolved 1, worse 0; secondary worse 0; fewest valid seeds 3\r\n  DECISION for nrpc: QUICK TRIAL: no decision.\r\n\r\nNo default changes in 5.14 whatever the outcome. No percentage of GTO follows from any of this.\r\n",
+                                        "standardError":  ""
+                                    }
+                   },
+                   {
+                       "section":  "equal time 5.14",
+                       "name":  "eqtime quick trial of the threads experiment",
+                       "status":  "passed",
+                       "class":  "gate",
+                       "detail":  "exit 0, 45.783 s; rows 16, errors 0; equal-deals check: 4 of 4 values identical to the Linux build ; engine build f238e05a4e03243f",
+                       "evidence":  {
+                                        "process":  "eqtime threads --quick",
+                                        "exitCode":  0,
+                                        "timedOut":  false,
+                                        "seconds":  45.783,
+                                        "standardOutput":  "EightMax 5.14 equal training time, part threads (QUICK TRIAL)\r\nProcessor: 13th Gen Intel(R) Core(TM) i7-13700F, 24 logical processors; 1 unit(s) at a time, N = 8 threads.\r\n0 units done earlier, 3 to run; about 0 minutes of training plus the exact evaluations (which take about as long again).\r\nResults: C:\\Users\\derek\\AppData\\Local\\Temp\\EightMax-5.22-validation-40b95879070c4400b9968045111c85c8\\eqtime-threads\r\n\r\n     1 / 3  rg-turn4       seed 9001   elapsed 0.4 min, about 0.7 min left\r\n     2 / 3  rg-turn4       seed 9002   elapsed 0.6 min, about 0.3 min left\r\n     3 / 3  rg-turn4       seed 9003   elapsed 0.8 min, about 0.0 min left\r\n\r\nEightMax 5.14 equal training time, part threads  [QUICK TRIAL - NOT A RESULT]\r\nEngine build f238e05a4e03243f. Processor: 13th Gen Intel(R) Core(TM) i7-13700F (24 logical).\r\nRows 16, errors 0.\r\nEqual-deals check (the program is the program that was validated): 4 of 4 values identical to the Linux build: PASSED\r\n\r\nRatio = geometric mean over seeds of NashConv(candidate) / NashConv(rbes-b1-t1); below 1 favours the candidate.\r\nPrimary family: 0.5 s, level 0.05/2. Secondary: every budget, level 0.05/2.\r\n\r\ngame           class      candidate      budget seeds    ratio    primary interval primary    secondary  deals c/b     NC base     NC cand\r\nrg-turn4       WIDE       rbes-b8-t8       0.5s     3    0.734      [0.140, 3.851] unresolved unresolved     1.975       0.111      0.0703\r\n\r\nrg-turn4       WIDE       rbes-b32-t8      0.5s     3    0.499      [0.369, 0.674] better     better         2.900       0.111       0.055\r\n\r\n  rbes-b8-t8     WIDE      : 1 games; primary better 0, unresolved 1, worse 0; secondary worse 0; fewest valid seeds 3\r\n  rbes-b8-t8     all games : 1 games; primary better 0, unresolved 1, worse 0; secondary worse 0; fewest valid seeds 3\r\n  rbes-b8-t8     ranges    : 1 games; primary better 0, unresolved 1, worse 0; secondary worse 0; fewest valid seeds 3\r\n  DECISION for rbes-b8-t8: QUICK TRIAL: no decision.\r\n\r\n  rbes-b32-t8    WIDE      : 1 games; primary better 1, unresolved 0, worse 0; secondary worse 0; fewest valid seeds 3\r\n  rbes-b32-t8    all games : 1 games; primary better 1, unresolved 0, worse 0; secondary worse 0; fewest valid seeds 3\r\n  rbes-b32-t8    ranges    : 1 games; primary better 1, unresolved 0, worse 0; secondary worse 0; fewest valid seeds 3\r\n  DECISION for rbes-b32-t8: QUICK TRIAL: no decision.\r\n\r\nNo default changes in 5.14 whatever the outcome. No percentage of GTO follows from any of this.\r\n",
+                                        "standardError":  ""
+                                    }
+                   },
+                   {
+                       "section":  "equal time 5.14",
+                       "name":  "thread scaling of frozen batches on this PC (quick)",
+                       "status":  "info",
+                       "class":  "information",
+                       "detail":  "exit 0, 14.653 s; half a second a run, up to four threads: a first look, not a measurement. EightMax 5.14, part scaling: sampled deals per second  [QUICK TRIAL] | Engine build f238e05a4e03243f. Processor: 13th Gen Intel(R) Core(TM) i7-13700F (24 logical). 0.5 s per run; table limit 2048 MiB. | A frozen batch writes the same state for every thread count; more deals per second is not better quality per second. |  | fixture      trainer   batch threads      deals/s  x 1 thr   seconds by stage: deal, traverse, merge | flop6-jack   default       1       1        84266     1.00   0.07, 0.40, 0.03 | flop6-jack   default      16       1        78564     1.00   0.06, 0.41, 0.03 | flop6-jack   default      16       2       127427     1.62   0.08, 0.35, 0.06 | flop6-jack   default      16       4       194883     2.48   0.11, 0.30, 0.08 | flop6-jack   default      64       1        77731     1.00   0.06, 0.42, 0.03 | flop6-jack   default      64       2       128275     1.65   0.08, 0.36, 0.06 | flop6-jack   default      64       4       215118     2.77   0.11, 0.31, 0.07 | flop6-jack   rbes          1       1        19921     1.00   0.12, 0.34, 0.04 | flop6-jack   rbes         16       1        19123     1.00   0.11, 0.35, 0.06 | flop6-jack   rbes         16       2        31317     1.64   0.12, 0.30, 0.09 | flop6-jack   rbes         16       4        49045     2.56   0.13, 0.25, 0.10 | flop6-jack   rbes         64       1        19669     1.00   0.11, 0.43, 0.07 | flop6-jack   rbes         64       2        31304     1.59   0.12, 0.29, 0.10 | flop6-jack   rbes         64       4        30703     1.56   0.12, 0.30, 0.10 | flop3-kings  default       1       1       197956     1.00   0.06, 0.41, 0.05 | flop3-kings  default      16       1       189046     1.00   0.05, 0.40, 0.05 | flop3-kings  default      16       2       272467     1.44   0.06, 0.35, 0.09 | flop3-kings  default      16       4       390692     2.07   0.08, 0.28, 0.12 | flop3-kings  default      64       1       183916     1.00   0.05, 0.42, 0.05 | flop3-kings  default      64       2       284229     1.55   0.06, 0.35, 0.09 | flop3-kings  default      64       4       456582     2.48   0.08, 0.30, 0.11 | flop3-kings  rbes          1       1        15531     1.00   0.15, 0.31, 0.11 | flop3-kings  rbes         16       1        13982     1.00   0.13, 0.30, 0.08 | flop3-kings  rbes         16       2        21890     1.57   0.13, 0.26, 0.12 | flop3-kings  rbes         16       4        33613     2.40   0.14, 0.22, 0.14 | flop3-kings  rbes         64       1        15275     1.00   0.13, 0.32, 0.08 | flop3-kings  rbes         64       2        22219     1.45   0.13, 0.30, 0.11 | flop3-kings  rbes         64       4        31070     2.03   0.14, 0.22, 0.16 | ",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "self-test 5.15",
+                       "name":  "mwcli --selftest515 ran and wrote its report",
+                       "status":  "failed",
+                       "class":  "gate",
+                       "detail":  "exit -998, 0 s; report file written: False; no readable report: could not start: Exception calling \"Start\" with \"0\" argument(s): \"The system cannot find the file specified\"",
+                       "evidence":  {
+                                        "process":  "mwcli --selftest515",
+                                        "exitCode":  -998,
+                                        "timedOut":  false,
+                                        "seconds":  0,
+                                        "standardOutput":  "",
+                                        "standardError":  "could not start: Exception calling \"Start\" with \"0\" argument(s): \"The system cannot find the file specified\""
+                                    }
+                   },
+                   {
+                       "section":  "tournament 5.15",
+                       "name":  "mwcli --tour515 prints the bits of the Linux build",
+                       "status":  "failed",
+                       "class":  "gate",
+                       "detail":  "-4 of 0 values identical in four requests (bounties with players at other tables; bounties with one future hand; two future hands; a folded seat that plays the next hand); request-1.json: exit -998; request-2.json: exit -998; request-3.json: exit -998; request-4.json: exit -998",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "tournament 5.15",
+                       "name":  "the interface file carries the payoff model and the new fixtures",
+                       "status":  "passed",
+                       "class":  "gate",
+                       "detail":  "EightMax-Offline.html, 2576916 characters; missing: 0 ",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "tournament 5.15",
+                       "name":  "identical tournament state for every thread count",
+                       "status":  "failed",
+                       "class":  "gate",
+                       "detail":  "1, 2, 4, 8, 24 threads; pko6-bb-call-small: 1 distinct state(s),  (expected 6439d3c5e157a08cb179c29c1a7155e1e1d8432548f591e5f47c06bffa73234f); fgs4-bubble-bb-call-small: 1 distinct state(s),  (expected d1a73e49374be3367661082a06d2498d5e8152779fd8e9371204ca37227e5f96); payoff model named by the program: True",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "tournament 5.15",
+                       "name":  "tournament state equals the Linux build",
+                       "status":  "failed",
+                       "class":  "gate",
+                       "detail":  "pko6-bb-call-small: 1 distinct state(s),  (expected 6439d3c5e157a08cb179c29c1a7155e1e1d8432548f591e5f47c06bffa73234f); fgs4-bubble-bb-call-small: 1 distinct state(s),  (expected d1a73e49374be3367661082a06d2498d5e8152779fd8e9371204ca37227e5f96)",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "tournament 5.15",
+                       "name":  "tournament: every processing mode writes the same state",
+                       "status":  "failed",
+                       "class":  "gate",
+                       "detail":  "cpu, auto, hybrid, gpu on 2 studies under tour-5.15-v1: NOT one state",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "tournament 5.15",
+                       "name":  "tournament processing modes and times on this PC",
+                       "status":  "info",
+                       "class":  "information",
+                       "detail":  "pko6-bb-call-small cpu:  (CUDA opened: ); pko6-bb-call-small auto:  (CUDA opened: ); pko6-bb-call-small hybrid:  (CUDA opened: ); pko6-bb-call-small gpu:  (CUDA opened: ); pko6-bb-call-small: 1 distinct state(s),  (expected 6439d3c5e157a08cb179c29c1a7155e1e1d8432548f591e5f47c06bffa73234f); fgs4-bubble-bb-call-small cpu:  (CUDA opened: ); fgs4-bubble-bb-call-small auto:  (CUDA opened: ); fgs4-bubble-bb-call-small hybrid:  (CUDA opened: ); fgs4-bubble-bb-call-small gpu:  (CUDA opened: ); fgs4-bubble-bb-call-small: 1 distinct state(s),  (expected d1a73e49374be3367661082a06d2498d5e8152779fd8e9371204ca37227e5f96)",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "self-test 5.16",
+                       "name":  "mwcli --selftest516 ran and wrote its report",
+                       "status":  "failed",
+                       "class":  "gate",
+                       "detail":  "exit -998, 0 s; report file written: False; no readable report: could not start: Exception calling \"Start\" with \"0\" argument(s): \"The system cannot find the file specified\"",
+                       "evidence":  {
+                                        "process":  "mwcli --selftest516",
+                                        "exitCode":  -998,
+                                        "timedOut":  false,
+                                        "seconds":  0,
+                                        "standardOutput":  "",
+                                        "standardError":  "could not start: Exception calling \"Start\" with \"0\" argument(s): \"The system cannot find the file specified\""
+                                    }
+                   },
+                   {
+                       "section":  "grouping 5.16",
+                       "name":  "the interface file offers the Ranked grouping",
+                       "status":  "passed",
+                       "class":  "gate",
+                       "detail":  "EightMax-Offline.html, 2576916 characters; missing: 0 ",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "grouping 5.16",
+                       "name":  "identical Ranked state for every thread count",
+                       "status":  "failed",
+                       "class":  "gate",
+                       "detail":  "1, 2, 4, 8, 24 threads; flop3-kings: 1 distinct state(s),  (expected be00e17e60ac6e9d6d5ea16ca5e4ef6e980f085ca465050d7ef4110f545d2258); flop6-jack: 1 distinct state(s),  (expected edb0aa3fb2b13a6bbf2184244ee37c9122f94e67b4c213b64c836f917f038345); grouping named by the program: True",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "grouping 5.16",
+                       "name":  "Ranked state equals the Linux build",
+                       "status":  "failed",
+                       "class":  "gate",
+                       "detail":  "flop3-kings: 1 distinct state(s),  (expected be00e17e60ac6e9d6d5ea16ca5e4ef6e980f085ca465050d7ef4110f545d2258); flop6-jack: 1 distinct state(s),  (expected edb0aa3fb2b13a6bbf2184244ee37c9122f94e67b4c213b64c836f917f038345)",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "grouping 5.16",
+                       "name":  "Ranked: every processing mode writes the same state",
+                       "status":  "failed",
+                       "class":  "gate",
+                       "detail":  "cpu, auto, hybrid, gpu on 2 studies with ranked-5.16-v1: NOT one state",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "grouping 5.16",
+                       "name":  "Ranked processing modes and times on this PC",
+                       "status":  "info",
+                       "class":  "information",
+                       "detail":  "flop3-kings cpu:  (CUDA opened: ); flop3-kings auto:  (CUDA opened: ); flop3-kings hybrid:  (CUDA opened: ); flop3-kings gpu:  (CUDA opened: ); flop3-kings: 1 distinct state(s),  (expected be00e17e60ac6e9d6d5ea16ca5e4ef6e980f085ca465050d7ef4110f545d2258); flop6-jack cpu:  (CUDA opened: ); flop6-jack auto:  (CUDA opened: ); flop6-jack hybrid:  (CUDA opened: ); flop6-jack gpu:  (CUDA opened: ); flop6-jack: 1 distinct state(s),  (expected edb0aa3fb2b13a6bbf2184244ee37c9122f94e67b4c213b64c836f917f038345)",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "self-test 5.17",
+                       "name":  "mwcli --selftest517 ran and wrote its report",
+                       "status":  "failed",
+                       "class":  "gate",
+                       "detail":  "exit -998, 0 s; report file written: False; no readable report: could not start: Exception calling \"Start\" with \"0\" argument(s): \"The system cannot find the file specified\"",
+                       "evidence":  {
+                                        "process":  "mwcli --selftest517",
+                                        "exitCode":  -998,
+                                        "timedOut":  false,
+                                        "seconds":  0,
+                                        "standardOutput":  "",
+                                        "standardError":  "could not start: Exception calling \"Start\" with \"0\" argument(s): \"The system cannot find the file specified\""
+                                    }
+                   },
+                   {
+                       "section":  "exact best response 5.17",
+                       "name":  "OpenCL GPU",
+                       "status":  "skipped",
+                       "class":  "hardware",
+                       "detail":  "no usable OpenCL GPU with double precision answered on this PC (mwcli --opencl-info gave no readable answer): nothing about method exact-hu on a GPU was tested",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "self-test 5.18",
+                       "name":  "mwcli --selftest518 ran and wrote its report",
+                       "status":  "failed",
+                       "class":  "gate",
+                       "detail":  "exit -998, 0 s; report file written: False; no readable report: could not start: Exception calling \"Start\" with \"0\" argument(s): \"The system cannot find the file specified\"",
+                       "evidence":  {
+                                        "process":  "mwcli --selftest518",
+                                        "exitCode":  -998,
+                                        "timedOut":  false,
+                                        "seconds":  0,
+                                        "standardOutput":  "",
+                                        "standardError":  "could not start: Exception calling \"Start\" with \"0\" argument(s): \"The system cannot find the file specified\""
+                                    }
+                   },
+                   {
+                       "section":  "preflop 5.19",
+                       "name":  "EightMax-Offline.html holds the 5.19 chart library",
+                       "status":  "passed",
+                       "class":  "gate",
+                       "detail":  "EightMax-Offline.html present: True, 2576916 characters; contains EM.DEEP_LIB519: True; contains pf-5.19-v1: True",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "preflop 5.19",
+                       "name":  "source/web/lib_deeplib519.js is the library of the manifest",
+                       "status":  "passed",
+                       "class":  "gate",
+                       "detail":  "source/web/lib_deeplib519.js present: True; contains pf-5.19-v1: True; sha256 952903f3bddc2fd2ba9b79d0141f5b4894900ad3d0bc826124261fe1908fd582; SHA256SUMS.txt lists 952903f3bddc2fd2ba9b79d0141f5b4894900ad3d0bc826124261fe1908fd582",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "preflop 5.19",
+                       "name":  "the chart model without the option is the model of 5.18",
+                       "status":  "passed",
+                       "class":  "gate",
+                       "detail":  "source/web/lib_deep.js present: True; contains pf-5.19-v1: True; contains \"Unknown preflop model\": True. This only shows that the shipped source is the 5.19 one: the model itself runs in the browser; see WINDOWS-TESTS-5.19.md for the check in the program",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "cash 5.20",
+                       "name":  "mwcli --selftest520 ran and wrote its report",
+                       "status":  "failed",
+                       "class":  "gate",
+                       "detail":  "exit -998, 0 s; report file written: False; no readable report: could not start: Exception calling \"Start\" with \"0\" argument(s): \"The system cannot find the file specified\"",
+                       "evidence":  {
+                                        "process":  "mwcli --selftest520",
+                                        "exitCode":  -998,
+                                        "timedOut":  false,
+                                        "seconds":  0,
+                                        "standardOutput":  "",
+                                        "standardError":  "could not start: Exception calling \"Start\" with \"0\" argument(s): \"The system cannot find the file specified\""
+                                    }
+                   },
+                   {
+                       "section":  "cash 5.20",
+                       "name":  "EightMax-Offline.html holds the 5.20 chart library",
+                       "status":  "passed",
+                       "class":  "gate",
+                       "detail":  "EightMax-Offline.html present: True, 2576916 characters; contains EM.DEEP_LIB520: True; contains cash-5.20-v1: True",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "cash 5.20",
+                       "name":  "source/web/lib_deeplib520.js is the library of the manifest",
+                       "status":  "passed",
+                       "class":  "gate",
+                       "detail":  "source/web/lib_deeplib520.js present: True; contains EM.DEEP_LIB520 and cash-5.20-v1: True; sha256 901c30a781b2130b581a775e5b537ec2dec796545aec4d8d432c0dd0a7283cce; SHA256SUMS.txt lists 901c30a781b2130b581a775e5b537ec2dec796545aec4d8d432c0dd0a7283cce",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "cash 5.20",
+                       "name":  "EightMax.exe serves the 5.20 chart library",
+                       "status":  "passed",
+                       "class":  "gate",
+                       "detail":  "status 200, 2576940 characters, version 5.22; contains EM.DEEP_LIB520: True; contains cash-5.20-v1: True",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "cash 5.20",
+                       "name":  "raked heads-up river spot through EightMax.exe: the frequencies of the closed form",
+                       "status":  "passed",
+                       "class":  "gate",
+                       "detail":  "build 200, solve 200; iterations 672, average gain from deviating 0.0071%, raked True, error ; AA bets 1; KT bluffs 0.7999 (closed form 0.8); QQ calls 0.4287 (closed form 0.42857142857142855); tolerance 0.015",
+                       "evidence":  {
+                                        "build":  "{\"stats\":{\"nodes\":6,\"decisions\":3,\"chance\":0,\"terminals\":3,\"combos\":[1,2],\"floats\":7,\"boards\":1,\"compressed\":false,\"memMB\":0,\"threads\":24},\"combos\":[[1271],[1185,1324]]}",
+                                        "status":  {
+                                                       "running":  false,
+                                                       "kind":  1,
+                                                       "it":  672,
+                                                       "done":  true,
+                                                       "stopped":  false,
+                                                       "ex":  0.0071,
+                                                       "residentMiB":  39.72,
+                                                       "chips":  0.0007,
+                                                       "elapsed":  0.17,
+                                                       "error":  null,
+                                                       "engine":  "native-avx2",
+                                                       "gpu":  {
+                                                                   "available":  false,
+                                                                   "device":  "turned off (EIGHTMAX_GPU=off)",
+                                                                   "on":  false,
+                                                                   "why":  "rake is computed on the processor in 5.20"
+                                                               },
+                                                       "raked":  true
+                                                   }
+                                    }
+                   },
+                   {
+                       "section":  "cash 5.20",
+                       "name":  "raked heads-up solution saved as EM8SOL3 and loaded again with its rake",
+                       "status":  "passed",
+                       "class":  "gate",
+                       "detail":  "save 200, file starts with EM8SOL3\\0; load 200: rake {\"rate\":0.25}, iterations 672 (solved 672), raked after the load: True; the strategy of the bettor is the same: ",
+                       "evidence":  {
+                                        "save":  "{\"ok\":true,\"file\":\"C:\\\\Users\\\\derek\\\\AppData\\\\Local\\\\Temp\\\\EightMax-5.22-validation-40b95879070c4400b9968045111c85c8\\\\profile520\\\\Documents\\\\EightMax\\\\cash520 raked river.em8\"}",
+                                        "load":  "{\"stats\":{\"nodes\":6,\"decisions\":3,\"chance\":0,\"terminals\":3,\"combos\":[1,2],\"floats\":7,\"boards\":1,\"compressed\":true,\"memMB\":0,\"threads\":24},\"combos\":[[1271],[1185,1324]],\"cfg\":{\"board\":[0,9,22,31,36],\"pot\":10,\"stack\":10,\"ranges\":[[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0\n...[5115 characters omitted]...\n0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0]],\"sizes\":{\"bet\":[[\"\",\"\"],[\"\",\"\"],[\"\",\"100\"]],\"raise\":[[\"\",\"\"],[\"\",\"\"],[\"\",\"\"]]},\"compress\":0,\"iso\":0,\"gpu\":0,\"forceAllin\":0,\"maxBets\":1,\"rake\":{\"rate\":0.25}},\"it\":672,\"ex\":0.0071}"
+                                    }
+                   },
+                   {
+                       "section":  "cash 5.20",
+                       "name":  "raked multiway studies: the Linux state for every thread count",
+                       "status":  "failed",
+                       "class":  "gate",
+                       "detail":  "1, 2, 4, 24 threads offered; b4-six-seat-flop-rake5-500 (500 updates): 1 distinct state(s),  (recorded 6c482168a22b3fcf7e4a96380322b0f73f350063462cf6f5f560675790b299f4); threads offered:used 1: 2: 4: 24:; pre4-straddle-rake5cap3-1500 (1500 updates): 1 distinct state(s),  (recorded adc7fb3f150e10fe9694277a7676b95b8514048b81e5fe422b1b2d5bc03d7ac4); threads offered:used 1: 2: 4: 24:; payoff model named by the program: False",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "cash 5.20",
+                       "name":  "raked multiway studies in frozen batches: one state for every thread count, the Linux state",
+                       "status":  "failed",
+                       "class":  "gate",
+                       "detail":  "1, 2, 4, 24 threads offered; b4-six-seat-flop-rake5-500 in frozen batches of 64 (60 updates): 1 distinct state(s),  (Linux fe256b11ec4c25409dd5fe9c8dc7647541fcd9bded72d9f8a9cd331133731fdb); threads offered:used 1: 2: 4: 24:; pre4-straddle-rake5cap3-1500 in frozen batches of 64 (60 updates): 1 distinct state(s),  (Linux 70261c2212b5b382caf5268ba808c5bd60f93a655c0ee3738c897be77d19cf39); threads offered:used 1: 2: 4: 24:; every count used as offered: False",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "cash 5.20",
+                       "name":  "raked frozen batches: every processing mode writes the same state",
+                       "status":  "failed",
+                       "class":  "gate",
+                       "detail":  "cpu, auto, hybrid, gpu on 2 raked studies in frozen batches: NOT one state",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "cash 5.20",
+                       "name":  "raked training on this PC: threads used, processing modes and times",
+                       "status":  "info",
+                       "class":  "information",
+                       "detail":  "b4-six-seat-flop-rake5-500 cpu:  (CUDA opened: ); b4-six-seat-flop-rake5-500 auto:  (CUDA opened: ); b4-six-seat-flop-rake5-500 hybrid:  (CUDA opened: ); b4-six-seat-flop-rake5-500 gpu:  (CUDA opened: ); b4-six-seat-flop-rake5-500: 1 distinct state(s),  (Linux fe256b11ec4c25409dd5fe9c8dc7647541fcd9bded72d9f8a9cd331133731fdb); pre4-straddle-rake5cap3-1500 cpu:  (CUDA opened: ); pre4-straddle-rake5cap3-1500 auto:  (CUDA opened: ); pre4-straddle-rake5cap3-1500 hybrid:  (CUDA opened: ); pre4-straddle-rake5cap3-1500 gpu:  (CUDA opened: ); pre4-straddle-rake5cap3-1500: 1 distinct state(s),  (Linux 70261c2212b5b382caf5268ba808c5bd60f93a655c0ee3738c897be77d19cf39)",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "fixes 5.21",
+                       "name":  "the host derives the identifier of tour-5.15 and satellite studies as on Linux",
+                       "status":  "passed",
+                       "class":  "gate",
+                       "detail":  "pko6-bb-call-small: 88264f28920df1e6 (Linux 88264f28920df1e6), model tour-5.15-v1, derived True; fgs4-bubble-bb-call-small: 5c5c69f9a53d0bb7 (Linux 5c5c69f9a53d0bb7), model tour-5.15-v1, derived True; satfield-bb-call-small: abac2f9289fd4f3f (Linux abac2f9289fd4f3f), model satfield-5.13-v1, derived True; icm6-bb-call-small: f092049d06034a61 (Linux f092049d06034a61), model , derived False",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "fixes 5.21",
+                       "name":  "the page holds the 5.21 import of the host state (EM.hostStudyId, exportForHost)",
+                       "status":  "passed",
+                       "class":  "gate",
+                       "detail":  "EightMax-Offline.html: 2576916 characters",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "fixes 5.21",
+                       "name":  "the page holds the Compact warning and the Fast preset with Detailed",
+                       "status":  "passed",
+                       "class":  "gate",
+                       "detail":  "EightMax-Offline.html: 2576916 characters",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "fixes 5.21",
+                       "name":  "/api/check64 answers at every checkpoint",
+                       "status":  "passed",
+                       "class":  "gate",
+                       "detail":  "4 presets, checkpoints 1, 5, 10, 30, 100, 300, 1000, threads 1 and 24",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "fixes 5.21",
+                       "name":  "rule A2: the float32 figure within 1e-3 points of the double evaluation",
+                       "status":  "passed",
+                       "class":  "gate",
+                       "detail":  "largest |float32 - double| 1.1434384092012806E-05 points of the pot (limit 0.001)",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "fixes 5.21",
+                       "name":  "rule A1: the interval of this PC meets the JavaScript interval recorded on Linux",
+                       "status":  "passed",
+                       "class":  "gate",
+                       "detail":  "largest gap between the intervals -0.00045187812375713232 chips (negative: they overlap; limit 6E-09)",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "fixes 5.21",
+                       "name":  "rule A3: below 0.5 points of the pot at 1,000 iterations",
+                       "status":  "passed",
+                       "class":  "gate",
+                       "detail":  "double evaluation at 1,000 iterations, every preset and thread count",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "fixes 5.21",
+                       "name":  "heads-up solver on this PC: instruction set, threads, differences from the JavaScript core",
+                       "status":  "info",
+                       "class":  "information",
+                       "detail":  "Ks7d2c, 1 thread(s), build avx2: largest |native - JavaScript| 0.034798162244040753 points; at 1000 iterations native 0.011147678860501388, JavaScript 0.011201169443039729; Qh8s4d, 1 thread(s), build avx2: largest |native - JavaScript| 0.5633482474655267 points; at 1000 iterations native 0.0052976496258202079, JavaScript 0.0055300638919980605; Jc9c3h, 1 thread(s), build avx2: largest |native - JavaScript| 0.3187993315097799 points; at 1000 iterations native 0.011168020937382672, JavaScript 0.011493579982005396; Td6s5s, 1 thread(s), build avx2: largest |native - JavaScript| 0.1701652717272637 points; at 1000 iterations native 0.0038170100146284192, JavaScript 0.0039145213311488538; Ks7d2c, 24 thread(s), build avx2: largest |native - JavaScript| 0.042856484443206 points; at 1000 iterations native 0.0113215727428867, JavaScript 0.011201169443039729; Qh8s4d, 24 thread(s), build avx2: largest |native - JavaScript| 0.567285087357746 points; at 1000 iterations native 0.0053006597578370007, JavaScript 0.0055300638919980605; Jc9c3h, 24 thread(s), build avx2: largest |native - JavaScript| 0.24356387913840649 points; at 1000 iterations native 0.01031415923975672, JavaScript 0.011493579982005396; Td6s5s, 24 thread(s), build avx2: largest |native - JavaScript| 0.13644512181556223 points; at 1000 iterations native 0.0038781769477460224, JavaScript 0.0039145213311488538",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "5.22",
+                       "name":  "the page holds the one table of position names (six seats UTG, HJ, CO, BTN, SB, BB; eight seats unchanged)",
+                       "status":  "passed",
+                       "class":  "gate",
+                       "detail":  "EightMax-Offline.html: 2576916 characters",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "5.22",
+                       "name":  "mwcli.exe names the six seats of a six-seat preflop study UTG, HJ, CO, BTN, SB, BB in its exported report",
+                       "status":  "failed",
+                       "class":  "gate",
+                       "detail":  "exit -998, 0 s; positions in analytics.json: ",
+                       "evidence":  {
+                                        "process":  "mwcli --monitor six-seat.spec.json",
+                                        "exitCode":  -998,
+                                        "timedOut":  false,
+                                        "seconds":  0,
+                                        "standardOutput":  "",
+                                        "standardError":  "could not start: Exception calling \"Start\" with \"0\" argument(s): \"The system cannot find the file specified\""
+                                    }
+                   },
+                   {
+                       "section":  "5.22",
+                       "name":  "the page holds the trainer rule and the Trainer setting",
+                       "status":  "passed",
+                       "class":  "gate",
+                       "detail":  "EightMax-Offline.html: 2576916 characters",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "5.22",
+                       "name":  "the reference study: the rbes and default states of mwcli.exe equal the Linux states (one thread)",
+                       "status":  "failed",
+                       "class":  "gate",
+                       "detail":  "rbes: exit -998,  (Linux b070d363e8b56723c5d0ec33be160a3c31e5864ce8518e759a9778b12b263b4b); default: exit -998,  (Linux 1465a1add816e51e3424e9009ff83dc995e9ecb05db48fdd7cf8351ad5fcda9e)",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "5.22",
+                       "name":  "a frozen rbes batch writes the Linux state with one thread and with every logical processor",
+                       "status":  "failed",
+                       "class":  "gate",
+                       "detail":  "1 thread(s): exit -998, ; 24 thread(s): exit -998,  (Linux 9564e0c4069d9da736bb93ee547767bbc15aa8389d1e549aebb77b49d0a62d5d)",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "5.22",
+                       "name":  "EightMax.exe derives the rbes study identifier the page computes and keeps the default study identifier",
+                       "status":  "passed",
+                       "class":  "gate",
+                       "detail":  "rbes study ecbe5cecfb9fd704 (page ecbe5cecfb9fd704), estimator Rao-Blackwellised external sampling MCCFR; default study 45d260a84136ed68 (5.21 45d260a84136ed68)",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "5.22",
+                       "name":  "item 2 self-check L1 on this PC: eqtime.exe rbes-long --quick reproduces the 5.13 Linux values",
+                       "status":  "passed",
+                       "class":  "gate",
+                       "detail":  "exit 0, 33.147 s; rows 84, errors 0; self-check L1: 12 of 12 values identical to the 5.13 Linux build ; build f238e05a4e03243f",
+                       "evidence":  {
+                                        "process":  "eqtime rbes-long --quick",
+                                        "exitCode":  0,
+                                        "timedOut":  false,
+                                        "seconds":  33.147,
+                                        "standardOutput":  "EightMax 5.22: rbes against the default trainer at 64 s and 256 s (QUICK TRIAL)\r\nProcessor: 13th Gen Intel(R) Core(TM) i7-13700F, 24 logical processors; 6 unit(s) at a time, each on its own processor.\r\n0 units done earlier, 36 to run: 0 minutes of training at 6 at a time (0.0 hours), plus about 0 minutes of exact NashConv at the development machine\u0027s speed.\r\nExpected total: about 0.0 hours. It can be interrupted: start it again and it continues with the units that are missing.\r\nResults: C:\\Users\\derek\\AppData\\Local\\Temp\\EightMax-5.22-validation-40b95879070c4400b9968045111c85c8\\eqtime-rbes-long-quick\r\n\r\n     1 / 36  rg-hu-river    seed 5131   0.5s   elapsed 0.0 min, about 0.7 min left\r\n     2 / 36  rg-hu-turn     seed 5131   0.5s   elapsed 0.0 min, about 0.3 min left\r\n     3 / 36  rg-river3      seed 5131   0.5s   elapsed 0.0 min, about 0.2 min left\r\n     4 / 36  rg-icm3-river  seed 5131   0.5s   elapsed 0.0 min, about 0.2 min left\r\n     5 / 36  rg-hu-river    seed 5132   0.5s   elapsed 0.0 min, about 0.2 min left\r\n     6 / 36  rg-river3      seed 5132   0.5s   elapsed 0.0 min, about 0.2 min left\r\n     7 / 36  rg-hu-turn     seed 5132   0.5s   elapsed 0.0 min, about 0.2 min left\r\n     8 / 36  rg-hu-river    seed 5133   0.5s   elapsed 0.1 min, about 0.2 min left\r\n     9 / 36  rg-icm3-river  seed 5132   0.5s   elapsed 0.1 min, about 0.2 min left\r\n    10 / 36  rg-hu-turn     seed 5133   0.5s   elapsed 0.1 min, about 0.2 min left\r\n    11 / 36  rg-river3      seed 5133   0.5s   elapsed 0.1 min, about 0.2 min left\r\n    12 / 36  rg-turn3       seed 5132   0.5s   elapsed 0.1 min, about 0.3 min left\r\n    13 / 36  rg-turn4       seed 5132   0.5s   elapsed 0.2 min, about 0.3 min left\r\n    14 / 36  rg-icm3-river  seed 5133   0.5s   elapsed 0.2 min, about 0.3 min left\r\n    15 / 36  rg-turn3       seed 5133   0.5s   elapsed 0.2 min, about 0.3 min left\r\n    16 / 36  rg-turn4       seed 5133   0.5s   elapsed 0.2 min, about 0.2 min left\r\n    17 / 36  rg-turn3       seed 5131   0.5s  \n...[2032 characters omitted]...\nefault); below 1 favours rbes.\r\nOne family: 12 interval(s), each at level 0.05/12.\r\n\r\ngame            budget seeds    ratio              interval verdict     deals r/d  NC default     NC rbes     NC s\r\nrg-hu-river       0.5s     3    0.555        [0.072, 4.295] unresolved      0.061       0.057      0.0316      0.0\r\nrg-hu-river         2s     3    0.492        [0.071, 3.411] unresolved      0.059      0.0287      0.0139      0.0\r\nrg-river3         0.5s     3    0.503       [0.005, 52.105] unresolved      0.137      0.0196      0.0115      0.1\r\nrg-river3           2s     3    0.634        [0.049, 8.150] unresolved      0.134      0.0102     0.00571      0.1\r\nrg-hu-turn        0.5s     3    0.820        [0.513, 1.311] unresolved      0.129       0.104      0.0906      0.0\r\nrg-hu-turn          2s     3    0.829        [0.302, 2.279] unresolved      0.127      0.0516      0.0436      0.0\r\nrg-turn3          0.5s     3    0.617        [0.468, 0.815] better          0.207        1.89        1.17      6.0\r\nrg-turn3            2s     3    0.639        [0.232, 1.757] unresolved      0.218       0.922       0.577      5.8\r\nrg-turn4          0.5s     3    0.577        [0.035, 9.576] unresolved      0.297       0.226       0.139      6.1\r\nrg-turn4            2s     3    0.719       [0.012, 43.624] unresolved      0.304      0.0778       0.053      5.9\r\nrg-icm3-river     0.5s     3    0.271        [0.017, 4.300] unresolved      0.151       0.079      0.0225      0.1\r\nrg-icm3-river       2s     3    0.254        [0.065, 1.004] unresolved      0.143      0.0362     0.00866      0.1\r\n\r\nBy budget:\r\n  0.5s: better 1, unresolved 5, worse 0 of 6 games; fewest valid seeds 3; HOLDS\r\n  2s: better 0, unresolved 6, worse 0 of 6 games; fewest valid seeds 3; does not hold\r\n\r\nDECISION BY THE RULE OF THE PLAN: QUICK TRIAL: no decision. This run only shows that the tool works on this PC.\r\n\r\nNo percentage of GTO follows from any of this. The games are small reference games with exact evaluation.\r\n",
+                                        "standardError":  ""
+                                    }
+                   },
+                   {
+                       "section":  "5.22",
+                       "name":  "memory and table limit of rbes and the default trainer on this PC (224 MiB, every logical processor)",
+                       "status":  "info",
+                       "class":  "information",
+                       "detail":  "default: exit -998, no analytics.json; rbes: exit -998, no analytics.json",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "configuration",
+                       "name":  "CPU-only study completes on the CPU",
+                       "status":  "failed",
+                       "class":  "gate",
+                       "detail":  "training device:  failed: exit -998 could not start: Exception calling \"Start\" with \"0\" argument(s): \"The system cannot find the file specified\"",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "configuration",
+                       "name":  "GPU-Preferred gives the CPU measurements",
+                       "status":  "failed",
+                       "class":  "gate",
+                       "detail":  "GPU-Preferred training device:  failed: exit -998 could not start: Exception calling \"Start\" with \"0\" argument(s): \"The system cannot find the file specified\"",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "configuration",
+                       "name":  "invalid training spec refused, nothing written",
+                       "status":  "failed",
+                       "class":  "gate",
+                       "detail":  "exit -998: could not start: Exception calling \"Start\" with \"0\" argument(s): \"The system cannot find the file specified\"",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "configuration",
+                       "name":  "unreadable spec refused",
+                       "status":  "failed",
+                       "class":  "gate",
+                       "detail":  "exit -998: could not start: Exception calling \"Start\" with \"0\" argument(s): \"The system cannot find the file specified\"",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "configuration",
+                       "name":  "unknown study option refused",
+                       "status":  "failed",
+                       "class":  "gate",
+                       "detail":  "exit -998: could not start: Exception calling \"Start\" with \"0\" argument(s): \"The system cannot find the file specified\"",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "configuration",
+                       "name":  "invalid study option value refused",
+                       "status":  "failed",
+                       "class":  "gate",
+                       "detail":  "exit -998: could not start: Exception calling \"Start\" with \"0\" argument(s): \"The system cannot find the file specified\"",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "throughput",
+                       "name":  "btn25-open-small, one deal per update, 1 thread",
+                       "status":  "failed",
+                       "class":  "information",
+                       "detail":  "training did not run",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "throughput",
+                       "name":  "btn25-open-small, 64 deals per update, 24 threads offered",
+                       "status":  "failed",
+                       "class":  "information",
+                       "detail":  "training did not run",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "throughput",
+                       "name":  "btn25-open, one deal per update, 1 thread",
+                       "status":  "failed",
+                       "class":  "information",
+                       "detail":  "training did not run",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "throughput",
+                       "name":  "btn25-open, 64 deals per update, 24 threads offered",
+                       "status":  "failed",
+                       "class":  "information",
+                       "detail":  "training did not run",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "throughput",
+                       "name":  "flop3-kings-detailed, one deal per update, 1 thread",
+                       "status":  "failed",
+                       "class":  "information",
+                       "detail":  "training did not run",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "throughput",
+                       "name":  "flop3-kings-detailed, 64 deals per update, 24 threads offered",
+                       "status":  "failed",
+                       "class":  "information",
+                       "detail":  "training did not run",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "throughput",
+                       "name":  "flop3-kings-small, one deal per update, 1 thread",
+                       "status":  "failed",
+                       "class":  "information",
+                       "detail":  "training did not run",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "throughput",
+                       "name":  "flop3-kings-small, 64 deals per update, 24 threads offered",
+                       "status":  "failed",
+                       "class":  "information",
+                       "detail":  "training did not run",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "throughput",
+                       "name":  "flop3-kings, one deal per update, 1 thread",
+                       "status":  "failed",
+                       "class":  "information",
+                       "detail":  "training did not run",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "throughput",
+                       "name":  "flop3-kings, 64 deals per update, 24 threads offered",
+                       "status":  "failed",
+                       "class":  "information",
+                       "detail":  "training did not run",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "throughput",
+                       "name":  "flop6-jack-small, one deal per update, 1 thread",
+                       "status":  "failed",
+                       "class":  "information",
+                       "detail":  "training did not run",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "throughput",
+                       "name":  "flop6-jack-small, 64 deals per update, 24 threads offered",
+                       "status":  "failed",
+                       "class":  "information",
+                       "detail":  "training did not run",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "throughput",
+                       "name":  "flop6-jack, one deal per update, 1 thread",
+                       "status":  "failed",
+                       "class":  "information",
+                       "detail":  "training did not run",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "throughput",
+                       "name":  "flop6-jack, 64 deals per update, 24 threads offered",
+                       "status":  "failed",
+                       "class":  "information",
+                       "detail":  "training did not run",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "throughput",
+                       "name":  "icm8-bb-call-small, one deal per update, 1 thread",
+                       "status":  "failed",
+                       "class":  "information",
+                       "detail":  "training did not run",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "throughput",
+                       "name":  "icm8-bb-call-small, 64 deals per update, 24 threads offered",
+                       "status":  "failed",
+                       "class":  "information",
+                       "detail":  "training did not run",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "throughput",
+                       "name":  "icm8-bb-call, one deal per update, 1 thread",
+                       "status":  "failed",
+                       "class":  "information",
+                       "detail":  "training did not run",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "throughput",
+                       "name":  "icm8-bb-call, 64 deals per update, 24 threads offered",
+                       "status":  "failed",
+                       "class":  "information",
+                       "detail":  "training did not run",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "throughput",
+                       "name":  "known-akq-river, one deal per update, 1 thread",
+                       "status":  "failed",
+                       "class":  "information",
+                       "detail":  "training did not run",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "throughput",
+                       "name":  "known-akq-river, 64 deals per update, 24 threads offered",
+                       "status":  "failed",
+                       "class":  "information",
+                       "detail":  "training did not run",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "throughput",
+                       "name":  "training throughput",
+                       "status":  "info",
+                       "class":  "information",
+                       "detail":  "0 measurements; see trainingThroughput in the JSON report",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "desktop host",
+                       "name":  "starts without a browser and answers /api/info",
+                       "status":  "passed",
+                       "class":  "gate",
+                       "detail":  "http://127.0.0.1:37389",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "desktop host",
+                       "name":  "/api/info version and build",
+                       "status":  "passed",
+                       "class":  "gate",
+                       "detail":  "5.22 f238e05a4e03243f; studyApi 1; studyCheckpoints 1",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "desktop host",
+                       "name":  "interface served with the Study tab and this build",
+                       "status":  "passed",
+                       "class":  "gate",
+                       "detail":  "2576940 characters",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "desktop host",
+                       "name":  "saved-study list answers",
+                       "status":  "passed",
+                       "class":  "gate",
+                       "detail":  "status 200",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "desktop host",
+                       "name":  "host process ends when stopped",
+                       "status":  "passed",
+                       "class":  "environment",
+                       "detail":  "process 26244 exited: True",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "GPU",
+                       "name":  "CUDA validation",
+                       "status":  "skipped",
+                       "class":  "hardware",
+                       "detail":  "no usable NVIDIA CUDA device answered on this PC (): nothing about the GPU was tested",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "refused study",
+                       "name":  "the host starts with a private profile folder",
+                       "status":  "passed",
+                       "class":  "gate",
+                       "detail":  "http://127.0.0.1:24608; study folder: C:\\Users\\derek\\AppData\\Local\\Temp\\EightMax-5.22-validation-40b95879070c4400b9968045111c85c8\\profile59\\Documents\\EightMax\\studies",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "refused study",
+                       "name":  "an over-limit study is refused and leaves no folder",
+                       "status":  "passed",
+                       "class":  "gate",
+                       "detail":  "start 200; refused after 375 ms; refusedStudyFolder: removed; folders left: 0 ; study budget too large: 20000000 sampled deals per seed need 20000000 training updates for variant baseline (1 deal per update), above the 10 million iteration limit of one engine state. Nothing was trained. The largest budget this trainer supports is 10000000 sampled deals per seed; frozen batches (trainer batchDeals up to 64) raise it to 640,000,000. (5.11: this is the limit of the 5.10 training streams, which this study asked for; the counter-based streams, trainingStreams=philox64, have no such limit.)",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "refused study",
+                       "name":  "a folder that existed before is kept with its files",
+                       "status":  "passed",
+                       "class":  "gate",
+                       "detail":  "start 200; files in the folder afterwards: notes.txt; refusedStudyFolder: kept: the folder existed before this request; the request written into it was removed",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "refused study",
+                       "name":  "an ordinary study completes after the refusal",
+                       "status":  "passed",
+                       "class":  "gate",
+                       "detail":  "start 200; error: ; complete: True; files: manifest.json, manifest.prev.json, request.json",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "integrity",
+                       "name":  "SHA256SUMS.txt",
+                       "status":  "untested",
+                       "class":  "gate",
+                       "detail":  "not reached: an earlier step of this section, or the script, stopped before it",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "study",
+                       "name":  "version and build in the result",
+                       "status":  "untested",
+                       "class":  "gate",
+                       "detail":  "not reached: an earlier step of this section, or the script, stopped before it",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "study",
+                       "name":  "replication statistics present",
+                       "status":  "untested",
+                       "class":  "gate",
+                       "detail":  "not reached: an earlier step of this section, or the script, stopped before it",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "study",
+                       "name":  "closed form of the known game",
+                       "status":  "untested",
+                       "class":  "gate",
+                       "detail":  "not reached: an earlier step of this section, or the script, stopped before it",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "recovery",
+                       "name":  "time-limit interruption and resume",
+                       "status":  "untested",
+                       "class":  "gate",
+                       "detail":  "not reached: an earlier step of this section, or the script, stopped before it",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "recovery",
+                       "name":  "second process refused while the first runs",
+                       "status":  "untested",
+                       "class":  "gate",
+                       "detail":  "not reached: an earlier step of this section, or the script, stopped before it",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "recovery",
+                       "name":  "killed process, then resume",
+                       "status":  "untested",
+                       "class":  "gate",
+                       "detail":  "not reached: an earlier step of this section, or the script, stopped before it",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "self-test 5.7.1",
+                       "name":  "every expected 5.7.1 check is in the report",
+                       "status":  "untested",
+                       "class":  "gate",
+                       "detail":  "not reached: an earlier step of this section, or the script, stopped before it",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "self-test 5.7.1",
+                       "name":  "the report agrees with the exit status of mwcli",
+                       "status":  "untested",
+                       "class":  "gate",
+                       "detail":  "not reached: an earlier step of this section, or the script, stopped before it",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "self-test 5.8",
+                       "name":  "every expected 5.8 check is in the report",
+                       "status":  "untested",
+                       "class":  "gate",
+                       "detail":  "not reached: an earlier step of this section, or the script, stopped before it",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "self-test 5.8",
+                       "name":  "the 5.8 report agrees with the exit status of mwcli",
+                       "status":  "untested",
+                       "class":  "gate",
+                       "detail":  "not reached: an earlier step of this section, or the script, stopped before it",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "self-test 5.9",
+                       "name":  "every expected 5.9 check is in the report",
+                       "status":  "untested",
+                       "class":  "gate",
+                       "detail":  "not reached: an earlier step of this section, or the script, stopped before it",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "self-test 5.9",
+                       "name":  "the 5.9 report agrees with the exit status of mwcli",
+                       "status":  "untested",
+                       "class":  "gate",
+                       "detail":  "not reached: an earlier step of this section, or the script, stopped before it",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "self-test 5.10",
+                       "name":  "every expected 5.10 check is in the report",
+                       "status":  "untested",
+                       "class":  "gate",
+                       "detail":  "not reached: an earlier step of this section, or the script, stopped before it",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "self-test 5.10",
+                       "name":  "the 5.10 report agrees with the exit status of mwcli",
+                       "status":  "untested",
+                       "class":  "gate",
+                       "detail":  "not reached: an earlier step of this section, or the script, stopped before it",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "self-test 5.11",
+                       "name":  "every expected 5.11 check is in the report",
+                       "status":  "untested",
+                       "class":  "gate",
+                       "detail":  "not reached: an earlier step of this section, or the script, stopped before it",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "self-test 5.11",
+                       "name":  "the 5.11 report agrees with the exit status of mwcli",
+                       "status":  "untested",
+                       "class":  "gate",
+                       "detail":  "not reached: an earlier step of this section, or the script, stopped before it",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "self-test 5.12",
+                       "name":  "every expected 5.12 check is in the report",
+                       "status":  "untested",
+                       "class":  "gate",
+                       "detail":  "not reached: an earlier step of this section, or the script, stopped before it",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "self-test 5.12",
+                       "name":  "the 5.12 report agrees with the exit status of mwcli",
+                       "status":  "untested",
+                       "class":  "gate",
+                       "detail":  "not reached: an earlier step of this section, or the script, stopped before it",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "self-test 5.13",
+                       "name":  "every expected 5.13 check is in the report",
+                       "status":  "untested",
+                       "class":  "gate",
+                       "detail":  "not reached: an earlier step of this section, or the script, stopped before it",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "self-test 5.13",
+                       "name":  "the 5.13 report agrees with the exit status of mwcli",
+                       "status":  "untested",
+                       "class":  "gate",
+                       "detail":  "not reached: an earlier step of this section, or the script, stopped before it",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "self-test 5.14",
+                       "name":  "every expected 5.14 check is in the report",
+                       "status":  "untested",
+                       "class":  "gate",
+                       "detail":  "not reached: an earlier step of this section, or the script, stopped before it",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "self-test 5.14",
+                       "name":  "the 5.14 report agrees with the exit status of mwcli",
+                       "status":  "untested",
+                       "class":  "gate",
+                       "detail":  "not reached: an earlier step of this section, or the script, stopped before it",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "self-test 5.15",
+                       "name":  "every expected 5.15 check is in the report",
+                       "status":  "untested",
+                       "class":  "gate",
+                       "detail":  "not reached: an earlier step of this section, or the script, stopped before it",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "self-test 5.15",
+                       "name":  "the 5.15 report agrees with the exit status of mwcli",
+                       "status":  "untested",
+                       "class":  "gate",
+                       "detail":  "not reached: an earlier step of this section, or the script, stopped before it",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "self-test 5.16",
+                       "name":  "every expected 5.16 check is in the report",
+                       "status":  "untested",
+                       "class":  "gate",
+                       "detail":  "not reached: an earlier step of this section, or the script, stopped before it",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "self-test 5.16",
+                       "name":  "the 5.16 report agrees with the exit status of mwcli",
+                       "status":  "untested",
+                       "class":  "gate",
+                       "detail":  "not reached: an earlier step of this section, or the script, stopped before it",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "self-test 5.17",
+                       "name":  "every expected 5.17 check is in the report",
+                       "status":  "untested",
+                       "class":  "gate",
+                       "detail":  "not reached: an earlier step of this section, or the script, stopped before it",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "self-test 5.17",
+                       "name":  "the 5.17 report agrees with the exit status of mwcli",
+                       "status":  "untested",
+                       "class":  "gate",
+                       "detail":  "not reached: an earlier step of this section, or the script, stopped before it",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "self-test 5.18",
+                       "name":  "every expected 5.18 check is in the report",
+                       "status":  "untested",
+                       "class":  "gate",
+                       "detail":  "not reached: an earlier step of this section, or the script, stopped before it",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "self-test 5.18",
+                       "name":  "the 5.18 report agrees with the exit status of mwcli",
+                       "status":  "untested",
+                       "class":  "gate",
+                       "detail":  "not reached: an earlier step of this section, or the script, stopped before it",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "cash 5.20",
+                       "name":  "every expected 5.20 check is in the report",
+                       "status":  "untested",
+                       "class":  "gate",
+                       "detail":  "not reached: an earlier step of this section, or the script, stopped before it",
+                       "evidence":  null
+                   },
+                   {
+                       "section":  "cash 5.20",
+                       "name":  "the 5.20 report agrees with the exit status of mwcli",
+                       "status":  "untested",
+                       "class":  "gate",
+                       "detail":  "not reached: an earlier step of this section, or the script, stopped before it",
+                       "evidence":  null
+                   }
+               ],
+    "build":  "f238e05a4e03243f",
+    "version":  "5.22",
+    "goldenStates":  [
+                         {
+                             "name":  "g00-hu-river",
+                             "exit":  -998,
+                             "seconds":  0,
+                             "identical":  false,
+                             "sha256":  "",
+                             "expected":  "e1e09be035ba31966fb62961fc8390c370ac5a6e03f68c3f26d0a3b7a9f46320",
+                             "error":  "could not start: Exception calling \"Start\" with \"0\" argument(s): \"Operation did not complete successfully because the file contains a virus or potentially unwanted software\""
+                         },
+                         {
+                             "name":  "g01-hu-turn",
+                             "exit":  -998,
+                             "seconds":  0,
+                             "identical":  false,
+                             "sha256":  "",
+                             "expected":  "ce5609601ba51ca0fcbc70cd6675d1c3ede2123b04fb507590529ff3b1e5d0ba",
+                             "error":  "could not start: Exception calling \"Start\" with \"0\" argument(s): \"Operation did not complete successfully because the file contains a virus or potentially unwanted software\""
+                         },
+                         {
+                             "name":  "g02-river3-chip",
+                             "exit":  -998,
+                             "seconds":  0,
+                             "identical":  false,
+                             "sha256":  "",
+                             "expected":  "1bbcf277a7e1a3896a9c06bf476e268be92c3c7ec633e341eb20f500374d720b",
+                             "error":  "could not start: Exception calling \"Start\" with \"0\" argument(s): \"Operation did not complete successfully because the file contains a virus or potentially unwanted software\""
+                         },
+                         {
+                             "name":  "g03-turn4",
+                             "exit":  -998,
+                             "seconds":  0,
+                             "identical":  false,
+                             "sha256":  "",
+                             "expected":  "85c3e2897b50aa86f595cc65d81a5377f3c1be533841e1efa2391d740725157d",
+                             "error":  "could not start: Exception calling \"Start\" with \"0\" argument(s): \"Operation did not complete successfully because the file contains a virus or potentially unwanted software\""
+                         },
+                         {
+                             "name":  "g04-bubble4",
+                             "exit":  -998,
+                             "seconds":  0,
+                             "identical":  false,
+                             "sha256":  "",
+                             "expected":  "7a90dc053274cfa50feefc513be3ee500c6578c8aba045def0eed2b14484f423",
+                             "error":  "could not start: Exception calling \"Start\" with \"0\" argument(s): \"Operation did not complete successfully because the file contains a virus or potentially unwanted software\""
+                         },
+                         {
+                             "name":  "g05-flop6",
+                             "exit":  -998,
+                             "seconds":  0,
+                             "identical":  false,
+                             "sha256":  "",
+                             "expected":  "d34b83f8859f6630c83d5427d99485634874ecfb33bf922bea2901676b37820b",
+                             "error":  "could not start: Exception calling \"Start\" with \"0\" argument(s): \"Operation did not complete successfully because the file contains a virus or potentially unwanted software\""
+                         },
+                         {
+                             "name":  "g06-final8",
+                             "exit":  -998,
+                             "seconds":  0,
+                             "identical":  false,
+                             "sha256":  "",
+                             "expected":  "87a2bfda800e357a9b3b2738cbf532c65a8db62de3706ad5067fea5dc3fc298f",
+                             "error":  "could not start: Exception calling \"Start\" with \"0\" argument(s): \"Operation did not complete successfully because the file contains a virus or potentially unwanted software\""
+                         },
+                         {
+                             "name":  "g07-flop6w",
+                             "exit":  -998,
+                             "seconds":  0,
+                             "identical":  false,
+                             "sha256":  "",
+                             "expected":  "a49c6c237ddec8e9f5ef5aca6f6821862ff9140c4cb4c0dbd95ba7bf55660a83",
+                             "error":  "could not start: Exception calling \"Start\" with \"0\" argument(s): \"Operation did not complete successfully because the file contains a virus or potentially unwanted software\""
+                         },
+                         {
+                             "name":  "g08-hu-turn",
+                             "exit":  -998,
+                             "seconds":  0,
+                             "identical":  false,
+                             "sha256":  "",
+                             "expected":  "3036a53713b0e1c19590dd2c4dfe4ec9a9ea81eaa0eeec33c11cfdd03a878f10",
+                             "error":  "could not start: Exception calling \"Start\" with \"0\" argument(s): \"Operation did not complete successfully because the file contains a virus or potentially unwanted software\""
+                         },
+                         {
+                             "name":  "g09-flop5",
+                             "exit":  -998,
+                             "seconds":  0,
+                             "identical":  false,
+                             "sha256":  "",
+                             "expected":  "fa8206a4a7361edf5060b73afa94c33d147c5f486d2ddc4c987368d70667138e",
+                             "error":  "could not start: Exception calling \"Start\" with \"0\" argument(s): \"Operation did not complete successfully because the file contains a virus or potentially unwanted software\""
+                         },
+                         {
+                             "name":  "g10-turn4",
+                             "exit":  -998,
+                             "seconds":  0,
+                             "identical":  false,
+                             "sha256":  "",
+                             "expected":  "f7aeeee5e84a69b536037cdb2c030d46c8e41de3ce4d2d09bf984fda794c8127",
+                             "error":  "could not start: Exception calling \"Start\" with \"0\" argument(s): \"Operation did not complete successfully because the file contains a virus or potentially unwanted software\""
+                         }
+                     ],
+    "threadScaling":  [
+                          {
+                              "threads":  1,
+                              "mode":  "every update on all threads",
+                              "exit":  -998,
+                              "wallSeconds":  null,
+                              "threadsUsed":  null,
+                              "sha256":  ""
+                          },
+                          {
+                              "threads":  2,
+                              "mode":  "every update on all threads",
+                              "exit":  -998,
+                              "wallSeconds":  null,
+                              "threadsUsed":  null,
+                              "sha256":  ""
+                          },
+                          {
+                              "threads":  4,
+                              "mode":  "every update on all threads",
+                              "exit":  -998,
+                              "wallSeconds":  null,
+                              "threadsUsed":  null,
+                              "sha256":  ""
+                          },
+                          {
+                              "threads":  8,
+                              "mode":  "every update on all threads",
+                              "exit":  -998,
+                              "wallSeconds":  null,
+                              "threadsUsed":  null,
+                              "sha256":  ""
+                          },
+                          {
+                              "threads":  24,
+                              "mode":  "every update on all threads",
+                              "exit":  -998,
+                              "wallSeconds":  null,
+                              "threadsUsed":  null,
+                              "sha256":  ""
+                          },
+                          {
+                              "threads":  24,
+                              "mode":  "measured thread choice",
+                              "exit":  -998,
+                              "wallSeconds":  null,
+                              "threadsChosen":  null,
+                              "sha256":  ""
+                          }
+                      ],
+    "evaluator":  [
+
+                  ],
+    "trainedResponse":  [
+                            {
+                                "name":  "hu-river",
+                                "streams":  "5.9",
+                                "identical":  false,
+                                "stateSha256":  "",
+                                "seatBits":  [
+
+                                             ],
+                                "summaryBits":  [
+
+                                                ]
+                            },
+                            {
+                                "name":  "river3-chip",
+                                "streams":  "5.9",
+                                "identical":  false,
+                                "stateSha256":  "",
+                                "seatBits":  [
+
+                                             ],
+                                "summaryBits":  [
+
+                                                ]
+                            },
+                            {
+                                "name":  "turn4",
+                                "streams":  "5.9",
+                                "identical":  false,
+                                "stateSha256":  "",
+                                "seatBits":  [
+
+                                             ],
+                                "summaryBits":  [
+
+                                                ]
+                            },
+                            {
+                                "name":  "flop6",
+                                "streams":  "5.9",
+                                "identical":  false,
+                                "stateSha256":  "",
+                                "seatBits":  [
+
+                                             ],
+                                "summaryBits":  [
+
+                                                ]
+                            },
+                            {
+                                "name":  "mid3-turn",
+                                "streams":  "5.9",
+                                "identical":  false,
+                                "stateSha256":  "",
+                                "seatBits":  [
+
+                                             ],
+                                "summaryBits":  [
+
+                                                ]
+                            },
+                            {
+                                "name":  "sidepot3-icm",
+                                "streams":  "5.9",
+                                "identical":  false,
+                                "stateSha256":  "",
+                                "seatBits":  [
+
+                                             ],
+                                "summaryBits":  [
+
+                                                ]
+                            },
+                            {
+                                "name":  "bubble4",
+                                "streams":  "5.9",
+                                "identical":  false,
+                                "stateSha256":  "",
+                                "seatBits":  [
+
+                                             ],
+                                "summaryBits":  [
+
+                                                ]
+                            },
+                            {
+                                "name":  "hu-river",
+                                "streams":  "5.8",
+                                "identical":  false,
+                                "stateSha256":  "",
+                                "seatBits":  [
+
+                                             ]
+                            },
+                            {
+                                "name":  "river3-chip",
+                                "streams":  "5.8",
+                                "identical":  false,
+                                "stateSha256":  "",
+                                "seatBits":  [
+
+                                             ]
+                            },
+                            {
+                                "name":  "turn4",
+                                "streams":  "5.8",
+                                "identical":  false,
+                                "stateSha256":  "",
+                                "seatBits":  [
+
+                                             ]
+                            },
+                            {
+                                "name":  "flop6",
+                                "streams":  "5.8",
+                                "identical":  false,
+                                "stateSha256":  "",
+                                "seatBits":  [
+
+                                             ]
+                            },
+                            {
+                                "name":  "mid3-turn",
+                                "streams":  "5.8",
+                                "identical":  false,
+                                "stateSha256":  "",
+                                "seatBits":  [
+
+                                             ]
+                            },
+                            {
+                                "name":  "sidepot3-icm",
+                                "streams":  "5.8",
+                                "identical":  false,
+                                "stateSha256":  "",
+                                "seatBits":  [
+
+                                             ]
+                            },
+                            {
+                                "name":  "bubble4",
+                                "streams":  "5.8",
+                                "identical":  false,
+                                "stateSha256":  "",
+                                "seatBits":  [
+
+                                             ]
+                            }
+                        ],
+    "rbesThreadScaling":  [
+                              {
+                                  "threads":  1,
+                                  "mode":  "every update on all threads",
+                                  "exit":  -998,
+                                  "wallSeconds":  null,
+                                  "sha256":  ""
+                              },
+                              {
+                                  "threads":  2,
+                                  "mode":  "every update on all threads",
+                                  "exit":  -998,
+                                  "wallSeconds":  null,
+                                  "sha256":  ""
+                              },
+                              {
+                                  "threads":  4,
+                                  "mode":  "every update on all threads",
+                                  "exit":  -998,
+                                  "wallSeconds":  null,
+                                  "sha256":  ""
+                              },
+                              {
+                                  "threads":  8,
+                                  "mode":  "every update on all threads",
+                                  "exit":  -998,
+                                  "wallSeconds":  null,
+                                  "sha256":  ""
+                              },
+                              {
+                                  "threads":  24,
+                                  "mode":  "every update on all threads",
+                                  "exit":  -998,
+                                  "wallSeconds":  null,
+                                  "sha256":  ""
+                              },
+                              {
+                                  "threads":  24,
+                                  "mode":  "measured thread choice",
+                                  "exit":  -998,
+                                  "wallSeconds":  null,
+                                  "threadsChosen":  null,
+                                  "sha256":  ""
+                              }
+                          ],
+    "rbesProcessingModes":  [
+                                {
+                                    "mode":  "cpu",
+                                    "exit":  -998,
+                                    "sha256":  "",
+                                    "decision":  "",
+                                    "cudaOpened":  null
+                                },
+                                {
+                                    "mode":  "auto",
+                                    "exit":  -998,
+                                    "sha256":  "",
+                                    "decision":  "",
+                                    "cudaOpened":  null
+                                },
+                                {
+                                    "mode":  "hybrid",
+                                    "exit":  -998,
+                                    "sha256":  "",
+                                    "decision":  "",
+                                    "cudaOpened":  null
+                                },
+                                {
+                                    "mode":  "gpu",
+                                    "exit":  -998,
+                                    "sha256":  "",
+                                    "decision":  "",
+                                    "cudaOpened":  null
+                                }
+                            ],
+    "estimatorThroughput":  [
+
+                            ],
+    "wideThreadScaling":  [
+                              {
+                                  "threads":  1,
+                                  "mode":  "every update on all threads",
+                                  "exit":  -998,
+                                  "wallSeconds":  null,
+                                  "sha256":  ""
+                              },
+                              {
+                                  "threads":  2,
+                                  "mode":  "every update on all threads",
+                                  "exit":  -998,
+                                  "wallSeconds":  null,
+                                  "sha256":  ""
+                              },
+                              {
+                                  "threads":  4,
+                                  "mode":  "every update on all threads",
+                                  "exit":  -998,
+                                  "wallSeconds":  null,
+                                  "sha256":  ""
+                              },
+                              {
+                                  "threads":  8,
+                                  "mode":  "every update on all threads",
+                                  "exit":  -998,
+                                  "wallSeconds":  null,
+                                  "sha256":  ""
+                              },
+                              {
+                                  "threads":  24,
+                                  "mode":  "every update on all threads",
+                                  "exit":  -998,
+                                  "wallSeconds":  null,
+                                  "sha256":  ""
+                              },
+                              {
+                                  "threads":  24,
+                                  "mode":  "measured thread choice",
+                                  "exit":  -998,
+                                  "wallSeconds":  null,
+                                  "threadsChosen":  null,
+                                  "sha256":  ""
+                              }
+                          ],
+    "wideProcessingModes":  [
+                                {
+                                    "mode":  "cpu",
+                                    "exit":  -998,
+                                    "sha256":  "",
+                                    "decision":  "",
+                                    "cudaOpened":  null
+                                },
+                                {
+                                    "mode":  "auto",
+                                    "exit":  -998,
+                                    "sha256":  "",
+                                    "decision":  "",
+                                    "cudaOpened":  null
+                                },
+                                {
+                                    "mode":  "hybrid",
+                                    "exit":  -998,
+                                    "sha256":  "",
+                                    "decision":  "",
+                                    "cudaOpened":  null
+                                },
+                                {
+                                    "mode":  "gpu",
+                                    "exit":  -998,
+                                    "sha256":  "",
+                                    "decision":  "",
+                                    "cudaOpened":  null
+                                }
+                            ],
+    "streamsThroughput":  [
+
+                          ],
+    "sixMaxThreadScaling":  [
+                                {
+                                    "fixture":  "flop3-queens-6max",
+                                    "threads":  1,
+                                    "mode":  "every update on all threads",
+                                    "exit":  -998,
+                                    "wallSeconds":  null,
+                                    "sha256":  ""
+                                },
+                                {
+                                    "fixture":  "flop3-queens-6max",
+                                    "threads":  2,
+                                    "mode":  "every update on all threads",
+                                    "exit":  -998,
+                                    "wallSeconds":  null,
+                                    "sha256":  ""
+                                },
+                                {
+                                    "fixture":  "flop3-queens-6max",
+                                    "threads":  4,
+                                    "mode":  "every update on all threads",
+                                    "exit":  -998,
+                                    "wallSeconds":  null,
+                                    "sha256":  ""
+                                },
+                                {
+                                    "fixture":  "flop3-queens-6max",
+                                    "threads":  8,
+                                    "mode":  "every update on all threads",
+                                    "exit":  -998,
+                                    "wallSeconds":  null,
+                                    "sha256":  ""
+                                },
+                                {
+                                    "fixture":  "flop3-queens-6max",
+                                    "threads":  24,
+                                    "mode":  "every update on all threads",
+                                    "exit":  -998,
+                                    "wallSeconds":  null,
+                                    "sha256":  ""
+                                },
+                                {
+                                    "fixture":  "flop3-queens-6max",
+                                    "threads":  24,
+                                    "mode":  "measured thread choice",
+                                    "exit":  -998,
+                                    "wallSeconds":  null,
+                                    "threadsChosen":  null,
+                                    "sha256":  ""
+                                },
+                                {
+                                    "fixture":  "icm6-bb-call",
+                                    "threads":  1,
+                                    "mode":  "every update on all threads",
+                                    "exit":  -998,
+                                    "wallSeconds":  null,
+                                    "sha256":  ""
+                                },
+                                {
+                                    "fixture":  "icm6-bb-call",
+                                    "threads":  2,
+                                    "mode":  "every update on all threads",
+                                    "exit":  -998,
+                                    "wallSeconds":  null,
+                                    "sha256":  ""
+                                },
+                                {
+                                    "fixture":  "icm6-bb-call",
+                                    "threads":  4,
+                                    "mode":  "every update on all threads",
+                                    "exit":  -998,
+                                    "wallSeconds":  null,
+                                    "sha256":  ""
+                                },
+                                {
+                                    "fixture":  "icm6-bb-call",
+                                    "threads":  8,
+                                    "mode":  "every update on all threads",
+                                    "exit":  -998,
+                                    "wallSeconds":  null,
+                                    "sha256":  ""
+                                },
+                                {
+                                    "fixture":  "icm6-bb-call",
+                                    "threads":  24,
+                                    "mode":  "every update on all threads",
+                                    "exit":  -998,
+                                    "wallSeconds":  null,
+                                    "sha256":  ""
+                                },
+                                {
+                                    "fixture":  "icm6-bb-call",
+                                    "threads":  24,
+                                    "mode":  "measured thread choice",
+                                    "exit":  -998,
+                                    "wallSeconds":  null,
+                                    "threadsChosen":  null,
+                                    "sha256":  ""
+                                }
+                            ],
+    "sixMaxProcessingModes":  [
+                                  {
+                                      "fixture":  "flop3-queens-6max",
+                                      "mode":  "cpu",
+                                      "exit":  -998,
+                                      "sha256":  "",
+                                      "decision":  "",
+                                      "cudaOpened":  null
+                                  },
+                                  {
+                                      "fixture":  "flop3-queens-6max",
+                                      "mode":  "auto",
+                                      "exit":  -998,
+                                      "sha256":  "",
+                                      "decision":  "",
+                                      "cudaOpened":  null
+                                  },
+                                  {
+                                      "fixture":  "flop3-queens-6max",
+                                      "mode":  "hybrid",
+                                      "exit":  -998,
+                                      "sha256":  "",
+                                      "decision":  "",
+                                      "cudaOpened":  null
+                                  },
+                                  {
+                                      "fixture":  "flop3-queens-6max",
+                                      "mode":  "gpu",
+                                      "exit":  -998,
+                                      "sha256":  "",
+                                      "decision":  "",
+                                      "cudaOpened":  null
+                                  },
+                                  {
+                                      "fixture":  "icm6-bb-call",
+                                      "mode":  "cpu",
+                                      "exit":  -998,
+                                      "sha256":  "",
+                                      "decision":  "",
+                                      "cudaOpened":  null
+                                  },
+                                  {
+                                      "fixture":  "icm6-bb-call",
+                                      "mode":  "auto",
+                                      "exit":  -998,
+                                      "sha256":  "",
+                                      "decision":  "",
+                                      "cudaOpened":  null
+                                  },
+                                  {
+                                      "fixture":  "icm6-bb-call",
+                                      "mode":  "hybrid",
+                                      "exit":  -998,
+                                      "sha256":  "",
+                                      "decision":  "",
+                                      "cudaOpened":  null
+                                  },
+                                  {
+                                      "fixture":  "icm6-bb-call",
+                                      "mode":  "gpu",
+                                      "exit":  -998,
+                                      "sha256":  "",
+                                      "decision":  "",
+                                      "cudaOpened":  null
+                                  }
+                              ],
+    "sixMaxThroughput":  [
+
+                         ],
+    "openclDevice":  null,
+    "physicalOpenclGpu":  false,
+    "trainingThroughput":  [
+
+                           ],
+    "cudaInfo":  null,
+    "physicalNvidiaExecution":  false
+}

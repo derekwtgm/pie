@@ -1,0 +1,391 @@
+EightMax 5.22 Windows validation
+Started 2026-12-02T01:53:09.2169213-07:00, 291 s
+Script ran to its end: True
+Physical Windows (no Wine or virtual-machine indicator): True
+Passed 44, failed 103 (gate 83), skipped 2, untested 36
+
+[INFO] (information) environment / machine: Microsoft Windows 11 Home; 13th Gen Intel(R) Core(TM) i7-13700F; 24 logical processors; 15.8 GiB RAM; GPU: NVIDIA GeForce RTX 4060 Ti
+[PASSED] (gate) environment / 64-bit Windows: 64-bit operating system: True 64-bit
+[INFO] (information) environment / physical hardware: no Wine or virtual-machine indicator
+[PASSED] (gate) integrity / mwcli.exe present: C:\Users\derek\Desktop\solver\EightMax-Windows-5.22\EightMax\mwcli.exe
+[PASSED] (gate) integrity / EightMax.exe present: C:\Users\derek\Desktop\solver\EightMax-Windows-5.22\EightMax\EightMax.exe
+[PASSED] (gate) integrity / gpustress.exe present: C:\Users\derek\Desktop\solver\EightMax-Windows-5.22\EightMax\gpustress.exe
+[PASSED] (gate) integrity / BUILD-INFO.json version: 5.22
+[FAILED] (gate) integrity / mwcli.exe build id: exit -998: could not start: Exception calling "Start" with "0" argument(s): "Operation did not complete successfully because the file contains a virus or potentially unwanted software"
+[PASSED] (gate) integrity / EightMax.exe build id: exit 0: EightMaxBuild=f238e05a4e03243f
+[PASSED] (gate) integrity / gpustress.exe starts: exit 2 (it prints its usage and exits when given no arguments)
+[FAILED] (gate) self-test 5.7 / mwcli --selftest57 ran and wrote its report: exit -998, 0 s; no report: could not start: Exception calling "Start" with "0" argument(s): "Operation did not complete successfully because the file contains a virus or potentially unwanted software"
+[FAILED] (gate) golden states / golden state g00-hu-river: exit -998, sha256 , expected e1e09be035ba31966fb62961fc8390c370ac5a6e03f68c3f26d0a3b7a9f46320 could not start: Exception calling "Start" with "0" argument(s): "Operation did not complete successfully because the file contains a virus or potentially unwanted software"
+[FAILED] (gate) golden states / golden state g01-hu-turn: exit -998, sha256 , expected ce5609601ba51ca0fcbc70cd6675d1c3ede2123b04fb507590529ff3b1e5d0ba could not start: Exception calling "Start" with "0" argument(s): "Operation did not complete successfully because the file contains a virus or potentially unwanted software"
+[FAILED] (gate) golden states / golden state g02-river3-chip: exit -998, sha256 , expected 1bbcf277a7e1a3896a9c06bf476e268be92c3c7ec633e341eb20f500374d720b could not start: Exception calling "Start" with "0" argument(s): "Operation did not complete successfully because the file contains a virus or potentially unwanted software"
+[FAILED] (gate) golden states / golden state g03-turn4: exit -998, sha256 , expected 85c3e2897b50aa86f595cc65d81a5377f3c1be533841e1efa2391d740725157d could not start: Exception calling "Start" with "0" argument(s): "Operation did not complete successfully because the file contains a virus or potentially unwanted software"
+[FAILED] (gate) golden states / golden state g04-bubble4: exit -998, sha256 , expected 7a90dc053274cfa50feefc513be3ee500c6578c8aba045def0eed2b14484f423 could not start: Exception calling "Start" with "0" argument(s): "Operation did not complete successfully because the file contains a virus or potentially unwanted software"
+[FAILED] (gate) golden states / golden state g05-flop6: exit -998, sha256 , expected d34b83f8859f6630c83d5427d99485634874ecfb33bf922bea2901676b37820b could not start: Exception calling "Start" with "0" argument(s): "Operation did not complete successfully because the file contains a virus or potentially unwanted software"
+[FAILED] (gate) golden states / golden state g06-final8: exit -998, sha256 , expected 87a2bfda800e357a9b3b2738cbf532c65a8db62de3706ad5067fea5dc3fc298f could not start: Exception calling "Start" with "0" argument(s): "Operation did not complete successfully because the file contains a virus or potentially unwanted software"
+[FAILED] (gate) golden states / golden state g07-flop6w: exit -998, sha256 , expected a49c6c237ddec8e9f5ef5aca6f6821862ff9140c4cb4c0dbd95ba7bf55660a83 could not start: Exception calling "Start" with "0" argument(s): "Operation did not complete successfully because the file contains a virus or potentially unwanted software"
+[FAILED] (gate) golden states / golden state g08-hu-turn: exit -998, sha256 , expected 3036a53713b0e1c19590dd2c4dfe4ec9a9ea81eaa0eeec33c11cfdd03a878f10 could not start: Exception calling "Start" with "0" argument(s): "Operation did not complete successfully because the file contains a virus or potentially unwanted software"
+[FAILED] (gate) golden states / golden state g09-flop5: exit -998, sha256 , expected fa8206a4a7361edf5060b73afa94c33d147c5f486d2ddc4c987368d70667138e could not start: Exception calling "Start" with "0" argument(s): "Operation did not complete successfully because the file contains a virus or potentially unwanted software"
+[FAILED] (gate) golden states / golden state g10-turn4: exit -998, sha256 , expected f7aeeee5e84a69b536037cdb2c030d46c8e41de3ce4d2d09bf984fda794c8127 could not start: Exception calling "Start" with "0" argument(s): "Operation did not complete successfully because the file contains a virus or potentially unwanted software"
+[FAILED] (gate) golden states / every golden state reproduced: 0 of 11
+[FAILED] (gate) threads / identical state for every thread count: 1, 2, 4, 8, 24 threads and the measured choice: 1 distinct state(s)
+[FAILED] (gate) threads / state equals the 5.6 binary:  (expected 49a85891f13552d0ac9e01ace04cbdec952d0de42efaa34bf7d8c786c86021af)
+[INFO] (information) threads / thread scaling on this PC: 1 threads (every update on all threads):  s; 2 threads (every update on all threads):  s; 4 threads (every update on all threads):  s; 8 threads (every update on all threads):  s; 24 threads (every update on all threads):  s; 24 threads (measured thread choice):  s
+[UNTESTED] (gate) evaluator / g04-bubble4: exact NashConv: its golden state was not produced
+[UNTESTED] (gate) evaluator / g05-flop6: exact NashConv: its golden state was not produced
+[UNTESTED] (gate) evaluator / g06-final8: exact NashConv: its golden state was not produced
+[FAILED] (gate) evaluator / exact NashConv with 32 and 1,024 MiB caches: 0 of 3 games evaluated with both caches
+[FAILED] (gate) study / study of the known game completes: exit -998, 0 s could not start: Exception calling "Start" with "0" argument(s): "Operation did not complete successfully because the file contains a virus or potentially unwanted software"
+[FAILED] (gate) recovery / uninterrupted reference: exit -998, 0 s could not start: Exception calling "Start" with "0" argument(s): "Operation did not complete successfully because the file contains a virus or potentially unwanted software"
+      process: the uninterrupted study
+      exitCode: -998
+      timedOut: false
+      seconds: 0
+      standardOutput: 
+      standardError: could not start: Exception calling "Start" with "0" argument(s): "Operation did not complete successfully because the file contains a virus or potentially unwanted software"
+[FAILED] (gate) self-test 5.7.1 / mwcli --selftest571 ran and wrote its report: exit -998, 0 s; report file written: False; no readable report: could not start: Exception calling "Start" with "0" argument(s): "Operation did not complete successfully because the file contains a virus or potentially unwanted software"
+      process: mwcli --selftest571
+      exitCode: -998
+      timedOut: false
+      seconds: 0
+      standardOutput: 
+      standardError: could not start: Exception calling "Start" with "0" argument(s): "Operation did not complete successfully because the file contains a virus or potentially unwanted software"
+[FAILED] (gate) self-test 5.8 / mwcli --selftest58 ran and wrote its report: exit -998, 0 s; report file written: False; no readable report: could not start: Exception calling "Start" with "0" argument(s): "Operation did not complete successfully because the file contains a virus or potentially unwanted software"
+      process: mwcli --selftest58
+      exitCode: -998
+      timedOut: false
+      seconds: 0
+      standardOutput: 
+      standardError: could not start: Exception calling "Start" with "0" argument(s): "Operation did not complete successfully because the file contains a virus or potentially unwanted software"
+[FAILED] (gate) self-test 5.9 / mwcli --selftest59 ran and wrote its report: exit -998, 0 s; report file written: False; no readable report: could not start: Exception calling "Start" with "0" argument(s): "Operation did not complete successfully because the file contains a virus or potentially unwanted software"
+      process: mwcli --selftest59
+      exitCode: -998
+      timedOut: false
+      seconds: 0
+      standardOutput: 
+      standardError: could not start: Exception calling "Start" with "0" argument(s): "Operation did not complete successfully because the file contains a virus or potentially unwanted software"
+[FAILED] (gate) trained response / 5.9 reference response hu-river: training exit -998, state sha256  (expected 0a776ad81d68f38d0f4d501be9816d638411fad4a0fe5721314f2cc13fac8083); could not start: Exception calling "Start" with "0" argument(s): "Operation did not complete successfully because the file contains a virus or potentially unwanted software"
+      process: mwcli (training)
+      exitCode: -998
+      timedOut: false
+      seconds: 0
+      standardOutput: 
+      standardError: could not start: Exception calling "Start" with "0" argument(s): "Operation did not complete successfully because the file contains a virus or potentially unwanted software"
+[FAILED] (gate) trained response / 5.9 reference response river3-chip: training exit -998, state sha256  (expected 1010178716024a53c93666e7cd26ace8f3ab567607fd52e7b40bdb48494833b1); could not start: Exception calling "Start" with "0" argument(s): "Operation did not complete successfully because the file contains a virus or potentially unwanted software"
+      process: mwcli (training)
+      exitCode: -998
+      timedOut: false
+      seconds: 0
+      standardOutput: 
+      standardError: could not start: Exception calling "Start" with "0" argument(s): "Operation did not complete successfully because the file contains a virus or potentially unwanted software"
+[FAILED] (gate) trained response / 5.9 reference response turn4: training exit -998, state sha256  (expected 112072d4fa99558fd8b00c83dc5111ce51c097d47cd46477a15580bdef4f14fb); could not start: Exception calling "Start" with "0" argument(s): "Operation did not complete successfully because the file contains a virus or potentially unwanted software"
+      process: mwcli (training)
+      exitCode: -998
+      timedOut: false
+      seconds: 0
+      standardOutput: 
+      standardError: could not start: Exception calling "Start" with "0" argument(s): "Operation did not complete successfully because the file contains a virus or potentially unwanted software"
+[FAILED] (gate) trained response / 5.9 reference response flop6: training exit -998, state sha256  (expected 44485406d135139fd1086bf4ee64023ca9e110b95d4a0da65377df6e238ba46c); could not start: Exception calling "Start" with "0" argument(s): "Operation did not complete successfully because the file contains a virus or potentially unwanted software"
+      process: mwcli (training)
+      exitCode: -998
+      timedOut: false
+      seconds: 0
+      standardOutput: 
+      standardError: could not start: Exception calling "Start" with "0" argument(s): "Operation did not complete successfully because the file contains a virus or potentially unwanted software"
+[FAILED] (gate) trained response / 5.9 reference response mid3-turn: training exit -998, state sha256  (expected b0c3fc84085ca76ae23e155202b25ad4bcfd7ff42598ac15867885af508206d8); could not start: Exception calling "Start" with "0" argument(s): "Operation did not complete successfully because the file contains a virus or potentially unwanted software"
+      process: mwcli (training)
+      exitCode: -998
+      timedOut: false
+      seconds: 0
+      standardOutput: 
+      standardError: could not start: Exception calling "Start" with "0" argument(s): "Operation did not complete successfully because the file contains a virus or potentially unwanted software"
+[FAILED] (gate) trained response / 5.9 reference response sidepot3-icm: training exit -998, state sha256  (expected b2ab100d0e4481c2f0388836078b321c5fde7946b2c41de69978ed415d076de5); could not start: Exception calling "Start" with "0" argument(s): "Operation did not complete successfully because the file contains a virus or potentially unwanted software"
+      process: mwcli (training)
+      exitCode: -998
+      timedOut: false
+      seconds: 0
+      standardOutput: 
+      standardError: could not start: Exception calling "Start" with "0" argument(s): "Operation did not complete successfully because the file contains a virus or potentially unwanted software"
+[FAILED] (gate) trained response / 5.9 reference response bubble4: training exit -998, state sha256  (expected 6fcad44a8b622b8f8575d302e3986a0e29fd71a1de0a6849ba071375690d5f38); could not start: Exception calling "Start" with "0" argument(s): "Operation did not complete successfully because the file contains a virus or potentially unwanted software"
+      process: mwcli (training)
+      exitCode: -998
+      timedOut: false
+      seconds: 0
+      standardOutput: 
+      standardError: could not start: Exception calling "Start" with "0" argument(s): "Operation did not complete successfully because the file contains a virus or potentially unwanted software"
+[FAILED] (gate) trained response / every 5.9 reference response reproduced: 0 of 7
+[FAILED] (gate) trained response / parallel seats give the same bits: 0 of 0 requests with parallelSeats gave the bits of the sequential request
+[FAILED] (gate) trained response / every statement of the references holds against the exact values: 0 of 0 results: every seat bound, the simultaneous bounds and the pooled bounds are at most the exact values
+[FAILED] (gate) trained response / 5.8 reference response hu-river: state sha256  (expected 0a776ad81d68f38d0f4d501be9816d638411fad4a0fe5721314f2cc13fac8083); got ; expected 0:3fbdb5a286cef393:3fc11a4d18bedd60:3fc36a0e351df820 1:3fba0361fb2a6f9e:3fbc88934142bf40:3fbe8ddd6ba10d80
+      process: mwcli (training)
+      exitCode: -998
+      timedOut: false
+      seconds: 0
+      standardOutput: 
+      standardError: could not start: Exception calling "Start" with "0" argument(s): "Operation did not complete successfully because the file contains a virus or potentially unwanted software"
+[FAILED] (gate) trained response / 5.8 reference response river3-chip: state sha256  (expected 1010178716024a53c93666e7cd26ace8f3ab567607fd52e7b40bdb48494833b1); got ; expected 0:3f9833a8ded47aee:3f99c63b2257c400:3f9a87931694b680 1:3f958eae7135f31d:3f9d65de44e85f80:3f9e82bcec8da800 2:3f93f30201c11894:3fa3ecc578b49100:3fa7aa18c77ea640
+      process: mwcli (training)
+      exitCode: -998
+      timedOut: false
+      seconds: 0
+      standardOutput: 
+      standardError: could not start: Exception calling "Start" with "0" argument(s): "Operation did not complete successfully because the file contains a virus or potentially unwanted software"
+[FAILED] (gate) trained response / 5.8 reference response turn4: state sha256  (expected 112072d4fa99558fd8b00c83dc5111ce51c097d47cd46477a15580bdef4f14fb); got ; expected 0:3fa05a54d4b46d70:3fa107a812c89a00:3fa10ec578d91c00 1:3f89e22421577f36:3f899edddcdaca89:3f9223b29e162744 2:3f7c92cbd167bbb2:3f7c00fccb78b504:3f84ed250613b637 3:3f719f18940738ba:3f720a1468ccc1f0:3f7ebf18572fe974
+      process: mwcli (training)
+      exitCode: -998
+      timedOut: false
+      seconds: 0
+      standardOutput: 
+      standardError: could not start: Exception calling "Start" with "0" argument(s): "Operation did not complete successfully because the file contains a virus or potentially unwanted software"
+[FAILED] (gate) trained response / 5.8 reference response flop6: state sha256  (expected 44485406d135139fd1086bf4ee64023ca9e110b95d4a0da65377df6e238ba46c); got ; expected 0:3fc23e8c724e512e:3fc4d70fb6bcf000:3fc6a9450988b300 1:3fb3291bb8f4a5d7:3fb2cae774a10140:3fb37046f6454aa0 2:3fc6f64663ca9879:3fc201161a07e5ec:3fc23390476a32a4 3:3f72b2241bf25a22:3f72df3b0cc268c0:3f74b3790c0de7e0 4:3f97de1faef5142a:3f99926210e7a580:3fa1c47def0eba00 5:3f9fbefeb53e8350:3fa240945bee8a60:3fa47c135a70f7e0
+      process: mwcli (training)
+      exitCode: -998
+      timedOut: false
+      seconds: 0
+      standardOutput: 
+      standardError: could not start: Exception calling "Start" with "0" argument(s): "Operation did not complete successfully because the file contains a virus or potentially unwanted software"
+[FAILED] (gate) trained response / 5.8 reference response mid3-turn: state sha256  (expected b0c3fc84085ca76ae23e155202b25ad4bcfd7ff42598ac15867885af508206d8); got ; expected 0:3ffdae08caf42a62:3ffdd5bda4b504c0:4000535a14bcaf84 1:3ff05cc90792273a:3fefbc1b847cd67a:3ff1dc6fd2b0811f 2:3fef6c9fb991472b:3fefa2370ab86ad4:3ff3379ddfabfa86
+      process: mwcli (training)
+      exitCode: -998
+      timedOut: false
+      seconds: 0
+      standardOutput: 
+      standardError: could not start: Exception calling "Start" with "0" argument(s): "Operation did not complete successfully because the file contains a virus or potentially unwanted software"
+[FAILED] (gate) trained response / 5.8 reference response sidepot3-icm: state sha256  (expected b2ab100d0e4481c2f0388836078b321c5fde7946b2c41de69978ed415d076de5); got ; expected 0:3f998622947bf998:3f991da2f33b7400:3fa49c3c25245e00 1:3fc4057d74c2a114:3fc44dbae1e9ff00:3fc8176b18c1b300 2:3fb219df89d9b709:3fb137096b02ac00:3fb44821f8728000
+      process: mwcli (training)
+      exitCode: -998
+      timedOut: false
+      seconds: 0
+      standardOutput: 
+      standardError: could not start: Exception calling "Start" with "0" argument(s): "Operation did not complete successfully because the file contains a virus or potentially unwanted software"
+[FAILED] (gate) trained response / 5.8 reference response bubble4: state sha256  (expected 6fcad44a8b622b8f8575d302e3986a0e29fd71a1de0a6849ba071375690d5f38); got ; expected 0:3ed7296781956c00:3ed55109d6800000:3f007d04a1f00000 1:3ef2693394279c33:3ef273745d600000:3ef38eca60e00000 2:bee05d0b4f43e400:bee00f2ba3c00000:3ed0b2adeb000000 3:bf0d659695832bf3:bf1690ff2d960000:3ef4a67a29800000
+      process: mwcli (training)
+      exitCode: -998
+      timedOut: false
+      seconds: 0
+      standardOutput: 
+      standardError: could not start: Exception calling "Start" with "0" argument(s): "Operation did not complete successfully because the file contains a virus or potentially unwanted software"
+[FAILED] (gate) trained response / the 5.8 streams reproduce the 5.8 reference responses: 0 of 7 reference responses of the 5.8 release reproduced with {"randomStreams":"5.8"}
+[FAILED] (gate) self-test 5.10 / mwcli --selftest510 ran and wrote its report: exit -998, 0 s; report file written: False; no readable report: could not start: Exception calling "Start" with "0" argument(s): "Operation did not complete successfully because the file contains a virus or potentially unwanted software"
+      process: mwcli --selftest510
+      exitCode: -998
+      timedOut: false
+      seconds: 0
+      standardOutput: 
+      standardError: could not start: Exception calling "Start" with "0" argument(s): "Operation did not complete successfully because the file contains a virus or potentially unwanted software"
+[FAILED] (gate) estimator 5.10 / identical rbes state for every thread count: 1, 2, 4, 8, 24 threads and the measured choice: 1 distinct state(s)
+[FAILED] (gate) estimator 5.10 / rbes state equals the Linux build:  (expected 1f735090f17f55fb18ca1f33430660125286294388d0e1437f50be80c1c8cfb4)
+[INFO] (information) estimator 5.10 / rbes thread scaling on this PC: 1 threads (every update on all threads):  s; 2 threads (every update on all threads):  s; 4 threads (every update on all threads):  s; 8 threads (every update on all threads):  s; 24 threads (every update on all threads):  s; 24 threads (measured thread choice):  s
+[FAILED] (gate) estimator 5.10 / rbes: every processing mode writes the same state: cpu, auto, hybrid, gpu: 1 distinct state(s);  (expected 1f735090f17f55fb18ca1f33430660125286294388d0e1437f50be80c1c8cfb4)
+[INFO] (information) estimator 5.10 / rbes processing modes on this PC: cpu:  (CUDA opened: ); auto:  (CUDA opened: ); hybrid:  (CUDA opened: ); gpu:  (CUDA opened: )
+[FAILED] (gate) estimator 5.10 / exact check of the estimator on a table trained on this PC: exit -998; could not start: Exception calling "Start" with "0" argument(s): "Operation did not complete successfully because the file contains a virus or potentially unwanted software"
+      process: mwcli --estimator-check
+      exitCode: -998
+      timedOut: false
+      seconds: 0
+      standardOutput: 
+      standardError: could not start: Exception calling "Start" with "0" argument(s): "Operation did not complete successfully because the file contains a virus or potentially unwanted software"
+[INFO] (information) estimator 5.10 / default and rbes training throughput on this PC: flop6-jack, default, 1 thread(s): exit -998; flop6-jack, default, 24 thread(s): exit -998; flop6-jack, rbes, 1 thread(s): exit -998; flop6-jack, rbes, 24 thread(s): exit -998; flop3-kings, default, 1 thread(s): exit -998; flop3-kings, default, 24 thread(s): exit -998; flop3-kings, rbes, 1 thread(s): exit -998; flop3-kings, rbes, 24 thread(s): exit -998
+[FAILED] (gate) self-test 5.11 / mwcli --selftest511 ran and wrote its report: exit -998, 0 s; report file written: False; no readable report: could not start: Exception calling "Start" with "0" argument(s): "Operation did not complete successfully because the file contains a virus or potentially unwanted software"
+      process: mwcli --selftest511
+      exitCode: -998
+      timedOut: false
+      seconds: 0
+      standardOutput: 
+      standardError: could not start: Exception calling "Start" with "0" argument(s): "Operation did not complete successfully because the file contains a virus or potentially unwanted software"
+[FAILED] (gate) streams 5.11 / identical philox64 state for every thread count: 1, 2, 4, 8, 24 threads and the measured choice: 1 distinct state(s); streams named by the program: 
+[FAILED] (gate) streams 5.11 / philox64 state equals the Linux build:  (expected 515fa40cffde1c86e04efaca3b447064f2a8eafd31ac86156930e5eb399fe5eb)
+[INFO] (information) streams 5.11 / philox64 thread scaling on this PC: 1 threads (every update on all threads):  s; 2 threads (every update on all threads):  s; 4 threads (every update on all threads):  s; 8 threads (every update on all threads):  s; 24 threads (every update on all threads):  s; 24 threads (measured thread choice):  s
+[FAILED] (gate) streams 5.11 / philox64: every processing mode writes the same state: cpu, auto, hybrid, gpu: 1 distinct state(s);  (expected 515fa40cffde1c86e04efaca3b447064f2a8eafd31ac86156930e5eb399fe5eb)
+[INFO] (information) streams 5.11 / philox64 processing modes on this PC: cpu:  (CUDA opened: ); auto:  (CUDA opened: ); hybrid:  (CUDA opened: ); gpu:  (CUDA opened: )
+[INFO] (information) streams 5.11 / training throughput with the 5.10 streams and with philox64 on this PC: flop6-jack, streams510, 1 thread(s): exit -998; flop6-jack, streams510, 24 thread(s): exit -998; flop6-jack, philox64, 1 thread(s): exit -998; flop6-jack, philox64, 24 thread(s): exit -998; flop3-kings, streams510, 1 thread(s): exit -998; flop3-kings, streams510, 24 thread(s): exit -998; flop3-kings, philox64, 1 thread(s): exit -998; flop3-kings, philox64, 24 thread(s): exit -998; known-akq-river, streams510, 1 thread(s): exit -998; known-akq-river, philox64, 1 thread(s): exit -998
+[FAILED] (gate) self-test 5.12 / mwcli --selftest512 ran and wrote its report: exit -998, 0 s; report file written: False; no readable report: could not start: Exception calling "Start" with "0" argument(s): "Operation did not complete successfully because the file contains a virus or potentially unwanted software"
+      process: mwcli --selftest512
+      exitCode: -998
+      timedOut: false
+      seconds: 0
+      standardOutput: 
+      standardError: could not start: Exception calling "Start" with "0" argument(s): "Operation did not complete successfully because the file contains a virus or potentially unwanted software"
+[PASSED] (gate) table 5.12 / the interface file carries the 6-max library, the switch and the six 6-max studies: EightMax-Offline.html, 2576916 characters; missing: 0 
+[PASSED] (gate) table 5.12 / the library lines of the interface file are the lines of the Linux build: 8-max and 6-max, push/fold and 15-100 BB: 4 of 4 lines identical
+[PASSED] (gate) table 5.12 / EightMax.exe serves the same library and the switch: status 200, 2576940 characters, version 5.22; differences: 0 
+[FAILED] (gate) table 5.12 / identical 6-max state for every thread count: 1, 2, 4, 8, 24 threads and the measured choice; flop3-queens-6max: 1 distinct state(s),  (expected a34c36788670f81d5ce612db7f1e1d0b54c926998376bb5ebb32d37b8ee5771e); icm6-bb-call: 1 distinct state(s),  (expected f67b4818cd48af8736131af4fcbc3c2088c99f4a03b7d9bc80d520d07b83fa4d); streams named by the program: 
+[FAILED] (gate) table 5.12 / 6-max state equals the Linux build: flop3-queens-6max: 1 distinct state(s),  (expected a34c36788670f81d5ce612db7f1e1d0b54c926998376bb5ebb32d37b8ee5771e); icm6-bb-call: 1 distinct state(s),  (expected f67b4818cd48af8736131af4fcbc3c2088c99f4a03b7d9bc80d520d07b83fa4d)
+[INFO] (information) table 5.12 / 6-max thread scaling on this PC: flop3-queens-6max 1 threads (every update on all threads):  s; flop3-queens-6max 2 threads (every update on all threads):  s; flop3-queens-6max 4 threads (every update on all threads):  s; flop3-queens-6max 8 threads (every update on all threads):  s; flop3-queens-6max 24 threads (every update on all threads):  s; flop3-queens-6max 24 threads (measured thread choice):  s; icm6-bb-call 1 threads (every update on all threads):  s; icm6-bb-call 2 threads (every update on all threads):  s; icm6-bb-call 4 threads (every update on all threads):  s; icm6-bb-call 8 threads (every update on all threads):  s; icm6-bb-call 24 threads (every update on all threads):  s; icm6-bb-call 24 threads (measured thread choice):  s
+[FAILED] (gate) table 5.12 / 6-max: every processing mode writes the same state: cpu, auto, hybrid, gpu on 2 six-handed studies: NOT one state
+[INFO] (information) table 5.12 / 6-max processing modes on this PC: flop3-queens-6max cpu:  (CUDA opened: ); flop3-queens-6max auto:  (CUDA opened: ); flop3-queens-6max hybrid:  (CUDA opened: ); flop3-queens-6max gpu:  (CUDA opened: ); flop3-queens-6max: 1 distinct state(s),  (expected a34c36788670f81d5ce612db7f1e1d0b54c926998376bb5ebb32d37b8ee5771e); icm6-bb-call cpu:  (CUDA opened: ); icm6-bb-call auto:  (CUDA opened: ); icm6-bb-call hybrid:  (CUDA opened: ); icm6-bb-call gpu:  (CUDA opened: ); icm6-bb-call: 1 distinct state(s),  (expected f67b4818cd48af8736131af4fcbc3c2088c99f4a03b7d9bc80d520d07b83fa4d)
+[INFO] (information) table 5.12 / 6-max training throughput on this PC: btn25-open-6max, streams510, 1 thread(s): exit -998; btn25-open-6max, streams510, 24 thread(s): exit -998; btn25-open-6max, philox64, 1 thread(s): exit -998; btn25-open-6max, philox64, 24 thread(s): exit -998; flop3-queens-6max, streams510, 1 thread(s): exit -998; flop3-queens-6max, streams510, 24 thread(s): exit -998; flop3-queens-6max, philox64, 1 thread(s): exit -998; flop3-queens-6max, philox64, 24 thread(s): exit -998; icm6-bb-call, streams510, 1 thread(s): exit -998; icm6-bb-call, streams510, 24 thread(s): exit -998; icm6-bb-call, philox64, 1 thread(s): exit -998; icm6-bb-call, philox64, 24 thread(s): exit -998
+[FAILED] (gate) self-test 5.13 / mwcli --selftest513 ran and wrote its report: exit -998, 0 s; report file written: False; no readable report: could not start: Exception calling "Start" with "0" argument(s): "Operation did not complete successfully because the file contains a virus or potentially unwanted software"
+      process: mwcli --selftest513
+      exitCode: -998
+      timedOut: false
+      seconds: 0
+      standardOutput: 
+      standardError: could not start: Exception calling "Start" with "0" argument(s): "Operation did not complete successfully because the file contains a virus or potentially unwanted software"
+[FAILED] (gate) satellite 5.13 / mwcli --satfield prints the bits of the Linux build: -3 of 0 values identical in three fields (4, 121 and 2,000 players at other tables); request-1.json: exit -998; request-2.json: exit -998; request-3.json: exit -998
+[PASSED] (gate) satellite 5.13 / the interface file carries the satellite card and the satellite fixtures: EightMax-Offline.html, 2576916 characters; missing: 0 
+[FAILED] (gate) satellite 5.13 / identical satellite state for every thread count: 1, 2, 4, 8, 24 threads; satfield-bb-call: 1 distinct state(s),  (expected 9942c32b0fbad4c95f6ffd406e5030a89dc462c99a5d7bb7d4c5f541f0add85b); sat5-bubble-bb-call: 1 distinct state(s),  (expected b9d81e45b01a46778595de1793f33389b3195a244f79fbd787d7dd7d87f367e1); payoff model named by the program: True
+[FAILED] (gate) satellite 5.13 / satellite state equals the Linux build: satfield-bb-call: 1 distinct state(s),  (expected 9942c32b0fbad4c95f6ffd406e5030a89dc462c99a5d7bb7d4c5f541f0add85b); sat5-bubble-bb-call: 1 distinct state(s),  (expected b9d81e45b01a46778595de1793f33389b3195a244f79fbd787d7dd7d87f367e1)
+[FAILED] (gate) satellite 5.13 / satellite: every processing mode writes the same state: cpu, auto, hybrid, gpu on 2 satellite studies: NOT one state
+[INFO] (information) satellite 5.13 / satellite processing modes and times on this PC: satfield-bb-call cpu:  (CUDA opened: ); satfield-bb-call auto:  (CUDA opened: ); satfield-bb-call hybrid:  (CUDA opened: ); satfield-bb-call gpu:  (CUDA opened: ); satfield-bb-call: 1 distinct state(s),  (expected 9942c32b0fbad4c95f6ffd406e5030a89dc462c99a5d7bb7d4c5f541f0add85b); sat5-bubble-bb-call cpu:  (CUDA opened: ); sat5-bubble-bb-call auto:  (CUDA opened: ); sat5-bubble-bb-call hybrid:  (CUDA opened: ); sat5-bubble-bb-call gpu:  (CUDA opened: ); sat5-bubble-bb-call: 1 distinct state(s),  (expected b9d81e45b01a46778595de1793f33389b3195a244f79fbd787d7dd7d87f367e1)
+[FAILED] (gate) self-test 5.14 / mwcli --selftest514 ran and wrote its report: exit -998, 0 s; report file written: False; no readable report: could not start: Exception calling "Start" with "0" argument(s): "Operation did not complete successfully because the file contains a virus or potentially unwanted software"
+      process: mwcli --selftest514
+      exitCode: -998
+      timedOut: false
+      seconds: 0
+      standardOutput: 
+      standardError: could not start: Exception calling "Start" with "0" argument(s): "Operation did not complete successfully because the file contains a virus or potentially unwanted software"
+[PASSED] (gate) equal time 5.14 / eqtime.exe is present and names this build: exit 0: EightMaxBuild=f238e05a4e03243f (expected EightMaxBuild=f238e05a4e03243f)
+[PASSED] (gate) equal time 5.14 / eqtime quick trial of the pruning experiment: exit 0, 49.143 s; rows 63, errors 0; equal-deals check: 9 of 9 values identical to the Linux build ; engine build f238e05a4e03243f
+[PASSED] (gate) equal time 5.14 / eqtime quick trial of the threads experiment: exit 0, 45.783 s; rows 16, errors 0; equal-deals check: 4 of 4 values identical to the Linux build ; engine build f238e05a4e03243f
+[INFO] (information) equal time 5.14 / thread scaling of frozen batches on this PC (quick): exit 0, 14.653 s; half a second a run, up to four threads: a first look, not a measurement. EightMax 5.14, part scaling: sampled deals per second  [QUICK TRIAL] | Engine build f238e05a4e03243f. Processor: 13th Gen Intel(R) Core(TM) i7-13700F (24 logical). 0.5 s per run; table limit 2048 MiB. | A frozen batch writes the same state for every thread count; more deals per second is not better quality per second. |  | fixture      trainer   batch threads      deals/s  x 1 thr   seconds by stage: deal, traverse, merge | flop6-jack   default       1       1        84266     1.00   0.07, 0.40, 0.03 | flop6-jack   default      16       1        78564     1.00   0.06, 0.41, 0.03 | flop6-jack   default      16       2       127427     1.62   0.08, 0.35, 0.06 | flop6-jack   default      16       4       194883     2.48   0.11, 0.30, 0.08 | flop6-jack   default      64       1        77731     1.00   0.06, 0.42, 0.03 | flop6-jack   default      64       2       128275     1.65   0.08, 0.36, 0.06 | flop6-jack   default      64       4       215118     2.77   0.11, 0.31, 0.07 | flop6-jack   rbes          1       1        19921     1.00   0.12, 0.34, 0.04 | flop6-jack   rbes         16       1        19123     1.00   0.11, 0.35, 0.06 | flop6-jack   rbes         16       2        31317     1.64   0.12, 0.30, 0.09 | flop6-jack   rbes         16       4        49045     2.56   0.13, 0.25, 0.10 | flop6-jack   rbes         64       1        19669     1.00   0.11, 0.43, 0.07 | flop6-jack   rbes         64       2        31304     1.59   0.12, 0.29, 0.10 | flop6-jack   rbes         64       4        30703     1.56   0.12, 0.30, 0.10 | flop3-kings  default       1       1       197956     1.00   0.06, 0.41, 0.05 | flop3-kings  default      16       1       189046     1.00   0.05, 0.40, 0.05 | flop3-kings  default      16       2       272467     1.44   0.06, 0.35, 0.09 | flop3-kings  default      16       4       390692     2.07   0.08, 0.28, 0.12 | flop3-kings  default      64       1       183916     1.00   0.05, 0.42, 0.05 | flop3-kings  default      64       2       284229     1.55   0.06, 0.35, 0.09 | flop3-kings  default      64       4       456582     2.48   0.08, 0.30, 0.11 | flop3-kings  rbes          1       1        15531     1.00   0.15, 0.31, 0.11 | flop3-kings  rbes         16       1        13982     1.00   0.13, 0.30, 0.08 | flop3-kings  rbes         16       2        21890     1.57   0.13, 0.26, 0.12 | flop3-kings  rbes         16       4        33613     2.40   0.14, 0.22, 0.14 | flop3-kings  rbes         64       1        15275     1.00   0.13, 0.32, 0.08 | flop3-kings  rbes         64       2        22219     1.45   0.13, 0.30, 0.11 | flop3-kings  rbes         64       4        31070     2.03   0.14, 0.22, 0.16 | 
+[FAILED] (gate) self-test 5.15 / mwcli --selftest515 ran and wrote its report: exit -998, 0 s; report file written: False; no readable report: could not start: Exception calling "Start" with "0" argument(s): "The system cannot find the file specified"
+      process: mwcli --selftest515
+      exitCode: -998
+      timedOut: false
+      seconds: 0
+      standardOutput: 
+      standardError: could not start: Exception calling "Start" with "0" argument(s): "The system cannot find the file specified"
+[FAILED] (gate) tournament 5.15 / mwcli --tour515 prints the bits of the Linux build: -4 of 0 values identical in four requests (bounties with players at other tables; bounties with one future hand; two future hands; a folded seat that plays the next hand); request-1.json: exit -998; request-2.json: exit -998; request-3.json: exit -998; request-4.json: exit -998
+[PASSED] (gate) tournament 5.15 / the interface file carries the payoff model and the new fixtures: EightMax-Offline.html, 2576916 characters; missing: 0 
+[FAILED] (gate) tournament 5.15 / identical tournament state for every thread count: 1, 2, 4, 8, 24 threads; pko6-bb-call-small: 1 distinct state(s),  (expected 6439d3c5e157a08cb179c29c1a7155e1e1d8432548f591e5f47c06bffa73234f); fgs4-bubble-bb-call-small: 1 distinct state(s),  (expected d1a73e49374be3367661082a06d2498d5e8152779fd8e9371204ca37227e5f96); payoff model named by the program: True
+[FAILED] (gate) tournament 5.15 / tournament state equals the Linux build: pko6-bb-call-small: 1 distinct state(s),  (expected 6439d3c5e157a08cb179c29c1a7155e1e1d8432548f591e5f47c06bffa73234f); fgs4-bubble-bb-call-small: 1 distinct state(s),  (expected d1a73e49374be3367661082a06d2498d5e8152779fd8e9371204ca37227e5f96)
+[FAILED] (gate) tournament 5.15 / tournament: every processing mode writes the same state: cpu, auto, hybrid, gpu on 2 studies under tour-5.15-v1: NOT one state
+[INFO] (information) tournament 5.15 / tournament processing modes and times on this PC: pko6-bb-call-small cpu:  (CUDA opened: ); pko6-bb-call-small auto:  (CUDA opened: ); pko6-bb-call-small hybrid:  (CUDA opened: ); pko6-bb-call-small gpu:  (CUDA opened: ); pko6-bb-call-small: 1 distinct state(s),  (expected 6439d3c5e157a08cb179c29c1a7155e1e1d8432548f591e5f47c06bffa73234f); fgs4-bubble-bb-call-small cpu:  (CUDA opened: ); fgs4-bubble-bb-call-small auto:  (CUDA opened: ); fgs4-bubble-bb-call-small hybrid:  (CUDA opened: ); fgs4-bubble-bb-call-small gpu:  (CUDA opened: ); fgs4-bubble-bb-call-small: 1 distinct state(s),  (expected d1a73e49374be3367661082a06d2498d5e8152779fd8e9371204ca37227e5f96)
+[FAILED] (gate) self-test 5.16 / mwcli --selftest516 ran and wrote its report: exit -998, 0 s; report file written: False; no readable report: could not start: Exception calling "Start" with "0" argument(s): "The system cannot find the file specified"
+      process: mwcli --selftest516
+      exitCode: -998
+      timedOut: false
+      seconds: 0
+      standardOutput: 
+      standardError: could not start: Exception calling "Start" with "0" argument(s): "The system cannot find the file specified"
+[PASSED] (gate) grouping 5.16 / the interface file offers the Ranked grouping: EightMax-Offline.html, 2576916 characters; missing: 0 
+[FAILED] (gate) grouping 5.16 / identical Ranked state for every thread count: 1, 2, 4, 8, 24 threads; flop3-kings: 1 distinct state(s),  (expected be00e17e60ac6e9d6d5ea16ca5e4ef6e980f085ca465050d7ef4110f545d2258); flop6-jack: 1 distinct state(s),  (expected edb0aa3fb2b13a6bbf2184244ee37c9122f94e67b4c213b64c836f917f038345); grouping named by the program: True
+[FAILED] (gate) grouping 5.16 / Ranked state equals the Linux build: flop3-kings: 1 distinct state(s),  (expected be00e17e60ac6e9d6d5ea16ca5e4ef6e980f085ca465050d7ef4110f545d2258); flop6-jack: 1 distinct state(s),  (expected edb0aa3fb2b13a6bbf2184244ee37c9122f94e67b4c213b64c836f917f038345)
+[FAILED] (gate) grouping 5.16 / Ranked: every processing mode writes the same state: cpu, auto, hybrid, gpu on 2 studies with ranked-5.16-v1: NOT one state
+[INFO] (information) grouping 5.16 / Ranked processing modes and times on this PC: flop3-kings cpu:  (CUDA opened: ); flop3-kings auto:  (CUDA opened: ); flop3-kings hybrid:  (CUDA opened: ); flop3-kings gpu:  (CUDA opened: ); flop3-kings: 1 distinct state(s),  (expected be00e17e60ac6e9d6d5ea16ca5e4ef6e980f085ca465050d7ef4110f545d2258); flop6-jack cpu:  (CUDA opened: ); flop6-jack auto:  (CUDA opened: ); flop6-jack hybrid:  (CUDA opened: ); flop6-jack gpu:  (CUDA opened: ); flop6-jack: 1 distinct state(s),  (expected edb0aa3fb2b13a6bbf2184244ee37c9122f94e67b4c213b64c836f917f038345)
+[FAILED] (gate) self-test 5.17 / mwcli --selftest517 ran and wrote its report: exit -998, 0 s; report file written: False; no readable report: could not start: Exception calling "Start" with "0" argument(s): "The system cannot find the file specified"
+      process: mwcli --selftest517
+      exitCode: -998
+      timedOut: false
+      seconds: 0
+      standardOutput: 
+      standardError: could not start: Exception calling "Start" with "0" argument(s): "The system cannot find the file specified"
+[SKIPPED] (hardware) exact best response 5.17 / OpenCL GPU: no usable OpenCL GPU with double precision answered on this PC (mwcli --opencl-info gave no readable answer): nothing about method exact-hu on a GPU was tested
+[FAILED] (gate) self-test 5.18 / mwcli --selftest518 ran and wrote its report: exit -998, 0 s; report file written: False; no readable report: could not start: Exception calling "Start" with "0" argument(s): "The system cannot find the file specified"
+      process: mwcli --selftest518
+      exitCode: -998
+      timedOut: false
+      seconds: 0
+      standardOutput: 
+      standardError: could not start: Exception calling "Start" with "0" argument(s): "The system cannot find the file specified"
+[PASSED] (gate) preflop 5.19 / EightMax-Offline.html holds the 5.19 chart library: EightMax-Offline.html present: True, 2576916 characters; contains EM.DEEP_LIB519: True; contains pf-5.19-v1: True
+[PASSED] (gate) preflop 5.19 / source/web/lib_deeplib519.js is the library of the manifest: source/web/lib_deeplib519.js present: True; contains pf-5.19-v1: True; sha256 952903f3bddc2fd2ba9b79d0141f5b4894900ad3d0bc826124261fe1908fd582; SHA256SUMS.txt lists 952903f3bddc2fd2ba9b79d0141f5b4894900ad3d0bc826124261fe1908fd582
+[PASSED] (gate) preflop 5.19 / the chart model without the option is the model of 5.18: source/web/lib_deep.js present: True; contains pf-5.19-v1: True; contains "Unknown preflop model": True. This only shows that the shipped source is the 5.19 one: the model itself runs in the browser; see WINDOWS-TESTS-5.19.md for the check in the program
+[FAILED] (gate) cash 5.20 / mwcli --selftest520 ran and wrote its report: exit -998, 0 s; report file written: False; no readable report: could not start: Exception calling "Start" with "0" argument(s): "The system cannot find the file specified"
+      process: mwcli --selftest520
+      exitCode: -998
+      timedOut: false
+      seconds: 0
+      standardOutput: 
+      standardError: could not start: Exception calling "Start" with "0" argument(s): "The system cannot find the file specified"
+[PASSED] (gate) cash 5.20 / EightMax-Offline.html holds the 5.20 chart library: EightMax-Offline.html present: True, 2576916 characters; contains EM.DEEP_LIB520: True; contains cash-5.20-v1: True
+[PASSED] (gate) cash 5.20 / source/web/lib_deeplib520.js is the library of the manifest: source/web/lib_deeplib520.js present: True; contains EM.DEEP_LIB520 and cash-5.20-v1: True; sha256 901c30a781b2130b581a775e5b537ec2dec796545aec4d8d432c0dd0a7283cce; SHA256SUMS.txt lists 901c30a781b2130b581a775e5b537ec2dec796545aec4d8d432c0dd0a7283cce
+[PASSED] (gate) cash 5.20 / EightMax.exe serves the 5.20 chart library: status 200, 2576940 characters, version 5.22; contains EM.DEEP_LIB520: True; contains cash-5.20-v1: True
+[PASSED] (gate) cash 5.20 / raked heads-up river spot through EightMax.exe: the frequencies of the closed form: build 200, solve 200; iterations 672, average gain from deviating 0.0071%, raked True, error ; AA bets 1; KT bluffs 0.7999 (closed form 0.8); QQ calls 0.4287 (closed form 0.42857142857142855); tolerance 0.015
+[PASSED] (gate) cash 5.20 / raked heads-up solution saved as EM8SOL3 and loaded again with its rake: save 200, file starts with EM8SOL3\0; load 200: rake {"rate":0.25}, iterations 672 (solved 672), raked after the load: True; the strategy of the bettor is the same: 
+[FAILED] (gate) cash 5.20 / raked multiway studies: the Linux state for every thread count: 1, 2, 4, 24 threads offered; b4-six-seat-flop-rake5-500 (500 updates): 1 distinct state(s),  (recorded 6c482168a22b3fcf7e4a96380322b0f73f350063462cf6f5f560675790b299f4); threads offered:used 1: 2: 4: 24:; pre4-straddle-rake5cap3-1500 (1500 updates): 1 distinct state(s),  (recorded adc7fb3f150e10fe9694277a7676b95b8514048b81e5fe422b1b2d5bc03d7ac4); threads offered:used 1: 2: 4: 24:; payoff model named by the program: False
+[FAILED] (gate) cash 5.20 / raked multiway studies in frozen batches: one state for every thread count, the Linux state: 1, 2, 4, 24 threads offered; b4-six-seat-flop-rake5-500 in frozen batches of 64 (60 updates): 1 distinct state(s),  (Linux fe256b11ec4c25409dd5fe9c8dc7647541fcd9bded72d9f8a9cd331133731fdb); threads offered:used 1: 2: 4: 24:; pre4-straddle-rake5cap3-1500 in frozen batches of 64 (60 updates): 1 distinct state(s),  (Linux 70261c2212b5b382caf5268ba808c5bd60f93a655c0ee3738c897be77d19cf39); threads offered:used 1: 2: 4: 24:; every count used as offered: False
+[FAILED] (gate) cash 5.20 / raked frozen batches: every processing mode writes the same state: cpu, auto, hybrid, gpu on 2 raked studies in frozen batches: NOT one state
+[INFO] (information) cash 5.20 / raked training on this PC: threads used, processing modes and times: b4-six-seat-flop-rake5-500 cpu:  (CUDA opened: ); b4-six-seat-flop-rake5-500 auto:  (CUDA opened: ); b4-six-seat-flop-rake5-500 hybrid:  (CUDA opened: ); b4-six-seat-flop-rake5-500 gpu:  (CUDA opened: ); b4-six-seat-flop-rake5-500: 1 distinct state(s),  (Linux fe256b11ec4c25409dd5fe9c8dc7647541fcd9bded72d9f8a9cd331133731fdb); pre4-straddle-rake5cap3-1500 cpu:  (CUDA opened: ); pre4-straddle-rake5cap3-1500 auto:  (CUDA opened: ); pre4-straddle-rake5cap3-1500 hybrid:  (CUDA opened: ); pre4-straddle-rake5cap3-1500 gpu:  (CUDA opened: ); pre4-straddle-rake5cap3-1500: 1 distinct state(s),  (Linux 70261c2212b5b382caf5268ba808c5bd60f93a655c0ee3738c897be77d19cf39)
+[PASSED] (gate) fixes 5.21 / the host derives the identifier of tour-5.15 and satellite studies as on Linux: pko6-bb-call-small: 88264f28920df1e6 (Linux 88264f28920df1e6), model tour-5.15-v1, derived True; fgs4-bubble-bb-call-small: 5c5c69f9a53d0bb7 (Linux 5c5c69f9a53d0bb7), model tour-5.15-v1, derived True; satfield-bb-call-small: abac2f9289fd4f3f (Linux abac2f9289fd4f3f), model satfield-5.13-v1, derived True; icm6-bb-call-small: f092049d06034a61 (Linux f092049d06034a61), model , derived False
+[PASSED] (gate) fixes 5.21 / the page holds the 5.21 import of the host state (EM.hostStudyId, exportForHost): EightMax-Offline.html: 2576916 characters
+[PASSED] (gate) fixes 5.21 / the page holds the Compact warning and the Fast preset with Detailed: EightMax-Offline.html: 2576916 characters
+[PASSED] (gate) fixes 5.21 / /api/check64 answers at every checkpoint: 4 presets, checkpoints 1, 5, 10, 30, 100, 300, 1000, threads 1 and 24
+[PASSED] (gate) fixes 5.21 / rule A2: the float32 figure within 1e-3 points of the double evaluation: largest |float32 - double| 1.1434384092012806E-05 points of the pot (limit 0.001)
+[PASSED] (gate) fixes 5.21 / rule A1: the interval of this PC meets the JavaScript interval recorded on Linux: largest gap between the intervals -0.00045187812375713232 chips (negative: they overlap; limit 6E-09)
+[PASSED] (gate) fixes 5.21 / rule A3: below 0.5 points of the pot at 1,000 iterations: double evaluation at 1,000 iterations, every preset and thread count
+[INFO] (information) fixes 5.21 / heads-up solver on this PC: instruction set, threads, differences from the JavaScript core: Ks7d2c, 1 thread(s), build avx2: largest |native - JavaScript| 0.034798162244040753 points; at 1000 iterations native 0.011147678860501388, JavaScript 0.011201169443039729; Qh8s4d, 1 thread(s), build avx2: largest |native - JavaScript| 0.5633482474655267 points; at 1000 iterations native 0.0052976496258202079, JavaScript 0.0055300638919980605; Jc9c3h, 1 thread(s), build avx2: largest |native - JavaScript| 0.3187993315097799 points; at 1000 iterations native 0.011168020937382672, JavaScript 0.011493579982005396; Td6s5s, 1 thread(s), build avx2: largest |native - JavaScript| 0.1701652717272637 points; at 1000 iterations native 0.0038170100146284192, JavaScript 0.0039145213311488538; Ks7d2c, 24 thread(s), build avx2: largest |native - JavaScript| 0.042856484443206 points; at 1000 iterations native 0.0113215727428867, JavaScript 0.011201169443039729; Qh8s4d, 24 thread(s), build avx2: largest |native - JavaScript| 0.567285087357746 points; at 1000 iterations native 0.0053006597578370007, JavaScript 0.0055300638919980605; Jc9c3h, 24 thread(s), build avx2: largest |native - JavaScript| 0.24356387913840649 points; at 1000 iterations native 0.01031415923975672, JavaScript 0.011493579982005396; Td6s5s, 24 thread(s), build avx2: largest |native - JavaScript| 0.13644512181556223 points; at 1000 iterations native 0.0038781769477460224, JavaScript 0.0039145213311488538
+[PASSED] (gate) 5.22 / the page holds the one table of position names (six seats UTG, HJ, CO, BTN, SB, BB; eight seats unchanged): EightMax-Offline.html: 2576916 characters
+[FAILED] (gate) 5.22 / mwcli.exe names the six seats of a six-seat preflop study UTG, HJ, CO, BTN, SB, BB in its exported report: exit -998, 0 s; positions in analytics.json: 
+      process: mwcli --monitor six-seat.spec.json
+      exitCode: -998
+      timedOut: false
+      seconds: 0
+      standardOutput: 
+      standardError: could not start: Exception calling "Start" with "0" argument(s): "The system cannot find the file specified"
+[PASSED] (gate) 5.22 / the page holds the trainer rule and the Trainer setting: EightMax-Offline.html: 2576916 characters
+[FAILED] (gate) 5.22 / the reference study: the rbes and default states of mwcli.exe equal the Linux states (one thread): rbes: exit -998,  (Linux b070d363e8b56723c5d0ec33be160a3c31e5864ce8518e759a9778b12b263b4b); default: exit -998,  (Linux 1465a1add816e51e3424e9009ff83dc995e9ecb05db48fdd7cf8351ad5fcda9e)
+[FAILED] (gate) 5.22 / a frozen rbes batch writes the Linux state with one thread and with every logical processor: 1 thread(s): exit -998, ; 24 thread(s): exit -998,  (Linux 9564e0c4069d9da736bb93ee547767bbc15aa8389d1e549aebb77b49d0a62d5d)
+[PASSED] (gate) 5.22 / EightMax.exe derives the rbes study identifier the page computes and keeps the default study identifier: rbes study ecbe5cecfb9fd704 (page ecbe5cecfb9fd704), estimator Rao-Blackwellised external sampling MCCFR; default study 45d260a84136ed68 (5.21 45d260a84136ed68)
+[PASSED] (gate) 5.22 / item 2 self-check L1 on this PC: eqtime.exe rbes-long --quick reproduces the 5.13 Linux values: exit 0, 33.147 s; rows 84, errors 0; self-check L1: 12 of 12 values identical to the 5.13 Linux build ; build f238e05a4e03243f
+[INFO] (information) 5.22 / memory and table limit of rbes and the default trainer on this PC (224 MiB, every logical processor): default: exit -998, no analytics.json; rbes: exit -998, no analytics.json
+[FAILED] (gate) configuration / CPU-only study completes on the CPU: training device:  failed: exit -998 could not start: Exception calling "Start" with "0" argument(s): "The system cannot find the file specified"
+[FAILED] (gate) configuration / GPU-Preferred gives the CPU measurements: GPU-Preferred training device:  failed: exit -998 could not start: Exception calling "Start" with "0" argument(s): "The system cannot find the file specified"
+[FAILED] (gate) configuration / invalid training spec refused, nothing written: exit -998: could not start: Exception calling "Start" with "0" argument(s): "The system cannot find the file specified"
+[FAILED] (gate) configuration / unreadable spec refused: exit -998: could not start: Exception calling "Start" with "0" argument(s): "The system cannot find the file specified"
+[FAILED] (gate) configuration / unknown study option refused: exit -998: could not start: Exception calling "Start" with "0" argument(s): "The system cannot find the file specified"
+[FAILED] (gate) configuration / invalid study option value refused: exit -998: could not start: Exception calling "Start" with "0" argument(s): "The system cannot find the file specified"
+[FAILED] (information) throughput / btn25-open-small, one deal per update, 1 thread: training did not run
+[FAILED] (information) throughput / btn25-open-small, 64 deals per update, 24 threads offered: training did not run
+[FAILED] (information) throughput / btn25-open, one deal per update, 1 thread: training did not run
+[FAILED] (information) throughput / btn25-open, 64 deals per update, 24 threads offered: training did not run
+[FAILED] (information) throughput / flop3-kings-detailed, one deal per update, 1 thread: training did not run
+[FAILED] (information) throughput / flop3-kings-detailed, 64 deals per update, 24 threads offered: training did not run
+[FAILED] (information) throughput / flop3-kings-small, one deal per update, 1 thread: training did not run
+[FAILED] (information) throughput / flop3-kings-small, 64 deals per update, 24 threads offered: training did not run
+[FAILED] (information) throughput / flop3-kings, one deal per update, 1 thread: training did not run
+[FAILED] (information) throughput / flop3-kings, 64 deals per update, 24 threads offered: training did not run
+[FAILED] (information) throughput / flop6-jack-small, one deal per update, 1 thread: training did not run
+[FAILED] (information) throughput / flop6-jack-small, 64 deals per update, 24 threads offered: training did not run
+[FAILED] (information) throughput / flop6-jack, one deal per update, 1 thread: training did not run
+[FAILED] (information) throughput / flop6-jack, 64 deals per update, 24 threads offered: training did not run
+[FAILED] (information) throughput / icm8-bb-call-small, one deal per update, 1 thread: training did not run
+[FAILED] (information) throughput / icm8-bb-call-small, 64 deals per update, 24 threads offered: training did not run
+[FAILED] (information) throughput / icm8-bb-call, one deal per update, 1 thread: training did not run
+[FAILED] (information) throughput / icm8-bb-call, 64 deals per update, 24 threads offered: training did not run
+[FAILED] (information) throughput / known-akq-river, one deal per update, 1 thread: training did not run
+[FAILED] (information) throughput / known-akq-river, 64 deals per update, 24 threads offered: training did not run
+[INFO] (information) throughput / training throughput: 0 measurements; see trainingThroughput in the JSON report
+[PASSED] (gate) desktop host / starts without a browser and answers /api/info: http://127.0.0.1:37389
+[PASSED] (gate) desktop host / /api/info version and build: 5.22 f238e05a4e03243f; studyApi 1; studyCheckpoints 1
+[PASSED] (gate) desktop host / interface served with the Study tab and this build: 2576940 characters
+[PASSED] (gate) desktop host / saved-study list answers: status 200
+[PASSED] (environment) desktop host / host process ends when stopped: process 26244 exited: True
+[SKIPPED] (hardware) GPU / CUDA validation: no usable NVIDIA CUDA device answered on this PC (): nothing about the GPU was tested
+[PASSED] (gate) refused study / the host starts with a private profile folder: http://127.0.0.1:24608; study folder: C:\Users\derek\AppData\Local\Temp\EightMax-5.22-validation-40b95879070c4400b9968045111c85c8\profile59\Documents\EightMax\studies
+[PASSED] (gate) refused study / an over-limit study is refused and leaves no folder: start 200; refused after 375 ms; refusedStudyFolder: removed; folders left: 0 ; study budget too large: 20000000 sampled deals per seed need 20000000 training updates for variant baseline (1 deal per update), above the 10 million iteration limit of one engine state. Nothing was trained. The largest budget this trainer supports is 10000000 sampled deals per seed; frozen batches (trainer batchDeals up to 64) raise it to 640,000,000. (5.11: this is the limit of the 5.10 training streams, which this study asked for; the counter-based streams, trainingStreams=philox64, have no such limit.)
+[PASSED] (gate) refused study / a folder that existed before is kept with its files: start 200; files in the folder afterwards: notes.txt; refusedStudyFolder: kept: the folder existed before this request; the request written into it was removed
+[PASSED] (gate) refused study / an ordinary study completes after the refusal: start 200; error: ; complete: True; files: manifest.json, manifest.prev.json, request.json
+[UNTESTED] (gate) integrity / SHA256SUMS.txt: not reached: an earlier step of this section, or the script, stopped before it
+[UNTESTED] (gate) study / version and build in the result: not reached: an earlier step of this section, or the script, stopped before it
+[UNTESTED] (gate) study / replication statistics present: not reached: an earlier step of this section, or the script, stopped before it
+[UNTESTED] (gate) study / closed form of the known game: not reached: an earlier step of this section, or the script, stopped before it
+[UNTESTED] (gate) recovery / time-limit interruption and resume: not reached: an earlier step of this section, or the script, stopped before it
+[UNTESTED] (gate) recovery / second process refused while the first runs: not reached: an earlier step of this section, or the script, stopped before it
+[UNTESTED] (gate) recovery / killed process, then resume: not reached: an earlier step of this section, or the script, stopped before it
+[UNTESTED] (gate) self-test 5.7.1 / every expected 5.7.1 check is in the report: not reached: an earlier step of this section, or the script, stopped before it
+[UNTESTED] (gate) self-test 5.7.1 / the report agrees with the exit status of mwcli: not reached: an earlier step of this section, or the script, stopped before it
+[UNTESTED] (gate) self-test 5.8 / every expected 5.8 check is in the report: not reached: an earlier step of this section, or the script, stopped before it
+[UNTESTED] (gate) self-test 5.8 / the 5.8 report agrees with the exit status of mwcli: not reached: an earlier step of this section, or the script, stopped before it
+[UNTESTED] (gate) self-test 5.9 / every expected 5.9 check is in the report: not reached: an earlier step of this section, or the script, stopped before it
+[UNTESTED] (gate) self-test 5.9 / the 5.9 report agrees with the exit status of mwcli: not reached: an earlier step of this section, or the script, stopped before it
+[UNTESTED] (gate) self-test 5.10 / every expected 5.10 check is in the report: not reached: an earlier step of this section, or the script, stopped before it
+[UNTESTED] (gate) self-test 5.10 / the 5.10 report agrees with the exit status of mwcli: not reached: an earlier step of this section, or the script, stopped before it
+[UNTESTED] (gate) self-test 5.11 / every expected 5.11 check is in the report: not reached: an earlier step of this section, or the script, stopped before it
+[UNTESTED] (gate) self-test 5.11 / the 5.11 report agrees with the exit status of mwcli: not reached: an earlier step of this section, or the script, stopped before it
+[UNTESTED] (gate) self-test 5.12 / every expected 5.12 check is in the report: not reached: an earlier step of this section, or the script, stopped before it
+[UNTESTED] (gate) self-test 5.12 / the 5.12 report agrees with the exit status of mwcli: not reached: an earlier step of this section, or the script, stopped before it
+[UNTESTED] (gate) self-test 5.13 / every expected 5.13 check is in the report: not reached: an earlier step of this section, or the script, stopped before it
+[UNTESTED] (gate) self-test 5.13 / the 5.13 report agrees with the exit status of mwcli: not reached: an earlier step of this section, or the script, stopped before it
+[UNTESTED] (gate) self-test 5.14 / every expected 5.14 check is in the report: not reached: an earlier step of this section, or the script, stopped before it
+[UNTESTED] (gate) self-test 5.14 / the 5.14 report agrees with the exit status of mwcli: not reached: an earlier step of this section, or the script, stopped before it
+[UNTESTED] (gate) self-test 5.15 / every expected 5.15 check is in the report: not reached: an earlier step of this section, or the script, stopped before it
+[UNTESTED] (gate) self-test 5.15 / the 5.15 report agrees with the exit status of mwcli: not reached: an earlier step of this section, or the script, stopped before it
+[UNTESTED] (gate) self-test 5.16 / every expected 5.16 check is in the report: not reached: an earlier step of this section, or the script, stopped before it
+[UNTESTED] (gate) self-test 5.16 / the 5.16 report agrees with the exit status of mwcli: not reached: an earlier step of this section, or the script, stopped before it
+[UNTESTED] (gate) self-test 5.17 / every expected 5.17 check is in the report: not reached: an earlier step of this section, or the script, stopped before it
+[UNTESTED] (gate) self-test 5.17 / the 5.17 report agrees with the exit status of mwcli: not reached: an earlier step of this section, or the script, stopped before it
+[UNTESTED] (gate) self-test 5.18 / every expected 5.18 check is in the report: not reached: an earlier step of this section, or the script, stopped before it
+[UNTESTED] (gate) self-test 5.18 / the 5.18 report agrees with the exit status of mwcli: not reached: an earlier step of this section, or the script, stopped before it
+[UNTESTED] (gate) cash 5.20 / every expected 5.20 check is in the report: not reached: an earlier step of this section, or the script, stopped before it
+[UNTESTED] (gate) cash 5.20 / the 5.20 report agrees with the exit status of mwcli: not reached: an earlier step of this section, or the script, stopped before it
