@@ -3,7 +3,24 @@
 Windows 11 Home, i7-13700F (24 logical processors), 15.8 GiB, RTX 4060 Ti; build `f238e05a4e03243f`. The files you
 sent are in `your-pc/`.
 
-## Step 1: `Run 5.11 to 5.22 validation.bat`: not a valid result
+## Step 1, run again after allowing `mwcli.exe`: **502 passed, 0 failed, 0 skipped, 0 untested**
+
+`your-pc/validation-rerun/` (started 2026-12-02 08:21 -07:00, 1,304 s, physical Windows). Defender had reported
+`mwcli.exe` as `Trojan:Win32/Wacatac.C!ml`, a machine-learning detection with no named signature. The 5.22 file
+imports the same 230 functions from the same three libraries (kernel32, msvcrt, bcrypt) as the 5.21 file, and it is
+reproduced byte for byte by a second build. Before the rerun, one Defender exclusion was added for that file only,
+after its SHA-256 was checked against `d3f9f5b0...14ed`.
+
+* `mwcli.exe` and `EightMax.exe` name build `f238e05a4e03243f`; the fourteen self-tests: every check passed (5.17:
+  13, its OpenCL checks included).
+* Section "5.22": **7 of 7**: the name table; UTG, HJ, CO, BTN, SB, BB in `mwcli.exe`'s report; the trainer rule; the
+  rbes and default states equal to Linux; the frozen rbes batch with 1 and 24 threads; the identifiers (rbes
+  `ecbe5cecfb9fd704` equal to the page, default `45d260a84136ed68` equal to 5.21); L1 12 of 12.
+* GPU: the RTX 4060 Ti ran CUDA bit for bit against the CPU (0 GPU checks failed) and the OpenCL exact best response
+  (G1 passed; 20,480 values identical to the CPU).
+* The overall exit status printed by the launcher was not sent; the report has 0 failed and 0 untested.
+
+## Step 1, first run: not a valid result
 
 `your-pc/validation/Windows-validation-5.22.txt`: 44 passed, 103 failed (83 gate), 2 skipped, 36 untested.
 
