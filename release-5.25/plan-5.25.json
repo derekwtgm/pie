@@ -43,5 +43,12 @@
   "written": "2026-12-03, while preparing the Windows kit of item 3, before the release build.",
   "found": "The validation script keeps its section \"5.23\", which runs source\\tools\\kit523\\check.ps1; kit523\\common.ps1 accepts only versions 5.23 and 5.24 and would refuse the 5.25 build with a reason, failing that gate.",
   "change": "kit523\\common.ps1 accepts 5.25 as well (as 5.24 amendment 1 did for 5.24). It still checks that each program names the build of BUILD-INFO.json. No other kit523 file changes; the 5.23 measurements themselves are not rerun."
+ },
+ "amendment 4": {
+  "written": "2026-12-03, after X1 (R2 off) and after X2 (uniform weighting) reached the final counts on seeds 5145, 5139 and 5142, before X2 finished on the control seeds 5146, 5148 and 5138 and before any run of the 20-seed check.",
+  "cause experiment": "X2 changes one setting of the spec: \"weighting\":\"linear\" -> \"uniform\" (rbes-5.10-v1 otherwise unchanged). The cause rule is applied as written: blow-up removed on 5145, 5139 and 5142 (final NashConv within a factor 1.5 of the default at the same deal count, and no checkpoint after 96M deals more than 3 times the value at 96M), and on 5146, 5148 and 5138 final NashConv within a factor 1.5 of rbes-5.10-v1 at the same count (both directions).",
+  "candidate": "rbes-5.25-uniform: rbes-5.10-v1 with uniform weighting. Not offered as a setting in 5.25; the fix rule decides whether a later release offers it as an explicit setting (never chosen by Automatic without a further rule).",
+  "fix rule as applied": "Part 1 (development machine): on 5145, 5139 and 5142 at the user's rbes counts, NashConv(candidate) <= 1.5 x NashConv(default at the same deal count). Part 2 (the user's PC, \"Run 5.25 rbes uniform check.bat\"; 20 runs, at most 6 at a time): on the 20 seeds 5131 to 5150 of rg-river3 at the user's rbes counts of 5.23, d_s = ln(NashConv candidate / NashConv rbes-5.10-v1 recorded in 5.23 at the same count); two-sided 95% t interval of the mean; \"not above 1\" means exp(upper end) <= 1. The launcher first reproduces the development machine's candidate bits on 5145, 5139 and 5142 (training at a fixed deal count is deterministic); a mismatch stops the verdict.",
+  "waits for": "Part 2 is the user's PC. Until it is back the candidate is not offered and nothing about rbes-5.10-v1 changes."
  }
 }
