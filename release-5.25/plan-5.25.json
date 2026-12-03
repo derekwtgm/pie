@@ -38,5 +38,10 @@
   "runner": "Item 3 runs on both machines with eqtime --unit525 (tools/eqtime525_group.hpp): one unit = one spec of source/tools/kit525/specs and one budget; arms, order, table limit and NashConv as in item 3. The development runner eqg525 is not used for results.",
   "PC run": "\"Run 5.25 grouped rbes comparison.bat\": budget 256 s, the 4 pairs, seeds 5251 to 5260, at most 6 units at a time, each on its own logical processor. Statistic as item 3, one family of 4 intervals each at level 0.05/4.",
   "confirmed on the PC": "For a grouping that is a candidate on the development machine: rbes better (interval below 1) on both games at 256 s and no table limit reached by rbes alone. Anything else: not confirmed, and Automatic keeps the default for that grouping. For a grouping that is not a candidate, the PC run is information only."
+ },
+ "amendment 3": {
+  "written": "2026-12-03, while preparing the Windows kit of item 3, before the release build.",
+  "found": "The validation script keeps its section \"5.23\", which runs source\\tools\\kit523\\check.ps1; kit523\\common.ps1 accepts only versions 5.23 and 5.24 and would refuse the 5.25 build with a reason, failing that gate.",
+  "change": "kit523\\common.ps1 accepts 5.25 as well (as 5.24 amendment 1 did for 5.24). It still checks that each program names the build of BUILD-INFO.json. No other kit523 file changes; the 5.23 measurements themselves are not rerun."
  }
 }
