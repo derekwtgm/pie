@@ -81,4 +81,40 @@ reached the table limit where the default did not. **The automatic choice of rbe
 * **Limits:** two small reference games with exact evaluation. Nothing follows for the other four WIDE games at
   1,024 s, nor for studies with hand groups. No percentage of GTO follows.
 
-**Still open:** measurement B, `Run 5.23 memory measurement.bat`.
+## Measurement B: peak memory at 1,024, 1,536 and 2,048 MiB (2026-12-03)
+
+`your-pc/memory-5.23-results/` (all files, including the per-run reports). `mwcli.exe --memory523` of build
+`c456acab1e2a9979`, with all 24 logical processors. The peak is Windows' `PeakWorkingSetSize` of the process; it covers
+training and the one export of the state. `machine.txt` records two starts (02:04 and 04:50); the script resumes and
+keeps finished runs. The `.err` files are all empty.
+
+| study | budget MiB | default peak MiB | rbes peak MiB | rbes − default |
+|---|---:|---:|---:|---:|
+| turn8-all | 1,024 | 1,174 | 1,058 | −116 |
+| river8-all | 1,024 | 1,064 | 1,082 | +18 |
+| turn8-all | 1,536 | 1,420 | 1,273 | −147 |
+| river8-all | 1,536 | 1,311 | 1,304 | −7 |
+| turn8-all | 2,048 | 2,248 | 2,105 | −143 |
+| river8-all | 2,048 | 2,089 | 2,133 | +45 |
+
+* **Every one of the 12 runs ended at the table limit** ("memory budget"), so every run is complete.
+* **M1a** (rbes at most 300 MiB above the default) **holds at every budget.** The largest excess is +45 MiB.
+* **M1b** (every peak at most 8,192 MiB) **holds at every budget.** The largest peak is 2,248 MiB, at 2,048 MiB.
+* **Decision by the rule written before the run:** the rule holds up to 2,048 MiB, so **the 1,536 MiB cap is removed
+  in the next release.** Automatic may choose rbes up to 2,048 MiB, the largest budget of the form.
+* **Independent check:** I recomputed M1a, M1b and completeness from the 12 per-run reports here. They agree with
+  `summary.txt`. Every report names build `c456acab1e2a9979`, 24 threads and `PeakWorkingSetSize`.
+* **Information:**
+  * The export of the state adds about 30 to 50% to the peak after training (for example 1,517 to 2,248 MiB).
+  * The hosted Windows runner (4 threads) gave the same update counts and table sizes and peaks within 5 MiB.
+  * The engine at 2,048 MiB uses about 2.2 GB of your 16 GB.
+  * The 5.22 projection of 10.6 GiB was the measuring tool's, not the engine's.
+
+## The 5.23 decisions, as the plan defines them
+
+| measurement | rule | result on your PC | the next release |
+|---|---|---|---|
+| A: rbes at 1,024 s | W1024 | not triggered (rg-turn4 0.942, rg-river3 0.770, both unresolved) | the automatic choice of rbes **stays** |
+| B: memory | M1a, M1b, cap rule | hold at 1,024, 1,536 and 2,048 MiB | the **1,536 MiB cap is removed** (Automatic may choose rbes up to 2,048 MiB) |
+
+Nothing has been changed in 5.23 itself. Both decisions apply to the next release.
