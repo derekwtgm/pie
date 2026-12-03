@@ -1,0 +1,22 @@
+EightMax 5.23: rbes against the default trainer at 1024 s on rg-turn4 and rg-river3
+Program: eqtime of release 5.23, build c456acab1e2a9979. Processor: 13th Gen Intel(R) Core(TM) i7-13700F (24 logical).
+Rows 80, errors 0.
+L1 self-check (5.22 item 2, the 5.13 Linux values): 12 of 12 identical: PASSED
+
+Ratio = geometric mean over seeds of NashConv(rbes) / NashConv(default); below 1 favours rbes.
+One family: 2 intervals, each at level 0.05/2.
+
+game            seeds  ratio interval           verdict      NC default     NC rbes
+rg-turn4           20  0.942 [0.800, 1.109]     unresolved     0.011954    0.011262
+rg-river3          20  0.770 [0.463, 1.279]     unresolved     0.000163    0.000126
+
+Trend (information): ratio by budget; 1 to 16 s from 5.13, 64 and 256 s from 5.22, on your PC.
+game              1 s    4 s   16 s   64 s  256 s  1024 s
+rg-turn4        0.567  0.667  0.888  0.941  0.990   0.942
+rg-river3       0.445  0.480  0.463  0.621  0.776   0.770
+
+Table limit: rbes only 0, default only 0.
+
+DECISION BY THE RULE OF THE PLAN: W1024 not triggered: rbes is worse on neither game. The automatic choice stays. rg-turn4 unresolved, rg-river3 unresolved.
+
+No percentage of GTO follows from any of this. The games are small reference games with exact evaluation.

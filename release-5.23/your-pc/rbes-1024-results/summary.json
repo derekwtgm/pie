@@ -1,0 +1,36 @@
+{
+    "tool":  "EightMax 5.23",
+    "part":  "rbes-1024",
+    "engineBuild":  "c456acab1e2a9979",
+    "quick":  false,
+    "budgetSeconds":  1024,
+    "rows":  80,
+    "errors":  0,
+    "l1":  "PASSED",
+    "family":  2,
+    "games":  [
+                  {
+                      "game":  "rg-turn4",
+                      "seeds":  20,
+                      "ratio":  0.94208077597163076,
+                      "low":  0.80044428232085341,
+                      "high":  1.1087794716729007,
+                      "verdict":  "unresolved"
+                  },
+                  {
+                      "game":  "rg-river3",
+                      "seeds":  20,
+                      "ratio":  0.76990222254393681,
+                      "low":  0.46333627387862325,
+                      "high":  1.2793072023395511,
+                      "verdict":  "unresolved"
+                  }
+              ],
+    "tableLimit":  {
+                       "rbesOnly":  0,
+                       "defaultOnly":  0
+                   },
+    "decision":  "W1024 not triggered: rbes is worse on neither game. The automatic choice stays. rg-turn4 unresolved, rg-river3 unresolved.",
+    "processor":  "13th Gen Intel(R) Core(TM) i7-13700F",
+    "logicalProcessors":  24
+}

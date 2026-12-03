@@ -1,0 +1,1 @@
+processor: 13th Gen Intel(R) Core(TM) i7-13700F; logical processors: 24; memory MiB: 16225; jobs: 6; started 2026-12-02T20:43:42

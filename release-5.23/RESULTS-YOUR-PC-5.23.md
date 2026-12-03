@@ -48,4 +48,37 @@ with rbes.
 * `--memory523` saves the four Linux states;
 * G1 with 24 threads, 4 of 4 identical to `--monitor`.
 
-**Still open:** the two decisions, `Run 5.23 rbes 1024 s comparison.bat` and `Run 5.23 memory measurement.bat`.
+**Still open after run 2:** the two decisions (below).
+
+## Measurement A: rbes against the default trainer at 1,024 s (2026-12-02/03, about 4 hours)
+
+`your-pc/rbes-1024-results/`. eqtime.exe of build `c456acab1e2a9979`, i7-13700F, 6 units at a time. 80 rows, 0
+errors.
+
+* **Self-check L1:** 12 of 12 identical to the 5.13 Linux build. **Completeness (L2):** 20 of 20 paired seeds per game.
+* **Equal training time:** every run trained for 1,024.000 to 1,024.010 s.
+* **Order:** the two arms alternate their order with the seed.
+* **Table limit:** none of the 80 runs reached the table limit.
+
+| game | seeds | ratio rbes/default | interval (Bonferroni, 2 games) | verdict | seeds where rbes is lower |
+|---|---:|---:|---|---|---:|
+| rg-turn4 | 20 | 0.942 | [0.800, 1.109] | unresolved | 13 of 20 |
+| rg-river3 | 20 | 0.770 | [0.463, 1.279] | unresolved | 16 of 20 |
+
+**Decision by the rule written before the run (W1024): not triggered.** rbes is worse on neither game, and it never
+reached the table limit where the default did not. **The automatic choice of rbes stays.**
+
+* **Independent check:** I recomputed these figures from `raw.jsonl` here (paired ln-ratios, Student t with 19 degrees
+  of freedom at 0.0125 per side; t = 2.4334). The ratios and intervals match `summary.json` to 4 decimals. Every
+  stored NashConv equals its recorded bits.
+* **"Unresolved" is not "better".** At 1,024 s neither interval excludes 1, so rbes is not shown to be better on
+  either game.
+* **Why rg-river3's interval is wide:** a few seeds where rbes ended far worse. Seed 5145 was 7.2 times worse, and
+  seeds 5139 and 5142 were about 4 times worse.
+* **Trend of the ratio** (1 s to 1,024 s):
+  * rg-turn4: 0.567, 0.667, 0.888, 0.941, 0.990, 0.942.
+  * rg-river3: 0.445, 0.480, 0.463, 0.621, 0.776, 0.770.
+* **Limits:** two small reference games with exact evaluation. Nothing follows for the other four WIDE games at
+  1,024 s, nor for studies with hand groups. No percentage of GTO follows.
+
+**Still open:** measurement B, `Run 5.23 memory measurement.bat`.
