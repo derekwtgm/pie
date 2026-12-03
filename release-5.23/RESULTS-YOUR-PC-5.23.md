@@ -31,10 +31,21 @@
 Information from the run: at 224 MiB with 24 threads, turn8-all peaks at 218 MiB with the default trainer and 270 MiB
 with rbes.
 
-**Next:**
-1. Run `Allow 5.23 programs in Defender.bat` (with `allow-eightmax-5.23.ps1`). It covers `mwcli.exe` and `eqtime.exe`,
-   restores from quarantine and checks both 5.23 hashes. It replaces the mwcli-only tool.
-2. Run `Run 5.11 to 5.23 validation.bat` again.
-3. Run the two measurements.
+## Run 2: after the Defender exclusions (2026-12-02, 29 minutes)
 
-Neither decision has been measured yet.
+`your-pc/EightMax-5.23-results-run2.zip`. The same PC and build, with Defender exclusions for `mwcli.exe` and
+`eqtime.exe`.
+
+**505 passed, 0 failed, 0 skipped, 0 untested. Every check of 5.11 to 5.23 passed on your PC, the GPU included.**
+
+**The four checks that failed in run 1 now pass:**
+* the pruning quick trial: 9 of 9 equal-deals values identical to the Linux build;
+* the threads quick trial: 4 of 4 identical;
+* the self-check L1: 12 of 12 identical to the 5.13 Linux build;
+* the measurement check: exit 0 in 59 s.
+
+**The 5.23 gates:**
+* `--memory523` saves the four Linux states;
+* G1 with 24 threads, 4 of 4 identical to `--monitor`.
+
+**Still open:** the two decisions, `Run 5.23 rbes 1024 s comparison.bat` and `Run 5.23 memory measurement.bat`.
