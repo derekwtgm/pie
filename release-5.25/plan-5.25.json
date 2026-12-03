@@ -32,5 +32,11 @@
   "found": "rbes-5.10-v1 refuses 16 of the 20 game-grouping pairs: every turn or river start with Compact or Detailed uses representative turn or river groups (turnGroups/riverGroups in the spec), which the engine refuses with rbes ('cannot be combined with turn or river representative groups') and the page refuses too (lib_wide.js, chooseTrainer). Only the flop starts with grouped keys are accepted: rg-hu-flop and rg-flop3c, each with Compact and Detailed (4 pairs).",
   "change": "Item 3 runs the 4 accepted pairs. Seeds 5251 to 5260 (10 instead of 5, since there are fewer pairs). Bonferroni over 4 pairs x 2 budgets = 8 intervals, each at level 0.05/8. Rule G per grouping: 'at least 2/3 of the pairs' is both games of that grouping.",
   "consequence stated before the run": "For turn and river starts with groups, Automatic cannot choose rbes in any case (refused, not merely unvalidated); nothing measured here changes that. For flop starts, Automatic is also held back by condition A4 (flop start never validated); rule G would only lift the grouping condition (A3), and A4 would still need its own measurement."
+ },
+ "amendment 2": {
+  "written": "2026-12-03, before any run of item 3 on the development machine or on the PC (only the 0.5 s check that eqtime --unit525 gives the bits of the development runner at equal deals).",
+  "runner": "Item 3 runs on both machines with eqtime --unit525 (tools/eqtime525_group.hpp): one unit = one spec of source/tools/kit525/specs and one budget; arms, order, table limit and NashConv as in item 3. The development runner eqg525 is not used for results.",
+  "PC run": "\"Run 5.25 grouped rbes comparison.bat\": budget 256 s, the 4 pairs, seeds 5251 to 5260, at most 6 units at a time, each on its own logical processor. Statistic as item 3, one family of 4 intervals each at level 0.05/4.",
+  "confirmed on the PC": "For a grouping that is a candidate on the development machine: rbes better (interval below 1) on both games at 256 s and no table limit reached by rbes alone. Anything else: not confirmed, and Automatic keeps the default for that grouping. For a grouping that is not a candidate, the PC run is information only."
  }
 }
