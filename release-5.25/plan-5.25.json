@@ -26,5 +26,11 @@
  "item 5 interface": "The First in row shows BB as a disabled seat with the note 'BB wins if everyone folds' at six-max and eight-max; a test asserts BB's range appears after the small blind raises (six-max and eight-max); seven-handed names unchanged. No change to any chart, spec or state (B0 checks it).",
  "item 6 housekeeping": "WINDOWS-CI-5.24.md was committed to release-5.24 after the 5.24 delivery (commit 43d5667), so it is in the branch but not in the archive; 5.25 puts it in the archive and in release-5.25. Steps for reporting the Defender false positive to Microsoft.",
  "B0": "Against the rebuilt 5.24 programs, the checks of b0_524.sh (identity57, identity519, unchanged sources, heads-up cores, fixtures, JavaScript engine, continued training). Any difference outside the listed changes stops the release.",
- "neverStated": "no percentage of GTO."
+ "neverStated": "no percentage of GTO.",
+ "amendment 1": {
+  "written": "2026-12-03, before any run of item 3 (only a 10-deal probe of which specs rbes accepts, and two smoke runs on seed 5251 that decide nothing).",
+  "found": "rbes-5.10-v1 refuses 16 of the 20 game-grouping pairs: every turn or river start with Compact or Detailed uses representative turn or river groups (turnGroups/riverGroups in the spec), which the engine refuses with rbes ('cannot be combined with turn or river representative groups') and the page refuses too (lib_wide.js, chooseTrainer). Only the flop starts with grouped keys are accepted: rg-hu-flop and rg-flop3c, each with Compact and Detailed (4 pairs).",
+  "change": "Item 3 runs the 4 accepted pairs. Seeds 5251 to 5260 (10 instead of 5, since there are fewer pairs). Bonferroni over 4 pairs x 2 budgets = 8 intervals, each at level 0.05/8. Rule G per grouping: 'at least 2/3 of the pairs' is both games of that grouping.",
+  "consequence stated before the run": "For turn and river starts with groups, Automatic cannot choose rbes in any case (refused, not merely unvalidated); nothing measured here changes that. For flop starts, Automatic is also held back by condition A4 (flop start never validated); rule G would only lift the grouping condition (A3), and A4 would still need its own measurement."
+ }
 }
