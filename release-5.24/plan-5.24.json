@@ -1,0 +1,28 @@
+{
+ "release": "5.24",
+ "written": "2026-12-03, before any 5.24 code, after the user's PC decided both 5.23 measurements (release-5.23/RESULTS-YOUR-PC-5.23.md).",
+ "general": "Rules carried from 5.22 and 5.23: rebuild the delivered 5.23 archive byte-identical first; existing studies, fixtures, states and checkpoints keep their bytes and their trainer; old files load or are refused with a reason; paired seeds and equal time where anything is compared; failures reported plainly; never a percentage of GTO; proven, tested and untested on the user's hardware kept apart. Cash games and Phase 9: out of scope.",
+ "inputs": {
+  "W1024": "not triggered on the user's PC (rg-turn4 0.942 [0.800, 1.109], rg-river3 0.770 [0.463, 1.279], both unresolved; no table-limit asymmetry): the automatic choice of rbes stays. Nothing changes for it.",
+  "M1": "M1a and M1b hold at 1,024, 1,536 and 2,048 MiB on the user's PC (largest peak 2,248 MiB; rbes at most +45 MiB over the default; every run at the table limit): by the cap rule of plan-5.23.json the 1,536 MiB cap is removed; Automatic may choose rbes up to 2,048 MiB, the largest budget of the form."
+ },
+ "changes": {
+  "1 the cap": "web/lib_wide.js: EM.RBES_AUTO_MAX_BUDGET_MIB 1536 -> 2048, and the text of the condition (the 5.23 measurement on the user's PC instead of the 5.22 projection). 2,048 MiB is also the native budget limit of the page, so in the page the condition no longer excludes any budget; the constant stays so that a larger budget, should the page ever allow one, is again 'not validated'. Effect: a NEW study set to Automatic, otherwise eligible (A1-A7), with a strategy budget from 1,537 to 2,048 MiB now trains with rbes (it trained with the default trainer in 5.22 and 5.23). Nothing else in the rule changes.",
+  "2 Defender": "The user's PC quarantined 5.22's mwcli.exe and 5.23's eqtime.exe (machine-learning detections of unsigned programs). The release carries 'Allow EightMax programs in Defender.bat' and source/tools/allow_defender524.ps1: as administrator, one exclusion per program of the EightMax folder (EightMax.exe, mwcli.exe, eqtime.exe, gpustress.exe), restore from quarantine if missing, and each file is checked against SHA256SUMS.txt of the release (no hash is written into the script, so the script does not depend on the build it ships with); an exclusion whose file does not match is removed again. The validation launcher does not call it; it is run by the user when Defender interferes.",
+  "3 version and validation": "VERSION 5.24; validate_windows524.ps1 (every section of 5.23 plus '5.24'); 'Run 5.11 to 5.24 validation.bat'; tests/v524.test.js; the workflow checks of the earlier tests name the 5.24 script (as 5.22 and 5.23 did). The 5.23 measurement launchers stay as they are (they check BUILD-INFO version 5.23 and so refuse to run on 5.24; that refusal is kept and documented)."
+ },
+ "unchanged": "The engine, the desktop host, mwcli, eqtime, gpustress, every format and training rule; the default trainer; rbes itself; every other condition of the trainer rule (A1-A7). A saved 5.22 or 5.23 study keeps the trainer stored with it (lib_wide.js: 'continuing it keeps that trainer, whatever the rule says by then'), so an Automatic study saved at 1,537 to 2,048 MiB with the default trainer continues with the default trainer.",
+ "B0": "Against the rebuilt 5.23 programs: (a) identity57, 225 configurations identical; (a') identity519, every fixture; (b) every source file outside the listed changes is the 5.23 file; (d) the heads-up cores; (e) every fixture regenerates byte for byte; (f) the JavaScript engine on the 119 spots; (g) training continued across 5.23 and 5.24. Any difference stops the release.",
+ "new tests (decide the release)": {
+  "T1": "Automatic with every condition met chooses rbes at 1,537, 1,536+512 = 2,048 MiB and at 112 MiB; with a condition failing it still chooses the default trainer for the same reason as in 5.23.",
+  "T2": "Every combination of the 5.22 test cases A1-A7 gives the trainer of 5.23 except M1 (exhaustive over the cases of tests/v522.test.js and budgets 112, 1,024, 1,536, 1,537, 2,048).",
+  "T3": "A study saved by 5.23 (Automatic, 2,048 MiB, default trainer) is restored with the default trainer, its spec, study identifier and states byte for byte; the same for rbes at 1,024 MiB.",
+  "T4": "The spec of an Automatic rbes study at 2,048 MiB is the 5.23 spec of an explicit rbes study at 2,048 MiB (same bytes, same host identifier), so nothing new reaches the engine.",
+  "T5": "The Defender script: parses (PowerShell), reads SHA256SUMS.txt, refuses a file that does not match (tested on Linux with the Defender commands replaced by stubs); the launcher is CRLF.",
+  "T6": "The 5.22 suite and the 5.23 suite pass with the 5.24 programs; the one test of 5.22 that asserted the cap (v522.test.js, case 'M1 budget above 1536 MiB') is changed to assert the 5.24 rule, and this is listed in BUILD-5.24.md."
+ },
+ "tests (as in 5.23)": "the full regression suite, every self-test of mwcli, a reproducible double build (every artifact identical), the PowerShell section on Linux, packaging with the Windows programs under Wine, the delivered archive on a hosted Windows runner.",
+ "known": "The 5.20 heads-up check C1(d) fails intermittently with the 5.22 and 5.23 hosts (release-5.23 VALIDATION, section 4). It is not changed and is reported as it falls.",
+ "on the user's PC": "Run 5.11 to 5.24 validation.bat. No new measurement: both decisions are taken.",
+ "neverStated": "no percentage of GTO."
+}
