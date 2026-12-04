@@ -27,7 +27,7 @@ EightMax-5.26-pc-results.zip" although a quick run names its file `EightMax-5.26
 
 **The other workflow of the same push**, "Windows build, release and verification" (`.github/workflows/windows.yml` of
 the repository root, from release 2.9), failed in its "Engine regressions" step (the 2.9 test "native host: /api/mw").
-It is not an EightMax 5.x workflow. It failed on every one of its last 69 runs on this branch, including the 5.25
+It is not an EightMax 5.x workflow. It failed on every one of its 69 runs among the last 100 workflow runs of the repository, including the 5.25
 delivery, so the failure predates 5.26.
 
 Nothing in this file is evidence about your PC.
