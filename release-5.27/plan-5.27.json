@@ -113,6 +113,12 @@
       "item": "item12 target",
       "change": "u / (1 - E[R]/P) per flop is pooled over flops by the class denominators (as tools/pf526.js pools 0.5 + num/den/pot); without rake it is the 5.26 target exactly. tools/pf527.js cashShares.",
       "why": "the plan named the per-flop target but not how flops are pooled"
+    },
+    {
+      "written": "2026-12-04, after one of the 16 limped-pot flops (AsQh6s) was solved and before any other; no rule or verdict changes",
+      "item": "item11_growth, the limped pot",
+      "change": "A flop solve of the limped pot needs about 4.3 GB and took 4,468 s here (and stopped at 150 iterations at 0.92% of the pot), so three at a time were killed by the memory limit of the development machine. The development machine solves it two at a time after the other pots. The PC kit also solves it, two at a time, after item 12. If the development machine finishes, its study gives the verdict and the PC's is a cross-check; if not, the limped pot's R11 verdict WAITS FOR THE PC. The rule R11 and the flops are unchanged.",
+      "why": "memory and time"
     }
   ]
 }
