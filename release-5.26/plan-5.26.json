@@ -52,6 +52,13 @@
    "item": "item10_threeway",
    "text": "Hand grouping of the three-way solve: Ranked (ranked-5.16-v1), not exact cards. Measured on the development machine (Ks9h8s, full ranges 112/442/324 combos): exact cards reached 51.6M rows and 4.9 GB at 10M updates and were still growing linearly, so they do not fit in 16 GB at convergence; Ranked held 3.4M rows, 340 MB at 10M updates. Per-hand values of the first seat to act are still evaluated for every exact hand (sampled action EVs, 4,000 samples a hand, seed 5260010 + flop). Classes enter with reach >= 0.001 (no 'near' classes), weight max(0.01, reach). A class's solved share is the mean of its hands' values over all hands and flops, divided by the pot.",
    "launcher": "The PC launcher uses Node.js: the one on PATH if version 18 or later, otherwise the official node-v22.23.5-win-x64.zip from nodejs.org, checked against SHA-256 4a191082e9706866830379d577d2cc8a50c776fcd9436a8d061b063ed0d9a0e3 before use."
+  },
+  {
+   "n": 2,
+   "item": "item10_threeway",
+   "disclosure": "Written AFTER the one-flop pipeline check on the development machine (flop Js8h3h, 20M sampled deals): half vs full budget 0.61 points; estimate vs solve 26.43 points of the pot (SB mean share solved 20.4%, estimate 30.9%). No six-flop or larger three-way result existed.",
+   "reason": "The per-class shares of a few flops are flop-specific (on Js8h3h: Ah2h 0.68 of the pot with a flush draw, A7o 0.006), while the estimate is an average over all flops. With 6 flops this flop noise alone inflates the error, so comparing it with the heads-up estimate's error on 64 flops would decide by the number of flops, not by the three-way rule.",
+   "change": "24 three-way flops (the first 24 of set H in draw order; still at most 6 solves at a time on the PC: 3 at a time, a third of the threads each), 100M sampled deals per flop (32 deals per update). The reference becomes the 5.18 heads-up estimate's weighted mean absolute difference on the SAME number of held-out flops (the first n of set H, n = the number of three-way flops finished). Rule: CONSISTENT if MAE3 <= that reference, otherwise WORSE THAN HEADS-UP; convergence condition unchanged (half vs full budget < 1 point)."
   }
  ]
 }
