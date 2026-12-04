@@ -1,0 +1,110 @@
+name: EightMax 5.25 - the delivered archive on a hosted Windows runner
+# One job on the DELIVERED archive release-5.25/EightMax-Windows-5.25.zip (checked against its identity file, extracted
+# into an empty folder):
+#   1. "Run 5.11 to 5.25 validation.bat" (the launcher a user double-clicks);
+#   2. "Run 5.25 grouped rbes comparison.bat" -Quick (the item 3 kit in its quick form: shows the kit runs on Windows;
+#      a quick trial decides nothing);
+#   3. "Run 5.25 rbes uniform check.bat" -Quick (item 2's PC check at 1/1000 of the deals: decides nothing);
+#   4. "Run 5.23 measurement check.bat" against the 5.25 build (plan-5.25.json, amendment 3: the 5.23 kit accepts 5.25).
+# No NVIDIA GPU on the runner: the GPU sections report themselves as skipped.
+on:
+  push:
+    branches: ['ccr-41954eea-d8hzru']
+    paths: ['release-5.25/EightMax-Windows-5.25.zip', '.github/workflows/eightmax-5.25-windows.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  launcher:
+    runs-on: windows-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            release-5.25
+      - name: Identity; extraction
+        shell: powershell
+        run: |
+          $rel = 'release-5.25/EightMax-Windows-5.25.zip'
+          $id = Get-Content release-5.25/EightMax-Windows-5.25.identity.json -Raw | ConvertFrom-Json
+          $h = (Get-FileHash $rel -Algorithm SHA256).Hash.ToLower()
+          "DELIVERED archive: sha256 $h; identity file $($id.archiveSha256); build $($id.build)"
+          if ($h -ne $id.archiveSha256) { 'the archive is not the one the identity file describes'; exit 1 }
+          Expand-Archive $rel -DestinationPath $env:RUNNER_TEMP\em525
+          Get-CimInstance Win32_OperatingSystem | ForEach-Object { $_.Caption + ' ' + $_.Version }
+          Get-CimInstance Win32_Processor | ForEach-Object { $_.Name + '; ' + $_.NumberOfLogicalProcessors + ' logical processors' }
+          'RAM GiB: ' + [math]::Round((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1GB, 1)
+          $PSVersionTable.PSVersion.ToString()
+          & "$env:RUNNER_TEMP\em525\EightMax\mwcli.exe" --build-id
+      - name: Run 5.11 to 5.25 validation.bat (no GPU on the runner)
+        shell: cmd
+        env:
+          EIGHTMAX_NO_PAUSE: '1'
+        run: |
+          cd /d "%RUNNER_TEMP%\em525\EightMax"
+          call "Run 5.11 to 5.25 validation.bat"
+          echo launcher exit status %errorlevel% > launcher-exit.txt
+          type launcher-exit.txt
+          exit /b 0
+      - name: Report
+        if: always()
+        shell: powershell
+        run: |
+          cd "$env:RUNNER_TEMP\em525\EightMax"
+          if (Test-Path Windows-validation-5.25.txt) { Get-Content Windows-validation-5.25.txt } else { 'no report was written' }
+      - name: Run 5.25 rbes uniform check.bat -Quick
+        shell: cmd
+        env:
+          EIGHTMAX_NO_PAUSE: '1'
+        run: |
+          cd /d "%RUNNER_TEMP%\em525\EightMax"
+          call "Run 5.25 rbes uniform check.bat" -Quick -Jobs 2
+          echo uniform quick exit status %errorlevel% > uniform-exit.txt
+          type uniform-exit.txt
+          if exist rbes-uniform-quick\summary.txt type rbes-uniform-quick\summary.txt
+          exit /b 0
+      - name: Run 5.23 measurement check.bat (with the 5.25 build)
+        shell: cmd
+        env:
+          EIGHTMAX_NO_PAUSE: '1'
+        run: |
+          cd /d "%RUNNER_TEMP%\em525\EightMax"
+          call "Run 5.23 measurement check.bat"
+          echo measurement check exit status %errorlevel% > check-exit.txt
+          type check-exit.txt
+          exit /b 0
+      - name: Run 5.25 grouped rbes comparison.bat -Quick
+        shell: cmd
+        env:
+          EIGHTMAX_NO_PAUSE: '1'
+        run: |
+          cd /d "%RUNNER_TEMP%\em525\EightMax"
+          call "Run 5.25 grouped rbes comparison.bat" -Quick -Jobs 2
+          echo grouped quick exit status %errorlevel% > grouped-exit.txt
+          type grouped-exit.txt
+          if exist grouped-rbes-quick\summary.txt type grouped-rbes-quick\summary.txt
+          exit /b 0
+      - name: Collect the reports
+        if: always()
+        shell: powershell
+        run: |
+          $d = "$env:RUNNER_TEMP\em525\EightMax"
+          New-Item -ItemType Directory -Force reports | Out-Null
+          Copy-Item "$d\Windows-*.json", "$d\Windows-*.txt", "$d\*-exit.txt", "$d\EightMax-5.25-results.zip", "$d\hardware-validation.json" reports -ErrorAction SilentlyContinue
+          foreach ($f in 'rbes-1024-quick', 'memory-5.23-quick', 'grouped-rbes-quick', 'rbes-uniform-quick') { if (Test-Path "$d\$f") { Copy-Item -Recurse "$d\$f" reports } }
+          Get-ChildItem -Recurse reports | ForEach-Object { $_.FullName + ' ' + $_.Length }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: EightMax-5.25-windows-runner-reports
+          path: reports/
+      - name: Result (fails the job unless the four launchers returned 0)
+        shell: powershell
+        run: |
+          $a = Get-Content "$env:RUNNER_TEMP\em525\EightMax\launcher-exit.txt" -ErrorAction SilentlyContinue
+          $b = Get-Content "$env:RUNNER_TEMP\em525\EightMax\check-exit.txt" -ErrorAction SilentlyContinue
+          $c = Get-Content "$env:RUNNER_TEMP\em525\EightMax\grouped-exit.txt" -ErrorAction SilentlyContinue
+          $e = Get-Content "$env:RUNNER_TEMP\em525\EightMax\uniform-exit.txt" -ErrorAction SilentlyContinue
+          "$a"; "$b"; "$c"; "$e"
+          if ("$a" -notmatch 'status 0\s*$' -or "$b" -notmatch 'status 0\s*$' -or "$c" -notmatch 'status 0\s*$' -or "$e" -notmatch 'status 0\s*$') { exit 1 }
