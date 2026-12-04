@@ -44,5 +44,14 @@
   "rule": "The 5.18 three-way estimate (lib_deep's three-way rule, pairwise shares combined) is compared with the solved SB shares: weighted mean absolute difference MAE3. It is CONSISTENT with the heads-up estimate's accuracy if MAE3 <= the 5.18 estimate's weighted mean absolute difference on the held-out flops of the heads-up benchmark; otherwise WORSE THAN HEADS-UP. Mean-share bias of SB is reported.",
   "runsOn": "the user's PC (the launcher of item 9 runs it first, independent of the benchmark verdict). The development machine runs one flop as a check of the pipeline, reported as such and not as a verdict."
  },
- "reporting": "No percentage of GTO. Proven / tested on the development machine / untested on the user's hardware kept apart. Failures reported plainly."
+ "reporting": "No percentage of GTO. Proven / tested on the development machine / untested on the user's hardware kept apart. Failures reported plainly.",
+ "amendments": [
+  {
+   "n": 1,
+   "writtenBeforeMeasuring": "no three-way value had been compared when this was written",
+   "item": "item10_threeway",
+   "text": "Hand grouping of the three-way solve: Ranked (ranked-5.16-v1), not exact cards. Measured on the development machine (Ks9h8s, full ranges 112/442/324 combos): exact cards reached 51.6M rows and 4.9 GB at 10M updates and were still growing linearly, so they do not fit in 16 GB at convergence; Ranked held 3.4M rows, 340 MB at 10M updates. Per-hand values of the first seat to act are still evaluated for every exact hand (sampled action EVs, 4,000 samples a hand, seed 5260010 + flop). Classes enter with reach >= 0.001 (no 'near' classes), weight max(0.01, reach). A class's solved share is the mean of its hands' values over all hands and flops, divided by the pot.",
+   "launcher": "The PC launcher uses Node.js: the one on PATH if version 18 or later, otherwise the official node-v22.23.5-win-x64.zip from nodejs.org, checked against SHA-256 4a191082e9706866830379d577d2cc8a50c776fcd9436a8d061b063ed0d9a0e3 before use."
+  }
+ ]
 }
