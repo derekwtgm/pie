@@ -1,0 +1,48 @@
+{
+ "release": "5.26",
+ "phase": 9,
+ "title": "Preflop charts from flop solves: a per-pot fit of the estimate's parameters",
+ "writtenBeforeMeasuring": true,
+ "identifiers": {
+  "fittingMethod": "fit-5.26-v1",
+  "fittingMethodText": "12 numbers per pot fitted to the flop solves of that pot: a (equity slope), c (position/aggression shift: +c for the player in position, -c out of position, so the two shares still add up to the pot), m (leverage), g1..g9 (weights of the 9 playability features of lib_deep.js). share_p(h) = sum_y MT[y,h] r_o(y) ((1+2m) sigmoid(a LG[h,y] +/- c + sum_i g_i (f_i(h) - f_i(y))) - m) / sum_y MT[y,h] r_o(y). At a = 1 + aK k, c = delta 2.9 k + agg k, g = gK k bonus, m = mK k it is the 5.18 estimate exactly (checked, rule P0).",
+  "chartModel": "pf-5.19-v1, unchanged. A fitted pot enters a chart through the existing 'solved' correction table: correction_p(h) = fitted share - estimated share at the reference ranges, all 169 classes, 4 decimals. Charts built from such tables carry values:'fit-5.26-v1' in their metadata.",
+  "engine": "No change to training, checkpoints, the estimate, the 5.18 charts or the 5.19 charts. Existing studies, fixtures, states and checkpoints keep their bytes and their trainer."
+ },
+ "item7_flops": {
+  "population": "the 1,755 strategically different flops (EM.flopsAll) with their weights",
+  "draw": "164 distinct flops drawn in proportion to weight without replacement (Efraimidis-Spirakis keys u^(1/w), u from mulberry32 seeded 5260001)",
+  "split": "draws 1-50: fit set A; 51-100: fit set B (an independent second fit); 101-164: held-out set H (64 flops). Every flop counts with weight 1 (drawn by weight already). No stratified neighbours (the 5.19 defect).",
+  "flopSolve": "tools/pf519.js flopJob unchanged: heads-up vector CFR over exact hands, flop 33% / turn 75% / river 75%, raises all-in, until 0.5% of the pot or 150 iterations; ranges = reach at the pot of the reference chart, candidate classes as in 5.19",
+  "fit": "Levenberg-Marquardt on the weighted squared error between the family's shares and the solved pot shares aggregated over the fit flops; weight pi(h) reach_p(h), normalised per player, the two players averaged; start at the 5.18 parameters"
+ },
+ "item8_benchmark": {
+  "pot": "six-max, 25 bb, 0.1 bb ante per seat, BTN opens to 2 bb, BB calls (key '3:Raise 2|5:Call 1')",
+  "referenceChart": "E: model pf-5.19-v1 with the 5.18 rules (maxIn 3, cold false), no solved values (= the 5.18 estimate), solved to 0.0005 bb exploitability. Its S4 distance to the shipped 5.18 six-max 25 bb chart is reported.",
+  "rules": {
+   "P0_precondition": "The family at the 5.18 parameters reproduces lib_deep estShare for every class of both players within 1e-9. Otherwise stop and report.",
+   "R8_1_primary_values": "On the 64 held-out flops H: MSE_est = weighted mean squared difference between the 5.18 estimate and the solved shares; MSE_F the same for fit F in {A, B}; D_F = MSE_est - MSE_F. 95% interval of D_F by bootstrap over the held-out flops (2,000 resamples, seed 5260002, percentile). PASS if the lower bound of D_A > 0 AND the lower bound of D_B > 0. FAIL otherwise. Weighted mean absolute differences (points of the pot) are reported beside it and do not decide.",
+   "R8_1_secondary": "Reported, not deciding: the 5.19 direct correction (solved minus estimate per class, from the 50 fit flops) on H with the same statistic; the in-sample error of each fit; the distance between the A and B fitted shares.",
+   "R8_2_ranges": "Charts A and B: model pf-5.19-v1, 5.18 rules, with the benchmark pot's correction table from fit A or fit B; each solved from zero regrets to 0.0005 bb (at most 6,000 iterations; the reached value is reported). Delta_XY = the S4 largest move between charts X and Y (points: first-in raise/jam/limp, facing an open call/3-bet, every position). The change counts as LARGER than the fit-to-fit difference if min(Delta_AE, Delta_BE) > Delta_AB. Secondary, same comparison: RMS of the S4 vector difference; the class-by-class BTN first-in raise and BB call / 3-bet facing the BTN open (pi-weighted mean absolute difference).",
+   "verdict": "The benchmark PASSES if and only if R8_1 passes. R8_2 is shown either way."
+  },
+  "runsOn": "the development machine (about 164 flop solves)"
+ },
+ "item9_extension": {
+  "condition": "Only if the benchmark passes.",
+  "charts": "six-max and eight-max, 25 bb and 100 bb, 0.1 bb ante (the 5.18 library bases)",
+  "pots": "per chart the 8 most frequent single-raised and 3-bet heads-up pots of the 5.18 chart (pf519 select rule)",
+  "rounds": "round 0 = chart E of that depth. Round r: reference ranges from chart r-1, every pot fitted on the 50 flops of set A, chart r solved from zero regrets with the fitted tables to 0.0015 bb (at most 3,000 iterations). At most 4 rounds; stop after round r >= 2 when the S4 largest move between rounds r-1 and r is below 1.0 point.",
+  "rule": "A new chart is shown first only if it passes held-out flops on at least 80% of its pots (R8_1 lower bound > 0 for that pot, on the 64 flops of set H with the ranges of the last round) and consecutive rounds agree within 1 point (S4 largest move < 1.0 between the last two rounds). Otherwise the 5.18 chart stays first.",
+  "runsOn": "the user's PC: resumable launcher, at most 6 flop solves at a time. Its verdicts wait for that run. In 5.26 the 5.18 charts stay first."
+ },
+ "item10_threeway": {
+  "pot": "six-max 25 bb, HJ opens to 2, SB calls, BB calls (the most frequent three-way pot of chart E)",
+  "solve": "the native multiway engine (mwcli, external sampling), ranges = reach at the pot of chart E (candidate classes, floor 0.01 as for heads-up), stacks behind as in the chart, streets flop 33% / turn 75% / river 75%, raises all-in, at most 2 bets a street; flops: 6 drawn from the held-out set H by the same sampler (first 6 of H in draw order)",
+  "measured": "the per-class pot share of the first seat to act (SB): sampled action EVs at the flop root (EV / pot), aggregated over the flops. The engine gives per-class values only for the seat that acts at the queried node; HJ and BB per-class values are not measured, and their range-mean shares follow only through SB's (shares add up to the pot).",
+  "convergence": "The solve counts if the SB per-class shares at half and at full training budget differ by less than 1 point of the pot (pi*reach-weighted mean absolute difference). Otherwise the result is reported as not converged and no verdict is given.",
+  "rule": "The 5.18 three-way estimate (lib_deep's three-way rule, pairwise shares combined) is compared with the solved SB shares: weighted mean absolute difference MAE3. It is CONSISTENT with the heads-up estimate's accuracy if MAE3 <= the 5.18 estimate's weighted mean absolute difference on the held-out flops of the heads-up benchmark; otherwise WORSE THAN HEADS-UP. Mean-share bias of SB is reported.",
+  "runsOn": "the user's PC (the launcher of item 9 runs it first, independent of the benchmark verdict). The development machine runs one flop as a check of the pipeline, reported as such and not as a verdict."
+ },
+ "reporting": "No percentage of GTO. Proven / tested on the development machine / untested on the user's hardware kept apart. Failures reported plainly."
+}
