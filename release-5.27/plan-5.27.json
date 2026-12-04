@@ -1,0 +1,96 @@
+{
+  "release": "5.27",
+  "title": "Cash repairs: the rake growth factor, the postflop estimate at cash depths, straddled charts, raked flop convergence, raked heads-up solves at full precision, and the pot check of base-1 cash trees",
+  "writtenBeforeMeasuring": "Every rule below was written and committed to the development branch before the measurement it governs was made. Two timing probes were run first to size the budgets (one million deals of rg-hu-flop with rake A: default trainer 9.5 s, rbes 34.9 s, on the baseline mwcli 5.26), and the pots of item 11 were chosen by the selection rule below from the 5.20 chart chart6-100-g1.json; neither is a measurement of any rule's quantity.",
+  "standing": [
+    "No percentage of GTO is stated.",
+    "Proven, tested and untested are kept apart in every report.",
+    "Paired seeds; equal time is the primary comparison of trainers; failures are reported plainly.",
+    "Existing studies, fixtures, states and checkpoints keep their bytes and their trainer; every change to training, checkpoints or a chart model gets its own identifier; old files still load or are refused with a reason.",
+    "Anything that needs hours of solving beyond what the development machine runs ships as a resumable launcher for the user's PC (at most 6 flop solves at a time), and the verdicts that wait for it are named. No result from the PC is used in 5.27."
+  ],
+  "identifiers": {
+    "cash-5.20-v1": "unchanged: the chart model of every cash chart and of the library (web/lib_deeplib520.js keeps its bytes)",
+    "cash-5.27-sl-v1": "NEW, measurement only (item 13): cash-5.20-v1 with a straddle in which the small blind and the big blind may also limp (complete to 2 bb) when nobody has entered, and the straddler closes the limped pot with check, raise or all-in. Not used by the page, the library or any shipped chart.",
+    "potInputs": "NEW spec key (item 16), written by the page for a postflop cash study of base protocol 1 or 3 whose earlier contributions are unequal: {prior, folded, common}. It is not part of the study identifier (like device, gpuMiB and state), so a saved state of such a study still imports."
+  },
+  "item11_growth": {
+    "what": "The growth factor g = E[R] / (rate P), the rake a pot pays after the flop over rate times the flop pot, as plan C5(b) of 5.20 defines it (tools/pf520.js growthOfStudy), measured beyond the one pot of 5.20.",
+    "rake": "5% capped at 3 bb (the library's rake); charts with growth 1, as the 5.20 C5 charts (tools/gen_deep520.js chart --rate 0.05 --cap 3 --growth 1).",
+    "tree": "the C5 tree of tools/pf520.js, unchanged; stop rule 0.5% of the pot or 150 iterations (PF520_TOL, PF520_MAXIT unchanged).",
+    "flops": "the 16 flops of EM.flopSubset(16), as 5.20, so every pot is measured on the same flops as the 5.20 reference.",
+    "selection": "the 3-bet pot and the limped pot are the most frequent heads-up pot without an all-in of their kind in chart6-100-g1.json (probability of reaching the pot by tools/pf519.js visit): 'BTN Raise 2.5, SB 3-bet 10, BTN Call 7.5' (1.09% of deals) and 'SB Limp, BB Check' (6.18%).",
+    "pots": {
+      "ref100": "6 seats, 100 bb, 'BTN Raise 2.5, BB Call': the 5.20 measurement (validation/5.20/c5/flopstudy-6seats-100bb.json, g 2.432), reused",
+      "threeBet": "6 seats, 100 bb, 'BTN Raise 2.5, SB 3-bet 10, BTN Call'",
+      "limped": "6 seats, 100 bb, 'SB Limp, BB Check'",
+      "eightSeats": "8 seats, 100 bb, 'BTN Raise 2.5, BB Call'",
+      "depth150": "6 seats, 150 bb, 'BTN Raise 2.5, BB Call'",
+      "depth250": "6 seats, 250 bb, 'BTN Raise 2.5, BB Call'"
+    },
+    "gate_G0": "Before reusing the 5.20 reference: its chart file and one of its flops (the first, AsTh6d) solved again with the 5.27 tools give the same fingerprint and the same E[R] to 1e-9. If not, the reference is solved again on all 16 flops.",
+    "interval": "95% percentile interval of g from a cluster bootstrap over the flops (4,000 resamples, mulberry32 seed 5270011). Clusters: flops with the same three ranks are one cluster (the five near-identical pairs of EM.flopSubset(16): Ks9h8x, Qs9h3x, Js8h4x, Ts7h5x, 7h7s4x), every other flop its own cluster: 11 clusters. A resample draws 11 clusters with replacement and takes the flop-weighted mean of E[R] over their flops.",
+    "rule_R11": "per pot, against the table value 2.4: CONSISTENT if the interval lies within [2.2, 2.6] (the table is then wrong by at most 0.2, which is at most 1 point of the pot at 5%); DIFFERS if the interval does not meet [2.2, 2.6]; UNRESOLVED otherwise.",
+    "descriptive": "the paired ratio g_pot / g_ref100 on the same flops with its cluster-bootstrap interval; how often the 3 bb cap binds; E[R] flop by flop.",
+    "consequence": "5.27 measures. The library (cash-5.20-v1, g 2.4 everywhere) is not changed by item 11: a growth factor that depends on the kind of pot is a new chart model with its own identifier and a new library, and is left as a decision for the user, with the measured values."
+  },
+  "item12_cash_fit": {
+    "what": "The fitting method of 5.26 (fit-5.26-v1, tools/pf526.js) applied at cash depth.",
+    "benchmark": "6 seats, 100 bb, rake 5% capped at 3 bb, 'BTN Raise 2.5, BB Call' of chart6-100-g1.json (the 5.20 C5 chart).",
+    "target": "the solved share with the rake taken out, u / (1 - E[R]/P) per flop (the realization of C5(a) a1 of 5.20), so the family (the 5.18 estimate, which has no rake) is fitted to what it describes.",
+    "flops": "the 164 flops of plan-5.26.json item7_flops (seed 5260001): fit A (draws 1-50), fit B (51-100), held out H (101-164). The C5 tree and the 5.20 stop rule.",
+    "rule_P0": "at the 5.18 parameters the family equals the cash chart's estimate share at this pot (largest difference at most 1e-9). If not, nothing is fitted.",
+    "rule_R12_1": "as R8_1 of 5.26: D = MSE(estimate) - MSE(fit) on the 64 held-out flops (weights pi(h) times reach, per player, the two players averaged; flops weighted by their weight), 95% percentile bootstrap over the held-out flops (2,000 resamples, seed 5270021). PASS requires the lower bound above 0 for fit A and fit B.",
+    "consequence": "If R12_1 passes, the range comparison (R8_2 of 5.26) and a cash chart model that takes fitted values (a new identifier) are the next release's work; no cash chart changes in 5.27 either way.",
+    "where": "the flop solves need hours (about 1,000 s a flop at 100 bb on the development machine, 164 flops): they run on the user's PC (Run 5.27 cash checks on this PC.bat, at most 6 flop solves at a time). The development machine runs P0 and a two-flop pipeline check. THE VERDICT OF R12_1 WAITS FOR THE PC."
+  },
+  "item13_straddle": {
+    "a_against_a_solve": {
+      "chart": "6 seats, 100 bb, rake 5% capped at 3 bb, growth 1, straddle (tools/gen_deep520.js chart --straddle), the library's stop rule.",
+      "pot": "the most frequent heads-up pot without an all-in of that chart (tools/pf519.js visit), solved on the 16 flops of EM.flopSubset(16) with the C5 tree.",
+      "measure": "a1 of 5.20 C5(a) (the estimate's realization against the solved shares, points of the pot) for the straddled pot and for the reference pot ref100 on the same flops.",
+      "rule_R13a": "D = a1(straddled) - a1(ref100); 95% interval by the cluster bootstrap of item 11 (seed 5270031), a1 computed on each resample. WORSE if the lower bound is above 1 point; NOT WORSE if the upper bound is at most 1 point; UNRESOLVED otherwise.",
+      "descriptive": "the straddled pot's g (as item 11, not compared with a rule)."
+    },
+    "b_no_limps": {
+      "charts": "S0: 6 seats and 8 seats, 100 bb, rake 5% capped at 3 bb, growth 2.4 (the library's), straddle, model cash-5.20-v1. S1: the same with model cash-5.27-sl-v1. Both solved with the library's stop rule (packed exploitability at most 0.002 bb a hand).",
+      "measure": "the cost of 'nobody limps a straddled pot': S0's strategy placed in S1's tree (every node S1 shares with S0 takes S0's frequencies, with limping at 0; the nodes after a limp take S1's frequencies), and the exploitability of that profile in S1's tree minus S0's own exploitability in its tree: the bb a hand that the small blind and the big blind could gain by limping against the no-limp chart, with the limp answered as in S1.",
+      "rule_R13b": "per seat count: NEGLIGIBLE if the cost is at most 0.002 bb a hand (the library's tolerance); MATERIAL if it is above 0.01 bb a hand (1 bb per 100 hands); SMALL otherwise.",
+      "descriptive": "the limp frequencies of S1; how S1's chart differs from S0's by the statistics and the 2-point threshold of 5.20 C4."
+    }
+  },
+  "item14_raked_flop_convergence": {
+    "game": "rg-hu-flop (tools/games517.js, exact), as the 5.20 diagnosis: arm R (trained with rake A, 5% capped at 1 bb, protocol 5) and arm P (trained without rake); trainingStreams philox64; one thread.",
+    "seeds": [5201, 5202, 5203, 5204, 5205],
+    "trainers": ["default (external sampling, 5.20)", "rbes (estimator rbes)"],
+    "rungs": "10M, 40M, 140M and 440M deals in all; each rung continues the previous state, as 5.20.",
+    "measure": "at each rung: NashConv of R in the raked game, of P translated into the raked game (mwcli --translate, nearest), and of P in its own game (method exact-hu); training seconds of each step.",
+    "gate_G14": "seed 5201, default trainer: the 10M and 40M values reproduce validation/5.20/diagnostics/flop/rghuflop-long-summary.txt to the printed digits.",
+    "rule_R14_1": "per trainer and rung: RAKED BETTER if R < P-in-raked in all five seeds; PLAIN BETTER if R > P-in-raked in all five; MIXED otherwise.",
+    "rule_R14_2": "per trainer, the budget a raked flop needs: the smallest rung from which every larger measured rung is RAKED BETTER by R14_1. If no rung qualifies: more than the largest rung measured.",
+    "rule_R14_3": "rbes against default, equal time primary: per seed, R's NashConv against training seconds, interpolated in log-log between rungs; at each default rung's seconds (where both reach it) rbes is LOWER if below default in all five seeds, HIGHER if above in all five, MIXED otherwise. Equal deals is reported beside it.",
+    "where": "the development machine runs every rung of the default trainer and the 10M and 40M rungs of rbes; the 140M and 440M rungs of rbes (about 4 hours a seed and arm on one thread here) run on the user's PC. R14_1 and R14_2 for rbes beyond 40M, and R14_3 beyond 40M, WAIT FOR THE PC."
+  },
+  "item15_raked_full_precision": {
+    "what": "The 5.21 full-precision check (tools/hu521.js: the four presets of C1(d) of 5.20, nine cores, checkpoints 1 to 1,000 iterations, every core's stored strategy evaluated in double) on raked solves: rake A (5% capped at 1 bb) and rake B (10%, no cap).",
+    "cores": "js, simd, scalar, js64, js64p, native with one thread and with four threads (/api/check64), and the Windows EightMax.exe under Wine with one and four threads.",
+    "why_a_new_rule": "With rake the game is not constant-sum: there is no game value, so the intervals [-BR1, BR0] of A1 mean nothing, and two equilibria can pay differently.",
+    "rules": {
+      "A1r": "every core, every checkpoint, both players: the best response is at least the policy's value, BR_p >= v_p - 1e-9 P0 (a theorem: a violation proves a defect).",
+      "A2": "every core: |its own exploitability - the double evaluation| <= 1e-3 points of the pot (as 5.21).",
+      "A3": "every core: double exploitability (the mean of the two players' gains) below 0.5 points of the pot at 1,000 iterations (as 5.21).",
+      "A4": "every pair of cores at 1,000 iterations: each player's value v_p within 0.5 points of the pot of the other core's, and the rake taken E[R] = -(v_0 + v_1) within 0.5 points (an empirical criterion that the cores reach the same outcome; no theorem gives it in a game that is not constant-sum).",
+      "agree": "A1r, A2, A3 and A4 hold on a preset for a rake.",
+      "trust": "as 5.21: the core whose largest |own - double| is smallest."
+    }
+  },
+  "item16_pot_check": {
+    "what": "mwcli and the desktop host check the pots of a base-1/3 postflop cash tree with unequal earlier contributions (until 5.26 such a tree was trusted).",
+    "how": "the page writes potInputs {prior, folded, common} into the spec of such a study; mw_create checks every terminal with cash520chk::tree13 given those inputs and refuses the tree when a layer differs (the existing message 'terminal pots do not follow the cash rules'). potInputs is checked against the spec's own pot (common plus every contribution).",
+    "old_files": "a postflop base-1/3 cash spec with unequal earlier contributions and no potInputs (as 5.20 to 5.26 wrote it, or written by hand) is refused with the reason 'the earlier contributions are not in the spec (written before 5.27): open the spot in the 5.27 page to rebuild it'. Its saved state still imports into the rebuilt spec (potInputs is not in the study identifier). Every other spec loads exactly as in 5.26 (B0).",
+    "tests": "a raked three-seat flop study with unequal earlier contributions: loads with potInputs; refused when one terminal's pots are altered; refused without potInputs; the page's identifier is unchanged by potInputs; a 5.26 state of the study imports."
+  },
+  "B0": "Everything that existed behaves as in 5.26: identity57 (225 configurations), identity519 (every fixture), unchanged source files, the heads-up cores, fixtures --check, the JavaScript engine (every spot and fixture variant), training continued across 5.26 and 5.27, eqtime's L1 self-check, and the chart models pf-5.19-v1 and cash-5.20-v1 training to the same bytes.",
+  "reporting": "CONVERGENCE-5.27.md (every measurement), FINAL-REPORT-5.27.md, RELEASE-5.27.md, VALIDATION-5.27.md, WINDOWS-TESTS-5.27.md, BUILD-5.27.md. Verdicts that wait for the PC are named in each.",
+  "amendments": []
+}
