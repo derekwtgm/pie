@@ -1,0 +1,101 @@
+name: EightMax 5.26 - the delivered archive on a hosted Windows runner
+# One job on the DELIVERED archive release-5.26/EightMax-Windows-5.26.zip (checked against its identity file, extracted
+# into an empty folder):
+#   1. "Run 5.11 to 5.26 validation.bat" (the launcher a user double-clicks);
+#   2. "Run 5.26 preflop fit on this PC.bat" -Quick with Node.js taken off PATH, so that the launcher downloads the
+#      official Node.js 22.23.5 and checks its SHA-256 before use (one three-way flop at 2M deals: shows the kit runs on
+#      Windows; a quick run decides nothing);
+#   3. "Run 5.23 measurement check.bat" against the 5.26 build (the 5.23 kit accepts 5.26).
+# No NVIDIA GPU on the runner: the GPU sections report themselves as skipped.
+on:
+  push:
+    branches: ['ccr-41954eea-d8hzru']
+    paths: ['release-5.26/EightMax-Windows-5.26.zip', '.github/workflows/eightmax-5.26-windows.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  launcher:
+    runs-on: windows-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            release-5.26
+      - name: Identity; extraction
+        shell: powershell
+        run: |
+          $rel = 'release-5.26/EightMax-Windows-5.26.zip'
+          $id = Get-Content release-5.26/EightMax-Windows-5.26.identity.json -Raw | ConvertFrom-Json
+          $h = (Get-FileHash $rel -Algorithm SHA256).Hash.ToLower()
+          "DELIVERED archive: sha256 $h; identity file $($id.archiveSha256); build $($id.build)"
+          if ($h -ne $id.archiveSha256) { 'the archive is not the one the identity file describes'; exit 1 }
+          Expand-Archive $rel -DestinationPath $env:RUNNER_TEMP\em526
+          Get-CimInstance Win32_OperatingSystem | ForEach-Object { $_.Caption + ' ' + $_.Version }
+          Get-CimInstance Win32_Processor | ForEach-Object { $_.Name + '; ' + $_.NumberOfLogicalProcessors + ' logical processors' }
+          'RAM GiB: ' + [math]::Round((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1GB, 1)
+          $PSVersionTable.PSVersion.ToString()
+          & "$env:RUNNER_TEMP\em526\EightMax\mwcli.exe" --build-id
+      - name: Run 5.11 to 5.26 validation.bat (no GPU on the runner)
+        shell: cmd
+        env:
+          EIGHTMAX_NO_PAUSE: '1'
+        run: |
+          cd /d "%RUNNER_TEMP%\em526\EightMax"
+          call "Run 5.11 to 5.26 validation.bat"
+          echo launcher exit status %errorlevel% > launcher-exit.txt
+          type launcher-exit.txt
+          exit /b 0
+      - name: Report
+        if: always()
+        shell: powershell
+        run: |
+          cd "$env:RUNNER_TEMP\em526\EightMax"
+          if (Test-Path Windows-validation-5.26.txt) { Get-Content Windows-validation-5.26.txt } else { 'no report was written' }
+      - name: Run 5.26 preflop fit on this PC.bat -Quick (Node.js taken off PATH)
+        shell: powershell
+        env:
+          EIGHTMAX_NO_PAUSE: '1'
+        run: |
+          cd "$env:RUNNER_TEMP\em526\EightMax"
+          $env:Path = (($env:Path -split ';') | Where-Object { $_ -and -not (Test-Path (Join-Path $_ 'node.exe')) }) -join ';'
+          if (Get-Command node -ErrorAction SilentlyContinue) { 'node is still on PATH' } else { 'node is off PATH: the launcher must download it' }
+          $p = Start-Process -FilePath cmd.exe -ArgumentList '/c call "Run 5.26 preflop fit on this PC.bat" -Quick' -Wait -PassThru -NoNewWindow
+          "preflop fit quick exit status $($p.ExitCode)" | Out-File -Encoding ascii fit-exit.txt
+          Get-Content fit-exit.txt
+          if (Test-Path EightMax-5.26-pc-quick\progress.log) { Get-Content EightMax-5.26-pc-quick\progress.log }
+          exit 0
+      - name: Run 5.23 measurement check.bat (with the 5.26 build)
+        shell: cmd
+        env:
+          EIGHTMAX_NO_PAUSE: '1'
+        run: |
+          cd /d "%RUNNER_TEMP%\em526\EightMax"
+          call "Run 5.23 measurement check.bat"
+          echo measurement check exit status %errorlevel% > check-exit.txt
+          type check-exit.txt
+          exit /b 0
+      - name: Collect the reports
+        if: always()
+        shell: powershell
+        run: |
+          $d = "$env:RUNNER_TEMP\em526\EightMax"
+          New-Item -ItemType Directory -Force reports | Out-Null
+          Copy-Item "$d\Windows-*.json", "$d\Windows-*.txt", "$d\*-exit.txt", "$d\EightMax-5.26-results.zip", "$d\hardware-validation.json" reports -ErrorAction SilentlyContinue
+          Copy-Item "$d\EightMax-5.26-pc-quick-results.zip" reports -ErrorAction SilentlyContinue
+          foreach ($f in 'rbes-1024-quick', 'memory-5.23-quick') { if (Test-Path "$d\$f") { Copy-Item -Recurse "$d\$f" reports } }
+          Get-ChildItem -Recurse reports | ForEach-Object { $_.FullName + ' ' + $_.Length }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: EightMax-5.26-windows-runner-reports
+          path: reports/
+      - name: Result (fails the job unless the three launchers returned 0)
+        shell: powershell
+        run: |
+          $a = Get-Content "$env:RUNNER_TEMP\em526\EightMax\launcher-exit.txt" -ErrorAction SilentlyContinue
+          $b = Get-Content "$env:RUNNER_TEMP\em526\EightMax\check-exit.txt" -ErrorAction SilentlyContinue
+          $c = Get-Content "$env:RUNNER_TEMP\em526\EightMax\fit-exit.txt" -ErrorAction SilentlyContinue
+          "$a"; "$b"; "$c"
+          if ("$a" -notmatch 'status 0\s*$' -or "$b" -notmatch 'status 0\s*$' -or "$c" -notmatch 'status 0\s*$') { exit 1 }
