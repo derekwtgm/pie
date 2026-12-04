@@ -119,6 +119,12 @@
       "item": "item11_growth, the limped pot",
       "change": "A flop solve of the limped pot needs about 4.3 GB and took 4,468 s here (and stopped at 150 iterations at 0.92% of the pot), so three at a time were killed by the memory limit of the development machine. The development machine solves it two at a time after the other pots. The PC kit also solves it, two at a time, after item 12. If the development machine finishes, its study gives the verdict and the PC's is a cross-check; if not, the limped pot's R11 verdict WAITS FOR THE PC. The rule R11 and the flops are unchanged.",
       "why": "memory and time"
+    },
+    {
+      "written": "2026-12-04, after 3 of the 16 limped-pot flops were solved (AsQh6s, As8h3s, Ks9h8d) and before any other; no rule or verdict changes",
+      "item": "item11_growth, the limped pot (amendment 3 revised)",
+      "change": "Two limped-pot flop solves at a time were killed again by the 14.3 GB memory limit of the development machine: the solve of AsTh6d had reached 7.0 GB when it was killed (amendment 3 assumed about 4.3 GB). One at a time, the 13 remaining flops need about 13 to 16 hours here, so the development machine stops, and the limped pot's R11 verdict WAITS FOR THE PC. The PC kit solves the limped pot ONE flop at a time (a PC has 16 GB in all), after item 12. The three flops solved here are reported as a description, not a verdict. The rule R11 and the flops are unchanged.",
+      "why": "memory"
     }
   ]
 }
