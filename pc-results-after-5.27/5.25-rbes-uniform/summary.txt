@@ -1,0 +1,31 @@
+EightMax 5.25: rbes-5.25-uniform on rg-river3 at your rbes-5.10-v1 deal counts
+Program: eqtime of release 5.25, build d3f1902d4b844639. Processor: 13th Gen Intel(R) Core(TM) i7-13700F (24 logical). Errors 0.
+
+  seed        deals   NC candidate   NC rbes-5.10   ratio
+  5131    136043904    0.000086151    0.000065703   1.311
+  5132    139601152    0.000037752    0.000177250   0.213
+  5133    140036032    0.000086509    0.000100855   0.858
+  5134    139303936    0.000079310    0.000115364   0.687
+  5135    138224320    0.000071043    0.000059873   1.187
+  5136    141451200    0.000062427    0.000104290   0.599
+  5137    137683392    0.000063812    0.000096858   0.659
+  5138    140091584    0.000121402    0.000060192   2.017
+  5139    137832192    0.000110223    0.000581093   0.190
+  5140    138822976    0.000074407    0.000096088   0.774
+  5141    134768512    0.000088116    0.000159979   0.551
+  5142    138249344    0.000114624    0.000678079   0.169
+  5143    141682496    0.000161825    0.000120590   1.342
+  5144    136029440    0.000088550    0.000082444   1.074
+  5145    139166400    0.000104753    0.001726824   0.061
+  5146    138206848    0.000077001    0.000042734   1.802
+  5147    139237760    0.000089839    0.000112002   0.802
+  5148    140087488    0.000100999    0.000066603   1.516
+  5149    150746368    0.000077200    0.000063798   1.210
+  5150    153566528    0.000094959    0.000091713   1.035
+
+Reproduction of the development machine's bits (5145, 5139, 5142): 5139 equal, 5142 equal, 5145 equal
+Paired geometric-mean ratio candidate / rbes-5.10-v1 over 20 seeds: 0.685, 95% interval [0.448, 1.046]
+
+DECISION BY THE RULE OF THE PLAN: PART 2 NOT MET: the 95% interval reaches above 1. rbes-5.25-uniform is not offered; rbes-5.10-v1 stays as it is.
+
+No percentage of GTO follows from any of this. rg-river3 is a small reference game with exact evaluation.
