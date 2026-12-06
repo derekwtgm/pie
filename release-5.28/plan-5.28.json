@@ -54,5 +54,13 @@
  "item6_workflow": "The release 2.9 workflow .github/workflows/windows.yml (repository root) failed on 100 of its last 100 runs, in step 'Engine regressions': v29.test.js builds a Linux host on the Windows runner and the runner's MinGW has no libdl since about 2026-11-18. It tests the 2.9 tree at the repository root, which no release uses; each release from 5.11 has its own workflow. It is removed. The file of the same name inside the release tree (in the fingerprint) is a different file and is not changed.",
  "B0": "Everything that existed behaves as in 5.27: identity57, identity519, unchanged source files, the heads-up cores, fixtures --check, the JavaScript engine, training continued across 5.27 and 5.28, eqtime's L1 self-check, the chart models pf-5.19-v1, cash-5.20-v1 (straddled and not) and cash-5.27-sl-v1 training to the same bytes, and every library file byte-identical.",
  "reporting": "CONVERGENCE-5.28.md, FINAL-REPORT-5.28.md, RELEASE-5.28.md, VALIDATION-5.28.md, WINDOWS-TESTS-5.28.md, BUILD-5.28.md, PC-RESULTS-CHECK-5.28.md.",
- "amendments": []
+ "amendments": [
+  {
+   "n": 1,
+   "written": "2026-12-06, while implementing item 2, before any measurement of the release (item 2 has none) and before the H3 flop study finished",
+   "item": "identifiers.trainer-rule-5.28-v1",
+   "change": "The rule identifier is recorded on the choices for studies with cash rules, the only studies on which trainer-rule-5.28-v1 decides differently from the 5.22 rule. Every other choice keeps exactly the record of 5.22 to 5.27, so a study without cash rules saved by 5.28 has the same saved bytes as in 5.27 (the 5.24 regression test T2 compares them with 5.23). A choice record without a rule key is therefore either a 5.22-to-5.27 choice or a 5.28 choice for a study without cash rules, which are the same rule.",
+   "why": "a rule key on every choice would change the saved configuration of every unraked study"
+  }
+ ]
 }
