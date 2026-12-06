@@ -14,3 +14,7 @@ fa3bc4fc1e1787f67a975e71dd478c2ad30356ebe117ee9460524c1c3524976b  VALIDATION-5.2
 fe1de673d92dcd2603d810264bc94775fe832c3e472f2aa20fb4df1cbcb5bbf3  plan-5.27.json
 00af8e9e13efcfb306cb0eaec35e1adb8aa74efb3781c319e86d66a09d2f4f99  WINDOWS-CI-5.27.md
 977cb90638edf3bee9c3f8792e6345bfd1c3baaa88015dbfd7d9a291b936023f  windows-ci/launcher-job-145492455904.log.gz
+5c733dc6c72ee420a039dec332f4fbf3e45669cc558cc0d347a9249c81fbf29d  PC-RESULTS-5.27.md
+4babd3e54a623635e187ebb6599562e59875c5104539bab857b2e26bf499b09c  pc-results/EightMax-5.27-pc-results.zip
+ccd151f1568eeab55837f51458ec7002abefa5300f27a6d6db762f792d7631ec  pc-results/growth-with-pc-limped.json
+57cdcf912ac63ab79d1c3d4792a0cf46f3ad4d35bf922600bd1598883c2596b2  pc-results/rungs-with-pc-rbes.json
