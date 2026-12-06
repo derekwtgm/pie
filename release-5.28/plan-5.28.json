@@ -61,6 +61,13 @@
    "item": "identifiers.trainer-rule-5.28-v1",
    "change": "The rule identifier is recorded on the choices for studies with cash rules, the only studies on which trainer-rule-5.28-v1 decides differently from the 5.22 rule. Every other choice keeps exactly the record of 5.22 to 5.27, so a study without cash rules saved by 5.28 has the same saved bytes as in 5.27 (the 5.24 regression test T2 compares them with 5.23). A choice record without a rule key is therefore either a 5.22-to-5.27 choice or a 5.28 choice for a study without cash rules, which are the same rule.",
    "why": "a rule key on every choice would change the saved configuration of every unraked study"
+  },
+  {
+   "n": 2,
+   "written": "2026-12-06, while writing the item 5 tests, before the item 5 Linux check and before any Windows run of 5.28; the H3 result (item 3) was known, and this amendment does not touch item 3",
+   "item": "item5_thread_limit.option",
+   "change": "On the command line the limit is written -Threads N or -Threads all (for example  \"Run 5.27 cash checks on this PC.bat\" -Threads 8), not threads=N. The launchers that start a PowerShell kit pass their arguments to it, and the kits' first positional parameter is -Jobs or -Seconds on four of them, so a bare threads=8 would be read as that parameter. The launchers that start eqtime.exe pass their arguments to eqtime.exe, so for them (and for the validation launcher) the limit comes from EIGHTMAX_THREADS or threads.txt only. The order (command line, then EIGHTMAX_THREADS, then threads.txt, then half of the logical processors) and the default are unchanged.",
+   "why": "the spelling in the plan does not fit PowerShell parameter binding; every other part of the rule stays as written"
   }
  ]
 }
