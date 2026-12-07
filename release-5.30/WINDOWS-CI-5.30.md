@@ -11,7 +11,7 @@ Workflow `.github/workflows/eightmax-5.30-windows.yml`. Its steps are those of 5
   * The workflow file parses as YAML.
   * It differs from the 5.29 workflow, which ran successfully this morning, only in release names and paths.
 * **Started again by hand** (workflow_dispatch), run 47900203918 was accepted. It then stayed **queued with no job and
-  no runner** for over 30 minutes (19:21 to 19:51 UTC). It had not started when this file was written.
+  no runner**. It was still queued, with no job, 2 hours later (19:21 to 21:22 UTC), when this file was last updated.
 
 Both runs point to something on GitHub's side or in the account's Actions settings, not in the archive:
 * a GitHub incident;
