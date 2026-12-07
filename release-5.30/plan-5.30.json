@@ -1,0 +1,57 @@
+{
+ "release": "5.30",
+ "title": "Preflop values from a fixed flop set: a weighted set of flops chosen to stand in for all 1,755, checked first on quantities that can be computed exactly, then the six-max 25 bb benchmark (BTN open, BB call) repeated on it",
+ "baseline": "5.29, build 56cd95a5373d0269 (branch ccr-41954eea-d8hzru)",
+ "writtenBeforeMeasuring": "Every rule below was written and committed to the development branch before any flop set was built, before any flop equity was computed for any flop, and before any flop of a set was solved. Known when this was written: (1) the 5.26 benchmark on this pot (CONVERGENCE-5.26.md): on its 64 held-out random flops the 5.18 estimate was 4.35 points of the pot away (mean absolute, MSE 37.04e-4), fit A 5.85, fit B 4.36; two halves of 32 held-out flops were 5.71 points apart, and the raw solved shares of sets A and B (50 flops each) 6.21 points apart; (2) the 5.19 supplement (CONVERGENCE-5.19.md section 5): values from 16 to 32 evenly spread flops of one pot were 3.6 to 4.2 points from a 32-flop reference, the estimate 4.9; (3) the 164 flop solves of 5.26 (sets A, B and H) are stored with their per-class sums (release-5.26/benchmark/flop-results.tar.gz) and took 105 s each, three at a time, on the development machine; (4) the preflop all-in equity tables of web/lib_eqdata.js are stored to 1/65535. Nothing about any flop set was known.",
+ "standing": [
+  "No percentage of GTO is stated.",
+  "Proven, tested on the development machine, and untested on the user's hardware are kept apart in every report.",
+  "Existing studies, fixtures, states, checkpoints and chart libraries keep their bytes and their trainer; every new chart model, value method or trainer rule gets its own identifier; old files still load or are refused with a reason.",
+  "Anything that needs hours of solving ships as a resumable launcher for the user's PC, at most 6 flop solves at a time, with a runtime estimate, a thread limit (default half of the logical processors) and the exact files to send back.",
+  "Comparisons are paired: the same reference flops and the same bootstrap resamples for everything compared. No algorithm is compared by speed in this release, so no equal-time rule applies."
+ ],
+ "identifiers": {
+  "flopset-5.30-v1": "NEW (item 10): the fixed weighted flop set. Population: the 1,755 flop classes of EM.flopsAll with their raw weights w_f (22,100 raw flops in all). Candidates: the 1,591 classes that are not among the 164 flops of plan-5.26 (sets A, B and H, source/tools/kit526/flops-check.json), which stay the reference of item 11. Pools: the candidates sorted by keys u from mulberry32 seeded 5300001 (one key per candidate in EM.flopsAll order, sorted ascending): the first 796 are pool 1, the other 795 pool 2. Embedding of every flop class f: for each of the 169 hand classes h, c_h(f) = the number of combos of h that do not touch the flop divided by the number of combos of h, and e_h(f) = the exact equity (wins plus half the ties over every turn and river card) of those combos against a uniform random hand that touches neither the flop nor the combo, combo-averaged (0 if c_h(f) = 0); x_f = (sqrt(pi_h) c_h(f) e_h(f), sqrt(pi_h) c_h(f)) for h = 0..168 (338 numbers), pi_h = combos(h) / 1326. Distance: Euclidean. Set of size K from pool i: the K flops of pool i that minimise sum over all 1,755 classes f of w_f * min over set flops m of |x_f - x_m| (weighted k-medoids, no flop of the population left out of the objective): greedy build (add the candidate that lowers the objective most, ties to the lower EM.flopsAll index), then swap sweeps (in each sweep the single best improving swap of a set flop for a pool flop; stop when no swap lowers the objective by more than 1e-12 of it, or after 200 sweeps). Weight of set flop m: v_m = the total raw weight of the flops whose nearest set flop is m (ties to the lower EM.flopsAll index); the weights add up to 22,100.",
+  "set-5.30-v1": "NEW (item 11): the values of a heads-up pot from flop solves on a flop set: for each player and hand class, num and den of tools/pf519.js flopJob summed over the set's flops with weight v_f each; share = 0.5 + num / den / pot (the aggregation of 5.26 with flop weights). Values only: no chart model, chart library or correction table is made from it in 5.30.",
+  "unchanged": "No change to training, checkpoints, the estimate, the chart models (5.18, pf-5.19-v1, cash-5.20-v1, cash-5.27-sl-v1, cash-5.28-pt-v1, pf-5.29-3w-v1) or any chart library. The 5.18 charts stay first. The 5.29 three-way kit is shipped unchanged."
+ },
+ "item10_flopset": {
+  "exactQuantity": "Range against range equity by class at the benchmark pot of item 11 (six-max 25 bb, 0.1 bb ante, BTN opens to 2 bb, BB calls; ranges = release-5.26/benchmark/refs.json, the reach of chart E). For player p, candidate class h of p and flop f: N_f(h) = sum over combos g of h that do not touch f, and over opponent combos y that touch neither f nor g, of r_o(y) eq(g, y | f); D_f(h) = the same sum of r_o(y). r_o(y) = the opponent's reach for its candidate classes and 0 otherwise; eq = wins plus half the ties over every turn and river card. This is the weighting of tools/pf519.js flopJob (its num and den), with equity in place of the solved value. All-flop value Q(h) = sum over the 1,755 classes of w_f N_f(h) / sum of w_f D_f(h). Value of a set S: Q_S(h) = sum over f in S of v_f N_f(h) / sum of v_f D_f(h).",
+  "P10_precondition": "The exact all-flop value Q(h) equals the preflop equity of the push-fold tables, sum_y MT[y,h] r_o(y) (W[h,y] + T[h,y] / 2) / sum_y MT[y,h] r_o(y), within 2e-5 for every candidate class of both players (the tables are stored to 1/65535). Otherwise stop and report: no set is built.",
+  "error": "E_S = for each player, the mean of |Q_S(h) - Q(h)| over its candidate classes weighted by pi_h * reach_p(h); the two players averaged; in points (equity x 100). M_S = the largest |Q_S(h) - Q(h)| over the candidate classes of both players, in points.",
+  "S10_size_rule": "K in {16, 24, 32, 48, 64}. K* = the smallest K for which BOTH sets (pool 1 and pool 2) have E_S <= 0.25 points and M_S <= 1.0 point. If no K qualifies, K* = 64 and the report says plainly that the item 10 criterion was not met; item 11 then still runs at K* = 64. Sets 1 and 2 of size K* are THE fixed set (set 1) and its independent twin (set 2).",
+  "reportedNotDeciding": [
+   "E and M of 1,000 random sets of K flops for every K of S10 (Efraimidis-Spirakis keys u^(1/w), u from mulberry32 seeded 5300003, without replacement, each flop weight 1 as in 5.26): median, 5th and 95th percentiles, and the share of random sets at least as good as each fixed set.",
+   "E and M of the 5.26 sets A (50), B (50), H (64) and of all 164 (the reference of item 11), and of EM.flopSubset(K) (the stratified rule of 5.19).",
+   "The second moment: the same comparison for sum w_f sum_g D_g eq_g^2 / sum w_f sum_g D_g by class (per-combo flop equities against the opponent's range).",
+   "The equity against a uniform random hand by class: the quantity the sets are built from, so in sample; shown for completeness.",
+   "Generality: E for the 8 heads-up pots with the largest share of deals in chart E (ranges = their reach in chart E, candidate classes by the 5.19 rule), for the sets of size K*."
+  ],
+  "runsOn": "The development machine (exact enumeration, no solving)."
+ },
+ "item11_benchmark": {
+  "pot": "As 5.26 item 8: six-max, 25 bb, 0.1 bb ante, BTN opens to 2 bb, BB calls (key '3:Raise 2|5:Call 1'), ranges, candidate classes and the 5.18 estimate e from release-5.26/benchmark/refs.json.",
+  "solves": "tools/pf519.js flopJob, unchanged (heads-up vector CFR over exact hands, flop 33% / turn 75% / river 75%, raises all-in, until 0.5% of the pot or 150 iterations), on the K* flops of set 1 and the K* flops of set 2: 2K* solves.",
+  "independentRuns": "The two independent runs are set 1 and set 2: built by the same rule (flopset-5.30-v1) from disjoint halves of the candidate flops, and solved separately. Solving one set twice is deterministic (vector CFR) and would agree trivially, so it is not used.",
+  "reference": "R: the 164 flop solves of 5.26 (sets A, B and H, drawn at random in proportion to weight; release-5.26/benchmark/flop-results.tar.gz), aggregated as in 5.26 (each flop weight 1, num and den summed): larger than either set, and independent of both, since its flops are excluded from the pools and no set is chosen with any solve.",
+  "P11_precondition": "Draw 1 of set A, of set B and of set H (5.26 numbering) are solved again with the 5.30 code and must give the stored num and den, number for number. Otherwise all 164 reference flops are solved again on this machine and those solves are the reference (reported as such).",
+  "values": "u_1, u_2: set-5.30-v1 on set 1 and set 2. u_R: the reference. e: the 5.18 estimate. Squared and absolute errors as werr of 5.26: weight pi_h * reach_p(h) per player over the candidate classes where both values exist, the two players averaged.",
+  "V11_values_rule": "D_i = MSE(e, u_R) - MSE(u_i, u_R) for i = 1, 2. 95% interval: percentile bootstrap over the 164 reference flops (2,000 resamples, mulberry32 seeded 5300002, the same resamples for both sets). PASS if the lower bound of D_1 > 0 AND the lower bound of D_2 > 0.",
+  "A11_agreement_rule": "PASS if MSE(u_1, u_2) < min(MSE(u_1, e), MSE(u_2, e)): the two independent runs agree with each other more closely than either agrees with the estimate. The mean absolute differences (points) are reported beside it and do not decide.",
+  "verdict": "Item 11 PASSES if and only if V11 and A11 both pass. If it fails, the report says so plainly and this line of work stops: item 12 is not written and no further fixed-set work is proposed.",
+  "reportedNotDeciding": [
+   "Mean absolute differences in points for every pair (u_1, u_2, u_R, e), per player and both players averaged.",
+   "The reference split in two (odd and even draws, 82 flops each): how far apart its halves are.",
+   "fit-5.26-v1 fitted on each set (the 5.26 fit with flop weights v_f) and its D against the reference.",
+   "Solve statistics: iterations, exploitability reached, seconds."
+  ],
+  "runsOn": "The development machine. 2K* is at most 128 solves; at the measured 105 s a solve, three at a time, that is at most about 75 minutes, not hours, so no PC launcher is needed for item 11."
+ },
+ "item12_extension": {
+  "condition": "Only if item 11 passes.",
+  "deliverable": "A written proposal (EXTENSION-PROPOSAL-5.30.md): which pots, the fixed set reused for every pot, the solving budget and the PC runtime it implies, how the values would enter a chart under new identifiers, and the rules a new chart would have to pass before it is shown first. Nothing of it is built in 5.30, and no chart changes: the 5.18 charts stay first."
+ },
+ "B0": "Everything that existed behaves as in 5.29: identity57, identity519, unchanged source files, the heads-up cores, fixtures --check, the JavaScript engine, training continued across 5.29 and 5.30, the chart models pf-5.19-v1, cash-5.20-v1, cash-5.27-sl-v1, cash-5.28-pt-v1 and pf-5.29-3w-v1 training to the same bytes, every library file byte-identical, and the 5.29 kit unchanged.",
+ "reporting": "CONVERGENCE-5.30.md (items 10 to 12), FINAL-REPORT-5.30.md, RELEASE-5.30.md, VALIDATION-5.30.md, WINDOWS-TESTS-5.30.md, BUILD-5.30.md, PC-RESULTS-CHECK-5.30.md (the 5.29 validation results from the user's PC).",
+ "amendments": []
+}
