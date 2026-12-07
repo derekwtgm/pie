@@ -1,0 +1,70 @@
+{
+ "release": "5.31",
+ "title": "Stage 0 of EXTENSION-PROPOSAL-5.30.md: a stratified flop set flopset-5.31-v1 (the k-medoids of flopset-5.30-v1 run inside texture strata), item 10 and the generality check again on it (exact, no solving), item 11 again on it, and a decision fixed now between it and flopset-5.30-v1. Nothing else: no Stage A, no chart.",
+ "baseline": "5.30, build 87b7251e9c99653f (branch ccr-41954eea-d8hzru)",
+ "writtenBeforeMeasuring": "Every rule below was written and committed to the development branch before flopset-5.31-v1 was built at any size, before any flop equity was computed or recomputed, and before any flop of it was solved. Known when this was written: (1) every number of 5.30 (CONVERGENCE-5.30.md): flopset-5.30-v1 met S10 at no size (E 0.98/0.99 at 16, 1.03/0.74 at 24, 0.72/0.74 at 32, 1.27/1.30 at 48, 1.26/1.35 at 64), held no paired flop at any size, put 35% of its weight on A-high flops at 64 (21.7% of all flops), its worst classes were offsuit aces (A5o, A4o), and its two sets' signed errors against all flops correlated at 0.92; item 11 passed (MSE 13.7 and 12.6 against 28.5 for the estimate; MSE(u1, u2) 3.3); (2) the stratum weights and the allocation of K below, computed from the flop classes' texture tags and raw weights only; (3) the number of candidates of each stratum in each pool, from the 5.30 pool rule only (paired 151 / 142, monotone 142 / 142, two-tone 390 / 387, rainbow 113 / 124). No equity of any flop was read for (2) or (3), and nothing about flopset-5.31-v1 was known.",
+ "standing": [
+  "No percentage of GTO is stated.",
+  "Proven, tested on the development machine, and untested on the user's hardware are kept apart in every report.",
+  "The engine, the hosts, the page, every chart model and every chart library keep their bytes. No chart, chart model, chart library or correction table is built from the new set. The 5.18 charts stay first.",
+  "flopset-5.30-v1 (source/tools/kit530/flopset.json) and tools/pf530.js keep their bytes.",
+  "The 5.29 three-way kit is shipped byte for byte (it is running on the user's PC; its result must stay valid).",
+  "Nothing in this release needs the user's PC except the usual validation launcher; no Stage A work is started.",
+  "Comparisons are paired: the same reference flops, the same bootstrap resamples and the same random draws as 5.30. No algorithm is compared by speed, so no equal-time rule applies."
+ ],
+ "identifiers": {
+  "flopset-5.31-v1": "NEW: the stratified fixed flop set (item 1). Everything of flopset-5.30-v1 is kept (population, raw weights w_f, the 164 reference flops excluded, the pools of seed 5300001, the embedding x_f, Euclidean distance, the greedy build and swap sweeps with their tie rules and stopping rule, the sizes K) except that the k-medoids runs inside four texture strata. Strata (from EM.flopsAll tags, disjoint, covering all 1,755 classes): PAIRED = tags.paired is Paired or Trips (325 classes, raw weight 3,796); MONOTONE = unpaired and tags.suits Monotone (286, 1,144); TWO-TONE = unpaired and Two-tone (858, 10,296); RAINBOW = unpaired and Rainbow (286, 6,864). Allocation of K: K_s = the largest-remainder (Hamilton) apportionment of K by the strata's raw weights (quota K * W_s / 22,100; floors, then one more to the largest remainders, ties in the order paired, monotone, two-tone, rainbow). This gives (paired, monotone, two-tone, rainbow): K 16: 3, 1, 7, 5; K 24: 4, 1, 11, 8; K 32: 5, 2, 15, 10; K 48: 8, 3, 22, 15; K 64: 11, 3, 30, 20. Set from pool i: in each stratum s, the K_s flops of pool i within s that minimise sum over ALL flops f of s (reference flops included) of w_f * min over the chosen flops m of s of |x_f - x_m| (the 5.30 k-medoids with the population and the pool restricted to s). Weight of a set flop m: the total raw weight of the flops of its stratum whose nearest chosen flop (within the stratum; ties to the lower EM.flopsAll index) is m. So every stratum keeps exactly its share of the 22,100 raw flops in every set, and every set holds at least one flop of every stratum. Set 1 from pool 1, set 2 from pool 2: disjoint, and neither holds any of the 164 reference flops.",
+  "set-5.30-v1": "UNCHANGED: the aggregation of item 11 (num and den of tools/pf519.js flopJob summed over the set's flops with weight v_f; share = 0.5 + num / den / pot). It is applied to flopset-5.31-v1 as it was to flopset-5.30-v1.",
+  "unchanged": "flopset-5.30-v1 and its file; the rules P10, S10, P11, V11 and A11 of plan-5.30.json; training, checkpoints, the estimate, every chart model (5.18, pf-5.19-v1, cash-5.20-v1, cash-5.27-sl-v1, cash-5.28-pt-v1, pf-5.29-3w-v1) and every chart library."
+ },
+ "inputs": {
+  "equitiesBenchmark": "The exact flop equities of 5.30 at the benchmark pot: validation/5.30/item10/equity.bin, SHA-256 db9a8ee739a3a7560a14250b5b97db7dc567d9afd7fc51d7cb69abb8aa647850 (its equity.json). They do not depend on any flop set, so they are read, not recomputed.",
+  "equitiesGenerality": "The exact flop equities of 5.30 for the 8 generality pots (validation/5.30/item10/generality/pots.json, SHA-256 89bc0d43a438db94bca2659546cf57ab17a807710ea575fb3b30d43a42bc04a9): equity.bin of 118 MB, SHA-256 dd815bcd1012b2d13596020c3cda6382f9049217682628766a1327de2b457db1, kept on the development machine and not shipped (as in 5.30).",
+  "spotCheck": "Before either file is used, 20 flop classes drawn by mulberry32 seeded 5310001 (sampling without replacement, uniform over the 1,755 classes) are computed again with tools/pf530.js flopEquity (unchanged) against every range of each file. Every stored number of those flops must be reproduced bit for bit. Otherwise both files are computed again in full and those are used (reported as such).",
+  "reference": "release-5.26 benchmark: validation/5.26/benchmark/refs.json, flops.json and flop-results.tar.gz (the 164 reference flop solves), unchanged and checked by SHA-256 as in 5.30."
+ },
+ "item1_build": {
+  "what": "flopset-5.31-v1 at every K in {16, 24, 32, 48, 64}, two sets each (pool 1, pool 2), as defined under identifiers. Shipped as source/tools/kit531/flopset.json in the format of kit530/flopset.json (sets at K*, and every size under allSizes), each flop with its stratum.",
+  "checks": "Proven by the regression suite: the strata partition the 1,755 classes; the allocation is the one written above; every set holds K_s flops of stratum s from its pool, none of the 164 reference flops, the two sets disjoint; the weights are whole numbers adding up to 22,100 with each stratum's raw weight exactly; within each stratum no single swap lowers the stratum objective by more than 1e-12 of it; run with all 1,755 classes as one stratum, the stratified code gives flopset-5.30-v1 of every size bit for bit; the shipped file is rebuilt bit for bit from the stored equities.",
+  "runsOn": "The development machine (no solving)."
+ },
+ "item2_item10_again": {
+  "rules": "P10 and S10 of plan-5.30.json, unchanged: P10 on the stored equities (the all-flop value equals the preflop tables within 2e-5); E and M as in 5.30 at the benchmark pot; K* = the smallest K at which BOTH sets have E <= 0.25 points and M <= 1.0 point; if none, K* = 64 and the report says plainly that the criterion was not met; item 4 then still runs at K* = 64.",
+  "reportedBeside530": [
+   "E and M of both sets at every size, beside the same numbers of flopset-5.30-v1.",
+   "How many paired flops each set holds (and their weight share; 17.18% by construction), and the weight share of A-high flops in each set (21.7% of all flops; flopset-5.30-v1: 35.3% / 34.5% at 64).",
+   "The five worst classes of each set at every size (player, class, signed error in points).",
+   "The correlation of the two sets' errors: the pi_h * reach_p(h)-weighted correlation, over the candidate classes of both players, of Q_S1(h) - Q(h) and Q_S2(h) - Q(h) (the measure of 5.30, 0.919 at 64), at every size.",
+   "The texture composition of every set (the 5.30 composition table).",
+   "Everything 5.30 reported beside S10, with the same seeds: 1,000 random sets of each K and the share of them at least as good as each set; the 5.26 sets A, B, H and all 164; EM.flopSubset(K); the second moment; the equity against a uniform random hand (in sample)."
+  ],
+  "runsOn": "The development machine (exact, no solving)."
+ },
+ "item3_generality": {
+  "what": "The generality check of 5.30 again, unchanged (tools/pf530.js general): E and M of the two sets of size K* on the same 8 heads-up pots of chart E, and the median and 5th / 95th percentiles of 200 random sets of K* flops (the same draws as 5.30 when K* = 64), beside the 5.30 numbers.",
+  "rule": "Reported, not deciding."
+ },
+ "item4_item11_again": {
+  "rules": "P11, V11 and A11 of plan-5.30.json, unchanged: the same pot, the same flop solver (tools/pf519.js flopJob, unchanged), the same 164-flop reference, aggregation set-5.30-v1 with the flop weights of flopset-5.31-v1, the same errors (werr of 5.26), the same bootstrap (2,000 resamples, mulberry32 seeded 5300002, over the 164 reference flops). P11: draw 1 of A, B and H solved again must give the stored num and den number for number, otherwise the 164 are solved again on this machine and used. V11: D_i = MSE(e, uR) - MSE(u_i, uR), PASS if both 95% lower bounds > 0. A11: PASS if MSE(u1, u2) < min(MSE(u1, e), MSE(u2, e)). Item 4 PASSES if and only if V11 and A11 both pass.",
+  "solves": "2 K* flop solves (set 1 and set 2 of flopset-5.31-v1) and the 3 solves of P11, three at a time, on the development machine (at K* = 64: 131 solves, about 90 minutes as in 5.30). A flop that is also in flopset-5.30-v1 is solved again, not copied; that its result equals the stored 5.30 result number for number is reported (not deciding).",
+  "reportedNotDeciding": [
+   "Everything item 11 of 5.30 reported: mean absolute differences for every pair (u1, u2, uR, e), per player; the reference halves; fit-5.26-v1 on each set; solve statistics.",
+   "The shared-error diagnostic of 5.30 (tools/pf530.js bias): on exact equity and on the solved values, the correlation of the two sets' errors; the rough split of the error (with its stated assumptions); each fixed set and each 5.26 random set against the reference flops outside that random set.",
+   "The same numbers of flopset-5.30-v1 beside them."
+  ],
+  "runsOn": "The development machine. No PC launcher is needed (at most 131 solves, about 90 minutes)."
+ },
+ "item5_decision": {
+  "rule": "D531, fixed now: flopset-5.31-v1 replaces flopset-5.30-v1 for later work if and only if (a) item 4 PASSES and (b) its exact E at the benchmark pot, at its own K*, is below that of flopset-5.30-v1 set by set: E(set 1 of flopset-5.31-v1) < 1.263183576784447 AND E(set 2 of flopset-5.31-v1) < 1.3501780368192278 (the exact E of sets 1 and 2 of flopset-5.30-v1 at K* = 64, validation/5.30/item10/item10.json). Set i of both releases is built from the same pool i, so they are compared pool by pool. Otherwise flopset-5.30-v1 stays.",
+  "report": "The report says which set is retained and which part of the rule decided it, with the numbers.",
+  "scope": "\"For later work\" means the set any Stage A of EXTENSION-PROPOSAL-5.30.md would use. Nothing in 5.31 uses either set for a chart."
+ },
+ "item6_proposal": {
+  "stageA": "Not started.",
+  "updateRule": "EXTENSION-PROPOSAL-5.30.md's solve counts and runtime are updated (in a new EXTENSION-PROPOSAL-5.31.md, the 5.30 file kept) only if this release changes them: the counts change only if the retained set has K* other than 64 (per pot: 2 K* + 164 solves); the runtime estimate changes only if the retained set's mean solve time in item 4 lies outside the 86 to 131 s that 5.30 measured, in which case the PC estimate is scaled by the ratio of the means. Otherwise the proposal stands and the report says so."
+ },
+ "B0": "Everything that existed behaves as in 5.30: identity57, identity519, unchanged source files (every web source among them), the heads-up cores, fixtures --check, the JavaScript engine, training continued across 5.30 and 5.31, every chart model training to the same bytes, every library file byte-identical, the 5.29 kit unchanged byte for byte, and flopset-5.30-v1 and tools/pf530.js byte-identical.",
+ "housekeeping": "The hosted Windows runner of 5.30 never started (push: startup_failure; dispatched run: queued with no job, not cancellable). For 5.31 it is tried once more on the push of the archive. If it does not run, the report says so plainly and lists what to check in the GitHub account.",
+ "reporting": "CONVERGENCE-5.31.md (items 1 to 6), FINAL-REPORT-5.31.md, RELEASE-5.31.md, VALIDATION-5.31.md, WINDOWS-TESTS-5.31.md, BUILD-5.31.md, WINDOWS-CI-5.31.md (after delivery).",
+ "amendments": []
+}
