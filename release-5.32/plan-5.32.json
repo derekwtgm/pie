@@ -1,0 +1,277 @@
+{
+ "release": "5.32",
+ "title": "Part 1: flopset-5.32-v1 (the k-medoids of flopset-5.31-v1 run inside strata of texture by high-card group), item 10, the generality check and item 11 again, and decision D532 between it and flopset-5.31-v1. Part 2: the Stage A launcher of EXTENSION-PROPOSAL-5.30.md on the set D532 picks, with rules F1 to F6 written now. Part 3: a three-way correction with one value per role (chart model pf-5.32-3r-v1), fitted on the eight 5.29 pots and tested on eight new pots by a launcher for the user's PC. Part 4: status only. No chart is built or shown first; library 5.18 stays first.",
+ "baseline": "5.31, build bdf1064554ad8e33, branch ccr-41954eea-d8hzru at commit 6dfe22c",
+ "writtenBeforeMeasuring": "Every rule below was written and committed to the development branch before flopset-5.32-v1 was built at any size, before any of its flops was solved, before any Stage A pot was solved or timed, before any fit of pf-5.32-3r-v1 or any other correction to the 5.29 PC results, before the new three-way pots were picked, and before any flop of them was drawn or solved. Known when this was written: (1) every number of 5.29, 5.30 and 5.31 (CONVERGENCE-5.29.md, CONVERGENCE-5.30.md, CONVERGENCE-5.31.md, PC-RESULTS-CHECK-5.29-three-way.md), among them the per-pot bias of the first seat to act in the eight 5.29 pots and the C7 split (SB-caller pots -6.14 [-8.16, -3.51] points, in-position-caller pots +2.06 [0.49, 4.34]); (2) the raw weight, class count and pool counts of every texture by high-card stratum, from the flop classes' tags and the 5.30 pool rule only (no equity read): see item1_flopset.strataFacts; (3) that the unchanged engine cannot give the per-hand values of the second and third seats of a three-way flop: the exact response query (mwcli --gain, method exact, all three seats) on a flop of pot 1 of 5.29 trained for 100,000 deals stopped with 'exceeds maxVisits (2000000000)' after 105 s, and the sampled action-EV query values a hand only at the node where its seat acts, conditional on reaching it (tools/pf529.js, plan-5.26.json item10_threeway).",
+ "standing": [
+  "No percentage of GTO is stated.",
+  "Proven, tested on the development machine, and untested on the user's hardware are kept apart in every report.",
+  "The engine, the hosts, the page, every chart model and every chart library keep their bytes. No chart is built or shown first in 5.32. Library 5.18 stays first.",
+  "flopset-5.30-v1 (tools/kit530/flopset.json), flopset-5.31-v1 (tools/kit531/flopset.json), tools/pf530.js, tools/pf531.js, the 5.29 kit (tools/pf529.js, tools/pc529.js, tools/kit529, its launcher) and every saved study, fixture, state and checkpoint keep their bytes.",
+  "Comparisons are paired: the same reference flops, the same bootstrap resamples and the same random draws as 5.30 and 5.31 wherever a rule is run again.",
+  "pf-5.31-fs-v1 is not built, and no chart of any model is solved for showing."
+ ],
+ "seeds": {
+  "5320001": "the 32 flops of the three-way test (part3.testFlops)",
+  "5320002": "the spot check of the stored equities (part1.inputs.spotCheck)",
+  "5320003": "the bootstrap of the three-way test (rule H532)",
+  "5320004": "the information interval of each fitted role value (reported, not deciding)",
+  "5300002": "the bootstrap of every V11 (item 11 and F1 of every Stage A pot): the same 2,000 resamples of the 164 reference flops as 5.30 and 5.31",
+  "5300001/5300003": "the pools and the random sets of 5.30, unchanged"
+ },
+ "part1": {
+  "identifiers": {
+   "flopset-5.32-v1": "NEW. Everything of flopset-5.31-v1 is kept (population, raw weights w_f, the 164 reference flops excluded, the pools of seed 5300001, the embedding x_f, Euclidean distance, the greedy build and the swap sweeps with their tie rules and stopping rule, flop weights by nearest chosen flop inside the stratum, ties to the lower EM.flopsAll index) except the strata, which are texture by high-card group.",
+   "unchanged": "flopset-5.30-v1, flopset-5.31-v1 and their files; the rules P10, S10, P11, V11, A11 of plan-5.30.json; aggregation set-5.30-v1; every chart model and library."
+  },
+  "item1_flopset": {
+   "textures": "As flopset-5.31-v1: PAIRED = tags.paired is Paired or Trips; MONOTONE, TWO-TONE, RAINBOW = unpaired with tags.suits Monotone, Two-tone, Rainbow.",
+   "highCardGroups": "Fixed now, from tags.high, in high-card order: A = 'A-high'; K = 'K-high'; QJ = 'Q-high' or 'J-high'; T9 = 'T-high' or '9-high or lower'. A-high is a group of its own so that its weight share is held exactly (flopset-5.31-v1 put 32.8% / 33.9% of its weight on A-high flops against 21.7% of all flops).",
+   "allocation": "Two stages, both largest remainder (Hamilton). Stage 1: K_t of each texture exactly as flopset-5.31-v1 (quota K * W_t / 22,100; ties in the order paired, monotone, two-tone, rainbow): at 64 flops 11, 3, 30, 20. Stage 2, inside each texture t: K_t is split over the texture's current groups by quota K_t * W_g / W_t (floors, then one more to the largest remainders, ties to the higher-card group).",
+   "smallStrataRule": "A stratum too small to get a flop (allocation 0) or whose pool i holds fewer flops than its allocation is merged and the texture is allocated again: while some group of the texture has allocation 0 or too few pool flops, take such a group (the one with the smallest raw weight; ties to the higher-card group) and merge it with its adjacent group (groups are runs of neighbouring high-card groups; of two neighbours the one with the smaller raw weight; ties to the higher-card neighbour); then allocate K_t again over the groups that remain (stage 2). This ends at the latest when the texture is one group. Both pools use the strata of pool 1's merge (the merge is decided by allocation 0 first; a pool-shortage merge is applied to both pools). At 64 flops this gives, from the tags alone: paired A 2, K 1, QJ 3, T9 5; monotone AK 1 (A and K merged: K got 0), QJ 1, T9 1; two-tone A 7, K 6, QJ 8, T9 9; rainbow A 4, K 4, QJ 6, T9 6. No pool shortage occurs at any size.",
+   "weights": "In each stratum the K_s flops of pool i within it that minimise sum over ALL flops f of the stratum (reference flops included) of w_f * min |x_f - x_m|; weight of a set flop m = the raw weight of the flops of its stratum nearest to m. So every stratum, merged or not, keeps exactly its share of the 22,100 raw flops in each set: every texture and, outside merges, every high-card group.",
+   "sizes": "K in {16, 24, 32, 48, 64} (for S10 and the tables beside 5.31); the candidate for D532 and Stage A is the set of 64 flops (the request fixes 64).",
+   "sets": "Set 1 from pool 1, set 2 from pool 2: disjoint, none of the 164 reference flops.",
+   "shipped": "tools/kit532/flopset.json (the format of kit531/flopset.json; each flop with its texture, high-card group and stratum).",
+   "strataFacts": {
+    "note": "from the tags and the 5.30 pool rule only (raw weight / classes / flops in pool 1 / pool 2)",
+    "paired": {
+     "A": [
+      580,
+      49,
+      27,
+      18
+     ],
+     "K": [
+      532,
+      45,
+      19,
+      23
+     ],
+     "QJ": [
+      920,
+      78,
+      34,
+      36
+     ],
+     "T9": [
+      1764,
+      153,
+      71,
+      65
+     ]
+    },
+    "monotone": {
+     "A": [
+      264,
+      66,
+      37,
+      29
+     ],
+     "K": [
+      220,
+      55,
+      26,
+      29
+     ],
+     "QJ": [
+      324,
+      81,
+      33,
+      48
+     ],
+     "T9": [
+      336,
+      84,
+      46,
+      36
+     ]
+    },
+    "two-tone": {
+     "A": [
+      2376,
+      198,
+      90,
+      88
+     ],
+     "K": [
+      1980,
+      165,
+      76,
+      70
+     ],
+     "QJ": [
+      2916,
+      243,
+      107,
+      111
+     ],
+     "T9": [
+      3024,
+      252,
+      117,
+      118
+     ]
+    },
+    "rainbow": {
+     "A": [
+      1584,
+      66,
+      21,
+      31
+     ],
+     "K": [
+      1320,
+      55,
+      24,
+      22
+     ],
+     "QJ": [
+      1944,
+      81,
+      38,
+      34
+     ],
+     "T9": [
+      2016,
+      84,
+      30,
+      37
+     ]
+    }
+   },
+   "checks": "Proven by the regression suite: the strata partition the 1,755 classes; the allocation and merges are the ones written above at every size; every set holds K_s flops of stratum s from its pool, none of the 164 reference flops, the two sets disjoint; the weights are whole numbers adding up to 22,100 with each stratum's raw weight exactly; within each stratum no single swap lowers the stratum objective by more than 1e-12 of it; run with texture strata only, the code gives flopset-5.31-v1 of every size bit for bit, and with one stratum flopset-5.30-v1; the shipped file is rebuilt bit for bit from the stored equities.",
+   "runsOn": "The development machine (no solving).",
+   "allocationEverySize": {
+    "16": "paired AK 1, QJ 1, T9 1; monotone one group 1; two-tone A 2, K 1, QJ 2, T9 2; rainbow A 1, K 1, QJ 1, T9 2",
+    "24": "paired AK 1, QJ 1, T9 2; monotone one group 1; two-tone A 3, K 2, QJ 3, T9 3; rainbow A 2, K 2, QJ 2, T9 2",
+    "32": "paired A 1, K 1, QJ 1, T9 2; monotone AK 1, QJT9 1; two-tone A 4, K 3, QJ 4, T9 4; rainbow A 2, K 2, QJ 3, T9 3",
+    "48": "paired A 1, K 1, QJ 2, T9 4; monotone AK 1, QJ 1, T9 1; two-tone A 5, K 4, QJ 6, T9 7; rainbow A 4, K 3, QJ 4, T9 4",
+    "64": "paired A 2, K 1, QJ 3, T9 5; monotone AK 1, QJ 1, T9 1; two-tone A 7, K 6, QJ 8, T9 9; rainbow A 4, K 4, QJ 6, T9 6",
+    "note": "computed from the tags and raw weights only, by the rules above, before this plan was committed"
+   }
+  },
+  "inputs": {
+   "equitiesBenchmark": "validation/5.30/item10/equity.bin (SHA-256 db9a8ee739a3a7560a14250b5b97db7dc567d9afd7fc51d7cb69abb8aa647850, its equity.json), read, not recomputed.",
+   "equitiesGenerality": "The 8 generality pots of 5.30 (validation/5.30/item10/generality/pots.json, SHA-256 89bc0d43a438db94bca2659546cf57ab17a807710ea575fb3b30d43a42bc04a9) and their equity.bin (SHA-256 dd815bcd1012b2d13596020c3cda6382f9049217682628766a1327de2b457db1), kept on the development machine.",
+   "spotCheck": "Before either file is used, 20 flop classes drawn by mulberry32 seeded 5320002 (without replacement, uniform over the 1,755 classes) are computed again with tools/pf530.js flopEquity (unchanged) against every range of each file; every stored number of those flops must be reproduced bit for bit, otherwise both files are computed again in full and those are used (reported as such).",
+   "reference": "release-5.26 benchmark: validation/5.26/benchmark/refs.json, flops.json and flop-results.tar.gz, unchanged and checked by SHA-256 as in 5.30."
+  },
+  "item10": "P10 and S10 of plan-5.30.json, unchanged, on flopset-5.32-v1 at every size; reported beside flopset-5.31-v1 and flopset-5.30-v1: E and M of both sets, the paired flops and their weight share, the A-HIGH WEIGHT SHARE of each set, the five worst classes, the CORRELATION OF THE TWO SETS' ERRORS (the measure of 5.30 and 5.31: 0.827 for flopset-5.31-v1 at 64), the composition by texture and high card, and everything 5.31 reported beside S10 with the same seeds.",
+  "generality": "tools/pf530.js general's rule (as in 5.31): E and M of the two sets of 64 flops on the same 8 heads-up pots, with 200 random sets of 64 flops (the same draws as 5.30 and 5.31), beside the 5.31 and 5.30 numbers, and the correlation of the two sets' errors per pot. The row UTG Raise 2, SB Call 1.5 is reported on its own (flopset-5.31-v1: 1.99 / 2.59).",
+  "item11": "P11, V11 and A11 of plan-5.30.json, unchanged, with flopset-5.32-v1 of 64 flops: 128 set solves and the 3 of P11 (tools/pf519.js flopJob, unchanged; tools/pf530.js solve and bench), three at a time on the development machine. Item 11 PASSES if and only if P11, V11 and A11 all pass. Reported beside the 5.31 and 5.30 numbers (MSE(e, uR) 28.45, MSE(u1, uR) 9.70, MSE(u2, uR) 9.92, x 1e-4, for flopset-5.31-v1). A flop also in flopset-5.31-v1 is solved again, not copied; whether it equals the stored 5.31 result is reported (not deciding).",
+  "D532": {
+   "rule": "Fixed now. flopset-5.32-v1 replaces flopset-5.31-v1 for later work (the set of Stage A) if and only if all three hold: (1) item 11 passes on flopset-5.32-v1; (2) its exact E at the benchmark pot (BTN Raise 2, BB Call 1, at 64 flops) is below that of flopset-5.31-v1 set by set: E(set 1) < 1.1144560893381907 AND E(set 2) < 1.0800409761662517; (3) its mean exact E over the eight generality pots is lower for each set: mean E(set 1) < 1.2389176296597701 AND mean E(set 2) < 1.3199127406605298 (flopset-5.31-v1, validation/5.31/item10/general.json). Set i of both releases comes from pool i, so they are compared pool by pool. Otherwise flopset-5.31-v1 stays.",
+   "report": "Which set is retained, and which condition decided it, with the numbers; the A-high weight, the UTG against SB pot and the correlation of the two sets' errors beside 5.31."
+  }
+ },
+ "part2_stageA": {
+  "what": "Stage A of EXTENSION-PROPOSAL-5.30.md: the 7 unsolved heads-up pots of six-max 25 bb (chart E), on the set D532 retains (64 flops a set), each pot at its own ranges. The pot records (ranges, candidate classes, estimate, pot, stack, raiser) are those of validation/5.30/item10/generality/pots.json (SHA-256 89bc0d43...), unchanged; the BTN Raise 2, BB Call 1 pot is the benchmark already done.",
+  "pots": [
+   {
+    "order": 1,
+    "key": "4:Limp|5:Check",
+    "text": "SB Limp, BB Check",
+    "shareOfDeals": 0.0995
+   },
+   {
+    "order": 2,
+    "key": "2:Raise 2|5:Call 1",
+    "text": "CO Raise 2, BB Call 1",
+    "shareOfDeals": 0.0492
+   },
+   {
+    "order": 3,
+    "key": "1:Raise 2|5:Call 1",
+    "text": "HJ Raise 2, BB Call 1",
+    "shareOfDeals": 0.0462
+   },
+   {
+    "order": 4,
+    "key": "0:Raise 2|5:Call 1",
+    "text": "UTG Raise 2, BB Call 1",
+    "shareOfDeals": 0.0388
+   },
+   {
+    "order": 5,
+    "key": "4:Limp|5:Raise 3|4:Call 2",
+    "text": "SB Limp, BB Raise 3, SB Call 2",
+    "shareOfDeals": 0.0185
+   },
+   {
+    "order": 6,
+    "key": "4:Raise 3|5:Call 2",
+    "text": "SB Raise 3, BB Call 2",
+    "shareOfDeals": 0.0102
+   },
+   {
+    "order": 7,
+    "key": "0:Raise 2|4:Call 1.5",
+    "text": "UTG Raise 2, SB Call 1.5",
+    "shareOfDeals": 0.0066
+   }
+  ],
+  "solves": "Per pot: the 64 flops of set 1, the 64 of set 2 and the 164 reference flops of 5.26 (the reference flops are outside both pools), each solved by tools/pf519.js flopJob (unchanged) at that pot's ranges: 292 solves a pot, 2,044 in all.",
+  "F1": "Values, per pot: V11 and A11 of plan-5.30.json on that pot against its own 164-flop reference: u_i = aggregation set-5.30-v1 of set i with its flop weights, uR = the 164 reference flops with weight 1, e = the pot's 5.18 estimate (pots.json est); MSE weighted pi(h) reach_p(h) over the candidate classes of both players (werr of 5.26); D_i = MSE(e, uR) - MSE(u_i, uR) with the same 2,000 resamples (mulberry32 5300002) of the 164 reference flops; V11 passes if both 95% lower bounds > 0; A11 passes if MSE(u1, u2) < min(MSE(u1, e), MSE(u2, e)). The pot passes F1 if V11 and A11 both pass. A pot that fails keeps the estimate.",
+  "chance": "If no Stage A pot gained anything (the true D_1 and D_2 at most 0 on every pot), a pot passes V11 only when a 97.5% one-sided lower bound lies above its true value, so with a calibrated bootstrap at most 2.5% a pot (requiring both sets cannot raise it). Expected passes by chance among the 7 pots: at most 7 x 0.025 = 0.175. The chance of 3 or more passes by chance: at most 0.175 / 3 = 0.058 under any dependence between pots (Markov's inequality), and about 0.0005 if the pots were independent (binomial, 7, 0.025). The bootstrap is approximate, so these are approximate too. The report states the count of passes beside 0.175.",
+  "stopRule": "Fewer than three of the 7 Stage A pots passing F1: stop. The chart model pf-5.31-fs-v1 would change too little of the chart to be worth an identifier; the outcome is reported plainly and that line of work is stopped. The benchmark pot is not counted.",
+  "F2": "Twin charts (a later release; not run in 5.32): two charts of pf-5.31-fs-v1 are solved, one with set 1's values only and one with set 2's (each the correction u_i - e on every pot that passed F1). Range difference d(A, B) = the largest absolute difference in points over the numbers rule S4 of 5.19 compares (tools/pf519.js s4vector: first-in raise, all-in and limp per position, call and 3-bet facing an open per position). F2 passes if d(C1, C2) < min(d(C1, 5.18), d(C2, 5.18)). Otherwise no chart is shown first.",
+  "F3": "Convergence (a later release): the chart's preflop exploitability in its own model, packed as shipped, is at most 0.0015 bb a hand (the 5.19 tolerance). Otherwise not shown first.",
+  "F4": "Range movement (a later release): for each pot that passed F1, m_pot = the pi-weighted mean absolute difference of the two players' reach at that pot between the round-1 chart and chart E; t_pot = the same between the twin charts C1 and C2. Round 2 (sets 1 and 2 solved again at the round-1 ranges on the pots with m_pot > t_pot, corrections replaced) runs if any pot has m_pot > t_pot. The round-2 chart must have d(R2, R1) < d(C1, C2). Never more than two rounds. Otherwise not shown first.",
+  "F5": "B0: every existing chart model trains to the same bytes and every library keeps its bytes. Otherwise the release is refused.",
+  "F6": "The user's PC: (a) the results zip recomputes here, from the raw num and den of every solve, to the same F1 verdicts and the same numbers (bit for bit); (b) the launcher's own checks pass on the PC: the shipped kit files match their SHA-256, every result belongs to the job it is filed under (pot key, flop cards), every num and den is finite, and every pot that the report counts has all 292 results. Reported, not deciding: the solves of the first 6 jobs of each pot made on the development machine for the runtime estimate are compared with the PC's, number for number. Otherwise not shown first.",
+  "launcher": {
+   "file": "Run 5.32 Stage A on this PC.bat (tools/kit532a/run.ps1, tools/pc532a.js)",
+   "rules": [
+    "resumable: every finished solve is kept (written to a .tmp file and renamed); a rerun goes on where it stopped and a cut-off solve is solved again",
+    "at most 6 flop solves at a time and inside the thread limit of 5.28 (tools/threadlimit-lib.ps1): J = max(1, min(6, N)) single-threaded solves, N the thread limit",
+    "finishes one pot before starting the next, in the order of the pots list (most frequent first); inside a pot the jobs alternate set 1, set 2, reference",
+    "times its first 6 solves of the run and prints an estimate for the rest; afterwards a measured estimate after every finished solve",
+    "-Quick: the quick trial: the first 6 jobs of pot 1 only, a report marked NO VERDICT",
+    "writes ONE results zip whenever it stops (finished, stopped by an error, or closed after at least one solve finished it is written at the next start), with the raw result of every solve (num and den of both players, iterations, exploitability, seconds), progress.log and the report: EightMax-5.32-stageA-results.zip",
+    "refuses to run while the three-way test launcher of 5.32 runs (part3.lock)"
+   ],
+   "report": "stageA-report.json and summary.txt: per pot F1 (V11, A11 and the numbers), the count of passing pots beside the chance count, and the stop rule; NO VERDICT for a pot until all its 292 solves are done.",
+   "quickTrials": "Run under Wine on the development machine and on the hosted Windows runner (the workflow of 5.32).",
+   "estimate": "Before it is built, the first 6 jobs of each pot are solved on the development machine, 3 at a time, timed (42 solves); the PC estimate is stated as an estimate from those times, not measured on the PC."
+  },
+  "notInThisRelease": "pf-5.31-fs-v1, any chart, lib_deeplib531.js."
+ },
+ "part3_threeway": {
+  "data": "The user's filed 5.29 PC results (release-5.29/pc-results/EightMax-5.29-pc-results.zip, SHA-256 2b9ba4ba..., 8 pots, 256 flops at 100,000,000 deals): the per-hand values of the FIRST seat to act after the flop and, from each pot's meta.json, the reach and the 5.18 estimate (estShare3) of all three seats. In the four SB-caller pots (1, 3, 5, 7) the first seat is the SB cold-caller; in the four in-position-caller pots (2, 4, 6, 8) it is the BB behind an in-position caller. C7 was NOT CONSISTENT: SB-caller pots -6.14 [-8.16, -3.51] points, in-position-caller pots +2.06 [0.49, 4.34]. These eight pots have been seen: they are fit data only.",
+  "measurableSeats": "Stated plainly: the engine (unchanged) gives per-hand values only for the seat that acts at the queried node, so only the first seat's shares were measured in 5.29 and only the first seat's are measured in the new kit. The other two seats are measured only through their sum: with no rake the three range-mean shares add up to 1, so their joint range-mean share is 1 minus the first seat's. The exact query that would give every seat's range mean exceeds the engine's largest visit budget on these flops (see writtenBeforeMeasuring). 'All three seats' measured shares' are used to that extent: the first seat's per hand, the other two through their measured sum; how that sum splits between them is not measured and is fixed by the rule below.",
+  "model": {
+   "identifier": "pf-5.32-3r-v1 (NEW; not pf-5.29-3w-v1)",
+   "definition": "At a three-way pot that sees a flop without an all-in, start from the 5.18 estimate o_s(h) = estShare3 of every seat s (web/lib_deep.js, unchanged, cfg.first3 absent). The ROLE of the pot: SB = the line is one open raise by a seat that is not a blind, the SB calls, the BB calls (first to act after the flop: the SB); BB = one open raise by a seat that is not a blind, one call by a seat that is not a blind, the BB calls (first to act: the BB). Every other three-way pot has no role and is not corrected. R = the role seat (the first to act), b and c the other two. Range means S_s = sum_h w_s(h) o_s(h) / sum_h w_s(h), w_s(h) = pi(h) reach_s(h) where reach_s(h) >= 0.001 (the weight of 5.29). The parameter d (points of the pot / 100) is the share TAKEN from R: if d >= 0, o'_R = o_R - d o_R / S_R; if d < 0, o'_R = o_R + |d| (1 - o_R) / (1 - S_R). It GOES to b and c in proportion to their estimated range means: g_b = d S_b / (S_b + S_c), g_c = d S_c / (S_b + S_c); for x in {b, c}: if g_x >= 0, o'_x = o_x + g_x (1 - o_x) / (1 - S_x); if g_x < 0, o'_x = o_x - |g_x| o_x / S_x. So the range means move by exactly -d, +g_b, +g_c and the three range-mean shares add up as before; every share stays in [0, 1] for |d| at most min(S_R, 1 - S_R, ...) (the fit is bounded to |d| <= 0.3 and checked). With every parameter 0 nothing is computed: the shares are the 5.18 estimate's, value for value.",
+   "zeroIdentity": "Proven by the regression suite and by the kit on the PC (rule P532): with every parameter 0, pf-5.32-3r-v1's shares are bit for bit estShare3 of 5.18 for every seat at every three-way pot of the four shipped charts (six and eight seats, 25 and 40 bb); and the 5.18 chart solved as tools/gen_deep.js is the shipped data string byte for byte (5.29 P29 (c), unchanged). Stated plainly: in 5.32 pf-5.32-3r-v1 is a model of the three-way values, evaluated by tools/pf532.js; it is not in the trainer (web/lib_deep.js keeps its bytes), so no chart is trained with it. A chart with it needs a page change in a later release.",
+   "shapes": {
+    "a": "one value per role: d_SB (SB-caller pots) and d_BB (in-position-caller pots); fitted on 4 pots each.",
+    "b": "the same with separate values at 25 bb and 40 bb: d_SB,25, d_SB,40, d_BB,25, d_BB,40; fitted on 2 pots each (six- and eight-max of that depth)."
+   },
+   "fit": "Each value minimises the sum over its pots of the per-class MSE of the role seat, mseOf of tools/pf529.js (weight w_R, the solved full-budget shares of all 32 flops against the corrected estimate o'_R). Over d in [-0.3, 0.3]: a grid of step 0.001, then golden section on the two grid cells around the best grid point (tolerance 1e-6). A value at either end of the range is flagged AT THE BOUNDARY. Pots whose half and full budgets differ by 0.01 or more (5.29 convergence rule) are left out of the fit; in 5.29 none did.",
+   "shapeChoice": "Leave one pot out, fixed now: for each of the 8 pots q, the shape's values are fitted on the other 7 pots (a value whose group then has no pot is 0) and MSE_q of the role seat at the value for q's group is computed on pot q. LOPO(shape) = the mean of MSE_q over the 8 pots. Shape b is chosen only if LOPO(b) < LOPO(a) strictly; otherwise shape a. The chosen shape is then fitted on all 8 pots; those values are the ones tested.",
+   "information": "Reported, not deciding: each fitted value's 95% interval from 2,000 resamples of the flops (mulberry32 5320004), and the bias of each fit pot before and after."
+  },
+  "testPots": {
+   "rule": "Fixed now, from the shipped 5.18 charts' share of deals only. For each of the four charts (six-max 25 bb, six-max 40 bb, eight-max 25 bb, eight-max 40 bb) and each role (SB, BB, as defined under model): among the three-way pots of that chart and role that see a flop without an all-in, the one with the largest share of deals (mass at the pot node of the chart, tools/pf519.js visit) that is not one of the eight 5.29 pots and not the 5.26 pot (six-max 25 bb, HJ Raise 2, SB Call 1.5, BB Call 1). That gives 8 pots: all four charts, both roles, both depths, none of the eight. Ties to the lower key in string order.",
+   "flops": "32 flops, the same for all 8 pots: Efraimidis-Spirakis keys u^(1/w) with mulberry32 seeded 5320001 over the 1,755 classes (raw weights), the 32 largest keys among the classes not in tools/kit529/flops.json (its 64 flops of 5.29). Shipped as tools/kit532t/flops.json.",
+   "solve": "method three-5.29-v1 with amendment 1 of plan-5.29.json, unchanged: the native multiway engine (mwcli), ranges = reach of the pot in the shipped chart, stacks behind as in the chart, flop 33% / turn 75% / river 75%, raises all-in, at most 2 bets a street, 100,000,000 sampled deals with the half at 50,000,000, 32 deals an update, per-deal action streams, the per-hand values of the first seat to act (1,000 samples). Same jobs and threads rule as 5.29: J = max(1, min(6, floor(N / 2))) solves with floor(N / J) threads each.",
+   "convergence": "As C7 (a) of 5.29: a pot counts if its 50M and 100M shares differ by less than 0.01 (weighted mean absolute) over all 32 flops; at least 7 of the 8 test pots must count, otherwise NO VERDICT."
+  },
+  "H532": {
+   "rule": "Fixed now. For each counted test pot q of role r (and depth, for shape b): D_q = MSE_q(e) - MSE_q(e'), the per-class MSE of the role seat against the solved full-budget shares, e = the 5.18 estimate, e' = pf-5.32-3r-v1 at the fitted values. Pooled D = the mean of D_q over the counted pots. Bootstrap: 2,000 resamples of the 32 flops (mulberry32 5320003), the same resample for every pot (the pots share their flops). PASS if and only if (1) the 95% lower bound of the pooled D is above 0 (the corrected estimate is nearer the solved shares than the 5.18 estimate), and (2) no role is made worse: for each role, the mean of D_q over its counted pots is at least 0. Otherwise FAIL.",
+   "consequence": "PASS makes pf-5.32-3r-v1 a candidate for a chart in a later release (with a page change and its own rules); FAIL ends the three-way correction line as it stands. Either way library 5.18 stays first in 5.32 and until a later release shows a chart under its own rules.",
+   "reported": "Per pot: the 5.18 bias and the corrected bias of the role seat with intervals, MSE before and after; per role; the bias of the other two seats is not measured (stated)."
+  },
+  "budgetStatement": "The kit uses 32 flops a pot at 100,000,000 deals (256 solves). Measured on the user's PC in 5.29: 256 solves at 100M deals took 15.9 hours at 12 threads. Whether fewer flops or deals would still decide H532 is answered in the report from the 5.29 data only after the fit (reported, not deciding, it does not change the kit): (a) deals: the 5.29 zip holds every flop at 50M as well; the LOPO D and its interval at 50M are put beside those at 100M; 25M was never measured, so nothing below 50M is claimed; (b) flops: the width of the bootstrap interval of D at 16 flops (the first 16 of each pot) beside 32.",
+  "launcher": {
+   "file": "Run 5.32 three-way test on this PC.bat (tools/kit532t/run.ps1, tools/pc532t.js, tools/pf532.js), in the form of the 5.29 kit: Node.js from PATH (18 or later) or the official 22.23.5 checked by SHA-256, the thread limit of 5.28, resumable, a measured estimate after every flop, -Quick (pot 1 of the test on one flop at 200,000 deals, 200 samples, NO VERDICT), one results zip EightMax-5.32-threeway-results.zip (every ev file at both budgets, meta of every pot, progress.log, the report)."
+  },
+  "lock": "The two 5.32 launchers refuse to run at the same time: each run.ps1 opens EightMax-5.32-pc.lock in the release folder for writing with no sharing (System.IO.FileShare None) and keeps it open until it ends; if the file is held, it prints which launcher holds it and stops (exit 3) without touching any result. The 5.29 kit keeps its bytes and takes no part. Tested under Wine and on the hosted runner.",
+  "order": "Run Stage A first: it is the longer and less certain run, its stop rule decides a whole line of work, and its heads-up pots hold about 32% of the deals of six-max 25 bb; the three-way test then runs alone. The report says so with both estimates."
+ },
+ "part4_status": "Status only, nothing changed: whether each is done, from the code and the tests as they are: the BB chip shown disabled in the First in row with the note 'BB wins if everyone folds'; the test that the BB's range appears after the SB raises; the rake factor for limped pots.",
+ "B0": "Everything that existed behaves as in 5.31: identity57, identity519, unchanged source files (every web source among them), the heads-up cores, fixtures --check, the JavaScript engine, training continued across 5.31 and 5.32, every chart model training to the same bytes, every library file byte-identical, the 5.29 kit, flopset-5.30-v1, flopset-5.31-v1, tools/pf530.js and tools/pf531.js byte-identical.",
+ "delivery": "Windows ZIP, identity file, checksums, reports (CONVERGENCE-5.32.md, FINAL-REPORT-5.32.md, RELEASE-5.32.md, VALIDATION-5.32.md, WINDOWS-TESTS-5.32.md, BUILD-5.32.md, WINDOWS-CI-5.32.md), 'Run 5.11 to 5.32 validation.bat', the Defender allow tool, the two PC launchers with their runtime estimates and the exact files to send back.",
+ "amendments": []
+}
