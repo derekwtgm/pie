@@ -78,6 +78,7 @@ jobs:
             }
           }
           $a = Start-Process -FilePath cmd.exe -ArgumentList '/c call "Run 5.32 Stage A on this PC.bat" -Quick -Threads 2 > stageA-console.txt 2>&1' -PassThru -NoNewWindow
+          $null = $a.Handle   # cache the handle now, or ExitCode stays empty after the process ends (no -Wait)
           $t0 = Get-Date
           while (-not (Test-Path 'EightMax-5.32-pc.lock.owner') -and -not $a.HasExited -and ((Get-Date) - $t0).TotalMinutes -lt 15) { Start-Sleep -Seconds 2 }
           Start-Sleep -Seconds 5

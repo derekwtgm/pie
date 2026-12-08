@@ -1,6 +1,6 @@
 # EightMax 5.32: build
 
-Build `810857084c610c67` (`BUILD-INFO.json`), version 5.32. Built on the development machine (Linux, x86-64) with the
+Build `a1b8c70b51535672` (`BUILD-INFO.json`), version 5.32. Built on the development machine (Linux, x86-64) with the
 toolchain of BUILD-5.30.md.
 
 **The toolchain was checked first:**
@@ -74,22 +74,26 @@ All three start inside the thread limit of 5.28.
 
 | File | Bytes | SHA-256 |
 |---|---:|---|
-| `EightMax.exe` | 7,165,440 | `1531f9105b7192847029dc06e4d8cc70b924d68d869b1d16719f96a69d9bde18` |
-| `mwcli.exe` | 4,821,504 | `7a75f706477fd6ecf7719468cd3f05bbc9bd9bf4c35f6155b0918d878b3212ca` |
-| `gpustress.exe` | 2,819,584 | `906fe128aff9a4cfa499a9b57e3fe95f27b86282621f14d825acb7879c79b52b` |
-| `eqtime.exe` | 2,967,552 | `3cbf07a8e751a3f967682d653f61c2b6c279040ec52f20d6ec7af0e2645bbba1` |
-| `EightMax-Offline.html` | 2,793,727 | `9232b4ce6de22bd0812053d9a36d9cee030e81723c6fb2637945b0375b61cb53` |
-| `validation/5.32/linux-bin/mwcli` | 4,100,952 | `ca60ad8b754b3e43d5a40ffb7e9ae4bba0457d5cb1bc2189cd3f7ddd2bd9b876` |
-| `release-5.32/linux-bin/eightmax` (beside the archive) | 6,266,912 | `95e3d4b32a59fa3307f186d09c61f30f0072a95446518772c821f95d2a58db15` |
-| `release-5.32/linux-bin/eqtime` (beside the archive) | 2,193,616 | `bf27a1bb53804cdd369b358aab51957d66145fa4a12d0b4d040129b0b7515578` |
-| `release-5.32/linux-bin/gpustress` (beside the archive) | 2,020,472 | `765575543c7e1e84074282619bcc699b5cf21312bda4785535c8ac4d38bae553` |
+| `EightMax.exe` | 7,165,440 | `70fdf530f4507cc096fda50d709feba3b686bfbbdc180a99095fc6dd846e2fbb` |
+| `mwcli.exe` | 4,821,504 | `0ac655b6eecfd8a2e9dbd95d5d20a30f5935cd73ebc0c109229ad6a67ee5c3f2` |
+| `gpustress.exe` | 2,819,584 | `ede81ed8c09fa2127bd7c3246404eab2dd79a818d3b7446e32418607b5769088` |
+| `eqtime.exe` | 2,967,552 | `9b6b981a07cc9277b39076b211774fb5f9bd224de0a341fed501d8b762b9e209` |
+| `EightMax-Offline.html` | 2,793,727 | `2ba0ad03277e6fd48609de06b0f815a97d71c0abc45619c60e39934b7f25a3ef` |
+| `validation/5.32/linux-bin/mwcli` | 4,100,952 | `d334b0ab8f06ea16058f5d6001f4b8e07a8198a23c99d213b3ac7aab9f556523` |
+| `release-5.32/linux-bin/eightmax` (beside the archive) | 6,266,912 | `fae989ade04971c2e84e292510a6a8c3f794c55b990fb58b016c0b9be79369b3` |
+| `release-5.32/linux-bin/eqtime` (beside the archive) | 2,193,616 | `faf925c7f953750ec72a542a73204e6d1bc1542847ae73e622e53debaa317c85` |
+| `release-5.32/linux-bin/gpustress` (beside the archive) | 2,020,472 | `75a7e2e1711dfa175dd4c855a3265d79adeed9b2f15c2f86dac1a483ac152e6f` |
 
 The 5.32 tree was built twice more, in two directories from two copies of the source: **9 of 9 artifacts identical**,
 and identical to the development tree's build (`validation/5.32/reproducible-build-5.32.txt`).
 
-A first build, `0860c49cce0b12b2`, was not delivered. Eight test files were corrected after its regression run (see
-VALIDATION-5.32.md, section 4), and the tree was built again. Its programs differ from the delivered ones only in the
-build identifier.
+Two earlier builds of 5.32 are not the delivered one. Their programs differ from the delivered ones only in the build
+identifier:
+* `0860c49cce0b12b2`: eight test files were corrected after its regression run (VALIDATION-5.32.md, section 4). Never
+  pushed.
+* `810857084c610c67`: pushed to the branch (commit `69cdf5a`) and run on the hosted Windows runner. One check of the
+  new section "5.32" of `validate_windows532.ps1` failed there (WINDOWS-CI-5.32.md). The check was corrected in
+  `launchers/make_script532.py`, which writes the script, and the tree was built again.
 
 ## Packaging
 

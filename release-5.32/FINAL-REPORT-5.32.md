@@ -1,6 +1,6 @@
 # EightMax 5.32: final report
 
-Build `810857084c610c67`, version 5.32, on branch `ccr-41954eea-d8hzru`. The rules came first. `plan-5.32.json` was
+Build `a1b8c70b51535672`, version 5.32, on branch `ccr-41954eea-d8hzru`. The rules came first. `plan-5.32.json` was
 committed (`cae806b`) before anything was measured or fitted, and it has no amendment. No chart is built or shown first:
 library 5.18 stays first. No percentage of GTO is stated.
 
@@ -56,8 +56,13 @@ Generality, exact E per pot, 5.32 against 5.31 (set 1 / set 2):
 
 * **My first regression run of 5.32 failed 2 tests** (970 of 975 passed). Eight older tests check that the workflow
   names the current validation script, and I had not updated that line. I fixed the eight test files, built again
-  (build `810857084c610c67`; the first build `0860c49cce0b12b2` is not delivered) and ran everything again: 0 failed.
-  The failed run is kept in `validation/5.32/`.
+  and ran everything again: 0 failed. The failed run is kept in `validation/5.32/`.
+* **The first hosted Windows run failed one check of the new validation section "5.32".** I had pushed that build
+  (`810857084c610c67`, commit `69cdf5a`). The flop set was right; my PowerShell check was wrong. It did not allow for
+  the merged stratum "monotone/AK" that the plan's rule makes. **Your `Run 5.11 to 5.32 validation.bat` would have
+  exited 1 on it.** I fixed the check, built a third time (`a1b8c70b51535672`, the one delivered), ran everything
+  again, and the hosted runner ran again (WINDOWS-CI-5.32.md). The PowerShell cannot run here. So this check, like
+  every PowerShell part of 5.32, is tested only on the hosted runner.
 * **S10 is still not met** at any size, for the third release running.
 * **The solved values at the benchmark pot are slightly farther from the reference than with 5.31's set:** MSE 10.66
   and 11.11 against 9.70 and 9.92. The V11 lower bounds are lower (5.11 and 3.31 against 9.08 and 9.57). D532 is

@@ -1,6 +1,6 @@
 # EightMax 5.32: validation
 
-Build `810857084c610c67`. Development machine: an Ubuntu container with 4 logical processors and 16 GB.
+Build `a1b8c70b51535672`. Development machine: an Ubuntu container with 4 logical processors and 16 GB.
 * **Wine:** the Windows programs ran under Wine 9.0 on the same machine (packaging, section 5). Both PC runners ran
   their quick trials under Wine with the official Windows Node.js 22.23.5 (section 3).
 * **Hosted runner:** whether they also ran on a GitHub-hosted Windows runner is in `WINDOWS-CI-5.32.md`, delivered
@@ -60,7 +60,7 @@ Every check exited 0. 5.32 refuses nothing new: no old file changes how it loads
 | 1 | the 18 flops in both flopset-5.31-v1 and flopset-5.32-v1, solved again, give the stored 5.31 numbers | pass (`same531.json`) |
 | 1 | decision D532 follows from the item 10, generality and item 11 reports by the rule of the plan | pass (`v532`; packaging) |
 | 2 | the Stage A kit matches its manifest; its sets are those of the set D532 kept; 7 pots, most frequent first; 292 solves a pot | pass (`v532`; packaging; section "5.32") |
-| 2 | quick trial, Linux and Wine (thread limit 2): 6 of 6 solves identical number for number to the development machine's; a zip of 10 files with forward slashes; NO VERDICT. Run on the first build's tree; the kit and every tool it runs are byte-identical in the delivered tree (only eight test files changed) | pass (`validation/5.32/stageA/quick-*.log`) |
+| 2 | quick trial, Linux and Wine (thread limit 2): 6 of 6 solves identical number for number to the development machine's; a zip of 10 files with forward slashes; NO VERDICT. Run on the first build's tree; the kit and every tool it runs are byte-identical in the delivered tree (since then only eight test files and `validate_windows532.ps1` changed) | pass (`validation/5.32/stageA/quick-*.log`) |
 | 2 | resume: a second run finds "6 finished already" and solves nothing again; Ctrl+C writes the zip and leaves no solver running | pass (`validation/5.32/stageA/resume-linux.log`, `interrupt-linux.log`) |
 | 3 | P532: pf-5.32-3r-v1 at 0 is the 5.18 estimate at 170 three-way pots of the four charts (86,190 shares, 0 different) | **PASS** (`threeway/zero.json`; the quick check in `v532` and in the kit) |
 | 3 | the fit recomputes from your 5.29 zip (a byte copy) to `kit532t/fit.json`; shape b is chosen by the rule (68.73 < 72.61) | pass (`v532`) |
@@ -74,7 +74,7 @@ Every check exited 0. 5.32 refuses nothing new: no old file changes how it loads
 ## 4. Regression and self-tests of 5.32
 
 * **The regression suite:** 975 tests, **972 passed, 0 failed, 3 skipped** (`validation/5.32/regression-5.32.tap.gz`),
-  on the final build `810857084c610c67`. No test failed, so nothing was run again alone.
+  on the delivered build `a1b8c70b51535672`. No test failed, so nothing was run again alone.
   * **Skipped**, each with its reason, the three of 5.31:
     * the read-only-folder test (this machine runs as root);
     * the OpenCL path (no OpenCL device here);
@@ -97,8 +97,23 @@ Every check exited 0. 5.32 refuses nothing new: no old file changes how it loads
     As first built, they carry the same assertion, so they would have failed too; that was not run.
   * The fix changed only those eight test files (one line each). Tests are part of the build fingerprint, so the tree
     was built again. The self-tests, B0, the three-way quick trials, the reproducible build and the whole suite were
-    then run again on the new build. Every number in this document is from the second run.
+    then run again on the new build.
   * No program changed: both builds come from the same native and web sources.
+* **The hosted Windows runner then found a fault this machine cannot find** (no PowerShell here). It ran the second
+  build, `810857084c610c67`, pushed in commit `69cdf5a`. One check of the new section "5.32" of
+  `validate_windows532.ps1` failed: "the flop set flopset-5.32-v1 is shipped", with "strata as tagged False".
+  * **The flop set was right; the check was wrong.** It required each flop's stratum to be its texture and its own
+    high-card group. The plan merges a group that gets no flop into its neighbour: at 64 flops, monotone K-high joins
+    monotone A-high as "monotone/AK". Two flops (AsKs4s and AsKs5s) are in that stratum.
+  * The check now reads the merge from the flop set itself (`strata[].groups[].groups`) and the high-card group from
+    each flop's tags.
+  * Tried here on the same logic in JavaScript: it accepts the shipped set, and it rejects a set with one flop moved to
+    another stratum, one flop's group changed, or the merged stratum renamed. The PowerShell itself runs only on the
+    hosted runner (WINDOWS-CI-5.32.md).
+  * The fix is in `launchers/make_script532.py`, which writes the script. Tools are part of the build fingerprint, so
+    the tree was built a third time (`a1b8c70b51535672`). The self-tests, B0, the three-way quick trials, the
+    reproducible build, the whole suite and the packaging were run again on it. The numbers in this document are from
+    that build.
 
 * **Self-tests:** all seventeen of the 5.32 `mwcli` exited 0 (`validation/5.32/selftests-5.32.txt`).
 * **Reproducible build:** the tree was built twice more from two copies of the source. **9 of 9 artifacts identical**,
