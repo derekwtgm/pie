@@ -1,0 +1,145 @@
+name: EightMax 5.32 - the delivered archive on a hosted Windows runner
+# One job on the DELIVERED archive release-5.32/EightMax-Windows-5.32.zip (checked against its identity file, extracted
+# into an empty folder):
+#   1. "Run 5.11 to 5.32 validation.bat" (the launcher a user double-clicks);
+#   2. "Run 5.32 Stage A on this PC.bat" -Quick -Threads 2 started in the background, with Node.js taken off PATH, so
+#      that the launcher downloads the official Node.js 22.23.5 and checks its SHA-256 before use (the first 6 solves
+#      of pot 1: a quick trial decides nothing);
+#   3. while it runs and holds the lock: "Run 5.32 three-way test on this PC.bat" -Quick -Threads 2, which must refuse
+#      to start (exit 3) and touch no result (the lock of plan-5.32.json part3_threeway.lock);
+#   4. after Stage A has finished: "Run 5.32 three-way test on this PC.bat" -Quick -Threads 2 (one flop at 200,000 deals;
+#      a quick trial decides nothing);
+#   5. "Run 5.23 measurement check.bat" against the 5.32 build.
+# The thread limit of 5.28 item 5 is checked again: a watcher samples the processor affinity of every node.exe and
+# mwcli.exe the kits start; each must report 2 processors (mask 0x3).
+# No NVIDIA GPU on the runner: the GPU sections report themselves as skipped.
+on:
+  push:
+    branches: ['ccr-41954eea-d8hzru']
+    paths: ['release-5.32/EightMax-Windows-5.32.zip', '.github/workflows/eightmax-5.32-windows.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  launcher:
+    runs-on: windows-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            release-5.32
+      - name: 'Identity; extraction'
+        shell: powershell
+        run: |
+          $rel = 'release-5.32/EightMax-Windows-5.32.zip'
+          $id = Get-Content release-5.32/EightMax-Windows-5.32.identity.json -Raw | ConvertFrom-Json
+          $h = (Get-FileHash $rel -Algorithm SHA256).Hash.ToLower()
+          "DELIVERED archive: sha256 $h; identity file $($id.archiveSha256); build $($id.build)"
+          if ($h -ne $id.archiveSha256) { 'the archive is not the one the identity file describes'; exit 1 }
+          Expand-Archive $rel -DestinationPath $env:RUNNER_TEMP\em532
+          Get-CimInstance Win32_OperatingSystem | ForEach-Object { $_.Caption + ' ' + $_.Version }
+          Get-CimInstance Win32_Processor | ForEach-Object { $_.Name + '; ' + $_.NumberOfLogicalProcessors + ' logical processors' }
+          'RAM GiB: ' + [math]::Round((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1GB, 1)
+          $PSVersionTable.PSVersion.ToString()
+          & "$env:RUNNER_TEMP\em532\EightMax\mwcli.exe" --build-id
+      - name: 'Run 5.11 to 5.32 validation.bat (no GPU on the runner)'
+        shell: cmd
+        env:
+          EIGHTMAX_NO_PAUSE: '1'
+        run: |
+          cd /d "%RUNNER_TEMP%\em532\EightMax"
+          call "Run 5.11 to 5.32 validation.bat"
+          echo launcher exit status %errorlevel% > launcher-exit.txt
+          type launcher-exit.txt
+          exit /b 0
+      - name: 'Report'
+        if: always()
+        shell: powershell
+        run: |
+          cd "$env:RUNNER_TEMP\em532\EightMax"
+          if (Test-Path Windows-validation-5.32.txt) { Get-Content Windows-validation-5.32.txt } else { 'no report was written' }
+      - name: 'Stage A -Quick in the background; the three-way launcher refused while it runs; then the three-way launcher -Quick (Node.js taken off PATH)'
+        shell: powershell
+        env:
+          EIGHTMAX_NO_PAUSE: '1'
+        run: |
+          cd "$env:RUNNER_TEMP\em532\EightMax"
+          $env:Path = (($env:Path -split ';') | Where-Object { $_ -and -not (Test-Path (Join-Path $_ 'node.exe')) }) -join ';'
+          if (Get-Command node -ErrorAction SilentlyContinue) { 'node is still on PATH' } else { 'node is off PATH: the launcher must download it' }
+          $w = Start-Job -ArgumentList (Join-Path $PWD 'affinity.txt') -ScriptBlock {
+            param($f)
+            $seen = @{}
+            while ($true) {
+              foreach ($q in @(Get-Process node, mwcli -ErrorAction SilentlyContinue)) {
+                try { $k = $q.Name + ':' + $q.Id; if (-not $seen.ContainsKey($k)) { $seen[$k] = 1; ($k + ' affinity 0x' + ([int64]$q.ProcessorAffinity).ToString('x')) | Out-File -Append -Encoding ascii $f } } catch { }
+              }
+              Start-Sleep -Milliseconds 200
+            }
+          }
+          $a = Start-Process -FilePath cmd.exe -ArgumentList '/c call "Run 5.32 Stage A on this PC.bat" -Quick -Threads 2 > stageA-console.txt 2>&1' -PassThru -NoNewWindow
+          $t0 = Get-Date
+          while (-not (Test-Path 'EightMax-5.32-pc.lock.owner') -and -not $a.HasExited -and ((Get-Date) - $t0).TotalMinutes -lt 15) { Start-Sleep -Seconds 2 }
+          Start-Sleep -Seconds 5
+          if ($a.HasExited) { 'Stage A ended before the lock test could be made' | Out-File -Encoding ascii lock-exit.txt }
+          else {
+            'Stage A holds the lock: ' + (Get-Content 'EightMax-5.32-pc.lock.owner' -Raw)
+            $b = Start-Process -FilePath cmd.exe -ArgumentList '/c call "Run 5.32 three-way test on this PC.bat" -Quick -Threads 2 > refused-console.txt 2>&1' -Wait -PassThru -NoNewWindow
+            Get-Content refused-console.txt | Select-Object -Last 8
+            $touched = Test-Path 'EightMax-5.32-threeway-quick'
+            $stillRunning = -not $a.HasExited
+            "lock test: three-way launcher exit status $($b.ExitCode) while Stage A ran (still running afterwards: $stillRunning; three-way work folder created: $touched)" | Out-File -Encoding ascii lock-exit.txt
+            if ($b.ExitCode -eq 3 -and -not $touched -and $stillRunning) { 'lock check: PASS' | Out-File -Append -Encoding ascii lock-exit.txt } else { 'lock check: FAIL' | Out-File -Append -Encoding ascii lock-exit.txt }
+          }
+          Get-Content lock-exit.txt
+          $a.WaitForExit()
+          "Stage A quick exit status $($a.ExitCode)" | Out-File -Encoding ascii stageA-exit.txt
+          Get-Content stageA-exit.txt
+          Get-Content stageA-console.txt | Select-Object -Last 40
+          $p = Start-Process -FilePath cmd.exe -ArgumentList '/c call "Run 5.32 three-way test on this PC.bat" -Quick -Threads 2' -Wait -PassThru -NoNewWindow
+          "three-way test quick exit status $($p.ExitCode)" | Out-File -Encoding ascii threeway-exit.txt
+          Get-Content threeway-exit.txt
+          Stop-Job $w; Remove-Job $w -Force
+          $aff = @(Get-Content affinity.txt -ErrorAction SilentlyContinue)
+          'processes seen by the watcher: ' + $aff.Count; $aff
+          $bad = @($aff | Where-Object { $_ -notmatch 'affinity 0x3$' })
+          if ($aff.Count -ge 3 -and $bad.Count -eq 0 -and @($aff | Where-Object { $_ -match '^mwcli:' }).Count -ge 1) { 'thread limit check: PASS (every child process ran on 2 processors)' | Out-File -Encoding ascii limit-exit.txt } else { 'thread limit check: FAIL' | Out-File -Encoding ascii limit-exit.txt }
+          Get-Content limit-exit.txt
+          if (Test-Path EightMax-5.32-stageA-quick\progress.log) { Get-Content EightMax-5.32-stageA-quick\progress.log }
+          if (Test-Path EightMax-5.32-threeway-quick\progress.log) { Get-Content EightMax-5.32-threeway-quick\progress.log }
+          $za = Test-Path EightMax-5.32-stageA-quick-results.zip; $zt = Test-Path EightMax-5.32-threeway-quick-results.zip
+          "results zips: Stage A $za, three-way $zt" | Out-File -Encoding ascii zips-exit.txt; Get-Content zips-exit.txt
+          exit 0
+      - name: 'Run 5.23 measurement check.bat (with the 5.32 build)'
+        shell: cmd
+        env:
+          EIGHTMAX_NO_PAUSE: '1'
+        run: |
+          cd /d "%RUNNER_TEMP%\em532\EightMax"
+          call "Run 5.23 measurement check.bat"
+          echo measurement check exit status %errorlevel% > check-exit.txt
+          type check-exit.txt
+          exit /b 0
+      - name: 'Collect the reports'
+        if: always()
+        shell: powershell
+        run: |
+          $d = "$env:RUNNER_TEMP\em532\EightMax"
+          New-Item -ItemType Directory -Force reports | Out-Null
+          Copy-Item "$d\Windows-*.json", "$d\Windows-*.txt", "$d\*-exit.txt", "$d\*-console.txt", "$d\EightMax-5.32-results.zip", "$d\hardware-validation.json" reports -ErrorAction SilentlyContinue
+          Copy-Item "$d\EightMax-5.32-stageA-quick-results.zip", "$d\EightMax-5.32-threeway-quick-results.zip", "$d\affinity.txt" reports -ErrorAction SilentlyContinue
+          foreach ($f in 'rbes-1024-quick', 'memory-5.23-quick') { if (Test-Path "$d\$f") { Copy-Item -Recurse "$d\$f" reports } }
+          Get-ChildItem -Recurse reports | ForEach-Object { $_.FullName + ' ' + $_.Length }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: EightMax-5.32-windows-runner-reports
+          path: reports/
+      - name: 'Result (fails the job unless every launcher returned 0, the lock refused, the zips were written and the thread limit check passed)'
+        shell: powershell
+        run: |
+          $d = "$env:RUNNER_TEMP\em532\EightMax"
+          $v = foreach ($f in 'launcher', 'check', 'stageA', 'threeway', 'lock', 'limit', 'zips') { "$f`: " + ((Get-Content "$d\$f-exit.txt" -ErrorAction SilentlyContinue) -join ' ') }
+          $v
+          $ok = ($v[0] -match 'status 0\s*$') -and ($v[1] -match 'status 0\s*$') -and ($v[2] -match 'status 0\s*$') -and ($v[3] -match 'status 0\s*$') -and ($v[4] -match 'lock check: PASS') -and ($v[5] -match 'PASS') -and ($v[6] -match 'Stage A True, three-way True')
+          if (-not $ok) { exit 1 }
