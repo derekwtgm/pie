@@ -1,0 +1,275 @@
+{
+ "release": "5.29",
+ "plan": "plan-5.29.json",
+ "method": "three-5.29-v1",
+ "model": "pf-5.29-3w-v1",
+ "quick": false,
+ "pots": [
+  {
+   "p": 1,
+   "set": "fit",
+   "chart": "6-max 25 bb (shipped 5.18 library)",
+   "caller": "SB",
+   "text": "CO Raise 2, SB Call 1.5, BB Call 1",
+   "firstToAct": "SB",
+   "flops": 32,
+   "flopsPlanned": 32,
+   "convergence": {
+    "halfVsFull": 0.0013054159548154276,
+    "converged": true
+   },
+   "meanShare": {
+    "solved": 0.22058244312408817,
+    "estimate": 0.3092252875196833
+   },
+   "bias": -0.08864284439559521,
+   "mae": 0.09292565241011841,
+   "biasCI": [
+    -0.12519252669879835,
+    -0.049358345689556576
+   ]
+  },
+  {
+   "p": 2,
+   "set": "held-out",
+   "chart": "6-max 25 bb (shipped 5.18 library)",
+   "caller": "in position",
+   "text": "UTG Raise 2, BTN Call 2, BB Call 1",
+   "firstToAct": "BB",
+   "flops": 32,
+   "flopsPlanned": 32,
+   "convergence": {
+    "halfVsFull": 0.0008369896948264157,
+    "converged": true
+   },
+   "meanShare": {
+    "solved": 0.23270469573973365,
+    "estimate": 0.1823275432549402
+   },
+   "bias": 0.05037715248479349,
+   "mae": 0.0800902986720837,
+   "biasCI": [
+    0.01847893100912767,
+    0.08904572535595258
+   ]
+  },
+  {
+   "p": 3,
+   "set": "held-out",
+   "chart": "6-max 40 bb (shipped 5.18 library)",
+   "caller": "SB",
+   "text": "HJ Raise 2.2, SB Call 1.7, BB Call 1.2",
+   "firstToAct": "SB",
+   "flops": 32,
+   "flopsPlanned": 32,
+   "convergence": {
+    "halfVsFull": 0.002274846031498675,
+    "converged": true
+   },
+   "meanShare": {
+    "solved": 0.262910147630483,
+    "estimate": 0.3136248450353812
+   },
+   "bias": -0.0507146974048982,
+   "mae": 0.08567122780061151,
+   "biasCI": [
+    -0.07754041466152567,
+    -0.015507503788473388
+   ]
+  },
+  {
+   "p": 4,
+   "set": "fit",
+   "chart": "6-max 40 bb (shipped 5.18 library)",
+   "caller": "in position",
+   "text": "UTG Raise 2.2, BTN Call 2.2, BB Call 1.2",
+   "firstToAct": "BB",
+   "flops": 32,
+   "flopsPlanned": 32,
+   "convergence": {
+    "halfVsFull": 0.0014769298791810985,
+    "converged": true
+   },
+   "meanShare": {
+    "solved": 0.23160056010094648,
+    "estimate": 0.24542168985026505
+   },
+   "bias": -0.013821129749318565,
+   "mae": 0.0646309076097548,
+   "biasCI": [
+    -0.037052996806569156,
+    0.013610043682981306
+   ]
+  },
+  {
+   "p": 5,
+   "set": "held-out",
+   "chart": "8-max 25 bb (shipped 5.18 library)",
+   "caller": "SB",
+   "text": "MP Raise 2, SB Call 1.5, BB Call 1",
+   "firstToAct": "SB",
+   "flops": 32,
+   "flopsPlanned": 32,
+   "convergence": {
+    "halfVsFull": 0.0012663774415787247,
+    "converged": true
+   },
+   "meanShare": {
+    "solved": 0.24985908608869425,
+    "estimate": 0.30803192473732016
+   },
+   "bias": -0.058172838648625894,
+   "mae": 0.08668278666908376,
+   "biasCI": [
+    -0.09448543612393476,
+    -0.012395329698705103
+   ]
+  },
+  {
+   "p": 6,
+   "set": "fit",
+   "chart": "8-max 25 bb (shipped 5.18 library)",
+   "caller": "in position",
+   "text": "MP Raise 2, BTN Call 2, BB Call 1",
+   "firstToAct": "BB",
+   "flops": 32,
+   "flopsPlanned": 32,
+   "convergence": {
+    "halfVsFull": 0.0008823816914306044,
+    "converged": true
+   },
+   "meanShare": {
+    "solved": 0.21714854589585939,
+    "estimate": 0.17902781976469598
+   },
+   "bias": 0.038120726131163414,
+   "mae": 0.07372320304098005,
+   "biasCI": [
+    0.011700324228854702,
+    0.06965367962375221
+   ]
+  },
+  {
+   "p": 7,
+   "set": "fit",
+   "chart": "8-max 40 bb (shipped 5.18 library)",
+   "caller": "SB",
+   "text": "HJ Raise 2.2, SB Call 1.7, BB Call 1.2",
+   "firstToAct": "SB",
+   "flops": 32,
+   "flopsPlanned": 32,
+   "convergence": {
+    "halfVsFull": 0.002327355339022657,
+    "converged": true
+   },
+   "meanShare": {
+    "solved": 0.2628671718896475,
+    "estimate": 0.31093538428946893
+   },
+   "bias": -0.04806821239982151,
+   "mae": 0.07488710151189723,
+   "biasCI": [
+    -0.07474449563996445,
+    -0.014463374116948233
+   ]
+  },
+  {
+   "p": 8,
+   "set": "held-out",
+   "chart": "8-max 40 bb (shipped 5.18 library)",
+   "caller": "in position",
+   "text": "HJ Raise 2.2, BTN Call 2.2, BB Call 1.2",
+   "firstToAct": "BB",
+   "flops": 32,
+   "flopsPlanned": 32,
+   "convergence": {
+    "halfVsFull": 0.0013677135729989508,
+    "converged": true
+   },
+   "meanShare": {
+    "solved": 0.25209289015274106,
+    "estimate": 0.24434234795867113
+   },
+   "bias": 0.007750542194069925,
+   "mae": 0.07201600594238433,
+   "biasCI": [
+    -0.019809372700449867,
+    0.041801193344617134
+   ]
+  }
+ ],
+ "C7": {
+  "converged": 8,
+  "pooledBias": -0.02039641272352907,
+  "pooledCI": [
+   -0.03170652220324162,
+   -0.004741951187513134
+  ],
+  "sbCallerPooled": {
+   "bias": -0.0613996482122352,
+   "ci": [
+    -0.08157178039830339,
+    -0.035109394073942785
+   ]
+  },
+  "inPositionCallerPooled": {
+   "bias": 0.020606822765177064,
+   "ci": [
+    0.004894616842489647,
+    0.043402813154886734
+   ]
+  },
+  "conditions": {
+   "a_atLeast7Converged": true,
+   "b_pooledExcludes0": true,
+   "c_sameSign": "5 of 8",
+   "c": false,
+   "d_noneOpposite": false
+  },
+  "verdict": "NOT CONSISTENT"
+ },
+ "P29": {
+  "a": {
+   "pots": 170,
+   "largest": 0,
+   "pass": true
+  },
+  "b": {
+   "pots": 214,
+   "largest": 3.788636071533347e-15,
+   "pass": true
+  },
+  "c": [
+   {
+    "chart": "6-max 25 bb",
+    "iterations": 725,
+    "identicalToShipped518": true,
+    "seconds": 11.823
+   },
+   {
+    "chart": "6-max 40 bb",
+    "iterations": 1075,
+    "identicalToShipped518": true,
+    "seconds": 15.972
+   },
+   {
+    "chart": "8-max 25 bb",
+    "iterations": 675,
+    "identicalToShipped518": true,
+    "seconds": 25.562
+   },
+   {
+    "chart": "8-max 40 bb",
+    "iterations": 1325,
+    "identicalToShipped518": true,
+    "seconds": 47.533
+   }
+  ],
+  "pass": true
+ },
+ "S9": {
+  "verdict": "library 5.18 stays first",
+  "sbThreeWayCallsTooWide": true,
+  "statement": "SB three-way calls in the 5.18 charts are too wide (the estimate gives the small blind more of a three-way pot than the solves do)."
+ }
+}
