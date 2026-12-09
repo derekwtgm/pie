@@ -1,0 +1,423 @@
+{
+ "checks": [
+  {
+   "check": "the kit files of 5.32 match their manifest",
+   "pass": true,
+   "detail": "files pots.json, flopset.json, refflops.json, devtimes.json"
+  },
+  {
+   "check": "the class weights pi add up to 1",
+   "pass": true,
+   "detail": "169 classes"
+  },
+  {
+   "check": "pot 1: the folder holds exactly its 292 results, nothing missing, nothing extra",
+   "pass": true,
+   "detail": "292 files"
+  },
+  {
+   "check": "pot 1: every result belongs to its job (pot key, flop cards)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "pot 1: num and den of both players have 169 values each",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "pot 1: every num and den is finite",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "pot 2: the folder holds exactly its 292 results, nothing missing, nothing extra",
+   "pass": true,
+   "detail": "292 files"
+  },
+  {
+   "check": "pot 2: every result belongs to its job (pot key, flop cards)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "pot 2: num and den of both players have 169 values each",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "pot 2: every num and den is finite",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "pot 3: the folder holds exactly its 292 results, nothing missing, nothing extra",
+   "pass": true,
+   "detail": "292 files"
+  },
+  {
+   "check": "pot 3: every result belongs to its job (pot key, flop cards)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "pot 3: num and den of both players have 169 values each",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "pot 3: every num and den is finite",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "pot 4: the folder holds exactly its 292 results, nothing missing, nothing extra",
+   "pass": true,
+   "detail": "292 files"
+  },
+  {
+   "check": "pot 4: every result belongs to its job (pot key, flop cards)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "pot 4: num and den of both players have 169 values each",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "pot 4: every num and den is finite",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "pot 5: the folder holds exactly its 292 results, nothing missing, nothing extra",
+   "pass": true,
+   "detail": "292 files"
+  },
+  {
+   "check": "pot 5: every result belongs to its job (pot key, flop cards)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "pot 5: num and den of both players have 169 values each",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "pot 5: every num and den is finite",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "pot 6: the folder holds exactly its 292 results, nothing missing, nothing extra",
+   "pass": true,
+   "detail": "292 files"
+  },
+  {
+   "check": "pot 6: every result belongs to its job (pot key, flop cards)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "pot 6: num and den of both players have 169 values each",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "pot 6: every num and den is finite",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "pot 7: the folder holds exactly its 292 results, nothing missing, nothing extra",
+   "pass": true,
+   "detail": "292 files"
+  },
+  {
+   "check": "pot 7: every result belongs to its job (pot key, flop cards)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "pot 7: num and den of both players have 169 values each",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "pot 7: every num and den is finite",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "every pot the report counts has all 292 results",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "the independent recomputation (Python) gives the same verdicts as the PC report, pot for pot",
+   "pass": true,
+   "detail": "pot 1 PASS, pot 2 PASS, pot 3 PASS, pot 4 FAIL, pot 5 PASS, pot 6 PASS, pot 7 PASS"
+  },
+  {
+   "check": "the independent recomputation agrees with every number of the PC report to 1e-9 (relative)",
+   "pass": true,
+   "detail": "largest relative difference 2.02e-14"
+  },
+  {
+   "check": "the count and the stop rule: 6 of 7 pass F1, GO ON (3 or more)",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "pots": [
+  {
+   "order": 1,
+   "key": "4:Limp|5:Check",
+   "text": "SB Limp, BB Check",
+   "results": 292,
+   "mse": {
+    "e_uR": 0.006338732970909591,
+    "u1_uR": 0.001407343082292701,
+    "u2_uR": 0.001546793468906165
+   },
+   "V11": {
+    "D1": {
+     "point": 0.00493138988861689,
+     "ci95": [
+      0.002499581535157581,
+      0.007122421760706795
+     ]
+    },
+    "D2": {
+     "point": 0.004791939502003426,
+     "ci95": [
+      0.0021054296994287725,
+      0.007065968814825118
+     ]
+    },
+    "pass": true
+   },
+   "A11": {
+    "mse_u1_u2": 0.0013254049688241338,
+    "mse_u1_e": 0.0059529441265254125,
+    "mse_u2_e": 0.006787440629057567,
+    "pass": true
+   },
+   "verdict": "PASS"
+  },
+  {
+   "order": 2,
+   "key": "2:Raise 2|5:Call 1",
+   "text": "CO Raise 2, BB Call 1",
+   "results": 292,
+   "mse": {
+    "e_uR": 0.0027017409415683665,
+    "u1_uR": 0.0010866632749030529,
+    "u2_uR": 0.0010931573611698592
+   },
+   "V11": {
+    "D1": {
+     "point": 0.0016150776666653136,
+     "ci95": [
+      0.00017492279024773974,
+      0.003070751862614269
+     ]
+    },
+    "D2": {
+     "point": 0.0016085835803985073,
+     "ci95": [
+      9.096545999044128e-05,
+      0.0031413764721584824
+     ]
+    },
+    "pass": true
+   },
+   "A11": {
+    "mse_u1_u2": 0.0006708166766628156,
+    "mse_u1_e": 0.0033743173936084257,
+    "mse_u2_e": 0.003731385101591262,
+    "pass": true
+   },
+   "verdict": "PASS"
+  },
+  {
+   "order": 3,
+   "key": "1:Raise 2|5:Call 1",
+   "text": "HJ Raise 2, BB Call 1",
+   "results": 292,
+   "mse": {
+    "e_uR": 0.0027346025743741897,
+    "u1_uR": 0.0010141107947752683,
+    "u2_uR": 0.0010490584732543785
+   },
+   "V11": {
+    "D1": {
+     "point": 0.0017204917795989214,
+     "ci95": [
+      0.0002966410989706861,
+      0.0031294533515624796
+     ]
+    },
+    "D2": {
+     "point": 0.0016855441011198113,
+     "ci95": [
+      0.00011597658485902043,
+      0.0032031871514005294
+     ]
+    },
+    "pass": true
+   },
+   "A11": {
+    "mse_u1_u2": 0.0006576480957752897,
+    "mse_u1_e": 0.00334073066324905,
+    "mse_u2_e": 0.003903771416887135,
+    "pass": true
+   },
+   "verdict": "PASS"
+  },
+  {
+   "order": 4,
+   "key": "0:Raise 2|5:Call 1",
+   "text": "UTG Raise 2, BB Call 1",
+   "results": 292,
+   "mse": {
+    "e_uR": 0.0027143856382696894,
+    "u1_uR": 0.001111929496132976,
+    "u2_uR": 0.001078910683541863
+   },
+   "V11": {
+    "D1": {
+     "point": 0.0016024561421367134,
+     "ci95": [
+      0.00012896039958074524,
+      0.0030813479253047477
+     ]
+    },
+    "D2": {
+     "point": 0.0016354749547278264,
+     "ci95": [
+      -5.0035201465002156e-05,
+      0.0032425963982780936
+     ]
+    },
+    "pass": false
+   },
+   "A11": {
+    "mse_u1_u2": 0.0007928569981696484,
+    "mse_u1_e": 0.0036458631272611704,
+    "mse_u2_e": 0.004098667947858434,
+    "pass": true
+   },
+   "verdict": "FAIL"
+  },
+  {
+   "order": 5,
+   "key": "4:Limp|5:Raise 3|4:Call 2",
+   "text": "SB Limp, BB Raise 3, SB Call 2",
+   "results": 292,
+   "mse": {
+    "e_uR": 0.009011679771429028,
+    "u1_uR": 0.0007999293779293033,
+    "u2_uR": 0.0008777996302387286
+   },
+   "V11": {
+    "D1": {
+     "point": 0.008211750393499724,
+     "ci95": [
+      0.0057263779031375165,
+      0.010566301471984767
+     ]
+    },
+    "D2": {
+     "point": 0.0081338801411903,
+     "ci95": [
+      0.005145486415634793,
+      0.01078578049053986
+     ]
+    },
+    "pass": true
+   },
+   "A11": {
+    "mse_u1_u2": 0.0006455458372922027,
+    "mse_u1_e": 0.008495913300822392,
+    "mse_u2_e": 0.009975132068206747,
+    "pass": true
+   },
+   "verdict": "PASS"
+  },
+  {
+   "order": 6,
+   "key": "4:Raise 3|5:Call 2",
+   "text": "SB Raise 3, BB Call 2",
+   "results": 292,
+   "mse": {
+    "e_uR": 0.007916975804101866,
+    "u1_uR": 0.0013671080166528897,
+    "u2_uR": 0.0012497963766109797
+   },
+   "V11": {
+    "D1": {
+     "point": 0.006549867787448977,
+     "ci95": [
+      0.004555395793594494,
+      0.008440138321780217
+     ]
+    },
+    "D2": {
+     "point": 0.006667179427490887,
+     "ci95": [
+      0.0045239161846178716,
+      0.00877894119694351
+     ]
+    },
+    "pass": true
+   },
+   "A11": {
+    "mse_u1_u2": 0.0007941696625265139,
+    "mse_u1_e": 0.007572369655172799,
+    "mse_u2_e": 0.008272095842848097,
+    "pass": true
+   },
+   "verdict": "PASS"
+  },
+  {
+   "order": 7,
+   "key": "0:Raise 2|4:Call 1.5",
+   "text": "UTG Raise 2, SB Call 1.5",
+   "results": 292,
+   "mse": {
+    "e_uR": 0.01503468407741509,
+    "u1_uR": 0.0011276571236080678,
+    "u2_uR": 0.0011372382070401839
+   },
+   "V11": {
+    "D1": {
+     "point": 0.013907026953807022,
+     "ci95": [
+      0.008696257147649263,
+      0.019077989195232584
+     ]
+    },
+    "D2": {
+     "point": 0.013897445870374905,
+     "ci95": [
+      0.00859908183943675,
+      0.019296727155562087
+     ]
+    },
+    "pass": true
+   },
+   "A11": {
+    "mse_u1_u2": 0.0003251770378468173,
+    "mse_u1_e": 0.017994919989902117,
+    "mse_u2_e": 0.018784995172756686,
+    "pass": true
+   },
+   "verdict": "PASS"
+  }
+ ],
+ "largestRelativeDifference": 2.01773972663293e-14,
+ "allPass": true
+}

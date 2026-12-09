@@ -1,0 +1,85 @@
+{
+ "release": "5.33",
+ "title": "Stage A results of the user's PC filed and recomputed (F6); chart model pf-5.31-fs-v1 for six-max 25 bb (twin charts, round-1 chart, F2 to F5); shown first only if F1 to F6 all pass; plain-number changes beside the 5.18 chart; a Stage B proposal (nothing built). The 5.32 three-way kit and pf-5.32-3r-v1 are shipped unchanged and not combined with anything.",
+ "baseline": "5.32, build a1b8c70b51535672, branch ccr-41954eea-d8hzru at commit c5bdaad",
+ "writtenBeforeMeasuring": "Written and committed before any chart of pf-5.31-fs-v1 (C1, C2, R1, R2) was solved, before any range of such a chart was measured, and before any Stage B pot was picked. Known when this was written: (1) every number of the user's Stage A results zip (EightMax-5.32-stageA-results.zip, SHA-256 17d6ff9f...) and of its recomputation here (step 1: bit for bit with tools/pf532a.js, and an independent Python recomputation to 2e-14): pots 1, 2, 3, 5, 6, 7 pass F1, pot 4 (UTG Raise 2, BB Call 1) fails it (V11 D2 lower bound -0.50e-4); (2) the per-solve seconds of Stage A on the user's PC and on the development machine; (3) item 11 of 5.32 on the benchmark pot (PASS) and every number of 5.26 to 5.32; (4) chart E of 5.26 (validation/5.26/benchmark/chart-E.json: 1,000 iterations, 0.00046 bb, packed 0.00127 bb, 12 s).",
+ "standing": [
+  "No percentage of GTO is stated.",
+  "Proven, tested on the development machine, and untested on the user's hardware are kept apart in every report.",
+  "The engine (web/lib_deep.js and the native code), the hosts, every existing chart model and every existing chart library keep their bytes. The page changes only to add the new library and its statement (step 4). Old files load as before.",
+  "flopset-5.30-v1, flopset-5.31-v1, flopset-5.32-v1, the 5.29 kit, the Stage A kit (tools/kit532a, tools/pf532a.js, tools/pc532a.js), the three-way test kit of 5.32 (tools/kit532t, tools/pf532t.js, tools/pc532t.js, tools/pclock532.ps1) and the chart model pf-5.32-3r-v1 are shipped unchanged, byte for byte. The three-way correction is not combined with anything in 5.33: no chart of 5.33 uses it.",
+  "Every saved study, fixture, state and checkpoint keeps its bytes.",
+  "Comparisons are paired: the same flop solves and the same reference flops as Stage A and item 11."
+ ],
+ "rulesFromPlan532": {
+  "note": "Rules F1 to F6 of plan-5.32.json part2_stageA, copied word for word (F2 to F5 as the request asks; F1 and F6 for completeness). No amendment.",
+  "F1": "Values, per pot: V11 and A11 of plan-5.30.json on that pot against its own 164-flop reference: u_i = aggregation set-5.30-v1 of set i with its flop weights, uR = the 164 reference flops with weight 1, e = the pot's 5.18 estimate (pots.json est); MSE weighted pi(h) reach_p(h) over the candidate classes of both players (werr of 5.26); D_i = MSE(e, uR) - MSE(u_i, uR) with the same 2,000 resamples (mulberry32 5300002) of the 164 reference flops; V11 passes if both 95% lower bounds > 0; A11 passes if MSE(u1, u2) < min(MSE(u1, e), MSE(u2, e)). The pot passes F1 if V11 and A11 both pass. A pot that fails keeps the estimate.",
+  "F2": "Twin charts (a later release; not run in 5.32): two charts of pf-5.31-fs-v1 are solved, one with set 1's values only and one with set 2's (each the correction u_i - e on every pot that passed F1). Range difference d(A, B) = the largest absolute difference in points over the numbers rule S4 of 5.19 compares (tools/pf519.js s4vector: first-in raise, all-in and limp per position, call and 3-bet facing an open per position). F2 passes if d(C1, C2) < min(d(C1, 5.18), d(C2, 5.18)). Otherwise no chart is shown first.",
+  "F3": "Convergence (a later release): the chart's preflop exploitability in its own model, packed as shipped, is at most 0.0015 bb a hand (the 5.19 tolerance). Otherwise not shown first.",
+  "F4": "Range movement (a later release): for each pot that passed F1, m_pot = the pi-weighted mean absolute difference of the two players' reach at that pot between the round-1 chart and chart E; t_pot = the same between the twin charts C1 and C2. Round 2 (sets 1 and 2 solved again at the round-1 ranges on the pots with m_pot > t_pot, corrections replaced) runs if any pot has m_pot > t_pot. The round-2 chart must have d(R2, R1) < d(C1, C2). Never more than two rounds. Otherwise not shown first.",
+  "F5": "B0: every existing chart model trains to the same bytes and every library keeps its bytes. Otherwise the release is refused.",
+  "F6": "The user's PC: (a) the results zip recomputes here, from the raw num and den of every solve, to the same F1 verdicts and the same numbers (bit for bit); (b) the launcher's own checks pass on the PC: the shipped kit files match their SHA-256, every result belongs to the job it is filed under (pot key, flop cards), every num and den is finite, and every pot that the report counts has all 292 results. Reported, not deciding: the solves of the first 6 jobs of each pot made on the development machine for the runtime estimate are compared with the PC's, number for number. Otherwise not shown first.",
+  "stopRule": "Fewer than three of the 7 Stage A pots passing F1: stop. The chart model pf-5.31-fs-v1 would change too little of the chart to be worth an identifier; the outcome is reported plainly and that line of work is stopped. The benchmark pot is not counted."
+ },
+ "step1_F6": {
+  "what": "File EightMax-5.32-stageA-results.zip byte for byte in release-5.32/pc-results/. (a) Recompute every F1 number and verdict from the raw num and den of every solve with tools/pf532a.js report, unchanged, on a copy of the zip's pot folders: stageA-report.json, stageA-values.json and summary.txt must be identical to the zip's, byte for byte. (b) The launcher's own checks, run again here: the kit files match their manifest (and the PC's log says it checked them), every result belongs to its job (pot key, flop cards), every num and den is finite and has 169 values per player, each pot holds exactly its 292 results, every pot the report counts has all 292. Beside it, reported: an independent recomputation in Python (numpy, its own aggregation, error and bootstrap code) must give the same verdicts and every number to 1e-9 (relative). If anything does not match, the release stops there and builds nothing.",
+  "result": "done before this plan was written: all match (see the step 1 files in validation/5.33/stageA-check)."
+ },
+ "chart": {
+  "identifier": "pf-5.31-fs-v1 (NEW). The values: for each corrected pot (below) the per-class pot shares of the flop solves of flopset-5.32-v1 (aggregation set-5.30-v1 with the set's flop weights) enter the chart through the solved table of the pf-5.19-v1 mechanism of web/lib_deep.js, unchanged: correction_p(h) = round(u_p(h) - est_p(h), 4 decimals) where both exist, else 0, with est the 5.18 estimate at the ranges of chart E (the est of the pot records). The engine model string stays pf-5.19-v1 (lib_deep.js keeps its bytes); pf-5.31-fs-v1 names the values and the rules, in the new library web/lib_deeplib531.js (EM.DEEP_LIB531).",
+  "chartOnly": "six-max 25 bb, 0.1 bb ante (classic), the cfg of chart E: { n: 6, anteType: classic, ante: 0.1, stack: 25, model: pf-5.19-v1, maxIn: 3, cold: false, solved }.",
+  "correctedPots": {
+   "rule": "The six Stage A pots that passed F1 on the user's PC (recomputed in step 1), and the benchmark pot.",
+   "F1pass": [
+    "4:Limp|5:Check (SB Limp, BB Check)",
+    "2:Raise 2|5:Call 1 (CO Raise 2, BB Call 1)",
+    "1:Raise 2|5:Call 1 (HJ Raise 2, BB Call 1)",
+    "4:Limp|5:Raise 3|4:Call 2 (SB Limp, BB Raise 3, SB Call 2)",
+    "4:Raise 3|5:Call 2 (SB Raise 3, BB Call 2)",
+    "0:Raise 2|4:Call 1.5 (UTG Raise 2, SB Call 1.5)"
+   ],
+   "F1fail": "0:Raise 2|5:Call 1 (UTG Raise 2, BB Call 1) keeps the 5.18 estimate (no entry in the solved table).",
+   "benchmark": "3:Raise 2|5:Call 1 (BTN Raise 2, BB Call 1) is corrected from its flopset-5.32-v1 solves of 5.32 item 11 (validation/5.32/item11: the 64 + 64 set flops at the ranges of chart E). It qualifies under item 11 of plan-5.32.json part1 (P11, V11 and A11 of plan-5.30.json item11_benchmark, unchanged), whose V11 and A11 are F1's definitions on that pot against its own 164-flop reference: it PASSED there (D1 17.79 [5.11, 30.72], D2 17.34 [3.31, 31.24], A11 6.90 against 32.97, 37.27, all x 1e-4). It is not counted in the stop rule (as written in 5.32). Its reference record must equal the generality record of that pot (validation/5.30/item10/generality/pots.json; est, reach and cand class for class), checked before use; if it does not, the benchmark pot is not corrected.",
+   "allOtherPots": "every other pot (three-way pots, pots after a 3-bet other than the two listed, all-in pots, UTG Raise 2 BB Call 1) keeps the 5.18 estimate."
+  },
+  "solveProcedure": "Every chart (C1, C2, R1 and R2 if run) is solved the way chart E was (tools/pf526.js chart): from zero regrets, 25 iterations at a time, the exploitability (unpacked) checked every 100 iterations, stop below 0.0005 bb a hand or at 6,000 iterations. The chart is packed as shipped (m.pack()); the packed chart is loaded into a fresh tree to measure the packed exploitability. Nothing is solved again with other settings after any rule is seen.",
+  "twins": "C1: corrections from set 1 alone (u = u1) on every corrected pot; C2: from set 2 alone (u = u2). For F2.",
+  "round1": "R1: corrections from the plain average of the two sets, u = (u1 + u2) / 2 per class (each already a weighted aggregation of its set), on every corrected pot. For F3 and F4.",
+  "F2_details": "5.18 = the shipped 5.18 six-max 25 bb chart (lib_deeplib6.js; tools/pf519.js chart518(25, 6)). d = the largest absolute difference in points over tools/pf519.js s4vector of chartStats (first-in raise, all-in and limp per position; call and 3-bet facing an open per position; an absent number counts 0). PASS if d(C1, C2) < min(d(C1, 5.18), d(C2, 5.18)).",
+  "F3_details": "The packed exploitability (bb a hand, the chart's own model) of R1 at most 0.0015; if round 2 runs and its chart is the one to be shown, R2 must also meet it.",
+  "F4_details": {
+   "reach": "reach_p(h) of each of the two players at the pot's node, from tools/pf519.js references() on the evaluated chart (the 5.19 rule for the ranges of a pot).",
+   "m_pot": "for each corrected pot (the six F1 pots and the benchmark pot): for each player p, sum over the 169 classes of pi(h) |reach_p^R1(h) - reach_p^E(h)| (pi adds up to 1, so this is the pi-weighted mean); m_pot = the mean of the two players.",
+   "t_pot": "the same between C1 and C2.",
+   "call": "Round 2 runs if any corrected pot has m_pot > t_pot, on exactly those pots.",
+   "round2": "For each pot called: its reference record at the ranges of R1 (references() on R1: reach, candidate classes, est at those ranges); the 64 + 64 flops of flopset-5.32-v1 solved again with tools/pf519.js flopJob, unchanged (128 solves a pot); u = (u1 + u2) / 2 with the set weights; correction = round(u - est at R1 ranges, 4 decimals); these replace the round-1 corrections of the pots called, the other pots keep theirs. R2 solved by the same procedure. F4 passes if d(R2, R1) < d(C1, C2) (d of F2). If no pot is called, F4 passes with R1. Never more than two rounds.",
+   "where": "Estimate before running: sum over the pots called of 128 x that pot's mean seconds a solve on the development machine (tools/kit532a/devtimes.json; for the benchmark pot the mean of its 128 set solves in validation/5.32/item11), divided by 3 (3 solves at a time on the 4 logical processors). Under 6 hours: run here. Otherwise: no round 2 here; it is shipped as a resumable PC launcher (\"Run 5.33 round 2 on this PC.bat\") refused while any 5.32 PC launcher runs and refusing them while it runs, with a runtime estimate from the user's measured Stage A seconds of the same pots (128 x the pot's PC mean set-flop seconds, summed, divided by the solves run at a time, J = min(6, thread limit), times the ratio of the Stage A wall time to its summed seconds / 6), and the release stops there: no chart is shown first.",
+   "estimatesKnownNow": "development machine mean seconds a solve (devtimes.json): pot 1 217.2, pot 2 66.4, pot 3 70.2, pot 5 58.4, pot 6 117.0, pot 7 39.5; the user's PC (Stage A, set flops): pot 1 238.2, pot 2 71.4, pot 3 73.3, pot 5 65.6, pot 6 133.0, pot 7 43.8. All 7 corrected pots called would be about 7.6 hours here (so it would go to the PC); without pot 1 about 5 hours."
+  },
+  "F5_details": "B0 of earlier releases: every existing chart model (5.18 eight- and six-max, pf-5.19-v1, cash-5.20-v1, cash-5.27-sl-v1, cash-5.28-pt-v1, pf-5.29-3w-v1) trains to the same bytes as in 5.32 and every existing library file keeps its bytes; old saved files load as before.",
+  "F6_details": "From step 1: (a) and (b) both pass (bit for bit; all checks).",
+  "shownFirst": "Only if F1 to F6 all pass: pf-5.31-fs-v1 (R1, or R2 if round 2 ran) is shown first for six-max 25 bb only, and the 5.18 chart stays selectable. If any rule fails, nothing is shown first: the 5.18 chart stays first and pf-5.31-fs-v1 is offered only as a selectable experimental chart, with the rule that failed and by how much. Every other depth and table size is unchanged.",
+  "pageStatement": "Either way the page states, for this chart: which pots use values from flop solves (with their share of deals in this chart: the probability that a deal reaches that pot, from the chart's own strategies), which keep the estimate (UTG Raise 2 BB Call 1 by name, with its share, and all other pots together, with their share of the deals that see a flop without an all-in), the flop set, and whether it is shown first and why."
+ },
+ "step5_changes": {
+  "rule": "Reported, not deciding. New chart (the one R1/R2 that would be shown) beside the 5.18 chart, six-max 25 bb, in points (percent of the time the spot is reached):",
+  "tables": [
+   "first-in raise, limp and all-in frequency by position (chartStats firstIn)",
+   "BB facing an open from each position (the node where everyone between the opener and the BB folded): fold, call, 3-bet (a raise not all-in), all-in",
+   "SB against the BB: SB first in (fold, limp, raise, all-in); after SB limps and BB raises: SB fold, call, re-raise, all-in; after SB raises and BB re-raises: SB fold, call, 4-bet, all-in",
+   "the 15 hand classes whose action moved most: per class, the largest absolute change in any action probability over the nodes of the two tables above (first-in of each position, BB facing each open, the three SB nodes), with the node and the action"
+  ],
+  "againstTheTwins": "Each number's move |new - 5.18| is set beside the twin difference |C1 - C2| of the same number; it is called larger than the twin difference only if it is strictly larger."
+ },
+ "step6_stageB": {
+  "rule": "A proposal only; nothing is built or solved for it beyond the reference charts needed to name the pots.",
+  "charts": "six-max 40 bb, eight-max 25 bb, eight-max 40 bb.",
+  "pots": "For each chart, its own chart E (pf-5.19-v1 with the 5.18 rules and no solved values, solved by the procedure above) and its 8 most frequent heads-up pots that see a flop without an all-in (tools/pf530.js pots, unchanged).",
+  "solves": "292 a pot (64 + 64 flopset-5.32-v1 flops and the 164 reference flops), 8 pots a chart: 2,336 a chart, 7,008 in all.",
+  "runtime": "From the user's measured Stage A seconds a solve: each pot is matched to the Stage A pot of the same kind (limped / single-raised / SB-BB 3-bet / raise against the SB), the sum divided by 6 solves at a time, times the measured Stage A wall factor; stated as an estimate, with the range from the fastest to the slowest Stage A pot."
+ },
+ "validationLauncher": "The 5.33 validation launcher (\"Run 5.11 to 5.33 validation.bat\") may NOT run while a 5.32 PC launcher (Stage A or the three-way test) runs: both use most of the processors and the memory, and the 16-hour three-way test must not be put at risk of running out of memory. At its start it looks for a running Node.js process whose command line holds pc532t.js or pc532a.js (and the 5.33 round-2 runner, if shipped) and, if one is found, says why and stops with exit 3, touching nothing. The check itself is tested on the hosted Windows runner with a stand-in process.",
+ "B0": "As 5.32 (b0 of earlier releases, rule F5).",
+ "delivery": "Windows ZIP, identity file, checksums, reports, branch; \"Run 5.11 to 5.33 validation.bat\" and the Defender allow tool; the 5.32 three-way kit unchanged.",
+ "amendments": []
+}

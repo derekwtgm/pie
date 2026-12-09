@@ -1,0 +1,554 @@
+{
+ "release": "5.32",
+ "plan": "plan-5.32.json part2_stageA",
+ "flopset": "flopset-5.32-v1",
+ "quick": false,
+ "pots": [
+  {
+   "order": 1,
+   "key": "4:Limp|5:Check",
+   "text": "SB Limp, BB Check",
+   "shareOfDeals": 0.09946960990374773,
+   "solved": 292,
+   "of": 292,
+   "mse": {
+    "e_uR": 0.006338732970909587,
+    "u1_uR": 0.0014073430822927012,
+    "u2_uR": 0.001546793468906165
+   },
+   "V11": {
+    "D1": {
+     "point": 0.004931389888616885,
+     "ci95": [
+      0.002499581535157578,
+      0.007122421760706798
+     ]
+    },
+    "D2": {
+     "point": 0.004791939502003422,
+     "ci95": [
+      0.0021054296994287725,
+      0.007065968814825118
+     ]
+    },
+    "pass": true
+   },
+   "A11": {
+    "mse_u1_u2": 0.0013254049688241343,
+    "mse_u1_e": 0.00595294412652541,
+    "mse_u2_e": 0.006787440629057567,
+    "pass": true
+   },
+   "verdict": "PASS",
+   "solves": {
+    "meanSeconds": 237.9049691780822,
+    "iterations": [
+     80,
+     130
+    ],
+    "largestExploitabilityPctPot": 0.4999811298820221,
+    "atIterationCap": 0
+   }
+  },
+  {
+   "order": 2,
+   "key": "2:Raise 2|5:Call 1",
+   "text": "CO Raise 2, BB Call 1",
+   "shareOfDeals": 0.04920479065497031,
+   "solved": 292,
+   "of": 292,
+   "mse": {
+    "e_uR": 0.0027017409415683665,
+    "u1_uR": 0.0010866632749030533,
+    "u2_uR": 0.0010931573611698592
+   },
+   "V11": {
+    "D1": {
+     "point": 0.0016150776666653132,
+     "ci95": [
+      0.0001749227902477393,
+      0.0030707518626142695
+     ]
+    },
+    "D2": {
+     "point": 0.0016085835803985073,
+     "ci95": [
+      0.00009096545999043954,
+      0.003141376472158486
+     ]
+    },
+    "pass": true
+   },
+   "A11": {
+    "mse_u1_u2": 0.000670816676662816,
+    "mse_u1_e": 0.0033743173936084257,
+    "mse_u2_e": 0.0037313851015912634,
+    "pass": true
+   },
+   "verdict": "PASS",
+   "solves": {
+    "meanSeconds": 71.95589041095892,
+    "iterations": [
+     50,
+     80
+    ],
+    "largestExploitabilityPctPot": 0.49914571573483013,
+    "atIterationCap": 0
+   }
+  },
+  {
+   "order": 3,
+   "key": "1:Raise 2|5:Call 1",
+   "text": "HJ Raise 2, BB Call 1",
+   "shareOfDeals": 0.046197729494961086,
+   "solved": 292,
+   "of": 292,
+   "mse": {
+    "e_uR": 0.0027346025743741893,
+    "u1_uR": 0.0010141107947752685,
+    "u2_uR": 0.0010490584732543782
+   },
+   "V11": {
+    "D1": {
+     "point": 0.0017204917795989208,
+     "ci95": [
+      0.0002966410989706878,
+      0.003129453351562478
+     ]
+    },
+    "D2": {
+     "point": 0.001685544101119811,
+     "ci95": [
+      0.00011597658485901956,
+      0.00320318715140053
+     ]
+    },
+    "pass": true
+   },
+   "A11": {
+    "mse_u1_u2": 0.0006576480957752894,
+    "mse_u1_e": 0.0033407306632490487,
+    "mse_u2_e": 0.0039037714168871336,
+    "pass": true
+   },
+   "verdict": "PASS",
+   "solves": {
+    "meanSeconds": 73.32856849315071,
+    "iterations": [
+     50,
+     90
+    ],
+    "largestExploitabilityPctPot": 0.4997558854620036,
+    "atIterationCap": 0
+   }
+  },
+  {
+   "order": 4,
+   "key": "0:Raise 2|5:Call 1",
+   "text": "UTG Raise 2, BB Call 1",
+   "shareOfDeals": 0.03878107956995076,
+   "solved": 292,
+   "of": 292,
+   "mse": {
+    "e_uR": 0.0027143856382696894,
+    "u1_uR": 0.001111929496132976,
+    "u2_uR": 0.0010789106835418633
+   },
+   "V11": {
+    "D1": {
+     "point": 0.0016024561421367134,
+     "ci95": [
+      0.00012896039958074264,
+      0.0030813479253047485
+     ]
+    },
+    "D2": {
+     "point": 0.0016354749547278261,
+     "ci95": [
+      -0.000050035201465003024,
+      0.003242596398278093
+     ]
+    },
+    "pass": false
+   },
+   "A11": {
+    "mse_u1_u2": 0.0007928569981696483,
+    "mse_u1_e": 0.0036458631272611687,
+    "mse_u2_e": 0.004098667947858433,
+    "pass": true
+   },
+   "verdict": "FAIL",
+   "solves": {
+    "meanSeconds": 64.43181164383566,
+    "iterations": [
+     50,
+     90
+    ],
+    "largestExploitabilityPctPot": 0.4995467576699201,
+    "atIterationCap": 0
+   }
+  },
+  {
+   "order": 5,
+   "key": "4:Limp|5:Raise 3|4:Call 2",
+   "text": "SB Limp, BB Raise 3, SB Call 2",
+   "shareOfDeals": 0.018475846896836196,
+   "solved": 292,
+   "of": 292,
+   "mse": {
+    "e_uR": 0.00901167977142903,
+    "u1_uR": 0.0007999293779293035,
+    "u2_uR": 0.0008777996302387287
+   },
+   "V11": {
+    "D1": {
+     "point": 0.008211750393499726,
+     "ci95": [
+      0.005726377903137516,
+      0.010566301471984767
+     ]
+    },
+    "D2": {
+     "point": 0.008133880141190302,
+     "ci95": [
+      0.005145486415634793,
+      0.01078578049053986
+     ]
+    },
+    "pass": true
+   },
+   "A11": {
+    "mse_u1_u2": 0.0006455458372922029,
+    "mse_u1_e": 0.008495913300822392,
+    "mse_u2_e": 0.009975132068206745,
+    "pass": true
+   },
+   "verdict": "PASS",
+   "solves": {
+    "meanSeconds": 66.06140410958905,
+    "iterations": [
+     40,
+     70
+    ],
+    "largestExploitabilityPctPot": 0.49995756279497094,
+    "atIterationCap": 0
+   }
+  },
+  {
+   "order": 6,
+   "key": "4:Raise 3|5:Call 2",
+   "text": "SB Raise 3, BB Call 2",
+   "shareOfDeals": 0.010197620592438032,
+   "solved": 292,
+   "of": 292,
+   "mse": {
+    "e_uR": 0.007916975804101872,
+    "u1_uR": 0.0013671080166528893,
+    "u2_uR": 0.0012497963766109799
+   },
+   "V11": {
+    "D1": {
+     "point": 0.006549867787448982,
+     "ci95": [
+      0.0045553957935945,
+      0.008440138321780227
+     ]
+    },
+    "D2": {
+     "point": 0.006667179427490892,
+     "ci95": [
+      0.004523916184617873,
+      0.008778941196943519
+     ]
+    },
+    "pass": true
+   },
+   "A11": {
+    "mse_u1_u2": 0.0007941696625265139,
+    "mse_u1_e": 0.007572369655172804,
+    "mse_u2_e": 0.008272095842848106,
+    "pass": true
+   },
+   "verdict": "PASS",
+   "solves": {
+    "meanSeconds": 133.57221917808218,
+    "iterations": [
+     50,
+     100
+    ],
+    "largestExploitabilityPctPot": 0.49983444442434954,
+    "atIterationCap": 0
+   }
+  },
+  {
+   "order": 7,
+   "key": "0:Raise 2|4:Call 1.5",
+   "text": "UTG Raise 2, SB Call 1.5",
+   "shareOfDeals": 0.0065962069254580325,
+   "solved": 292,
+   "of": 292,
+   "mse": {
+    "e_uR": 0.015034684077415088,
+    "u1_uR": 0.001127657123608068,
+    "u2_uR": 0.001137238207040184
+   },
+   "V11": {
+    "D1": {
+     "point": 0.013907026953807019,
+     "ci95": [
+      0.008696257147649262,
+      0.019077989195232587
+     ]
+    },
+    "D2": {
+     "point": 0.013897445870374904,
+     "ci95": [
+      0.008599081839436754,
+      0.019296727155562094
+     ]
+    },
+    "pass": true
+   },
+   "A11": {
+    "mse_u1_u2": 0.0003251770378468173,
+    "mse_u1_e": 0.017994919989902117,
+    "mse_u2_e": 0.01878499517275669,
+    "pass": true
+   },
+   "verdict": "PASS",
+   "solves": {
+    "meanSeconds": 44.52460616438356,
+    "iterations": [
+     40,
+     80
+    ],
+    "largestExploitabilityPctPot": 0.499752019025932,
+    "atIterationCap": 0
+   }
+  }
+ ],
+ "count": {
+  "potsWithAVerdict": 7,
+  "passingF1": 6,
+  "expectedByChanceAtMost": 0.175,
+  "chanceOf3OrMoreAtMost": 0.058
+ },
+ "stopRule": "GO ON: 6 of the 7 Stage A pots pass F1; rules F2 to F6 apply in a later release",
+ "sameAsDevelopmentMachine": {
+  "note": "reported, not deciding",
+  "compared": 42,
+  "identical": 42,
+  "rows": [
+   {
+    "pot": 1,
+    "id": "S1-0002-AhAsKs",
+    "identical": true
+   },
+   {
+    "pot": 1,
+    "id": "S2-0004-AhAsQs",
+    "identical": true
+   },
+   {
+    "pot": 1,
+    "id": "R-A001-JhJsTd",
+    "identical": true
+   },
+   {
+    "pot": 1,
+    "id": "S1-0020-AhAs4s",
+    "identical": true
+   },
+   {
+    "pot": 1,
+    "id": "S2-0024-AhAs2s",
+    "identical": true
+   },
+   {
+    "pot": 1,
+    "id": "R-A002-Qs4h2h",
+    "identical": true
+   },
+   {
+    "pot": 2,
+    "id": "S1-0002-AhAsKs",
+    "identical": true
+   },
+   {
+    "pot": 2,
+    "id": "S2-0004-AhAsQs",
+    "identical": true
+   },
+   {
+    "pot": 2,
+    "id": "R-A001-JhJsTd",
+    "identical": true
+   },
+   {
+    "pot": 2,
+    "id": "S1-0020-AhAs4s",
+    "identical": true
+   },
+   {
+    "pot": 2,
+    "id": "S2-0024-AhAs2s",
+    "identical": true
+   },
+   {
+    "pot": 2,
+    "id": "R-A002-Qs4h2h",
+    "identical": true
+   },
+   {
+    "pot": 3,
+    "id": "S1-0002-AhAsKs",
+    "identical": true
+   },
+   {
+    "pot": 3,
+    "id": "S2-0004-AhAsQs",
+    "identical": true
+   },
+   {
+    "pot": 3,
+    "id": "R-A001-JhJsTd",
+    "identical": true
+   },
+   {
+    "pot": 3,
+    "id": "S1-0020-AhAs4s",
+    "identical": true
+   },
+   {
+    "pot": 3,
+    "id": "S2-0024-AhAs2s",
+    "identical": true
+   },
+   {
+    "pot": 3,
+    "id": "R-A002-Qs4h2h",
+    "identical": true
+   },
+   {
+    "pot": 4,
+    "id": "S1-0002-AhAsKs",
+    "identical": true
+   },
+   {
+    "pot": 4,
+    "id": "S2-0004-AhAsQs",
+    "identical": true
+   },
+   {
+    "pot": 4,
+    "id": "R-A001-JhJsTd",
+    "identical": true
+   },
+   {
+    "pot": 4,
+    "id": "S1-0020-AhAs4s",
+    "identical": true
+   },
+   {
+    "pot": 4,
+    "id": "S2-0024-AhAs2s",
+    "identical": true
+   },
+   {
+    "pot": 4,
+    "id": "R-A002-Qs4h2h",
+    "identical": true
+   },
+   {
+    "pot": 5,
+    "id": "S1-0002-AhAsKs",
+    "identical": true
+   },
+   {
+    "pot": 5,
+    "id": "S2-0004-AhAsQs",
+    "identical": true
+   },
+   {
+    "pot": 5,
+    "id": "R-A001-JhJsTd",
+    "identical": true
+   },
+   {
+    "pot": 5,
+    "id": "S1-0020-AhAs4s",
+    "identical": true
+   },
+   {
+    "pot": 5,
+    "id": "S2-0024-AhAs2s",
+    "identical": true
+   },
+   {
+    "pot": 5,
+    "id": "R-A002-Qs4h2h",
+    "identical": true
+   },
+   {
+    "pot": 6,
+    "id": "S1-0002-AhAsKs",
+    "identical": true
+   },
+   {
+    "pot": 6,
+    "id": "S2-0004-AhAsQs",
+    "identical": true
+   },
+   {
+    "pot": 6,
+    "id": "R-A001-JhJsTd",
+    "identical": true
+   },
+   {
+    "pot": 6,
+    "id": "S1-0020-AhAs4s",
+    "identical": true
+   },
+   {
+    "pot": 6,
+    "id": "S2-0024-AhAs2s",
+    "identical": true
+   },
+   {
+    "pot": 6,
+    "id": "R-A002-Qs4h2h",
+    "identical": true
+   },
+   {
+    "pot": 7,
+    "id": "S1-0002-AhAsKs",
+    "identical": true
+   },
+   {
+    "pot": 7,
+    "id": "S2-0004-AhAsQs",
+    "identical": true
+   },
+   {
+    "pot": 7,
+    "id": "R-A001-JhJsTd",
+    "identical": true
+   },
+   {
+    "pot": 7,
+    "id": "S1-0020-AhAs4s",
+    "identical": true
+   },
+   {
+    "pot": 7,
+    "id": "S2-0024-AhAs2s",
+    "identical": true
+   },
+   {
+    "pot": 7,
+    "id": "R-A002-Qs4h2h",
+    "identical": true
+   }
+  ]
+ }
+}
