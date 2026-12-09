@@ -1,7 +1,13 @@
 # EightMax 5.33: build
 
-Build `fe2d163df4f1eb4a` (`BUILD-INFO.json`), version 5.33. It was built on the development machine (Linux, x86-64) with
+Build `c120f595c7f7c533` (`BUILD-INFO.json`), version 5.33. It was built on the development machine (Linux, x86-64) with
 the toolchain of BUILD-5.30.md.
+
+**This is the second build of 5.33.** The first, `fe2d163df4f1eb4a`, passed every check on this machine, but its
+hosted Windows run failed two checks of the new section "5.33" of `validate_windows533.ps1` (WINDOWS-CI-5.33.md, run
+1). Both faults were in that script, which `launchers/make_script533.py` writes; the fix changed it in three places.
+`v533` gained a 17th test that finds both faults. Tools and tests are part of the build fingerprint, so the tree was
+built again, and every check was run again on the new build (VALIDATION-5.33.md). No program source changed.
 
 **The toolchain was checked first.** The delivered 5.32 archive and the archive delivered beside it were extracted into
 an empty folder. It was rebuilt before any change and gave build `a1b8c70b51535672` again, byte for byte. Its regression
@@ -54,7 +60,7 @@ Kept byte for byte:
 
 **Tests:**
 
-* new: `tests/v533.test.js` (16 tests);
+* new: `tests/v533.test.js` (17 tests);
 * the version lists of `v59` to `v519`, `v524`, `v525`, `v529`, `v530`, `v531` and `v532` add 5.33;
 * `v520_win` and the workflow checks name `validate_windows533.ps1`;
 * `v530`, `v531` and `v532` used to check that the page holds no other chart library and nothing of pf-5.31-fs-v1. They
@@ -89,15 +95,15 @@ Kept byte for byte:
 
 | File | Bytes | SHA-256 |
 |---|---:|---|
-| `EightMax.exe` | 7,202,816 | `ebb5d5e8e65b404d1a21aedc158dc165aee020d301a93c14aee01f7e2c1d67bf` |
-| `mwcli.exe` | 4,821,504 | `785e0734af260f47a638e9979775419b7f73e18ebb3996c6b02d20a2c2217b07` |
-| `gpustress.exe` | 2,819,584 | `f2bedff4291baae3879dac2eeada5f75bd441b8b3996da5365442483544e0be2` |
-| `eqtime.exe` | 2,967,552 | `86bbfa3f88c239404c71edf81c47d9c4c6c0f203c3c357a12ceb4add741f7c09` |
-| `EightMax-Offline.html` | 2,831,135 | `1730bee3d554d4315d34f8fa9b38cbb2fc5d916233f080ed6b1379b0adba762b` |
-| `validation/5.33/linux-bin/mwcli` | 4,100,952 | `769f67801ae948fd47914b6eea957fa842825c3d3afb6160dbbacf48dea45490` |
-| `release-5.33/linux-bin/eightmax` (beside the archive) | 6,303,776 | `53b4441a519beef3c3ce26b4f5cfd942acd6408bdfcb2c2c772d4fa2406ace38` |
-| `release-5.33/linux-bin/eqtime` (beside the archive) | 2,193,616 | `9e26eb14e585635441453a5da527e1e3abfa57e97ce71287a5aedae818b69b26` |
-| `release-5.33/linux-bin/gpustress` (beside the archive) | 2,020,472 | `4c95f4f776b9e0ee22accda7455b156a1bac2b04d883026339ccadb5a4772839` |
+| `EightMax.exe` | 7,202,816 | `f7d13a13afc9b31b10f1a4b9eafb089dad1aea841f8cbc9182f414b9f9b7f48d` |
+| `mwcli.exe` | 4,821,504 | `405ebc303ec048be52523badc407fed3817cfb27f99c3f9728f903c13bcb1d0c` |
+| `gpustress.exe` | 2,819,584 | `97af8bcdab077bd4065c910c9dd44e1b16162d165f00519dceb721b7764bbe55` |
+| `eqtime.exe` | 2,967,552 | `4ad67f94a4bc4b32320aca87004794024ad58faf41dac40f814aca21c7a74657` |
+| `EightMax-Offline.html` | 2,831,135 | `0be0206c027380ef0ba0ac227f9805f37a5f30f2c09d8a2274cf94f9b5b6d2a4` |
+| `validation/5.33/linux-bin/mwcli` | 4,100,952 | `cf4ab71aeb29cf4aa658fd773f26e3ab2cab6864dd7c909015d6be116f62d3d6` |
+| `release-5.33/linux-bin/eightmax` (beside the archive) | 6,303,776 | `a64be01d493af3d9d53ec15ea7123911997ab2f1f933fee288ce4a6ba3773a9e` |
+| `release-5.33/linux-bin/eqtime` (beside the archive) | 2,193,616 | `71a5cdd0747a0d9a71c176f8e3bc9e8f9d7ce89ee5ffd9cc0cc4ed4fba484876` |
+| `release-5.33/linux-bin/gpustress` (beside the archive) | 2,020,472 | `e05c6568e1a49a2f20366030840c53e51549fecde9d8e779e83d6b4333a0d477` |
 
 `EightMax.exe` is larger than in 5.32 (7,202,816 bytes against 7,165,440) because it embeds the page, which now carries
 the new library.

@@ -1,7 +1,7 @@
 {
  "archive": "EightMax-Windows-5.33.zip",
- "archiveBytes": 102560528,
- "archiveSha256": "be764f92f29df952234631b001feaef38ec109cf1292926914ee182d8e860be0",
+ "archiveBytes": 102621685,
+ "archiveSha256": "914bebefc75992f77ba6565b8685d61315c1008b08fb344803a3179186978c0b",
  "version": "5.33",
  "evidenceArchive": {
   "archive": "EightMax-5.12-evidence-2.3-to-5.8.zip",
@@ -46,32 +46,32 @@
   "notInTheReleaseArchive": true,
   "listedIn": "validation/5.33/beside-the-archive.txt"
  },
- "build": "fe2d163df4f1eb4a",
- "sourceFingerprint": "fe2d163df4f1eb4a",
+ "build": "c120f595c7f7c533",
+ "sourceFingerprint": "c120f595c7f7c533",
  "sourceFingerprintNote": "the build identifier is the first 16 hex digits of the SHA-256 over source/VERSION and every file of source/native, web, wasm, tools, tests, studies and the CI workflow (1186 files); verify_build.js recomputed it from the extracted source and found it in the four executables (EightMax.exe, mwcli.exe, gpustress.exe, eqtime.exe) and the interface",
- "manifestEntries": 8111,
- "archiveMembers": 8112,
+ "manifestEntries": 8112,
+ "archiveMembers": 8113,
  "manifestVerifiedInExtractedCopy": true,
- "manifestSha256": "4658dc451894a0ac315101ee6e0debe25555c3b4fcf1d7546a41f91e564852ba",
+ "manifestSha256": "033a24e8b63499cb39c7c9271cd032c77c706801d45900bbb31b5fca7bd41059",
  "executables": {
   "EightMax.exe": {
    "bytes": 7202816,
-   "sha256": "ebb5d5e8e65b404d1a21aedc158dc165aee020d301a93c14aee01f7e2c1d67bf"
+   "sha256": "f7d13a13afc9b31b10f1a4b9eafb089dad1aea841f8cbc9182f414b9f9b7f48d"
   },
   "mwcli.exe": {
    "bytes": 4821504,
-   "sha256": "785e0734af260f47a638e9979775419b7f73e18ebb3996c6b02d20a2c2217b07"
+   "sha256": "405ebc303ec048be52523badc407fed3817cfb27f99c3f9728f903c13bcb1d0c"
   },
   "gpustress.exe": {
    "bytes": 2819584,
-   "sha256": "f2bedff4291baae3879dac2eeada5f75bd441b8b3996da5365442483544e0be2"
+   "sha256": "97af8bcdab077bd4065c910c9dd44e1b16162d165f00519dceb721b7764bbe55"
   },
   "eqtime.exe": {
    "bytes": 2967552,
-   "sha256": "86bbfa3f88c239404c71edf81c47d9c4c6c0f203c3c357a12ceb4add741f7c09"
+   "sha256": "4ad67f94a4bc4b32320aca87004794024ad58faf41dac40f814aca21c7a74657"
   }
  },
- "interfaceSha256": "1730bee3d554d4315d34f8fa9b38cbb2fc5d916233f080ed6b1379b0adba762b",
+ "interfaceSha256": "0be0206c027380ef0ba0ac227f9805f37a5f30f2c09d8a2274cf94f9b5b6d2a4",
  "studyFixtures": [
   "btn25-open-6max-small.emfix.json",
   "btn25-open-6max.emfix.json",
@@ -105,12 +105,12 @@
   "how": "Windows executables under Wine",
   "windowsExecution": true,
   "buildIds": {
-   "mwcli.exe": "EightMaxBuild=fe2d163df4f1eb4a",
-   "EightMax.exe": "EightMaxBuild=fe2d163df4f1eb4a",
+   "mwcli.exe": "EightMaxBuild=c120f595c7f7c533",
+   "EightMax.exe": "EightMaxBuild=c120f595c7f7c533",
    "gpustress.exe": "usage printed, exit 2"
   },
   "studyKnownGame": {
-   "build": "fe2d163df4f1eb4a",
+   "build": "c120f595c7f7c533",
    "callFrequency": 0.5008151819643075,
    "evGapBB": 0.011798557946346546,
    "verdict": "unresolved",
@@ -119,10 +119,10 @@
   "selftest49": {
    "passed": 15,
    "failed": 0,
-   "build": "fe2d163df4f1eb4a"
+   "build": "c120f595c7f7c533"
   },
   "host": {
-   "build": "fe2d163df4f1eb4a",
+   "build": "c120f595c7f7c533",
    "version": "5.33",
    "studyApi": 1,
    "studyCheckpoints": 1,
@@ -134,7 +134,7 @@
    "interruptedByTimeLimit": true,
    "pointsBeforeResume": 2,
    "resumedEqualsUninterrupted": true,
-   "canonicalSha256": "7d0cbe82ac5724022c6b16a63f118ce0235e733f113fbf1c51996d49a9923c51",
+   "canonicalSha256": "32dc968680e31ee2a830bb361561161cc55abff50cbbd3a97ade2fb9a84e3c05",
    "existingCheckpointRefusedWithoutResume": true,
    "calculationVersion": "study-5.5-bounded-eb-v1",
    "evaluationCalibrated": true,
@@ -145,7 +145,7 @@
    "goldenStatesIdenticalTo55": {
     "checked": 11,
     "identical": 11,
-    "seconds": 28.0
+    "seconds": 28.3
    },
    "experimentalEstimators": {
     "riverSharedVisitsPerDeal": 21.0,
@@ -156,16 +156,16 @@
    "exactEvaluation": {
     "g04-bubble4": {
      "nashConv": 0.5771548281111227,
-     "seconds32MiB": 3.0,
-     "seconds1024MiB": 2.93,
-     "seconds55Paths1024MiB": 2.97,
+     "seconds32MiB": 2.89,
+     "seconds1024MiB": 2.89,
+     "seconds55Paths1024MiB": 3.1,
      "relativeDifferenceFrom55Paths": 0.0
     },
     "g05-flop6": {
      "nashConv": 0.8339057825399248,
-     "seconds32MiB": 2.43,
-     "seconds1024MiB": 2.5,
-     "seconds55Paths1024MiB": 3.83,
+     "seconds32MiB": 2.55,
+     "seconds1024MiB": 2.49,
+     "seconds55Paths1024MiB": 4.02,
      "relativeDifferenceFrom55Paths": 5.325412284556268e-16
     }
    },
@@ -190,8 +190,8 @@
    "selftest57": {
     "passed": 28,
     "failed": 0,
-    "build": "fe2d163df4f1eb4a",
-    "seconds": 44.4,
+    "build": "c120f595c7f7c533",
+    "seconds": 43.8,
     "checks": [
      "card code equals the 5.6 function for every flop in every order, on every street",
      "worker pool: each participant runs exactly once per dispatch (1 to 16 threads, changing participants, sleeping helpers, an exception on the caller)",
@@ -226,12 +226,12 @@
    "frozenBatchThreads": {
     "1": {
      "threadsUsed": 1,
-     "wallSeconds": 0.124833,
+     "wallSeconds": 0.106169,
      "identicalToThe56State": true
     },
     "4": {
      "threadsUsed": 4,
-     "wallSeconds": 0.156036,
+     "wallSeconds": 0.164742,
      "identicalToThe56State": true
     }
    },
@@ -273,9 +273,9 @@
     "passed": 24,
     "failed": 0,
     "untested": 0,
-    "build": "fe2d163df4f1eb4a",
+    "build": "c120f595c7f7c533",
     "platform": "windows",
-    "seconds": 59.0,
+    "seconds": 63.9,
     "checks": [
      "checkpoint P: an untouched copy of the checkpoint resumes (positive control)",
      "checkpoint A: white space changed in both manifests, no value changed: accepted, identical result",
@@ -310,7 +310,7 @@
    "memoryStop": {
     "stoppedByProcessMemory": true,
     "budgetMiB": 48,
-    "peakRssMiB": 50.1875,
+    "peakRssMiB": 50.23828125,
     "stoppedPoint": "seed 5211: 12240 of 60000 deals",
     "resumedEqualsControl": true,
     "controlStoppedByProcessMemory": false
@@ -329,8 +329,8 @@
     "passed": 33,
     "failed": 0,
     "untested": 0,
-    "build": "fe2d163df4f1eb4a",
-    "seconds": 98.8,
+    "build": "c120f595c7f7c533",
+    "seconds": 93.3,
     "checks": [
      "engine E1: evaluation random numbers: SplitMix64 reproduces its published outputs; values lie in [0, 1)",
      "engine E2: evaluation random numbers: every (seed, seat, block, purpose) has its own stream",
@@ -371,11 +371,11 @@
     "checked": 7,
     "identicalToThe58LinuxBuildWithThe58Streams": 7,
     "recordedBy": "EightMaxBuild=d4001e2c0cd77f41",
-    "seconds": 47.8
+    "seconds": 49.6
    },
    "overLimitBudget": {
     "exit": 1,
-    "seconds": 2.57,
+    "seconds": 2.59,
     "resultWritten": false,
     "checkpointCreated": false,
     "message": "error 400: study budget too large: 10000001 sampled deals per seed need 10000001 training updates for variant baseline (1 deal per update), above the 10 million iteration limit of one engine state. Nothing was trained. The largest budget this trainer supports "
@@ -386,8 +386,8 @@
     "passed": 32,
     "failed": 0,
     "untested": 0,
-    "build": "fe2d163df4f1eb4a",
-    "seconds": 111.9,
+    "build": "c120f595c7f7c533",
+    "seconds": 123.5,
     "checks": [
      "engine E1: evaluation random numbers: Philox4x64-10 reproduces the three known-answer vectors of its reference implementation",
      "engine E2: evaluation random numbers: Philox4x64-10 is inverted round by round (a bijection of the counter for a fixed key)",
@@ -430,10 +430,10 @@
     "parallelSeatsIdentical": 7,
     "everyStatementHoldsAgainstExactValues": true,
     "recordedBy": "EightMaxBuild=00600c81455ead44",
-    "seconds": 76.8
+    "seconds": 79.8
    },
    "refusedStudy": {
-    "refusedAfterMilliseconds": 36,
+    "refusedAfterMilliseconds": 10,
     "refusedStudyFolder": "removed",
     "foldersLeft": 0,
     "message": "study budget too large: 20000000 sampled deals per seed need 20000000 training updates for variant baseline (1 deal per update), above the 10 million iteration limit of one engine state. Nothing was t",
@@ -445,8 +445,8 @@
     "passed": 21,
     "failed": 0,
     "untested": 0,
-    "build": "fe2d163df4f1eb4a",
-    "seconds": 54.0,
+    "build": "c120f595c7f7c533",
+    "seconds": 57.7,
     "checks": [
      "estimator X1: known-akq-river: the exact expectation of the estimator's increments equals the brute-force target (exact terminal children, production walk)",
      "estimator X2: known-akq-river: the exact expectation of the estimator's increments equals the brute-force target (sampled terminal children, production walk)",
@@ -478,13 +478,13 @@
     "threads": {
      "1": {
       "threadsUsed": 1,
-      "wallSeconds": 1.009313,
+      "wallSeconds": 1.1313,
       "identicalToTheLinuxReferenceState": true,
       "sampledDeals": 7680
      },
      "4": {
       "threadsUsed": 4,
-      "wallSeconds": 0.892351,
+      "wallSeconds": 1.30969,
       "identicalToTheLinuxReferenceState": true,
       "sampledDeals": 7680
      }
@@ -517,8 +517,8 @@
     "passed": 26,
     "failed": 0,
     "untested": 0,
-    "build": "fe2d163df4f1eb4a",
-    "seconds": 33.2,
+    "build": "c120f595c7f7c533",
+    "seconds": 42.1,
     "studyDefaultStreams": "streams-5.11-philox4x64-v1",
     "checks": [
      "streams G1: generator: Philox4x64-10 of the training streams reproduces the three known-answer vectors of its reference implementation",
@@ -556,13 +556,13 @@
     "threads": {
      "1": {
       "threadsUsed": 1,
-      "wallSeconds": 0.099969,
+      "wallSeconds": 0.111958,
       "identicalToTheLinuxReferenceState": true,
       "sampledDeals": 7680
      },
      "4": {
       "threadsUsed": 4,
-      "wallSeconds": 0.089664,
+      "wallSeconds": 0.133225,
       "identicalToTheLinuxReferenceState": true,
       "sampledDeals": 7680
      }
@@ -579,7 +579,7 @@
     "streams510Refuse10000001Updates": true,
     "philox64Updates": 10000064,
     "philox64MaxUpdates": 140737488355327,
-    "seconds": 5.6
+    "seconds": 9.7
    }
   },
   "checks512": {
@@ -587,8 +587,8 @@
     "passed": 8,
     "failed": 0,
     "untested": 0,
-    "build": "fe2d163df4f1eb4a",
-    "seconds": 90.9,
+    "build": "c120f595c7f7c533",
+    "seconds": 105.3,
     "checks": [
      "fixtures F1: the six 6-max fixtures describe a six-handed table (6 players dealt in, 0.1 BB ante each, 2.1 BB before voluntary action) and every variant's native specification is accepted by the engine: three seats play, three antes are theirs and three are in the pot",
      "fixtures F2: the engine reaches the advertised decision of every variant: on the fixture's action path the hero seat is to act, the pot is the advertised pot, and the legal actions are the advertised ones (names, slots, amounts)",
@@ -607,13 +607,13 @@
      "threads": {
       "1": {
        "threadsUsed": 1,
-       "wallSeconds": 0.102408,
+       "wallSeconds": 0.100182,
        "identicalToTheLinuxReferenceState": true,
        "sampledDeals": 7680
       },
       "4": {
        "threadsUsed": 4,
-       "wallSeconds": 0.071382,
+       "wallSeconds": 0.090432,
        "identicalToTheLinuxReferenceState": true,
        "sampledDeals": 7680
       }
@@ -625,13 +625,13 @@
      "threads": {
       "1": {
        "threadsUsed": 1,
-       "wallSeconds": 0.029748,
+       "wallSeconds": 0.029874,
        "identicalToTheLinuxReferenceState": true,
        "sampledDeals": 7680
       },
       "4": {
        "threadsUsed": 4,
-       "wallSeconds": 0.043686,
+       "wallSeconds": 0.114918,
        "identicalToTheLinuxReferenceState": true,
        "sampledDeals": 7680
       }
@@ -672,8 +672,8 @@
     "passed": 14,
     "failed": 0,
     "untested": 0,
-    "build": "fe2d163df4f1eb4a",
-    "seconds": 70.5,
+    "build": "c120f595c7f7c533",
+    "seconds": 75.3,
     "payoffModel": "satfield-5.13-v1",
     "checks": [
      "model M1: satExp (IEEE additions, multiplications and divisions only) against the library exponential on 200,001 points of [-700, 0]: relative difference at most 1e-15; exactly 1 at 0; never decreasing; 0 below -700",
@@ -727,13 +727,13 @@
      "threads": {
       "1": {
        "threadsUsed": 1,
-       "wallSeconds": 0.045225,
+       "wallSeconds": 0.040678,
        "identicalToTheLinuxReferenceState": true,
        "sampledDeals": 7680
       },
       "4": {
        "threadsUsed": 4,
-       "wallSeconds": 0.087399,
+       "wallSeconds": 0.0641,
        "identicalToTheLinuxReferenceState": true,
        "sampledDeals": 7680
       }
@@ -746,13 +746,13 @@
      "threads": {
       "1": {
        "threadsUsed": 1,
-       "wallSeconds": 0.034284,
+       "wallSeconds": 0.034635,
        "identicalToTheLinuxReferenceState": true,
        "sampledDeals": 7680
       },
       "4": {
        "threadsUsed": 4,
-       "wallSeconds": 0.100571,
+       "wallSeconds": 0.108421,
        "identicalToTheLinuxReferenceState": true,
        "sampledDeals": 7680
       }
@@ -783,8 +783,8 @@
     "passed": 7,
     "failed": 0,
     "untested": 0,
-    "build": "fe2d163df4f1eb4a",
-    "seconds": 25.0
+    "build": "c120f595c7f7c533",
+    "seconds": 25.2
    },
    "pruning": {
     "nrp-5.14-v1": {
@@ -805,7 +805,7 @@
     "nothingWritten": true
    },
    "eqtime": {
-    "buildId": "EightMaxBuild=fe2d163df4f1eb4a",
+    "buildId": "EightMaxBuild=c120f595c7f7c533",
     "quick-pruning": {
      "rows": 63,
      "equalDealsValuesIdenticalToTheLinuxBuild": "9 of 9"
@@ -821,8 +821,8 @@
     "passed": 12,
     "failed": 0,
     "untested": 0,
-    "build": "fe2d163df4f1eb4a",
-    "seconds": 141.1
+    "build": "c120f595c7f7c533",
+    "seconds": 143.3
    },
    "model": {
     "payoffModel": "tour-5.15-v1",
@@ -874,8 +874,8 @@
     "passed": 6,
     "failed": 0,
     "untested": 0,
-    "build": "fe2d163df4f1eb4a",
-    "seconds": 18.6
+    "build": "c120f595c7f7c533",
+    "seconds": 16.9
    },
    "grouping": "ranked-5.16-v1",
    "referenceStates": {
@@ -910,8 +910,8 @@
     "passed": 7,
     "failed": 0,
     "untested": 0,
-    "build": "fe2d163df4f1eb4a",
-    "seconds": 70.8
+    "build": "c120f595c7f7c533",
+    "seconds": 65.7
    },
    "wholeRangeTurn": {
     "case": "wr-turn-compact",
@@ -931,8 +931,8 @@
     "passed": 8,
     "failed": 0,
     "untested": 0,
-    "build": "fe2d163df4f1eb4a",
-    "seconds": 95.5
+    "build": "c120f595c7f7c533",
+    "seconds": 93.1
    }
   },
   "checks519": {
@@ -944,8 +944,8 @@
    "selftest520": {
     "passed": 105,
     "failed": 0,
-    "build": "fe2d163df4f1eb4a",
-    "seconds": 5.1
+    "build": "c120f595c7f7c533",
+    "seconds": 4.8
    },
    "interfaceFileCarriesTheCashLibrary": true,
    "model": "cash-5.20-v1",
@@ -972,7 +972,7 @@
    "rbesLongQuickSelfCheck": {
     "identical": 12,
     "compared": 12,
-    "seconds": 130.3
+    "seconds": 124.1
    },
    "interfaceCarriesThePositionTableAndTheTrainerRule": true
   },

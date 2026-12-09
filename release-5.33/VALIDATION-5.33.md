@@ -1,6 +1,6 @@
 # EightMax 5.33: validation
 
-Build `fe2d163df4f1eb4a`. Development machine: an Ubuntu container with 4 logical processors and 16 GB.
+Build `c120f595c7f7c533`. Development machine: an Ubuntu container with 4 logical processors and 16 GB.
 * **Wine:** the Windows programs ran under Wine 9.0 on the same machine (packaging, section 5). The round-2 runner ran
   its quick trial under Wine with the official Windows Node.js 22.23.5 (section 3).
 * **Hosted runner:** whether they also ran on a GitHub-hosted Windows runner is in `WINDOWS-CI-5.33.md`, delivered
@@ -77,21 +77,43 @@ The two 5.32 launchers you are running and their kits (including pf-5.32-3r-v1) 
 
 ## 4. Regression and self-tests of 5.33
 
-* **The regression suite:** 991 tests, **988 passed, 0 failed, 3 skipped** (`validation/5.33/regression-5.33.tap.gz`),
-  on the delivered build `fe2d163df4f1eb4a`. No test failed, so nothing was run again alone.
+* **The regression suite:** 992 tests, **989 passed, 0 failed, 3 skipped** (`validation/5.33/regression-5.33.tap.gz`),
+  on the delivered build `c120f595c7f7c533`. No test failed, so nothing was run again alone.
   * **Skipped**, each with its reason, the three of 5.32:
     * the read-only-folder test (this machine runs as root);
     * the OpenCL path (no OpenCL device here);
     * the Defender tool's check (no PowerShell here; it runs in `validate_windows533.ps1`).
-  * **Included:** the 16 tests of `v533`, all passed. Among them:
+  * **Included:** the 17 tests of `v533`, all passed. Among them:
     * F6: your Stage A numbers recomputed from the raw `num` and `den`, by the shipped tools and by `f6check.py`;
     * the charts C1, C2 and R1 solved again byte for byte;
     * F2 to F4 and the decision;
     * the page in a browser;
     * the round-2 kit rebuilt from your zip, and one round-2 flop solved again;
-    * B0 against 5.32 (rule F5).
+    * B0 against 5.32 (rule F5);
+    * the 17th, added after the first hosted run: section "5.33" reads output files that may be empty as strings and starts
+      no detail text with a number.
   * The suite ran with the 5.29, 5.30, 5.31 and rebuilt 5.32 sources beside it (the B0 tests of `v530` to `v533`), and
     with your Stage A zip (the F6 recomputation and the kit rebuild).
+* **The first build failed on the hosted Windows runner, and it is kept.** The first build, `fe2d163df4f1eb4a`, passed
+  everything on this machine: 991 tests, 988 passed, 0 failed, 3 skipped
+  (`validation/5.33/regression-5.33-first-build.tap.gz`), plus the self-tests, B0, the trials and the packaging. Its
+  hosted run (WINDOWS-CI-5.33.md, run 1) failed two checks of the new section "5.33" of `validate_windows533.ps1`.
+  **Your `Run 5.11 to 5.33 validation.bat` would have exited 1 on them.** Both faults were mine, in that script:
+  * **The busy check.** When nothing runs, the busy check prints nothing. The script read that empty output with
+    `Get-Content -Raw`, which gives null in Windows PowerShell 5.1, and then called a method on it. The check never
+    reached its verdict.
+  * **The 5.32 kits check.** All 20 files were hashed, but the line that reports the result began with a number
+    (`$want.Count + ' files…'`). PowerShell then tries to turn the text into a number, and fails.
+  * **The fix** reads the output files as .NET strings, never null, and starts the detail text with a string. It is in
+    `launchers/make_script533.py`, which writes the script; the script changed in three places. `v533` gained a test
+    that finds both faults (it fails on the first build's script).
+  * Tools and tests are part of the build fingerprint, so the tree was built again (`c120f595c7f7c533`). Everything was
+    run again on it: the self-tests, B0, the round-2 trial under Wine, the browser test, the reproducible build, the
+    whole suite and the packaging. The numbers in this document are from that build. No program source changed.
+  * **The hosted workflow had a fault too.** It recorded the console output of a refused launcher where it should have
+    recorded the exit code, so both of its refusal checks read FAIL. The refusals themselves are in the log: while round
+    2 ran, the validation launcher said "REFUSED: The validation of 5.11 to 5.33 does not run while round 2 of 5.33
+    runs" and exited 3. The workflow is corrected and was run again (WINDOWS-CI-5.33.md, run 2).
 
 * **Self-tests:** all seventeen of the 5.33 `mwcli` exited 0 (`validation/5.33/selftests-5.33.txt`).
 * **Reproducible build:** the tree was built twice more from two copies of the source. **9 of 9 artifacts identical**,
@@ -105,6 +127,13 @@ programs from that copy under Wine 9.0:
 * the build fingerprint;
 * the self-tests and recorded states of 5.13 to 5.32;
 * the 5.33 checks of BUILD-5.33.md (Packaging).
+
+**A packaging run stopped at one check that is about this machine, not the release.** The check requires the Wine
+user's study folder to start empty. The packaging script itself breaks that: a later step trains a small study in that
+folder and does not remove it, so every packaging run leaves one checkpoint behind (one of each 5.33 build was found,
+written during its packaging run; one of the 5.32 build `a1b8c70b51535672` was most likely left by 5.32's packaging).
+Before each packaging run here, the checkpoint was moved aside and kept. The archive is not affected; on your PC the
+packaging script does not run.
 
 The record of that run, with the archive's SHA-256, is `EightMax-Windows-5.33.identity.json`. It is delivered beside
 the archive, because a file cannot hold its own hash.

@@ -1,6 +1,6 @@
 # EightMax 5.33: final report
 
-Build `fe2d163df4f1eb4a`, version 5.33, on branch `ccr-41954eea-d8hzru`. The rules came first. `plan-5.33.json` was
+Build `c120f595c7f7c533`, version 5.33, on branch `ccr-41954eea-d8hzru`. The rules came first. `plan-5.33.json` was
 committed (`3ca27c3`) before any chart was solved. Rules F1 to F6 and the stop rule are those of `plan-5.32.json` word for
 word, and the plan has no amendment. **Nothing is shown first:** rule F4 is not decided. The 5.18 chart stays the default
 for six-max 25 bb. No percentage of GTO is stated.
@@ -92,7 +92,16 @@ The estimates use your measured Stage A seconds per solve. **Assumed, not measur
 * **The lock and the busy check cannot run here** (no PowerShell). They are tested only on the hosted runner
   (WINDOWS-CI-5.33.md).
 * **Stage B's 40 bb times are not measured.**
-* **No test failed** in the regression suite, the self-tests, B0 or the reproducible build of the delivered build.
+* **The first hosted Windows run failed two checks of my new validation section "5.33".** That run used build
+  `fe2d163df4f1eb4a`, pushed in commit `f3e5e65`. **Your `Run 5.11 to 5.33 validation.bat` would have exited 1 the
+  same way.** Both faults were in my PowerShell, not in what it checks:
+  * the busy check read an empty output as null and called a method on it;
+  * the 5.32-kits check built its message starting with a number.
+
+  This machine has no PowerShell, so only the hosted runner could find them. I fixed both, added a test that finds them,
+  built again (`c120f595c7f7c533`, the one delivered) and ran everything again. The hosted workflow also misread the
+  exit codes of the refused launchers (my fault too); it is corrected. WINDOWS-CI-5.33.md has both runs.
+* **On the delivered build, no test failed:** the regression suite, the self-tests, B0 and the reproducible build.
 
 ## The validation launcher and the three-way test
 
@@ -120,7 +129,7 @@ could make it run out of memory and would slow both. Run the validation after th
 **Tested on the development machine (Linux, 4 processors) and under Wine:**
 * the round-2 quick trial: Linux and Wine identical number for number;
 * the page (Playwright, 10 of 10);
-* the regression suite: 991 tests, 988 passed, 0 failed, 3 skipped (each with its reason);
+* the regression suite: 992 tests, 989 passed, 0 failed, 3 skipped (each with its reason);
 * self-tests 17 of 17;
 * the packaged archive under Wine.
 

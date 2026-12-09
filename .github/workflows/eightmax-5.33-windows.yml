@@ -82,9 +82,9 @@ jobs:
           function Refused($bat, $tag, $folder) {
             $before = Test-Path $folder
             $b = Start-Process -FilePath cmd.exe -ArgumentList ('/c call "' + $bat + '" -Quick -Threads 2 > ' + $tag + '-console.txt 2>&1') -Wait -PassThru -NoNewWindow
-            Get-Content ($tag + '-console.txt') | Select-Object -Last 8
+            Get-Content ($tag + '-console.txt') | Select-Object -Last 8 | Out-Host   # Out-Host: the lines must not join the function's return value
             $touched = (Test-Path $folder) -and -not $before
-            return @($b.ExitCode, $touched)
+            return ,@([int]$b.ExitCode, [bool]$touched)
           }
           # round 2 runs; the validation launcher and the 5.32 three-way launcher must refuse
           Remove-Item -Force EightMax-5.32-pc.lock.owner -ErrorAction SilentlyContinue
