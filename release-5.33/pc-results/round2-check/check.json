@@ -1,0 +1,101 @@
+{
+ "checks": [
+  {
+   "check": "the round-2 kit of 5.33 (source/tools/kit533r) matches its manifest",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "pot 1 (BTN Raise 2, BB Call 1): exactly its 128 results",
+   "pass": true,
+   "detail": "128 results, 0 missing, 0 extra"
+  },
+  {
+   "check": "pot 1: every result belongs to its job (key, cards) and holds 169 finite num and den for both players",
+   "pass": true,
+   "detail": "0 bad"
+  },
+  {
+   "check": "pot 2 (CO Raise 2, BB Call 1): exactly its 128 results",
+   "pass": true,
+   "detail": "128 results, 0 missing, 0 extra"
+  },
+  {
+   "check": "pot 2: every result belongs to its job (key, cards) and holds 169 finite num and den for both players",
+   "pass": true,
+   "detail": "0 bad"
+  },
+  {
+   "check": "pot 3 (SB Limp, BB Check): exactly its 128 results",
+   "pass": true,
+   "detail": "128 results, 0 missing, 0 extra"
+  },
+  {
+   "check": "pot 3: every result belongs to its job (key, cards) and holds 169 finite num and den for both players",
+   "pass": true,
+   "detail": "0 bad"
+  },
+  {
+   "check": "pot 4 (SB Raise 3, BB Call 2): exactly its 128 results",
+   "pass": true,
+   "detail": "128 results, 0 missing, 0 extra"
+  },
+  {
+   "check": "pot 4: every result belongs to its job (key, cards) and holds 169 finite num and den for both players",
+   "pass": true,
+   "detail": "0 bad"
+  },
+  {
+   "check": "pot 5 (HJ Raise 2, BB Call 1): exactly its 128 results",
+   "pass": true,
+   "detail": "128 results, 0 missing, 0 extra"
+  },
+  {
+   "check": "pot 5: every result belongs to its job (key, cards) and holds 169 finite num and den for both players",
+   "pass": true,
+   "detail": "0 bad"
+  },
+  {
+   "check": "pot 6 (SB Limp, BB Raise 3, SB Call 2): exactly its 128 results",
+   "pass": true,
+   "detail": "128 results, 0 missing, 0 extra"
+  },
+  {
+   "check": "pot 6: every result belongs to its job (key, cards) and holds 169 finite num and den for both players",
+   "pass": true,
+   "detail": "0 bad"
+  },
+  {
+   "check": "pot 7 (UTG Raise 2, SB Call 1.5): exactly its 128 results",
+   "pass": true,
+   "detail": "128 results, 0 missing, 0 extra"
+  },
+  {
+   "check": "pot 7: every result belongs to its job (key, cards) and holds 169 finite num and den for both players",
+   "pass": true,
+   "detail": "0 bad"
+  },
+  {
+   "check": "the 6 round-2 flops solved on the development machine (5.33 quick trial, validation/5.33/round2-quick) are identical number for number on the PC (everything but seconds)",
+   "pass": true,
+   "detail": "6 of 6"
+  }
+ ],
+ "solves": {
+  "total": 896,
+  "engines": [
+   "wasm-simd-16bit",
+   "wasm-simd"
+  ],
+  "iterations": [
+   40,
+   150
+  ],
+  "largestExploitabilityPctPot": 0.653486464163588,
+  "aboveHalfPercent": 1
+ },
+ "sameAsDevelopmentMachine": {
+  "compared": 6,
+  "identical": 6
+ }
+}

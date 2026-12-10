@@ -1,0 +1,135 @@
+{
+ "release": "5.33",
+ "plan": "plan-5.33.json chart.F4_details.round2",
+ "chart": "R1 of pf-5.31-fs-v1",
+ "quick": false,
+ "pots": [
+  {
+   "order": 1,
+   "key": "3:Raise 2|5:Call 1",
+   "text": "BTN Raise 2, BB Call 1",
+   "solved": 128,
+   "of": 128,
+   "verdict": "DONE",
+   "mse_u1_u2": 0.0006632257146232388,
+   "solves": {
+    "meanSeconds": 77.359875,
+    "iterations": [
+     50,
+     80
+    ],
+    "largestExploitabilityPctPot": 0.49791087555507185,
+    "aboveHalfPercent": 0
+   }
+  },
+  {
+   "order": 2,
+   "key": "2:Raise 2|5:Call 1",
+   "text": "CO Raise 2, BB Call 1",
+   "solved": 128,
+   "of": 128,
+   "verdict": "DONE",
+   "mse_u1_u2": 0.0006759392772143023,
+   "solves": {
+    "meanSeconds": 72.50606249999998,
+    "iterations": [
+     50,
+     80
+    ],
+    "largestExploitabilityPctPot": 0.4985732008589938,
+    "aboveHalfPercent": 0
+   }
+  },
+  {
+   "order": 3,
+   "key": "4:Limp|5:Check",
+   "text": "SB Limp, BB Check",
+   "solved": 128,
+   "of": 128,
+   "verdict": "DONE",
+   "mse_u1_u2": 0.0010584649590221315,
+   "solves": {
+    "meanSeconds": 248.8467421875,
+    "iterations": [
+     80,
+     150
+    ],
+    "largestExploitabilityPctPot": 0.653486464163588,
+    "aboveHalfPercent": 1
+   }
+  },
+  {
+   "order": 4,
+   "key": "4:Raise 3|5:Call 2",
+   "text": "SB Raise 3, BB Call 2",
+   "solved": 128,
+   "of": 128,
+   "verdict": "DONE",
+   "mse_u1_u2": 0.0010255404192491442,
+   "solves": {
+    "meanSeconds": 142.96024218750003,
+    "iterations": [
+     60,
+     120
+    ],
+    "largestExploitabilityPctPot": 0.499531469933767,
+    "aboveHalfPercent": 0
+   }
+  },
+  {
+   "order": 5,
+   "key": "1:Raise 2|5:Call 1",
+   "text": "HJ Raise 2, BB Call 1",
+   "solved": 128,
+   "of": 128,
+   "verdict": "DONE",
+   "mse_u1_u2": 0.0006540604141772825,
+   "solves": {
+    "meanSeconds": 67.71868749999999,
+    "iterations": [
+     50,
+     80
+    ],
+    "largestExploitabilityPctPot": 0.4994359328437893,
+    "aboveHalfPercent": 0
+   }
+  },
+  {
+   "order": 6,
+   "key": "4:Limp|5:Raise 3|4:Call 2",
+   "text": "SB Limp, BB Raise 3, SB Call 2",
+   "solved": 128,
+   "of": 128,
+   "verdict": "DONE",
+   "mse_u1_u2": 0.0006230433363889832,
+   "solves": {
+    "meanSeconds": 68.78031250000001,
+    "iterations": [
+     40,
+     80
+    ],
+    "largestExploitabilityPctPot": 0.4992492058539526,
+    "aboveHalfPercent": 0
+   }
+  },
+  {
+   "order": 7,
+   "key": "0:Raise 2|4:Call 1.5",
+   "text": "UTG Raise 2, SB Call 1.5",
+   "solved": 128,
+   "of": 128,
+   "verdict": "DONE",
+   "mse_u1_u2": 0.0004840235065748646,
+   "solves": {
+    "meanSeconds": 39.328070312500024,
+    "iterations": [
+     40,
+     90
+    ],
+    "largestExploitabilityPctPot": 0.4984534108845109,
+    "aboveHalfPercent": 0
+   }
+  }
+ ],
+ "status": "COMPLETE: the round-2 values of all 7 pots; the chart R2 and rule F4 are computed on the development machine from this zip"
+}
