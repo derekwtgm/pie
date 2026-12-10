@@ -39,8 +39,22 @@ All 16 pass (`round2-check/check.json`, made by `round2-check/check.js` with the
 `round2-report.json`, `round2-values.json` and `summary.txt`, **identical to the zip's, byte for byte**
 (`round2-check/recompute-sha256.txt`).
 
-**Solved again here.** Six more flops of your round 2, one in each of pots 2 to 7, are being solved again on the
-development machine (`round2-check/resolve.js`). Their result is added to this file when they finish.
+**Solved again here.** Six more flops of your round 2, one in each of pots 2 to 7, were solved again on the
+development machine with the unchanged solver (`round2-check/resolve.js`, `round2-check/resolve.json`). They include the
+one solve that stopped at the iteration cap and one that used the `wasm-simd` engine. **All 6 are identical, number for
+number** (`num`, `den`, iterations, exploitability, engine, hands). With the 6 of pot 1 above, 12 flops in all 7 pots
+were solved in both places, and all 12 agree.
+
+| Pot | Flop | Set | Iterations | Exploitability (% pot) | Seconds here | Seconds on your PC | Identical |
+|---|---|---|---|---|---|---|---|
+| 2 CO Raise 2, BB Call 1 | AhAsKs | set 1 | 60 | 0.4855 | 79 | 55 | yes |
+| 3 SB Limp, BB Check | Qs5h3d | set 2 | 150 | 0.6535 | 796 | 512 | yes |
+| 4 SB Raise 3, BB Call 2 | AhAsKs | set 1 | 90 | 0.4746 | 239 | 148 | yes |
+| 5 HJ Raise 2, BB Call 1 | AhAsKs | set 1 | 80 | 0.3934 | 107 | 67 | yes |
+| 6 SB Limp, BB Raise 3, SB Call 2 | AhAsKs | set 1 | 80 | 0.4322 | 122 | 77 | yes |
+| 7 UTG Raise 2, SB Call 1.5 | AsKs4s | set 1 | 70 | 0.4671 | 19 | 12 | yes |
+
+The seconds here are slower: the regression suite was running on the same 4 cores.
 
 ## Solve quality
 

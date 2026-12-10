@@ -1,0 +1,116 @@
+[
+ {
+  "pot": 2,
+  "text": "CO Raise 2, BB Call 1",
+  "id": "S1-0002-AhAsKs",
+  "engine": "wasm-simd-16bit",
+  "iterations": 60,
+  "exploitabilityPctPot": 0.48547829543742715,
+  "secondsHere": 79.131,
+  "secondsPC": 54.726,
+  "identical": true,
+  "fieldsIdentical": [
+   "num",
+   "den",
+   "iterations",
+   "exploitabilityPctPot",
+   "engine",
+   "hands"
+  ]
+ },
+ {
+  "pot": 3,
+  "text": "SB Limp, BB Check",
+  "id": "S2-0935-Qs5h3d",
+  "engine": "wasm-simd-16bit",
+  "iterations": 150,
+  "exploitabilityPctPot": 0.653486464163588,
+  "secondsHere": 796.073,
+  "secondsPC": 512.371,
+  "identical": true,
+  "fieldsIdentical": [
+   "num",
+   "den",
+   "iterations",
+   "exploitabilityPctPot",
+   "engine",
+   "hands"
+  ]
+ },
+ {
+  "pot": 4,
+  "text": "SB Raise 3, BB Call 2",
+  "id": "S1-0002-AhAsKs",
+  "engine": "wasm-simd-16bit",
+  "iterations": 90,
+  "exploitabilityPctPot": 0.47457405344826636,
+  "secondsHere": 238.749,
+  "secondsPC": 147.859,
+  "identical": true,
+  "fieldsIdentical": [
+   "num",
+   "den",
+   "iterations",
+   "exploitabilityPctPot",
+   "engine",
+   "hands"
+  ]
+ },
+ {
+  "pot": 5,
+  "text": "HJ Raise 2, BB Call 1",
+  "id": "S1-0002-AhAsKs",
+  "engine": "wasm-simd-16bit",
+  "iterations": 80,
+  "exploitabilityPctPot": 0.3934058255468784,
+  "secondsHere": 107.148,
+  "secondsPC": 67.367,
+  "identical": true,
+  "fieldsIdentical": [
+   "num",
+   "den",
+   "iterations",
+   "exploitabilityPctPot",
+   "engine",
+   "hands"
+  ]
+ },
+ {
+  "pot": 6,
+  "text": "SB Limp, BB Raise 3, SB Call 2",
+  "id": "S1-0002-AhAsKs",
+  "engine": "wasm-simd-16bit",
+  "iterations": 80,
+  "exploitabilityPctPot": 0.43215618885090507,
+  "secondsHere": 122.35,
+  "secondsPC": 77.099,
+  "identical": true,
+  "fieldsIdentical": [
+   "num",
+   "den",
+   "iterations",
+   "exploitabilityPctPot",
+   "engine",
+   "hands"
+  ]
+ },
+ {
+  "pot": 7,
+  "text": "UTG Raise 2, SB Call 1.5",
+  "id": "S1-0067-AsKs4s",
+  "engine": "wasm-simd",
+  "iterations": 70,
+  "exploitabilityPctPot": 0.4670573989105127,
+  "secondsHere": 19.326,
+  "secondsPC": 12.015,
+  "identical": true,
+  "fieldsIdentical": [
+   "num",
+   "den",
+   "iterations",
+   "exploitabilityPctPot",
+   "engine",
+   "hands"
+  ]
+ }
+]
