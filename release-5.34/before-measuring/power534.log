@@ -1,0 +1,18 @@
+PASS the 164 reference flops of Stage A are the 5.26 draws 1 to 164 in order
+PASS the benchmark reference results are on the same 164 flops, in the same order
+PASS the 7 pots of G534 are the 6 corrected Stage A pots and the benchmark pot
+PASS this recomputation matches Stage A (stageA-report.json, 7 pots) and item 11 (bench.json): MSEs and the 95% bounds of D1 and D2: largest relative difference 8.58e-14
+Stage A data: pooled gain x 1e4 41.64, lower bound 27.46; per pot BTN Raise 2, BB Call 1 19.29, CO Raise 2, BB Call 1 17.80, SB Limp, BB Check 51.93, SB Raise 3, BB Call 2 68.07, HJ Raise 2, BB Call 1 18.67, SB Limp, BB Raise 3, SB Call 2 83.34, UTG Raise 2, SB Call 1.5 139.84
+  100 of 1000 simulated references
+  200 of 1000 simulated references
+  300 of 1000 simulated references
+  400 of 1000 simulated references
+  500 of 1000 simulated references
+  600 of 1000 simulated references
+  700 of 1000 simulated references
+  800 of 1000 simulated references
+  900 of 1000 simulated references
+  1000 of 1000 simulated references
+G534 passes in 99.7% of 1000 simulated references (Monte Carlo standard error 0.2 points): lower bound > 0 in 100.0%, no pot below 0 in 99.7%
+ALL CHECKS PASS
+exit 0

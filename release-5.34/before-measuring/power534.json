@@ -1,0 +1,111 @@
+{
+ "plan": "plan-5.34.json part1_G534.power",
+ "reported": "not deciding",
+ "checks": [
+  {
+   "check": "the 164 reference flops of Stage A are the 5.26 draws 1 to 164 in order",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "the benchmark reference results are on the same 164 flops, in the same order",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "the 7 pots of G534 are the 6 corrected Stage A pots and the benchmark pot",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "this recomputation matches Stage A (stageA-report.json, 7 pots) and item 11 (bench.json): MSEs and the 95% bounds of D1 and D2",
+   "pass": true,
+   "detail": "largest relative difference 8.58e-14"
+  }
+ ],
+ "stageA": {
+  "note": "G534 computed on the Stage A data themselves (ranges of chart E, the 5.26 reference), R1 shares: what the rule would have said there",
+  "pooledGain": 0.004164133137589644,
+  "lowerBound": 0.0027460025997797562,
+  "pots": [
+   {
+    "key": "3:Raise 2|5:Call 1",
+    "text": "BTN Raise 2, BB Call 1",
+    "weight": 0.19523938049481007,
+    "gain": 0.001929190065565618
+   },
+   {
+    "key": "2:Raise 2|5:Call 1",
+    "text": "CO Raise 2, BB Call 1",
+    "weight": 0.18236245273631818,
+    "gain": 0.0017795347926976126
+   },
+   {
+    "key": "4:Limp|5:Check",
+    "text": "SB Limp, BB Check",
+    "weight": 0.17641828029713477,
+    "gain": 0.005193015937516191
+   },
+   {
+    "key": "4:Raise 3|5:Call 2",
+    "text": "SB Raise 3, BB Call 2",
+    "weight": 0.17367993280017657,
+    "gain": 0.006807066023101569
+   },
+   {
+    "key": "1:Raise 2|5:Call 1",
+    "text": "HJ Raise 2, BB Call 1",
+    "weight": 0.16281712778589197,
+    "gain": 0.0018674299643031919
+   },
+   {
+    "key": "4:Limp|5:Raise 3|4:Call 2",
+    "text": "SB Limp, BB Raise 3, SB Call 2",
+    "weight": 0.08327375116660282,
+    "gain": 0.008334201726668064
+   },
+   {
+    "key": "0:Raise 2|4:Call 1.5",
+    "text": "UTG Raise 2, SB Call 1.5",
+    "weight": 0.02620907471906563,
+    "gain": 0.013983530671552658
+   }
+  ]
+ },
+ "simulation": {
+  "references": 1000,
+  "seed": 5340003,
+  "innerResamples": 2000,
+  "innerSeed": 5300002,
+  "passBoth": 0.997,
+  "monteCarloStandardError": 0.0017294507798720387,
+  "passLowerBoundAbove0": 1.0,
+  "passNoPotBelow0": 0.997,
+  "potBelow0Fraction": {
+   "BTN Raise 2, BB Call 1": 0.001,
+   "CO Raise 2, BB Call 1": 0.003,
+   "SB Limp, BB Check": 0.0,
+   "SB Raise 3, BB Call 2": 0.0,
+   "HJ Raise 2, BB Call 1": 0.003,
+   "SB Limp, BB Raise 3, SB Call 2": 0.0,
+   "UTG Raise 2, SB Call 1.5": 0.0
+  },
+  "pooledGainQuantiles": {
+   "0.05": 0.0029921863845555714,
+   "0.5": 0.004140817300796064,
+   "0.95": 0.005293830452649376
+  },
+  "lowerBoundQuantiles": {
+   "0.05": 0.0015931383617733847,
+   "0.5": 0.0027779199595173113,
+   "0.95": 0.003935051649334758
+  }
+ },
+ "limits": [
+  "R1 ranges differ from chart E ranges, where Stage A measured",
+  "the fresh reference excludes 20.4% of the flop weight (the 5.26 reference and flopset-5.32-v1)",
+  "the empirical distribution of 164 flops stands in for the truth",
+  "the percentile bootstrap is approximate"
+ ],
+ "allChecksPass": true
+}
