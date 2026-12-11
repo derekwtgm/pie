@@ -1,0 +1,42 @@
+DRYWALL ESTIMATOR PRO     0.2.0     WINDOWS 11 x64
+DEVELOPMENT BUILD   /   11 December 2026
+
+Choose one way to start
+  • Installed copy — double-click the Setup file. Start the app from the desktop or Start menu.
+  • Portable copy — right-click the ZIP, select Extract All, then double-click DrywallEstimatorPro.exe. Keep the accompanying notices.
+  • This build is unsigned. Windows may display a warning. Verify the file and its source before running it. No separate runtime, PDF reader, account, subscription or command window is needed by design. First launch may take longer while bundled components unpack.
+
+A 60-second check
+  1. Select Open worked example.
+  2. Check 451.00 sq ft at the right. The internal pricing section should show $383.35 before tax for Level 4 finishing.
+  3. Choose the right arrow beside Page to see the ceiling. The right-hand total includes both pages.
+  4. Select Projects, then Back to start for a fresh practice copy.
+
+Trace the same room yourself
+  1. Choose Trace it yourself. Zoom with the wheel and pan by dragging. While tracing, drag with the right mouse button to pan. Fit restores the full page.
+  2. On page 1 choose Calibrate. Click the top-left and top-right green dots. Enter 12 and select Set scale. The orange line shows your reference.
+  3. Choose Wall. Click the four corners in order, once each. Go straight across the door. Choose Close room to join the last point to the first. Set height to 8 and choose One side. Save. For an open run choose Finish instead.
+  4. Select the teal wall in This page. Choose + Opening. Enter width 3, height 7, count 1. Choose Add. Edit lets you change the wall or remove a deduction. Both sides doubles gross area AND deductions.
+  5. Go to page 2. Calibrate again using the two top dots and 12 ft. Choose Ceiling. Click each corner once. Choose Finish and confirm the area. Skip the walls on this page.
+  6. Expect about 44 ft, 352 gross, 21 deducted, 331 net, 120 ceiling and 451 installed sq ft. Manual clicks can vary. Zoom for precision. The worked example uses exact coordinates.
+  7. Press Esc to cancel an unfinished trace or Backspace to undo one point. Select a saved wall or ceiling, choose Move point, click its point, then click the new location. Esc cancels an unfinished move. Page Up and Page Down navigate pages.
+
+Start a customer job
+  • New project saves the name, site, business and customer information. Project details edits these fields. Use Import PDF for a single unlocked package up to 512 MiB. Imported pages are preserved. Start another project for a revision.
+  • Use decimal feet, e.g. 8.5 for 8 ft 6 in. Calibrate each page separately. Measure a known second dimension to check the scale before relying on a page. Recalibration changes all measurements on that page.
+  • Stay inside a single scale per page. Check overlaps across drawings yourself. Trace only required faces. Do not estimate interiors from a site plan alone.
+  • Saved actions are automatic. An unfinished line is temporary. Use Projects to search by name or customer and reopen a job.
+
+Price and export
+  • Board & pricing lets you choose a common size or type custom dimensions. The default 4 × 8 ft and 10% waste give 16 preliminary sheets for the sample. Check the cutting layout yourself before buying.
+  • The editable $0.85 rate is the selling price for Level 4 finishing per installed sq ft. Materials and hanging are excluded. Enter your actual internal labour expense separately. Board cost is per sheet. A dash means unknown.
+  • Choose Target margin or Markup to price from cost and optionally include board supply. Fill in the applicable costs, overhead and profit percentage. Tax is entered as a percentage, e.g. type 5 for 5%. Confirm the rate for your project. Apply changes.
+  • Export PDF requires your business, the customer, positive area, a price and an explicit tax percentage. Use a new filename for each version. Only finishing and optional board supply are priced. Review all values before sharing.
+
+Protect your work
+  • Both versions use the same local Windows account folder. Press Windows key + R, enter %LOCALAPPDATA%\DrywallEstimatorPro and press Enter to find it.
+  • Backup saves all projects and PDFs into one .depbackup file. Store it in a separate protected location. Files are unencrypted.
+  • Restore replaces all projects. Choose only your own backup. The prior database is kept as projects.db.<timestamp>.depbackup. Select Projects after restoration. If the app cannot open the database, it can offer restore during startup. Keep the database and any journal together if recovery fails.
+  • Close the app before uninstalling in Settings > Apps > Installed apps. Uninstall leaves project data in place. Remove the extracted folder to retire a portable copy.
+
+Check the Windows validation results for this build. Use copies of drawings for testing and independently check quantities before bidding.

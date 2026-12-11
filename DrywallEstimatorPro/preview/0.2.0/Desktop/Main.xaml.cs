@@ -1,0 +1,253 @@
+using System.Windows.Media.Imaging;
+using System.ComponentModel;
+using System.IO;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using Microsoft.Win32;
+
+namespace Drywall;
+
+public partial class Main : Window
+{
+    readonly Store store;
+    Project current = new();
+    Blueprint? drawing;
+    int page = 1;
+    double ratio = 1;
+    bool busy;
+    public Main(Store db)
+    {
+        store = db; InitializeComponent(); Reset();
+    }
+    void Reset()
+    {
+        drawing?.Dispose(); drawing = null; Plan.Source = null;
+        current = new(); page = 1;
+        ClearDraft(); Rows.Items.Clear();
+        Work.Visibility = Visibility.Collapsed; Welcome.Visibility = Visibility.Visible;
+        ExportButton.IsEnabled = false; Status.Text = "Local storage ready   •   Saved projects are under Projects";
+    }
+    void OnClose(object? sender, CancelEventArgs e)
+    {
+        if (busy || !Discard()) { e.Cancel = true; return; }
+        drawing?.Dispose(); drawing = null;
+    }
+    bool Ask(string message) => MessageBox.Show(this, message, "Drywall Estimator Pro", MessageBoxButton.YesNo,
+        MessageBoxImage.Question, MessageBoxResult.No) == MessageBoxResult.Yes;
+    void Error(Exception ex) => MessageBox.Show(this, ex.Message, "Please check", MessageBoxButton.OK, MessageBoxImage.Warning);
+    void Guard(Action action) { try { action(); } catch (Exception ex) { Error(ex); } }
+    async Task Run(string status, Func<Task> action)
+    {
+        if (busy) return;
+        busy = true; Root.IsEnabled = false; Status.Text = status;
+        try { await action(); }
+        catch (Exception ex) { Status.Text = "Action could not be completed."; Error(ex); }
+        finally { busy = false; Root.IsEnabled = true; }
+    }
+    void Commit(Project p, Guid? select = null, bool clear = false)
+    {
+        store.Save(p); current = p;
+        if (clear) ClearDraft();
+        Refresh(select);
+    }
+    async void Practice(object sender, RoutedEventArgs e) => await Example(false);
+    async void Worked(object sender, RoutedEventArgs e) => await Example(true);
+    async Task Example(bool worked)
+    {
+        if (!Discard()) return;
+        await Run("Loading practice drawing…", () => LoadProject(Documents.Sample(worked), s => { using var f = App.SampleStream(); f.CopyTo(s); }));
+    }
+    async void Projects(object sender, RoutedEventArgs e)
+    {
+        if (!Discard()) return;
+        await Run("Opening project list…", async () =>
+        {
+            var d = new Dialog(this, "Saved projects", "Open", 650);
+            var search = d.Field("Search by project or customer");
+            var entries = store.List();
+            var list = new ListBox { Height = 210 };
+            d.Add(list);
+            void Filter()
+            {
+                list.ItemsSource = entries.Where(x => x.ToString().Contains(search.Text.Trim(), StringComparison.OrdinalIgnoreCase)).ToList();
+                list.SelectedIndex = 0;
+            }
+            Filter(); search.TextChanged += (_, _) => Filter();
+            var home = new Button { Content = "Back to start   /   practice drawings" };
+            home.Click += (_, _) => { d.DialogResult = false; Reset(); };
+            d.Add(home);
+            Project? selected = null;
+            if (d.Run(() => selected = store.Load(((Entry?)list.SelectedItem ?? throw new ArgumentException("Choose a saved project.")).Id)))
+                await LoadProject(selected!);
+            else Status.Text = "Local projects";
+        });
+    }
+    async void Import(object sender, RoutedEventArgs e)
+    {
+        if (current.Pages != 0) return;
+        var pick = new OpenFileDialog { Filter = "PDF drawing|*.pdf" };
+        if (pick.ShowDialog(this) != true) return;
+        await Run("Importing drawing and checking page 1…", () => LoadProject(current with { Drawing = Path.GetFileName(pick.FileName) }, dest =>
+        {
+            using var input = File.OpenRead(pick.FileName);
+            Rules.Require(input.Length <= Store.MaxBytes, "Choose a PDF up to 512 MiB.");
+            input.CopyTo(dest);
+        }));
+    }
+    async Task LoadProject(Project p, Action<Stream>? import = null)
+    {
+        if (p.Drawing == null) { Reset(); current = p; Refresh(); return; }
+        Blueprint? next = null;
+        try
+        {
+            next = await Blueprint.Open(import ?? (s => store.Extract(p.Id, s)));
+            var first = await next.Render(1);
+            if (import != null)
+            {
+                p = p with { Pages = next.Count };
+                await Task.Run(() => store.Save(p, next.Bytes));
+            }
+            else Rules.Require(next.Count == p.Pages, "Unexpected drawing page count.");
+            Reset(); current = p; drawing = next; next = null;
+            Plan.Source = ImageOf(first); ratio = first.Ratio;
+            Refresh(); Work.UpdateLayout(); FitPage();
+        }
+        finally { next?.Dispose(); }
+    }
+    async void Backup(object sender, RoutedEventArgs e)
+    {
+        var d = new SaveFileDialog { Filter = "Project backup|*.depbackup", FileName = $"Drywall-{DateTime.Now:yyyyMMdd-HHmmss}.depbackup" };
+        if (d.ShowDialog(this) == true) await Run("Backing up saved projects and original drawings…", async () =>
+        {
+            await Task.Run(() => store.Backup(d.FileName)); Status.Text = "Backup saved   •   " + d.FileName;
+        });
+    }
+    async void Restore(object sender, RoutedEventArgs e)
+    {
+        if (!Discard()) return;
+        var d = new OpenFileDialog { Filter = "Project backup|*.depbackup" };
+        if (d.ShowDialog(this) == true && Ask("Replace ALL saved projects with this backup? The current database will be kept as a separate safety copy. Only use your own trusted backups."))
+        {
+            await Run("Checking backup and drawings…", async () =>
+            {
+                var copy = await Task.Run(() => Store.Restore(d.FileName, store.FileName));
+                Reset(); Status.Text = "Restored. Open Projects. Previous database saved at " + copy;
+                MessageBox.Show(this, Status.Text, "Restore complete");
+            });
+        }
+    }
+    void Export(object sender, RoutedEventArgs e) => Guard(() =>
+    {
+        Rules.Require(draft.Count == 0, "Finish or cancel the trace before exporting.");
+        var quote = current.Calculate();
+        Rules.Require(quote.Total != null, "Set tax and any missing costs under Board & pricing.");
+        Rules.Require(quote.Area.Installed > 0, "Measure a wall or ceiling first.");
+        Rules.Require(current.Company != "" && current.Customer != "", "Fill in your business and customer names under Project details.");
+        if (!Ask($"Check the scale on each measured page, opening deductions and duplicate views. Export the measured scope for {Cash(quote.Total)} including tax?")) return;
+        var d = new SaveFileDialog { Filter = "PDF estimate|*.pdf", FileName = $"Estimate-{DateTime.Now:yyyyMMdd-HHmmss}.pdf" };
+        if (d.ShowDialog(this) == true)
+        {
+            Documents.Export(current, d.FileName); Status.Text = "Estimate saved   •   " + d.FileName;
+        }
+    });
+    static string Cash(decimal? x) => x?.ToString("C2") ?? "—";
+    static void Stat(StackPanel panel, string name, string value, bool strong = false)
+    {
+        var r = new DockPanel { Margin = new(3, 2, 3, 2), LastChildFill = false };
+        var number = new TextBlock { Text = value, FontWeight = FontWeights.SemiBold };
+        DockPanel.SetDock(number, Dock.Right); r.Children.Add(number);
+        r.Children.Add(new TextBlock { Text = name, Foreground = strong ? (Brush)Application.Current.FindResource("Teal") : Brushes.DarkSlateGray, FontWeight = strong ? FontWeights.Bold : FontWeights.Normal });
+        panel.Children.Add(r);
+    }
+    Trace? SelectedTrace => (Rows.SelectedItem as ListBoxItem)?.Tag as Trace;
+    void Selected(object sender, SelectionChangedEventArgs e)
+    {
+        MovePointButton.IsEnabled = SelectedTrace != null;
+        if (mode == Mode.MovePoint) ClearDraft();
+        else Draw();
+    }
+    void Refresh(Guid? select = null)
+    {
+        var q = current.Calculate(); var a = q.Area; var t = current.Terms;
+        Work.Visibility = Visibility.Visible; Welcome.Visibility = Visibility.Collapsed;
+        TitleLine.Text = current.Name + (current.Customer.Length > 0 ? "    /    " + current.Customer : "");
+        DrawingLine.Text = current.Drawing ?? "No drawing added";
+        ImportButton.IsEnabled = drawing == null;
+        Navigation.IsEnabled = drawing != null;
+        Empty.Visibility = drawing == null ? Visibility.Visible : Visibility.Collapsed;
+        Viewport.Visibility = drawing != null ? Visibility.Visible : Visibility.Hidden;
+        ExportButton.IsEnabled = true;
+        PageButton.Content = drawing == null ? "Page" : $"Page {page} / {current.Pages}";
+        Headline.Text = $"{a.Installed:N2} sq ft";
+        Quantities.Children.Clear();
+        Stat(Quantities, "Wall runs", $"{a.Length:N2} ft");
+        Stat(Quantities, "Gross walls", $"{a.Gross:N2} sq ft");
+        Stat(Quantities, "Openings", $"−{a.Deduction:N2} sq ft");
+        Stat(Quantities, "Net walls", $"{a.Net:N2} sq ft");
+        Stat(Quantities, "Ceilings", $"{a.Ceiling:N2} sq ft");
+        Stat(Quantities, $"Prelim. {t.Width:G29} × {t.Length:G29} ft (+{t.Waste:G29}%)", $"{q.Sheets:N0} sheets", true);
+        Rows.Items.Clear();
+        foreach (var tr in current.Traces.Where(x => x.Page == page))
+        {
+            var u = tr.Quantify(current.Scales[page]);
+            var row = new ListBoxItem
+            {
+                Tag = tr,
+                Content = tr.Ceiling ? $"Ceiling    {u.Ceiling:N2} sq ft" : $"Wall    {u.Length:N2} ft × {tr.Height:G29} × {tr.Sides}    |    {u.Net:N2} sf",
+                Foreground = tr.Ceiling ? Brushes.SteelBlue : (Brush)FindResource("Teal"),
+                ToolTip = tr.Ceiling ? "Flat ceiling" : $"{tr.Openings.Sum(o => (long)o.Count)} openings, {u.Deduction:N2} sq ft deducted"
+            };
+            Rows.Items.Add(row); if (tr.Id == select) row.IsSelected = true;
+        }
+        if (Rows.SelectedIndex < 0 && Rows.Items.Count > 0) Rows.SelectedIndex = Rows.Items.Count - 1;
+        Costs.Children.Clear();
+        Stat(Costs, "Level 4 rate × area", Cash(q.FinishSale));
+        Stat(Costs, "Labour expense", Cash(q.Labour));
+        Stat(Costs, t.Supply ? "Board expense" : "Board (excluded)", Cash(q.Boards));
+        Stat(Costs, "Direct costs", Cash(q.Direct));
+        Stat(Costs, "Overhead", Cash(q.Overhead));
+        Stat(Costs, "Break-even", Cash(q.Cost));
+        Stat(Costs, "Selling subtotal", Cash(q.Subtotal), true);
+        Stat(Costs, "Profit after overhead", Cash(q.Profit));
+        Stat(Costs, "Margin / markup", (q.Margin.HasValue ? $"{q.Margin:0.##}%" : "—") + " / " + (q.Markup.HasValue ? $"{q.Markup:0.##}%" : "—"));
+        Stat(Costs, "Tax", Cash(q.Tax)); Stat(Costs, "Customer total", Cash(q.Total), true);
+        Stat(Costs, $"{current.Profile.Crew} people • weeks", $"{q.FastWeeks:0.###} – {q.SlowWeeks:0.###}");
+        Warning.Text = "Area-based sheet allowance. Verify layout before ordering. " +
+            (q.Cost == null ? "Enter costs for profit. " : "") + (t.Tax == null ? "Set tax before export. " : "") +
+            (q.Profit < 0 ? "Price is below estimated cost." : "");
+        Status.Text = "Saved locally   •   " + (t.Method == Pricing.FinishRate ? "Level 4 labour only" : t.Method == Pricing.Markup ? "Cost + markup" : "Target margin") +
+            (t.Supply ? "   •   Board supplied" : "   •   Materials excluded");
+        Tools(); Draw();
+    }
+    static BitmapSource ImageOf(Raster r)
+    {
+        var image = BitmapSource.Create(r.Width, r.Height, 96, 96, PixelFormats.Bgra32, null, r.Pixels, 4 * r.Width);
+        image.Freeze(); return image;
+    }
+    internal async Task Smoke(string home)
+    {
+        await LoadProject(Documents.Sample(true), s => { using var f = App.SampleStream(); f.CopyTo(s); });
+        Rules.Require(Plan.Source != null && Rows.Items.Count == 1 && current.Calculate().Area.Installed == 451, "First page smoke failed.");
+        Commit(current with { Terms = current.Terms with { Tax = 0 } });
+        var id = current.Id; Reset();
+        await LoadProject(store.Load(id));
+        await Turn(2);
+        Rules.Require(page == 2 && SelectedTrace?.Ceiling == true && Plan.Source != null, "Second page smoke failed.");
+        var ceiling = SelectedTrace!;
+        Pt corner = ceiling.Points[0];
+        Pt moved = corner with { X = corner.X + 20 };
+        SaveMovedPoint(ceiling, 0, moved);
+        var updated = store.Load(id);
+        Rules.Require(updated.Traces.Single(t => t.Id == ceiling.Id).Points[0] == moved
+            && updated.Calculate().Area.Ceiling != 120, "Ceiling point edit was not saved.");
+        await Turn(1);
+        var wall = SelectedTrace!;
+        var opening = wall.Openings.Single();
+        SaveMovedPoint(wall, 0, wall.Points[0] with { X = wall.Points[0].X + 10 });
+        var updatedWall = store.Load(id).Traces.Single(t => t.Id == wall.Id);
+        Rules.Require(updatedWall.Points[0] == updatedWall.Points[^1] && updatedWall.Points[0] != wall.Points[0]
+            && updatedWall.Openings.Single() == opening, "Closed wall point edit lost closure or opening deductions.");
+        Documents.Export(current, Path.Combine(home, "estimate.pdf"));
+    }
+}

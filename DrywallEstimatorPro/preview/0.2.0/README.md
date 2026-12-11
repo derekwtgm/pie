@@ -1,0 +1,58 @@
+# Drywall Estimator Pro 0.2.0 preview
+
+Development checkpoint • 11 December 2026 • Windows 11 x64
+
+Start with Start-Here.txt. The installer and portable ZIP are separate release assets. This archive contains the complete project sources, build definitions, test fixtures and release evidence. No Git hosting is required to use the desktop app.
+
+## Move a saved point
+
+Select a wall or ceiling from This page, click Move point, then click a marker on the trace.
+Click the new location to save, or press Esc to cancel. Zoom in to separate nearby points.
+The estimate updates after a valid move. Closed walls stay closed and existing opening deductions
+stay attached to the wall. If the edit fails validation, choose a different location or press Esc.
+
+This preview begins the 0.2.0 roadmap. Located openings, mixed assemblies, layers and the material
+catalogue remain upcoming. PROGRESS.md records the original 0.1.0 foundation checkpoint.
+
+## Project structure
+
+- Engine contains geometry, page scale, wall and ceiling traces, openings, crew profile, sheet allowance and monetary calculations. No Windows or storage references.
+- Infrastructure owns SQLite persistence, backup and recovery, PDFium rendering, font resources and PDFsharp documents.
+- Desktop is the WPF application. Main.xaml and its partial classes separate shell, dialogs and tracing. The executable embeds the practice drawing. The normal launch path has no web client, remote accounts or cloud transfers.
+- Checks is a console test runner for developers. It uses the same engine, PDF and SQLite implementation as Desktop. The process exits unsuccessfully on any failed assertion.
+- Samples contains the synthetic PDF and a sample customer estimate. The example's explicit 0% tax is a test input. New projects start with unknown tax and unknown internal expenses.
+- Results contains the 0.1.0 foundation evidence. Current Windows checks and package checksums are produced under out.
+- Packaging and .github/workflows contain automated Windows build and test definitions. Licenses contains the dependency inventory and redistribution notices.
+- See PROGRESS.md for the feature ledger, limitations and release gates.
+
+## Build on Windows
+
+Only developers need the following build tools. Use Windows x64 with .NET SDK 10.0.405, PowerShell 7, NuGet access and NSIS 3.11. Use a clean source folder. The app itself is published with its own runtime. Neither Visual Studio nor a signing certificate is required to build the unsigned test packages.
+
+Run from the extracted source root in PowerShell.
+
+```powershell
+./Packaging/Build.ps1
+```
+
+The script uses the SDK in global.json and restores packages from lock files. It runs the cross-platform checks, publishes a self-contained GUI bundle, creates the portable ZIP and NSIS setup, expands the ZIP, runs an isolated WPF smoke test and records checksums under out. Move any prior out folder aside before repeating. For installer testing in a disposable Windows environment use the -VerifyInstall switch. This creates shortcuts and a per-user installation and invokes the uninstaller. Do not run this switch on a contractor's workstation with existing installs or shortcuts.
+
+To use CI, put the tree at a repository root including .github/workflows/windows.yml. Run **Build and exercise Windows x64** from Actions. A successful job publishes the new ZIP, installer and Windows log to that run. Hosted runner smoke tests supplement clean Windows 11 testing.
+
+## Independent developer checks
+
+```text
+dotnet restore DrywallPro.slnx --locked-mode -m:1
+dotnet build Checks -c Release --no-restore -m:1
+dotnet Checks/bin/Release/net10.0/Checks.dll
+dotnet build Desktop -c Release --no-restore -m:1
+dotnet publish Desktop -c Release --no-restore -m:1 -o out/portable -p:DebugType=None
+```
+
+The independent checks also run on Linux x64 with the SDK. Optionally add --sample to the Checks invocation from the root to regenerate the fixtures and test estimate. PDF IDs, dates and test project IDs can change. Publish again after updating the embedded fixture. To cross-package, copy Start-Here.txt, Samples/Practice.pdf and the entire Licenses directory beside the executable, write SHA256SUMS.txt for those files, zip the folder contents and run makensis Packaging/Setup.nsi. Update RemoveNotices.nsh if the notice inventory changes.
+
+The packaged executable's --smoke option is for CI. It creates an isolated temporary database, shows the WPF window, imports the worked fixture, checks page 1, saves, reopens, renders page 2, verifies the selected ceiling and exports an estimate. It exits with code 0 on success or 1 on failure. Check the temporary folder for DrywallEstimatorPro-smoke.log on failure. No real projects are opened by that option.
+
+## Continuation
+
+Retain this entire archive and the published package checksums. Schema user_version 1 stores per-project JSON and immutable PDF bytes in separate SQLite tables. Run the current checks before modifying either schema or pricing. Add an explicit migration with rollback tests before changing persisted records. Keep v0.1.0 backups as compatibility fixtures after obtaining permission for any customer data.

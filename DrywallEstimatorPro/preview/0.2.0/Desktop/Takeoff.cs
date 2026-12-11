@@ -1,0 +1,246 @@
+using System.Windows;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Shapes;
+using System.Windows.Controls;
+namespace Drywall;
+
+public partial class Main
+{
+    enum Mode { Pan, Scale, Wall, Ceiling, MovePoint }
+    Mode mode;
+    readonly List<Pt> draft = [];
+    int? movingPoint;
+    Point? drag;
+    double scrollX, scrollY, zoom = 1;
+    bool fitted = true;
+    Polyline? rubber;
+    bool Discard()
+    {
+        if (draft.Count > 0 && !Ask("Discard the unfinished trace? Saved measurements will stay.")) return false;
+        ClearDraft(); return true;
+    }
+    void ClearDraft() { mode = Mode.Pan; movingPoint = null; draft.Clear(); Tools(); Draw(); }
+    void Tools()
+    {
+        bool calibrated = current.Scales.ContainsKey(page);
+        WallButton.IsEnabled = CeilingButton.IsEnabled = calibrated;
+        Actions.Visibility = mode is Mode.Pan or Mode.Scale ? Visibility.Collapsed : Visibility.Visible;
+        UndoPoint.Visibility = FinishTrace.Visibility = mode == Mode.MovePoint ? Visibility.Collapsed : Visibility.Visible;
+        CloseWall.Visibility = mode == Mode.Wall ? Visibility.Visible : Visibility.Collapsed;
+        Sheet.Cursor = mode == Mode.Pan ? Cursors.Hand : Cursors.Cross;
+        Hint.Text = mode switch
+        {
+            Mode.MovePoint when movingPoint == null => "Click a point on the selected trace. Esc cancels.",
+            Mode.MovePoint => "Click the new location for the highlighted point. Esc cancels.",
+            Mode.Scale => "Click both ends of a known dimension. Enter its length in feet. Esc cancels.",
+            Mode.Wall => $"Wall   •   {draft.Count} points. Finish an open run or close a room. Right-drag to pan.",
+            Mode.Ceiling => $"Ceiling   •   {draft.Count} points. Click each corner once, then Finish. Esc cancels.",
+            _ when drawing == null => "Import one multipage PDF per project.",
+            _ when !calibrated => "Calibrate this page first. Wheel zooms. Drag to pan. Use one scale per page.",
+            _ => $"Calibrated   •   {current.Scales[page].Feet:G29} ft reference. Drag to pan. Wheel to zoom. Select a wall to deduct openings."
+        };
+    }
+    void Begin(Mode next)
+    {
+        if (drawing == null || !Discard()) return;
+        mode = next; Tools(); Draw();
+    }
+    void Calibrate(object sender, RoutedEventArgs e) => Begin(Mode.Scale);
+    void Wall(object sender, RoutedEventArgs e) => Begin(Mode.Wall);
+    void Ceiling(object sender, RoutedEventArgs e) => Begin(Mode.Ceiling);
+    void StartMovePoint(object sender, RoutedEventArgs e)
+    {
+        if (SelectedTrace != null) Begin(Mode.MovePoint);
+    }
+    void PickMovePoint(Pt point)
+    {
+        if (SelectedTrace is not Trace trace) { ClearDraft(); return; }
+        if (movingPoint is int index)
+        {
+            SaveMovedPoint(trace, index, point);
+            return;
+        }
+        double nearest = 12;
+        for (int i = 0; i < trace.Points.Length; i++)
+        {
+            double distance = trace.Points[i].Distance(point) * zoom;
+            if (distance >= nearest) continue;
+            nearest = distance;
+            movingPoint = i;
+        }
+        Tools(); Draw();
+    }
+    void SaveMovedPoint(Trace trace, int index, Pt point)
+    {
+        var points = (Pt[])trace.Points.Clone();
+        bool closedWall = !trace.Ceiling && points[0] == points[^1];
+        points[index] = point;
+        if (closedWall && index == 0) points[^1] = point;
+        if (closedWall && index == points.Length - 1) points[0] = point;
+        Replace(trace with { Points = points }, clear: true);
+    }
+    void Undo(object sender, RoutedEventArgs e)
+    {
+        if (draft.Count > 0) draft.RemoveAt(draft.Count - 1);
+        Tools(); Draw();
+    }
+    void Cancel(object sender, RoutedEventArgs e) => ClearDraft();
+    void Finish(object sender, RoutedEventArgs e) => Guard(() => Complete(false));
+    void CloseRoom(object sender, RoutedEventArgs e) => Guard(() => Complete(true));
+    void Complete(bool close)
+    {
+        if (mode is not (Mode.Ceiling or Mode.Wall)) return;
+        var pts = draft.ToList();
+        if (close)
+        {
+            Rules.Require(pts.Count >= 3, "Click at least three corners.");
+            if (pts[^1] != pts[0]) pts.Add(pts[0]);
+        }
+        if (mode == Mode.Ceiling && pts.Count > 1 && pts[^1] == pts[0]) pts.RemoveAt(pts.Count - 1);
+        var tr = new Trace(Guid.NewGuid(), page, mode == Mode.Ceiling, pts.ToArray(), 0, 1, []);
+        var size = Geometry.Measure(tr.Points, tr.Ceiling, current.Scales[page]);
+        if (tr.Ceiling)
+        {
+            if (Ask($"Save this ceiling of {size:N2} sq ft?")) Commit(current.Add(tr), tr.Id, true);
+        }
+        else WallForm(tr, true);
+    }
+    void Shortcut(object sender, KeyEventArgs e)
+    {
+        if (busy || drawing == null) return;
+        switch (e.Key)
+        {
+            case Key.Escape: ClearDraft(); break;
+            case Key.Back when mode is Mode.Scale or Mode.Wall or Mode.Ceiling: Undo(this, e); break;
+            case Key.Enter when mode is Mode.Wall or Mode.Ceiling: Finish(this, e); break;
+            case Key.PageDown: Next(this, e); break;
+            case Key.PageUp: Previous(this, e); break;
+            default: return;
+        }
+        e.Handled = true;
+    }
+    async void Previous(object sender, RoutedEventArgs e) => await Navigate(page - 1);
+    async void Next(object sender, RoutedEventArgs e) => await Navigate(page + 1);
+    async void GoToPage(object sender, RoutedEventArgs e)
+    {
+        var d = new Dialog(this, "Go to page", "Go");
+        var n = d.Field($"Page number, 1 to {current.Pages}", page);
+        int target = page;
+        if (d.Run(() => { target = Dialog.Integer(n); Rules.Require(target > 0 && target <= current.Pages, "Page outside this document."); }))
+            await Navigate(target);
+    }
+    async Task Navigate(int target)
+    {
+        if (target == page || target < 1 || target > current.Pages || !Discard()) return;
+        await Run("Rendering page…", () => Turn(target));
+    }
+    async Task Turn(int target)
+    {
+        var rendered = await drawing!.Render(target);
+        page = target; Plan.Source = ImageOf(rendered); ratio = rendered.Ratio;
+        Refresh(); FitPage();
+    }
+    void Fit(object sender, RoutedEventArgs e) => FitPage();
+    void FitPage()
+    {
+        if (drawing == null || Viewport.ActualHeight < 10 || Viewport.ActualWidth < 10) return;
+        fitted = true;
+        SetWidth(Math.Min(Viewport.ActualWidth - 8, (Viewport.ActualHeight - 8) / ratio));
+        Viewport.ScrollToHome();
+    }
+    void Resize(object sender, SizeChangedEventArgs e) { if (fitted) FitPage(); }
+    void SetWidth(double width)
+    {
+        Sheet.Width = Math.Max(1, width); Sheet.Height = Sheet.Width * ratio;
+        zoom = Sheet.Width / 1000;
+        FitButton.Content = $"Fit  {zoom:P0}"; Draw();
+    }
+    void ZoomIn(object sender, RoutedEventArgs e) => Zoom(1.3, new Point(Viewport.ViewportWidth / 2, Viewport.ViewportHeight / 2));
+    void ZoomOut(object sender, RoutedEventArgs e) => Zoom(1 / 1.3, new Point(Viewport.ViewportWidth / 2, Viewport.ViewportHeight / 2));
+    void Wheel(object sender, MouseWheelEventArgs e)
+    {
+        Zoom(e.Delta > 0 ? 1.2 : 1 / 1.2, e.GetPosition(Viewport)); e.Handled = true;
+    }
+    void Zoom(double factor, Point focus)
+    {
+        if (drawing == null) return;
+        var pos = Viewport.TranslatePoint(focus, Sheet);
+        double prev = zoom;
+        fitted = false;
+        double min = Math.Min(.15, Math.Min(Viewport.ActualWidth, Viewport.ActualHeight / ratio) / 1100);
+        SetWidth(1000 * Math.Clamp(prev * factor, min, Math.Min(16, 160 / ratio)));
+        Viewport.UpdateLayout();
+        Viewport.ScrollToHorizontalOffset(pos.X * zoom / prev - focus.X);
+        Viewport.ScrollToVerticalOffset(pos.Y * zoom / prev - focus.Y);
+    }
+    void Pan(object sender, MouseButtonEventArgs e)
+    {
+        drag = e.GetPosition(Viewport); scrollX = Viewport.HorizontalOffset; scrollY = Viewport.VerticalOffset;
+        Sheet.CaptureMouse(); e.Handled = true;
+    }
+    void Release(object sender, MouseButtonEventArgs e) { drag = null; Sheet.ReleaseMouseCapture(); }
+    void Motion(object sender, MouseEventArgs e)
+    {
+        if (drag is Point down && Sheet.IsMouseCaptured)
+        {
+            var delta = e.GetPosition(Viewport) - down;
+            Viewport.ScrollToHorizontalOffset(scrollX - delta.X);
+            Viewport.ScrollToVerticalOffset(scrollY - delta.Y);
+        }
+        else if (rubber != null && draft.Count > 0)
+        {
+            rubber.Points[1] = e.GetPosition(Sheet);
+        }
+    }
+    void Pick(object sender, MouseButtonEventArgs e)
+    {
+        if (mode == Mode.Pan) { Pan(sender, e); return; }
+        if (e.ClickCount > 1) return;
+        var a = e.GetPosition(Sheet);
+        Pt pt = new(Math.Clamp(a.X / zoom, 0, 1000), Math.Clamp(a.Y / zoom, 0, ratio * 1000));
+        if (mode == Mode.MovePoint)
+        {
+            e.Handled = true;
+            Guard(() => PickMovePoint(pt));
+            return;
+        }
+        if (draft.Count > 0 && draft[^1].Distance(pt) * zoom < 2) return;
+        if (draft.Count >= 3 && pt.Distance(draft[0]) * zoom < 6) pt = draft[0];
+        draft.Add(pt); Tools(); Draw();
+        if (mode == Mode.Scale && draft.Count == 2) Guard(Reference);
+        e.Handled = true;
+    }
+    void Draw()
+    {
+        if (Overlay == null) return;
+        Overlay.Children.Clear(); rubber = null;
+        if (drawing == null) return;
+        if (current.Scales.TryGetValue(page, out var c))
+            Plot([c.A, c.B], Brushes.DarkOrange, false, false, true);
+        foreach (var tr in current.Traces.Where(t => t.Page == page))
+            Plot(tr.Points, tr.Ceiling ? Brushes.RoyalBlue : Brushes.Teal, tr.Ceiling, tr.Id == SelectedTrace?.Id, false);
+        if (movingPoint is int index && SelectedTrace is Trace selected)
+            Plot([selected.Points[index]], Brushes.DarkOrange, false, true, false);
+        if (draft.Count > 0)
+        {
+            Plot(draft, Brushes.DarkOrange, false, true, false);
+            var last = new Point(draft[^1].X * zoom, draft[^1].Y * zoom);
+            rubber = new Polyline { Points = new() { last, last }, Stroke = Brushes.DarkOrange, StrokeThickness = 2, StrokeDashArray = new() { 3, 2 } };
+            Overlay.Children.Add(rubber);
+        }
+    }
+    void Plot(IEnumerable<Pt> pts, Brush colour, bool fill, bool selected, bool dashed)
+    {
+        var points = new PointCollection(pts.Select(v => new Point(v.X * zoom, v.Y * zoom)));
+        Shape line = fill ? new Polygon { Points = points, Fill = new SolidColorBrush(Color.FromArgb(48, 56, 112, 227)) } : new Polyline { Points = points };
+        line.Stroke = colour; line.StrokeThickness = selected ? 4 : 2.5;
+        if (dashed) line.StrokeDashArray = new() { 4, 3 };
+        Overlay.Children.Add(line);
+        foreach (var v in points)
+        {
+            var dot = new Ellipse { Width = 8, Height = 8, Fill = colour, Stroke = Brushes.White, StrokeThickness = 1 };
+            Canvas.SetLeft(dot, v.X - 4); Canvas.SetTop(dot, v.Y - 4); Overlay.Children.Add(dot);
+        }
+    }
+}
