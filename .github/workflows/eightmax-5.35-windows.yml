@@ -1,0 +1,174 @@
+name: EightMax 5.35 - the delivered archive on a hosted Windows runner
+# One job on the DELIVERED archive release-5.35/EightMax-Windows-5.35.zip (checked against its identity file, extracted
+# into an empty folder):
+#   1. "Run 5.11 to 5.35 validation.bat" (the launcher a user double-clicks), with no other EightMax launcher running;
+#   2. "Run 5.34 chart check on this PC.bat" (shipped unchanged) -Quick -Threads 2 started in the background, with Node.js taken off PATH, so
+#      that the launcher downloads the official Node.js 22.23.5 and checks its SHA-256 before use (the first 6 solves of
+#      pot 1: a quick trial decides nothing);
+#   3. while it runs: "Run 5.11 to 5.35 validation.bat" must refuse to start (exit 3, the busy check of 5.34), and
+#      "Run 5.33 round 2 on this PC.bat" -Quick must refuse (exit 3, the lock both share), and neither may touch a result;
+#   4. after the chart check has finished: "Run 5.33 round 2 on this PC.bat" -Quick in the background (shipped unchanged);
+#      while it runs, "Run 5.34 chart check on this PC.bat" -Quick and the validation launcher must refuse (exit 3);
+#   5. "Run 5.23 measurement check.bat" against the 5.35 build.
+# The thread limit of 5.28 item 5 is checked again: a watcher samples the processor affinity of every node.exe and
+# mwcli.exe the kits start; each must report 2 processors (mask 0x3).
+# No NVIDIA GPU on the runner: the GPU sections report themselves as skipped.
+on:
+  push:
+    branches: ['ccr-41954eea-d8hzru']
+    paths: ['release-5.35/EightMax-Windows-5.35.zip', '.github/workflows/eightmax-5.35-windows.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  launcher:
+    runs-on: windows-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            release-5.35
+      - name: 'Identity; extraction'
+        shell: powershell
+        run: |
+          $rel = 'release-5.35/EightMax-Windows-5.35.zip'
+          $id = Get-Content release-5.35/EightMax-Windows-5.35.identity.json -Raw | ConvertFrom-Json
+          $h = (Get-FileHash $rel -Algorithm SHA256).Hash.ToLower()
+          "DELIVERED archive: sha256 $h; identity file $($id.archiveSha256); build $($id.build)"
+          if ($h -ne $id.archiveSha256) { 'the archive is not the one the identity file describes'; exit 1 }
+          Expand-Archive $rel -DestinationPath $env:RUNNER_TEMP\em535
+          Get-CimInstance Win32_OperatingSystem | ForEach-Object { $_.Caption + ' ' + $_.Version }
+          Get-CimInstance Win32_Processor | ForEach-Object { $_.Name + '; ' + $_.NumberOfLogicalProcessors + ' logical processors' }
+          'RAM GiB: ' + [math]::Round((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1GB, 1)
+          $PSVersionTable.PSVersion.ToString()
+          & "$env:RUNNER_TEMP\em535\EightMax\mwcli.exe" --build-id
+      - name: 'Run 5.11 to 5.35 validation.bat (no GPU on the runner)'
+        shell: cmd
+        env:
+          EIGHTMAX_NO_PAUSE: '1'
+        run: |
+          cd /d "%RUNNER_TEMP%\em535\EightMax"
+          call "Run 5.11 to 5.35 validation.bat"
+          echo launcher exit status %errorlevel% > launcher-exit.txt
+          type launcher-exit.txt
+          exit /b 0
+      - name: 'Report'
+        if: always()
+        shell: powershell
+        run: |
+          cd "$env:RUNNER_TEMP\em535\EightMax"
+          if (Test-Path Windows-validation-5.35.txt) { Get-Content Windows-validation-5.35.txt } else { 'no report was written' }
+      - name: 'Chart check -Quick in the background; the validation launcher and the 5.33 round-2 launcher refused while it runs; then round 2 -Quick, and the chart check and the validation refused while it runs (Node.js taken off PATH)'
+        shell: powershell
+        env:
+          EIGHTMAX_NO_PAUSE: '1'
+        run: |
+          cd "$env:RUNNER_TEMP\em535\EightMax"
+          $env:Path = (($env:Path -split ';') | Where-Object { $_ -and -not (Test-Path (Join-Path $_ 'node.exe')) }) -join ';'
+          if (Get-Command node -ErrorAction SilentlyContinue) { 'node is still on PATH' } else { 'node is off PATH: the launcher must download it' }
+          $w = Start-Job -ArgumentList (Join-Path $PWD 'affinity.txt') -ScriptBlock {
+            param($f)
+            $seen = @{}
+            while ($true) {
+              foreach ($q in @(Get-Process node, mwcli -ErrorAction SilentlyContinue)) {
+                try { $k = $q.Name + ':' + $q.Id; if (-not $seen.ContainsKey($k)) { $seen[$k] = 1; ($k + ' affinity 0x' + ([int64]$q.ProcessorAffinity).ToString('x')) | Out-File -Append -Encoding ascii $f } } catch { }
+              }
+              Start-Sleep -Milliseconds 200
+            }
+          }
+          function Wait-Lock($p) { $t0 = Get-Date; while (-not (Test-Path 'EightMax-5.32-pc.lock.owner') -and -not $p.HasExited -and ((Get-Date) - $t0).TotalMinutes -lt 15) { Start-Sleep -Seconds 2 }; Start-Sleep -Seconds 5 }
+          # the state of a launcher's own work folder and results zip: every file's name, length and write time
+          function Sig($paths) { ($paths | ForEach-Object { if (Test-Path $_) { Get-ChildItem -Recurse -Force $_ | ForEach-Object { $_.FullName + ' ' + $_.Length + ' ' + $_.LastWriteTimeUtc.Ticks } } else { $_ + ' absent' } }) -join '|' }
+          function Refused($bat, $tag, $paths) {
+            $before = Sig $paths
+            $b = Start-Process -FilePath cmd.exe -ArgumentList ('/c call "' + $bat + '" -Quick -Threads 2 > ' + $tag + '-console.txt 2>&1') -Wait -PassThru -NoNewWindow
+            Get-Content ($tag + '-console.txt') | Select-Object -Last 8 | Out-Host   # Out-Host: the lines must not join the function's return value
+            $touched = (Sig $paths) -ne $before
+            return ,@([int]$b.ExitCode, [bool]$touched)
+          }
+          # the chart check runs; the validation launcher and the 5.33 round-2 launcher must refuse
+          Remove-Item -Force EightMax-5.32-pc.lock.owner -ErrorAction SilentlyContinue
+          $a = Start-Process -FilePath cmd.exe -ArgumentList '/c call "Run 5.34 chart check on this PC.bat" -Quick -Threads 2 > chartcheck-console.txt 2>&1' -PassThru -NoNewWindow
+          $null = $a.Handle   # cache the handle now, or ExitCode stays empty after the process ends (no -Wait)
+          Wait-Lock $a
+          if ($a.HasExited) { 'the chart check ended before the refusals could be tried' | Out-File -Encoding ascii busy1-exit.txt }
+          else {
+            'the chart check holds the lock: ' + (Get-Content 'EightMax-5.32-pc.lock.owner' -Raw)
+            $v = Start-Process -FilePath cmd.exe -ArgumentList '/c call "Run 5.11 to 5.35 validation.bat" > busy-validation-console.txt 2>&1' -Wait -PassThru -NoNewWindow
+            Get-Content busy-validation-console.txt | Select-Object -Last 8
+            $said = (Get-Content busy-validation-console.txt -Raw) -match 'REFUSED: The validation of 5.11 to 5.35 does not run while the chart check of 5.34 runs'
+            $t = Refused 'Run 5.33 round 2 on this PC.bat' 'refused-round2' @('EightMax-5.33-round2-quick', 'EightMax-5.33-round2-quick-results.zip')
+            $saidLock = (Get-Content refused-round2-console.txt -Raw) -match 'REFUSED: another EightMax PC launcher of this folder is running \(the chart check of 5.34'
+            $still = -not $a.HasExited
+            "validation launcher exit $($v.ExitCode) while the chart check ran (names it: $said); 5.33 round-2 launcher exit $($t[0]) (names the lock holder: $saidLock; its work folder or zip touched: $($t[1])); chart check still running afterwards: $still" | Out-File -Encoding ascii busy1-exit.txt
+            if ($v.ExitCode -eq 3 -and $said -and $t[0] -eq 3 -and $saidLock -and -not $t[1] -and $still) { 'busy check 1: PASS' | Out-File -Append -Encoding ascii busy1-exit.txt } else { 'busy check 1: FAIL' | Out-File -Append -Encoding ascii busy1-exit.txt }
+          }
+          Get-Content busy1-exit.txt
+          $a.WaitForExit()
+          "chart check quick exit status $($a.ExitCode)" | Out-File -Encoding ascii chartcheck-exit.txt
+          Get-Content chartcheck-exit.txt
+          Get-Content chartcheck-console.txt | Select-Object -Last 30
+          # round 2 of 5.33 (unchanged) runs; the chart check and the validation launcher must refuse
+          Remove-Item -Force EightMax-5.32-pc.lock.owner -ErrorAction SilentlyContinue
+          $c = Start-Process -FilePath cmd.exe -ArgumentList '/c call "Run 5.33 round 2 on this PC.bat" -Quick -Threads 2 > round2-console.txt 2>&1' -PassThru -NoNewWindow
+          $null = $c.Handle
+          Wait-Lock $c
+          if ($c.HasExited) { 'round 2 ended before the refusals could be tried' | Out-File -Encoding ascii busy2-exit.txt }
+          else {
+            $r = Refused 'Run 5.34 chart check on this PC.bat' 'refused-chartcheck' @('EightMax-5.34-chart-check-quick', 'EightMax-5.34-chart-check-quick-results.zip')
+            $said = (Get-Content refused-chartcheck-console.txt -Raw) -match 'REFUSED: The chart check of 5.34 does not run while round 2 of 5.33 runs'
+            $v = Start-Process -FilePath cmd.exe -ArgumentList '/c call "Run 5.11 to 5.35 validation.bat" > busy-validation2-console.txt 2>&1' -Wait -PassThru -NoNewWindow
+            $said2 = (Get-Content busy-validation2-console.txt -Raw) -match 'does not run while round 2 of 5.33 runs'
+            $still = -not $c.HasExited
+            "chart-check launcher exit $($r[0]) while round 2 ran (names it: $said; its finished quick folder or zip changed: $($r[1])); validation launcher exit $($v.ExitCode) (names it: $said2); round 2 still running afterwards: $still" | Out-File -Encoding ascii busy2-exit.txt
+            if ($r[0] -eq 3 -and $said -and -not $r[1] -and $v.ExitCode -eq 3 -and $said2 -and $still) { 'busy check 2: PASS' | Out-File -Append -Encoding ascii busy2-exit.txt } else { 'busy check 2: FAIL' | Out-File -Append -Encoding ascii busy2-exit.txt }
+          }
+          Get-Content busy2-exit.txt
+          $c.WaitForExit()
+          "round 2 quick exit status $($c.ExitCode)" | Out-File -Encoding ascii round2-exit.txt
+          Get-Content round2-exit.txt
+          Stop-Job $w; Remove-Job $w -Force
+          $aff = @(Get-Content affinity.txt -ErrorAction SilentlyContinue)
+          'processes seen by the watcher: ' + $aff.Count; $aff
+          $bad = @($aff | Where-Object { $_ -notmatch 'affinity 0x3$' })
+          if ($aff.Count -ge 3 -and $bad.Count -eq 0) { 'thread limit check: PASS (every child process ran on 2 processors)' | Out-File -Encoding ascii limit-exit.txt } else { 'thread limit check: FAIL' | Out-File -Encoding ascii limit-exit.txt }
+          Get-Content limit-exit.txt
+          if (Test-Path EightMax-5.34-chart-check-quick\progress.log) { Get-Content EightMax-5.34-chart-check-quick\progress.log }
+          if (Test-Path EightMax-5.33-round2-quick\progress.log) { Get-Content EightMax-5.33-round2-quick\progress.log }
+          $zc = Test-Path EightMax-5.34-chart-check-quick-results.zip; $z2 = Test-Path EightMax-5.33-round2-quick-results.zip
+          "results zips: chart check $zc, round 2 $z2" | Out-File -Encoding ascii zips-exit.txt; Get-Content zips-exit.txt
+          exit 0
+      - name: 'Run 5.23 measurement check.bat (with the 5.35 build)'
+        shell: cmd
+        env:
+          EIGHTMAX_NO_PAUSE: '1'
+        run: |
+          cd /d "%RUNNER_TEMP%\em535\EightMax"
+          call "Run 5.23 measurement check.bat"
+          echo measurement check exit status %errorlevel% > check-exit.txt
+          type check-exit.txt
+          exit /b 0
+      - name: 'Collect the reports'
+        if: always()
+        shell: powershell
+        run: |
+          $d = "$env:RUNNER_TEMP\em535\EightMax"
+          New-Item -ItemType Directory -Force reports | Out-Null
+          Copy-Item "$d\Windows-*.json", "$d\Windows-*.txt", "$d\*-exit.txt", "$d\*-console.txt", "$d\EightMax-5.35-results.zip", "$d\hardware-validation.json" reports -ErrorAction SilentlyContinue
+          Copy-Item "$d\EightMax-5.34-chart-check-quick-results.zip", "$d\EightMax-5.33-round2-quick-results.zip", "$d\affinity.txt" reports -ErrorAction SilentlyContinue
+          foreach ($f in 'rbes-1024-quick', 'memory-5.23-quick') { if (Test-Path "$d\$f") { Copy-Item -Recurse "$d\$f" reports } }
+          Get-ChildItem -Recurse reports | ForEach-Object { $_.FullName + ' ' + $_.Length }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: EightMax-5.35-windows-runner-reports
+          path: reports/
+      - name: 'Result (fails the job unless every launcher returned 0, both busy checks refused, the zips were written and the thread limit check passed)'
+        shell: powershell
+        run: |
+          $d = "$env:RUNNER_TEMP\em535\EightMax"
+          $v = foreach ($f in 'launcher', 'check', 'chartcheck', 'round2', 'busy1', 'busy2', 'limit', 'zips') { "$f`: " + ((Get-Content "$d\$f-exit.txt" -ErrorAction SilentlyContinue) -join ' ') }
+          $v
+          $ok = ($v[0] -match 'status 0\s*$') -and ($v[1] -match 'status 0\s*$') -and ($v[2] -match 'status 0\s*$') -and ($v[3] -match 'status 0\s*$') -and ($v[4] -match 'busy check 1: PASS') -and ($v[5] -match 'busy check 2: PASS') -and ($v[6] -match 'PASS') -and ($v[7] -match 'chart check True, round 2 True')
+          if (-not $ok) { exit 1 }
