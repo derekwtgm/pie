@@ -43,10 +43,22 @@ Its zip test shows no errors. The decision it feeds is in `../G534-RESULT-5.34.m
   * The launcher compared them by digest: identical, 48 of 48.
   * Compared again here field by field (`num`, `den`, iterations, exploitability, engine, hands, key, cards):
     identical, 48 of 48 (`chart-check-check/compare48.json`).
-* **Solved again here:** one flop per pot, the solve with the largest exploitability among those not in the 48
-  timing solves (the rule was fixed before solving). IN PROGRESS: 2 of 8 finished so far, both identical in `num`, `den`,
-  iterations, exploitability, engine and hands (pot 1 R-N107-9s8h3d, pot 2 R-N158-8s6h2s). This line is updated when
-  the other 6 finish.
+* **Solved again here:** one flop per pot, by a rule fixed before solving: the solve with the largest exploitability
+  among those not in the 48 timing solves. **All 8 are identical** to your PC's in `num`, `den`, iterations,
+  exploitability, engine and hands (`chart-check-check/resolve.json`). Together with the 48 timing solves, 56 flops
+  were solved both on your PC and here, in all 8 pots, and all 56 agree number for number.
+
+  | Pot | Flop | Iterations | % of the pot | Seconds: here / your PC |
+  |---|---|---:|---:|---:|
+  | 1 BTN Raise 2, BB Call 1 | R-N107-9s8h3d | 60 | 0.499 | 165 / 108 |
+  | 2 CO Raise 2, BB Call 1 | R-N158-8s6h2s | 70 | 0.500 | 122 / 77 |
+  | 3 SB Limp, BB Check | R-N164-9s3h2d | 150 | 0.528 | 910 / 435 |
+  | 4 SB Raise 3, BB Call 2 | R-N094-AsKhTd | 110 | 0.500 | 490 / 320 |
+  | 5 HJ Raise 2, BB Call 1 | R-N112-Js7h5s | 60 | 0.496 | 93 / 63 |
+  | 6 SB Limp, BB Raise 3, SB Call 2 | R-N138-KhKs9d | 80 | 0.500 | 144 / 91 |
+  | 7 UTG Raise 2, SB Call 1.5 | R-N106-Js3h2s | 60 | 0.498 | 55 / 39 |
+  | 8 UTG Raise 2, BB Call 1 | R-N053-Ks9h3d | 60 | 0.500 | 138 / 83 |
+
 * **Solve quality:**
   * iterations 40 to 150;
   * engines: 1,418 `wasm-simd-16bit`, 22 `wasm-simd`;

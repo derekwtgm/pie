@@ -1,0 +1,154 @@
+[
+ {
+  "pot": 1,
+  "text": "BTN Raise 2, BB Call 1",
+  "id": "R-N107-9s8h3d",
+  "engine": "wasm-simd-16bit",
+  "iterations": 60,
+  "exploitabilityPctPot": 0.4994069602389881,
+  "secondsHere": 165.196,
+  "secondsPC": 107.564,
+  "identical": true,
+  "fieldsIdentical": [
+   "num",
+   "den",
+   "iterations",
+   "exploitabilityPctPot",
+   "engine",
+   "hands"
+  ]
+ },
+ {
+  "pot": 2,
+  "text": "CO Raise 2, BB Call 1",
+  "id": "R-N158-8s6h2s",
+  "engine": "wasm-simd-16bit",
+  "iterations": 70,
+  "exploitabilityPctPot": 0.4997837238272419,
+  "secondsHere": 122.27,
+  "secondsPC": 77.335,
+  "identical": true,
+  "fieldsIdentical": [
+   "num",
+   "den",
+   "iterations",
+   "exploitabilityPctPot",
+   "engine",
+   "hands"
+  ]
+ },
+ {
+  "pot": 3,
+  "text": "SB Limp, BB Check",
+  "id": "R-N164-9s3h2d",
+  "engine": "wasm-simd-16bit",
+  "iterations": 150,
+  "exploitabilityPctPot": 0.527760875025996,
+  "secondsHere": 909.78,
+  "secondsPC": 434.653,
+  "identical": true,
+  "fieldsIdentical": [
+   "num",
+   "den",
+   "iterations",
+   "exploitabilityPctPot",
+   "engine",
+   "hands"
+  ]
+ },
+ {
+  "pot": 4,
+  "text": "SB Raise 3, BB Call 2",
+  "id": "R-N094-AsKhTd",
+  "engine": "wasm-simd-16bit",
+  "iterations": 110,
+  "exploitabilityPctPot": 0.4999519188569381,
+  "secondsHere": 489.961,
+  "secondsPC": 320.212,
+  "identical": true,
+  "fieldsIdentical": [
+   "num",
+   "den",
+   "iterations",
+   "exploitabilityPctPot",
+   "engine",
+   "hands"
+  ]
+ },
+ {
+  "pot": 5,
+  "text": "HJ Raise 2, BB Call 1",
+  "id": "R-N112-Js7h5s",
+  "engine": "wasm-simd-16bit",
+  "iterations": 60,
+  "exploitabilityPctPot": 0.49631601055227464,
+  "secondsHere": 93.153,
+  "secondsPC": 63.358,
+  "identical": true,
+  "fieldsIdentical": [
+   "num",
+   "den",
+   "iterations",
+   "exploitabilityPctPot",
+   "engine",
+   "hands"
+  ]
+ },
+ {
+  "pot": 6,
+  "text": "SB Limp, BB Raise 3, SB Call 2",
+  "id": "R-N138-KhKs9d",
+  "engine": "wasm-simd-16bit",
+  "iterations": 80,
+  "exploitabilityPctPot": 0.49954690968080856,
+  "secondsHere": 143.847,
+  "secondsPC": 91.066,
+  "identical": true,
+  "fieldsIdentical": [
+   "num",
+   "den",
+   "iterations",
+   "exploitabilityPctPot",
+   "engine",
+   "hands"
+  ]
+ },
+ {
+  "pot": 7,
+  "text": "UTG Raise 2, SB Call 1.5",
+  "id": "R-N106-Js3h2s",
+  "engine": "wasm-simd-16bit",
+  "iterations": 60,
+  "exploitabilityPctPot": 0.49769961768839677,
+  "secondsHere": 54.917,
+  "secondsPC": 38.789,
+  "identical": true,
+  "fieldsIdentical": [
+   "num",
+   "den",
+   "iterations",
+   "exploitabilityPctPot",
+   "engine",
+   "hands"
+  ]
+ },
+ {
+  "pot": 8,
+  "text": "UTG Raise 2, BB Call 1",
+  "id": "R-N053-Ks9h3d",
+  "engine": "wasm-simd-16bit",
+  "iterations": 60,
+  "exploitabilityPctPot": 0.4995050989459399,
+  "secondsHere": 138.015,
+  "secondsPC": 83.432,
+  "identical": true,
+  "fieldsIdentical": [
+   "num",
+   "den",
+   "iterations",
+   "exploitabilityPctPot",
+   "engine",
+   "hands"
+  ]
+ }
+]
