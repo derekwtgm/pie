@@ -1,0 +1,11 @@
+EightMax 5.34 chart check (refset-5.34-v1, 164 fresh reference flops, at the ranges of chart R1 of pf-5.31-fs-v1)
+  pot 1 (part 1) BTN Raise 2, BB Call 1: 164 of 164 solves
+  pot 2 (part 1) CO Raise 2, BB Call 1: 164 of 164 solves
+  pot 3 (part 1) SB Limp, BB Check: 164 of 164 solves
+  pot 4 (part 1) SB Raise 3, BB Call 2: 164 of 164 solves
+  pot 5 (part 1) HJ Raise 2, BB Call 1: 164 of 164 solves
+  pot 6 (part 1) SB Limp, BB Raise 3, SB Call 2: 164 of 164 solves
+  pot 7 (part 1) UTG Raise 2, SB Call 1.5: 164 of 164 solves
+  pot 8 (part 2) UTG Raise 2, BB Call 1: 292 of 292 solves; MSE x 1e4 estimate 36.29, set 1 5.05, set 2 7.27; V11 D1 31.24 [16.55, 46.23], D2 29.01 [13.65, 44.72]; A11 pass -> retest PASS
+COMPLETE: all 1440 solves; G534 (part 1) is computed on the development machine from this zip and the round-2 zip; every verdict is recomputed there from the raw files
+Solves also made on the development machine: 48, identical number for number: 48 (reported, not deciding).

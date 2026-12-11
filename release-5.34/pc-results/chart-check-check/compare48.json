@@ -1,0 +1,15 @@
+{
+ "compared": 48,
+ "identical": 48,
+ "fields": [
+  "num",
+  "den",
+  "iterations",
+  "exploitabilityPctPot",
+  "engine",
+  "hands",
+  "key",
+  "cards"
+ ],
+ "different": []
+}

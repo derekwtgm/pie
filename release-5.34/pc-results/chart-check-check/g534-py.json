@@ -1,0 +1,630 @@
+{
+ "plan": "plan-5.34.json",
+ "tool": "g534check.py",
+ "checks": [
+  {
+   "check": "the chart-check kit matches its manifest",
+   "pass": true,
+   "detail": "pots.json, refflops.json, flopset.json, times.json, devtimes.json"
+  },
+  {
+   "check": "the round-2 kit matches its manifest",
+   "pass": true,
+   "detail": "pots.json, flopset.json, times.json"
+  },
+  {
+   "check": "part 1 holds the 7 pots of the round-2 kit with the same records, in order",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "part 2 is UTG Raise 2, BB Call 1 at the ranges of R1",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "refset-5.34-v1: 164 flops, distinct, none of flopset-5.32-v1",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "the two kits carry the same flop set",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "round 2, pot 1 (BTN Raise 2, BB Call 1): exactly its 128 results",
+   "pass": true,
+   "detail": "128 results"
+  },
+  {
+   "check": "round 2, pot 1: every result belongs to its job",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "round 2, pot 1: num and den hold 169 finite values for both players",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "chart check, pot 1 (BTN Raise 2, BB Call 1): exactly its 164 results",
+   "pass": true,
+   "detail": "164 results"
+  },
+  {
+   "check": "chart check, pot 1: every result belongs to its job",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "chart check, pot 1: num and den hold 169 finite values for both players",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "round 2, pot 2 (CO Raise 2, BB Call 1): exactly its 128 results",
+   "pass": true,
+   "detail": "128 results"
+  },
+  {
+   "check": "round 2, pot 2: every result belongs to its job",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "round 2, pot 2: num and den hold 169 finite values for both players",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "chart check, pot 2 (CO Raise 2, BB Call 1): exactly its 164 results",
+   "pass": true,
+   "detail": "164 results"
+  },
+  {
+   "check": "chart check, pot 2: every result belongs to its job",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "chart check, pot 2: num and den hold 169 finite values for both players",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "round 2, pot 3 (SB Limp, BB Check): exactly its 128 results",
+   "pass": true,
+   "detail": "128 results"
+  },
+  {
+   "check": "round 2, pot 3: every result belongs to its job",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "round 2, pot 3: num and den hold 169 finite values for both players",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "chart check, pot 3 (SB Limp, BB Check): exactly its 164 results",
+   "pass": true,
+   "detail": "164 results"
+  },
+  {
+   "check": "chart check, pot 3: every result belongs to its job",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "chart check, pot 3: num and den hold 169 finite values for both players",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "round 2, pot 4 (SB Raise 3, BB Call 2): exactly its 128 results",
+   "pass": true,
+   "detail": "128 results"
+  },
+  {
+   "check": "round 2, pot 4: every result belongs to its job",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "round 2, pot 4: num and den hold 169 finite values for both players",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "chart check, pot 4 (SB Raise 3, BB Call 2): exactly its 164 results",
+   "pass": true,
+   "detail": "164 results"
+  },
+  {
+   "check": "chart check, pot 4: every result belongs to its job",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "chart check, pot 4: num and den hold 169 finite values for both players",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "round 2, pot 5 (HJ Raise 2, BB Call 1): exactly its 128 results",
+   "pass": true,
+   "detail": "128 results"
+  },
+  {
+   "check": "round 2, pot 5: every result belongs to its job",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "round 2, pot 5: num and den hold 169 finite values for both players",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "chart check, pot 5 (HJ Raise 2, BB Call 1): exactly its 164 results",
+   "pass": true,
+   "detail": "164 results"
+  },
+  {
+   "check": "chart check, pot 5: every result belongs to its job",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "chart check, pot 5: num and den hold 169 finite values for both players",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "round 2, pot 6 (SB Limp, BB Raise 3, SB Call 2): exactly its 128 results",
+   "pass": true,
+   "detail": "128 results"
+  },
+  {
+   "check": "round 2, pot 6: every result belongs to its job",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "round 2, pot 6: num and den hold 169 finite values for both players",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "chart check, pot 6 (SB Limp, BB Raise 3, SB Call 2): exactly its 164 results",
+   "pass": true,
+   "detail": "164 results"
+  },
+  {
+   "check": "chart check, pot 6: every result belongs to its job",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "chart check, pot 6: num and den hold 169 finite values for both players",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "round 2, pot 7 (UTG Raise 2, SB Call 1.5): exactly its 128 results",
+   "pass": true,
+   "detail": "128 results"
+  },
+  {
+   "check": "round 2, pot 7: every result belongs to its job",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "round 2, pot 7: num and den hold 169 finite values for both players",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "chart check, pot 7 (UTG Raise 2, SB Call 1.5): exactly its 164 results",
+   "pass": true,
+   "detail": "164 results"
+  },
+  {
+   "check": "chart check, pot 7: every result belongs to its job",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "chart check, pot 7: num and den hold 169 finite values for both players",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "chart check, pot 8 (UTG Raise 2, BB Call 1): exactly its 292 results",
+   "pass": true,
+   "detail": "292 results"
+  },
+  {
+   "check": "chart check, pot 8: every result belongs to its job",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "chart check, pot 8: num and den hold 169 finite values for both players",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "the JavaScript result (tools/pf534.js g534) agrees with this recomputation to 1e-9 (relative)",
+   "pass": true,
+   "detail": "largest relative difference 3.49e-15"
+  },
+  {
+   "check": "the JavaScript result gives the same verdicts",
+   "pass": true,
+   "detail": "G534 PASS, retest PASS"
+  }
+ ],
+ "part1": {
+  "pooledGain": {
+   "point": 0.004418130592747991,
+   "ci95": [
+    0.0036413688045528842,
+    0.0052167985127786086
+   ]
+  },
+  "verdict": "PASS",
+  "lostGround": [],
+  "reportedNotDeciding": {
+   "pooledWithSet1Alone": {
+    "point": 0.004347713043945996,
+    "ci95": [
+     0.0036057673162093176,
+     0.005097721465422466
+    ]
+   },
+   "pooledWithSet2Alone": {
+    "point": 0.00409421649999285,
+    "ci95": [
+     0.003226311765476726,
+     0.005021529818908512
+    ]
+   }
+  },
+  "pots": [
+   {
+    "key": "3:Raise 2|5:Call 1",
+    "text": "BTN Raise 2, BB Call 1",
+    "mse": {
+     "e_uR": 0.0032487488456804502,
+     "u1_uR": 0.00043280163487077815,
+     "u2_uR": 0.0007106876320832694,
+     "u_uR": 0.0004059382048212142
+    },
+    "V11": {
+     "D1": {
+      "point": 0.002815947210809672,
+      "ci95": [
+       0.0019521628960786973,
+       0.0036948394039742877
+      ]
+     },
+     "D2": {
+      "point": 0.002538061213597181,
+      "ci95": [
+       0.0015657617569293184,
+       0.0035253737772711143
+      ]
+     },
+     "pass": true
+    },
+    "A11": {
+     "mse_u1_u2": 0.0006632257146232388,
+     "mse_u1_e": 0.0032948755920693233,
+     "mse_u2_e": 0.003918553306962868,
+     "pass": true
+    },
+    "gain": {
+     "point": 0.002842810640859236,
+     "ci95": [
+      0.0019427968406270377,
+      0.003735240669179941
+     ]
+    },
+    "weight": 0.19523938049481007
+   },
+   {
+    "key": "2:Raise 2|5:Call 1",
+    "text": "CO Raise 2, BB Call 1",
+    "mse": {
+     "e_uR": 0.003686388291612776,
+     "u1_uR": 0.0004699481751935003,
+     "u2_uR": 0.0007348079213181318,
+     "u_uR": 0.00043339322895224043
+    },
+    "V11": {
+     "D1": {
+      "point": 0.003216440116419276,
+      "ci95": [
+       0.0019825236746639253,
+       0.0044754376231207985
+      ]
+     },
+     "D2": {
+      "point": 0.0029515803702946444,
+      "ci95": [
+       0.001619121757595899,
+       0.004356931706582663
+      ]
+     },
+     "pass": true
+    },
+    "A11": {
+     "mse_u1_u2": 0.0006759392772143027,
+     "mse_u1_e": 0.003914010537810251,
+     "mse_u2_e": 0.004465056329481852,
+     "pass": true
+    },
+    "gain": {
+     "point": 0.0032529950626605355,
+     "ci95": [
+      0.0019788062206837253,
+      0.004586902536296053
+     ]
+    },
+    "weight": 0.18236245273631818
+   },
+   {
+    "key": "4:Limp|5:Check",
+    "text": "SB Limp, BB Check",
+    "mse": {
+     "e_uR": 0.004656573497836441,
+     "u1_uR": 0.000923007125356588,
+     "u2_uR": 0.0010583989107043454,
+     "u_uR": 0.0007260867782749338
+    },
+    "V11": {
+     "D1": {
+      "point": 0.003733566372479853,
+      "ci95": [
+       0.0021431650106763104,
+       0.00533078120045145
+      ]
+     },
+     "D2": {
+      "point": 0.0035981745871320955,
+      "ci95": [
+       0.0018924572225872327,
+       0.0053835021906565046
+      ]
+     },
+     "pass": true
+    },
+    "A11": {
+     "mse_u1_u2": 0.0010584649590221317,
+     "mse_u1_e": 0.0045576287571019395,
+     "mse_u2_e": 0.005342463905458884,
+     "pass": true
+    },
+    "gain": {
+     "point": 0.003930486719561507,
+     "ci95": [
+      0.002298488773477079,
+      0.005563329433520522
+     ]
+    },
+    "weight": 0.17641828029713477
+   },
+   {
+    "key": "4:Raise 3|5:Call 2",
+    "text": "SB Raise 3, BB Call 2",
+    "mse": {
+     "e_uR": 0.008619138931860915,
+     "u1_uR": 0.0008357682874807085,
+     "u2_uR": 0.0012732459860483284,
+     "u_uR": 0.0007981220319522324
+    },
+    "V11": {
+     "D1": {
+      "point": 0.007783370644380207,
+      "ci95": [
+       0.005393907703837179,
+       0.010192410269376386
+      ]
+     },
+     "D2": {
+      "point": 0.007345892945812587,
+      "ci95": [
+       0.004773715311869478,
+       0.009936593298491761
+      ]
+     },
+     "pass": true
+    },
+    "A11": {
+     "mse_u1_u2": 0.0010255404192491446,
+     "mse_u1_e": 0.008750924479929676,
+     "mse_u2_e": 0.009820735034253597,
+     "pass": true
+    },
+    "gain": {
+     "point": 0.007821016899908682,
+     "ci95": [
+      0.005363856006555016,
+      0.010334194878797732
+     ]
+    },
+    "weight": 0.17367993280017657
+   },
+   {
+    "key": "1:Raise 2|5:Call 1",
+    "text": "HJ Raise 2, BB Call 1",
+    "mse": {
+     "e_uR": 0.0029240937869834662,
+     "u1_uR": 0.000459249413787516,
+     "u2_uR": 0.0006977121158330201,
+     "u_uR": 0.0004149656612659475
+    },
+    "V11": {
+     "D1": {
+      "point": 0.00246484437319595,
+      "ci95": [
+       0.0015236099790136596,
+       0.003390769914955937
+      ]
+     },
+     "D2": {
+      "point": 0.0022263816711504463,
+      "ci95": [
+       0.0011864760186318702,
+       0.0033384982797054963
+      ]
+     },
+     "pass": true
+    },
+    "A11": {
+     "mse_u1_u2": 0.0006540604141772828,
+     "mse_u1_e": 0.003039667299211169,
+     "mse_u2_e": 0.0034338169083195647,
+     "pass": true
+    },
+    "gain": {
+     "point": 0.0025091281257175187,
+     "ci95": [
+      0.001531048375650704,
+      0.0035011706452554004
+     ]
+    },
+    "weight": 0.16281712778589197
+   },
+   {
+    "key": "4:Limp|5:Raise 3|4:Call 2",
+    "text": "SB Limp, BB Raise 3, SB Call 2",
+    "mse": {
+     "e_uR": 0.008635715146464322,
+     "u1_uR": 0.0008227460134516521,
+     "u2_uR": 0.0009344575763055754,
+     "u_uR": 0.0007228409607813681
+    },
+    "V11": {
+     "D1": {
+      "point": 0.00781296913301267,
+      "ci95": [
+       0.006399267343165277,
+       0.009119750175213083
+      ]
+     },
+     "D2": {
+      "point": 0.007701257570158746,
+      "ci95": [
+       0.006371304242432133,
+       0.008936235322033716
+      ]
+     },
+     "pass": true
+    },
+    "A11": {
+     "mse_u1_u2": 0.0006230433363889826,
+     "mse_u1_e": 0.007400762839786834,
+     "mse_u2_e": 0.0069700739966741965,
+     "pass": true
+    },
+    "gain": {
+     "point": 0.007912874185682954,
+     "ci95": [
+      0.006574106934988748,
+      0.009170606618042764
+     ]
+    },
+    "weight": 0.08327375116660282
+   },
+   {
+    "key": "0:Raise 2|4:Call 1.5",
+    "text": "UTG Raise 2, SB Call 1.5",
+    "mse": {
+     "e_uR": 0.006255653509566307,
+     "u1_uR": 0.0005724094474396647,
+     "u2_uR": 0.0006848378624647238,
+     "u_uR": 0.0005076177783084779
+    },
+    "V11": {
+     "D1": {
+      "point": 0.005683244062126642,
+      "ci95": [
+       0.004260609556401546,
+       0.007165119735779419
+      ]
+     },
+     "D2": {
+      "point": 0.005570815647101583,
+      "ci95": [
+       0.004130884258981008,
+       0.007123496885351634
+      ]
+     },
+     "pass": true
+    },
+    "A11": {
+     "mse_u1_u2": 0.0004840235065748647,
+     "mse_u1_e": 0.0057524561228501775,
+     "mse_u2_e": 0.006264192861952398,
+     "pass": true
+    },
+    "gain": {
+     "point": 0.005748035731257829,
+     "ci95": [
+      0.004334400633190404,
+      0.00724659157423526
+     ]
+    },
+    "weight": 0.02620907471906563
+   }
+  ]
+ },
+ "part2": {
+  "key": "0:Raise 2|5:Call 1",
+  "text": "UTG Raise 2, BB Call 1",
+  "mse": {
+   "e_uR": 0.003628707791475493,
+   "u1_uR": 0.0005051296771601315,
+   "u2_uR": 0.0007273417140593498,
+   "u_uR": 0.0004264363183751941
+  },
+  "V11": {
+   "D1": {
+    "point": 0.0031235781143153615,
+    "ci95": [
+     0.0016547106312873126,
+     0.00462278074770121
+    ]
+   },
+   "D2": {
+    "point": 0.002901366077416143,
+    "ci95": [
+     0.0013653073795944315,
+     0.004471767727930679
+    ]
+   },
+   "pass": true
+  },
+  "A11": {
+   "mse_u1_u2": 0.0007591975089381868,
+   "mse_u1_e": 0.003810794869531775,
+   "mse_u2_e": 0.004266145469771122,
+   "pass": true
+  },
+  "gain": {
+   "point": 0.003202271473100299,
+   "ci95": [
+    0.0017391756137263962,
+    0.0046687283592962096
+   ]
+  },
+  "verdict": "PASS"
+ },
+ "largestRelativeDifference": 3.494077326640753e-15,
+ "allChecksPass": true
+}

@@ -1,0 +1,55 @@
+PASS the chart-check kit matches its manifest: pots.json, refflops.json, flopset.json, times.json, devtimes.json
+PASS the round-2 kit matches its manifest: pots.json, flopset.json, times.json
+PASS part 1 holds the 7 pots of the round-2 kit with the same records, in order
+PASS part 2 is UTG Raise 2, BB Call 1 at the ranges of R1
+PASS refset-5.34-v1: 164 flops, distinct, none of flopset-5.32-v1
+PASS the two kits carry the same flop set
+PASS round 2, pot 1 (BTN Raise 2, BB Call 1): exactly its 128 results: 128 results
+PASS round 2, pot 1: every result belongs to its job
+PASS round 2, pot 1: num and den hold 169 finite values for both players
+PASS chart check, pot 1 (BTN Raise 2, BB Call 1): exactly its 164 results: 164 results
+PASS chart check, pot 1: every result belongs to its job
+PASS chart check, pot 1: num and den hold 169 finite values for both players
+PASS round 2, pot 2 (CO Raise 2, BB Call 1): exactly its 128 results: 128 results
+PASS round 2, pot 2: every result belongs to its job
+PASS round 2, pot 2: num and den hold 169 finite values for both players
+PASS chart check, pot 2 (CO Raise 2, BB Call 1): exactly its 164 results: 164 results
+PASS chart check, pot 2: every result belongs to its job
+PASS chart check, pot 2: num and den hold 169 finite values for both players
+PASS round 2, pot 3 (SB Limp, BB Check): exactly its 128 results: 128 results
+PASS round 2, pot 3: every result belongs to its job
+PASS round 2, pot 3: num and den hold 169 finite values for both players
+PASS chart check, pot 3 (SB Limp, BB Check): exactly its 164 results: 164 results
+PASS chart check, pot 3: every result belongs to its job
+PASS chart check, pot 3: num and den hold 169 finite values for both players
+PASS round 2, pot 4 (SB Raise 3, BB Call 2): exactly its 128 results: 128 results
+PASS round 2, pot 4: every result belongs to its job
+PASS round 2, pot 4: num and den hold 169 finite values for both players
+PASS chart check, pot 4 (SB Raise 3, BB Call 2): exactly its 164 results: 164 results
+PASS chart check, pot 4: every result belongs to its job
+PASS chart check, pot 4: num and den hold 169 finite values for both players
+PASS round 2, pot 5 (HJ Raise 2, BB Call 1): exactly its 128 results: 128 results
+PASS round 2, pot 5: every result belongs to its job
+PASS round 2, pot 5: num and den hold 169 finite values for both players
+PASS chart check, pot 5 (HJ Raise 2, BB Call 1): exactly its 164 results: 164 results
+PASS chart check, pot 5: every result belongs to its job
+PASS chart check, pot 5: num and den hold 169 finite values for both players
+PASS round 2, pot 6 (SB Limp, BB Raise 3, SB Call 2): exactly its 128 results: 128 results
+PASS round 2, pot 6: every result belongs to its job
+PASS round 2, pot 6: num and den hold 169 finite values for both players
+PASS chart check, pot 6 (SB Limp, BB Raise 3, SB Call 2): exactly its 164 results: 164 results
+PASS chart check, pot 6: every result belongs to its job
+PASS chart check, pot 6: num and den hold 169 finite values for both players
+PASS round 2, pot 7 (UTG Raise 2, SB Call 1.5): exactly its 128 results: 128 results
+PASS round 2, pot 7: every result belongs to its job
+PASS round 2, pot 7: num and den hold 169 finite values for both players
+PASS chart check, pot 7 (UTG Raise 2, SB Call 1.5): exactly its 164 results: 164 results
+PASS chart check, pot 7: every result belongs to its job
+PASS chart check, pot 7: num and den hold 169 finite values for both players
+PASS chart check, pot 8 (UTG Raise 2, BB Call 1): exactly its 292 results: 292 results
+PASS chart check, pot 8: every result belongs to its job
+PASS chart check, pot 8: num and den hold 169 finite values for both players
+G534: pooled gain x 1e4 44.18 [36.41, 52.17] -> PASS; retest PASS
+PASS the JavaScript result (tools/pf534.js g534) agrees with this recomputation to 1e-9 (relative): largest relative difference 3.49e-15
+PASS the JavaScript result gives the same verdicts: G534 PASS, retest PASS
+ALL CHECKS PASS

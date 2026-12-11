@@ -1,0 +1,45 @@
+PASS the chart-check kit matches its manifest: pots.json, refflops.json, flopset.json, times.json, devtimes.json
+PASS the round-2 kit matches its manifest
+PASS the reference flops are refset-5.34-v1: 164 distinct classes, none of the 5.26 reference or of flopset-5.32-v1
+PASS part 1 is the 7 corrected pots in the order of the round-2 kit, with the same records (key, reach, cand, est, pot)
+PASS part 2 is UTG Raise 2, BB Call 1 at the ranges of R1
+PASS chart check, pot 1 (BTN Raise 2, BB Call 1): the folder holds exactly its 164 results: 164 results
+PASS chart check, pot 2 (CO Raise 2, BB Call 1): the folder holds exactly its 164 results: 164 results
+PASS chart check, pot 3 (SB Limp, BB Check): the folder holds exactly its 164 results: 164 results
+PASS chart check, pot 4 (SB Raise 3, BB Call 2): the folder holds exactly its 164 results: 164 results
+PASS chart check, pot 5 (HJ Raise 2, BB Call 1): the folder holds exactly its 164 results: 164 results
+PASS chart check, pot 6 (SB Limp, BB Raise 3, SB Call 2): the folder holds exactly its 164 results: 164 results
+PASS chart check, pot 7 (UTG Raise 2, SB Call 1.5): the folder holds exactly its 164 results: 164 results
+PASS chart check, pot 8 (UTG Raise 2, BB Call 1): the folder holds exactly its 292 results: 292 results
+PASS round 2, pot 1 (BTN Raise 2, BB Call 1): the folder holds exactly its 128 results: 128 results
+PASS round 2, pot 2 (CO Raise 2, BB Call 1): the folder holds exactly its 128 results: 128 results
+PASS round 2, pot 3 (SB Limp, BB Check): the folder holds exactly its 128 results: 128 results
+PASS round 2, pot 4 (SB Raise 3, BB Call 2): the folder holds exactly its 128 results: 128 results
+PASS round 2, pot 5 (HJ Raise 2, BB Call 1): the folder holds exactly its 128 results: 128 results
+PASS round 2, pot 6 (SB Limp, BB Raise 3, SB Call 2): the folder holds exactly its 128 results: 128 results
+PASS round 2, pot 7 (UTG Raise 2, SB Call 1.5): the folder holds exactly its 128 results: 128 results
+PASS round 2, pot 1: every result belongs to its job, 169 finite num and den for both players
+PASS round 2, pot 2: every result belongs to its job, 169 finite num and den for both players
+PASS round 2, pot 3: every result belongs to its job, 169 finite num and den for both players
+PASS round 2, pot 4: every result belongs to its job, 169 finite num and den for both players
+PASS round 2, pot 5: every result belongs to its job, 169 finite num and den for both players
+PASS round 2, pot 6: every result belongs to its job, 169 finite num and den for both players
+PASS round 2, pot 7: every result belongs to its job, 169 finite num and den for both players
+PASS chart check, pot 1: every result belongs to its job, 169 finite num and den for both players
+PASS chart check, pot 2: every result belongs to its job, 169 finite num and den for both players
+PASS chart check, pot 3: every result belongs to its job, 169 finite num and den for both players
+PASS chart check, pot 4: every result belongs to its job, 169 finite num and den for both players
+PASS chart check, pot 5: every result belongs to its job, 169 finite num and den for both players
+PASS chart check, pot 6: every result belongs to its job, 169 finite num and den for both players
+PASS chart check, pot 7: every result belongs to its job, 169 finite num and den for both players
+PASS chart check, pot 8: every result belongs to its job, 169 finite num and den for both players
+PASS the same resamples for every pot (the first 5 picks of resamples 1 to 3 agree)
+  BTN Raise 2, BB Call 1            7.3%  MSE x 1e4 estimate 32.49, set value 4.06; gain 28.43 [19.43, 37.35]; V11 pass, A11 pass
+  CO Raise 2, BB Call 1             6.8%  MSE x 1e4 estimate 36.86, set value 4.33; gain 32.53 [19.79, 45.87]; V11 pass, A11 pass
+  SB Limp, BB Check                 6.6%  MSE x 1e4 estimate 46.57, set value 7.26; gain 39.30 [22.98, 55.63]; V11 pass, A11 pass
+  SB Raise 3, BB Call 2             6.5%  MSE x 1e4 estimate 86.19, set value 7.98; gain 78.21 [53.64, 103.34]; V11 pass, A11 pass
+  HJ Raise 2, BB Call 1             6.1%  MSE x 1e4 estimate 29.24, set value 4.15; gain 25.09 [15.31, 35.01]; V11 pass, A11 pass
+  SB Limp, BB Raise 3, SB Call 2    3.1%  MSE x 1e4 estimate 86.36, set value 7.23; gain 79.13 [65.74, 91.71]; V11 pass, A11 pass
+  UTG Raise 2, SB Call 1.5          1.0%  MSE x 1e4 estimate 62.56, set value 5.08; gain 57.48 [43.34, 72.47]; V11 pass, A11 pass
+G534: pooled gain x 1e4 44.18 [36.41, 52.17] -> PASS
+retest UTG Raise 2, BB Call 1: D1 31.24 [16.55, 46.23], D2 29.01 [13.65, 44.72], A11 pass -> PASS
