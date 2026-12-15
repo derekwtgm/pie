@@ -1,0 +1,41 @@
+using System.Windows;
+using System.Windows.Controls;
+using static Drywall.Dialog;
+
+namespace Drywall;
+
+public partial class Main
+{
+    void Production(object sender, RoutedEventArgs e) => Guard(() =>
+    {
+        var d = new Dialog(this, "Labour, supplies and schedule", "Apply", 540);
+        var job = current.Extras;
+        d.Note("Use markup or margin pricing for added costs. Blank hanging rate excludes installation. Supply coverage is per exposed sq ft and should include your waste allowance.");
+        var hanging = d.Field("Hanging cost per board sq ft across all layers", job.HangingRate);
+        var other = d.Field("Other direct job costs, CAD", job.Other);
+        var inputs = new List<(string Name, TextBox Coverage, TextBox Price)>();
+        foreach (var name in new[] { "Compound", "Tape", "Primer", "Fasteners" })
+        {
+            var prior = job.Supplies.FirstOrDefault(s => s.Name == name);
+            inputs.Add((name, d.Field($"{name} • sq ft per package (blank excludes)", prior?.Coverage),
+                d.Field("Price per package, CAD", prior?.UnitCost)));
+        }
+        var crews = d.Field("Concurrent finishing crews at profile production", job.Crews);
+        var weekly = d.Field("Combined hanging production, board sq ft/week", job.HangingWeekly);
+        var wait = d.Field("Additional calendar days between stages", job.WaitDays);
+        d.Run(() =>
+        {
+            var supplies = new List<Supply>();
+            foreach (var input in inputs)
+            {
+                var coverage = Optional(input.Coverage);
+                var price = Optional(input.Price);
+                Rules.Require(coverage.HasValue || !price.HasValue, $"Enter coverage for {input.Name}.");
+                if (coverage.HasValue) supplies.Add(new(input.Name, coverage.Value, price));
+            }
+            var next = new JobCosts(Optional(hanging), Number(other), Integer(crews), Optional(weekly), Integer(wait))
+                { Supplies = supplies.ToArray() };
+            Commit(current with { Extras = next }, SelectedTrace?.Id);
+        });
+    });
+}

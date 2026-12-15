@@ -96,6 +96,7 @@
         <TextBlock Text="PRICING   /   INTERNAL" Style="{StaticResource Cap}"/>
         <StackPanel x:Name="Costs"/>
         <TextBlock x:Name="Warning" Foreground="#914806" Margin="3,9" TextWrapping="Wrap" FontSize="13"/>
+        <Button Content="Labour, supplies &amp; schedule" Click="Production"/>
         <Button Content="Review board &amp; pricing" Click="PricingDialog"/>
        </StackPanel>
       </ScrollViewer>

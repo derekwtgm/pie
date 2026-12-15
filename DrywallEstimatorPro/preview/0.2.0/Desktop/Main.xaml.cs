@@ -206,6 +206,13 @@ public partial class Main : Window
         Stat(Costs, "Level 4 rate × area", Cash(q.FinishSale));
         Stat(Costs, "Labour expense", Cash(q.Labour));
         Stat(Costs, t.Supply ? "Board expense" : "Board (excluded)", Cash(q.Boards));
+        var job = current.Extras;
+        if (job.Included)
+            Stat(Costs, "Added costs", Cash(job.Additional(a.Installed, q.Materials.Sum(x => x.Area))));
+        foreach (var supply in job.Supplies)
+            Stat(Costs, supply.Name, $"{supply.Quantity(a.Installed):N0} packages");
+        if (job.HangingRate.HasValue && job.HangingWeekly == null)
+            Stat(Costs, "Hanging time", "Unscheduled");
         Stat(Costs, "Direct costs", Cash(q.Direct));
         Stat(Costs, "Overhead", Cash(q.Overhead));
         Stat(Costs, "Break-even", Cash(q.Cost));
@@ -213,12 +220,12 @@ public partial class Main : Window
         Stat(Costs, "Profit after overhead", Cash(q.Profit));
         Stat(Costs, "Margin / markup", (q.Margin.HasValue ? $"{q.Margin:0.##}%" : "—") + " / " + (q.Markup.HasValue ? $"{q.Markup:0.##}%" : "—"));
         Stat(Costs, "Tax", Cash(q.Tax)); Stat(Costs, "Customer total", Cash(q.Total), true);
-        Stat(Costs, $"{current.Profile.Crew} people • weeks", $"{q.FastWeeks:0.###} – {q.SlowWeeks:0.###}");
+        Stat(Costs, $"{job.Crews} crew(s) • weeks", $"{q.FastWeeks:0.###} – {q.SlowWeeks:0.###}");
         Warning.Text = "Area-based sheet allowance. Verify layout before ordering. " +
             (q.Cost == null ? "Enter costs for profit. " : "") + (t.Tax == null ? "Set tax before export. " : "") +
             (q.Profit < 0 ? "Price is below estimated cost." : "");
         Status.Text = "Saved locally   •   " + (t.Method == Pricing.FinishRate ? "Level 4 labour only" : t.Method == Pricing.Markup ? "Cost + markup" : "Target margin") +
-            (t.Supply ? "   •   Board supplied" : "   •   Materials excluded");
+            (t.Supply ? "   •   Board supplied" : "   •   Board excluded");
         Tools(); Draw();
     }
     static BitmapSource ImageOf(Raster r)

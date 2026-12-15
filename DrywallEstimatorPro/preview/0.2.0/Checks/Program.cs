@@ -32,6 +32,10 @@ try
         Terms = new Terms(SheetCost: 10, LabourCost: 0.4m, Supply: true, Method: Pricing.Markup),
         Traces = [p.Traces[0] with { FaceA = [1, 0] }, p.Traces[1]]
     };
+    var expanded = layered with { Extras = new JobCosts(.30m, 50, 2, 782, 7) { Supplies = [new Supply("Tape", 200, 5)] } };
+    Eq("hanging all layers plus three packages", expanded.Calculate().Direct, 800m);
+    Eq("sequenced crews", expanded.Calculate().FastWeeks, 2m + 451m / 18000 / 2);
+    Reject("fixed rate extras", () => (p with { Extras = expanded.Extras }).Calculate());
     var layersQuote = layered.Calculate();
     Eq("finish only exposed faces", layersQuote.Area.Installed, 451);
     Eq("net area across all layers", layersQuote.Materials.Sum(x => x.Area), 782);

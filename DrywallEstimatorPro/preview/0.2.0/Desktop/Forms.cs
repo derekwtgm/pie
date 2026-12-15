@@ -31,7 +31,7 @@ public partial class Main
         var t = current.Terms; var p = current.Profile;
         var d = new Dialog(this, "Board & pricing", "Apply", 555);
         var method = d.Choice("Selling method", (int)t.Method, "Level 4 selling rate  •  labour only", "Target margin on selling price", "Markup on cost");
-        var scope = d.Choice("Include in price", t.Supply ? 1 : 0, "Finishing labour only", "Finishing labour + board supply");
+        var scope = d.Choice("Board supply (additional costs set separately)", t.Supply ? 1 : 0, "Exclude board supply", "Include board supply");
         var rate = d.Field("Level 4 selling rate  /  installed sq ft, CAD", p.FinishRate);
         var profit = d.Field("Target margin or markup, %", t.Profit);
         var tax = d.Field("Tax, %  •  required to export, enter 0 if appropriate", t.Tax);

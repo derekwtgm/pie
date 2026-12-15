@@ -60,7 +60,9 @@ public static class Documents
             Label(g, "Flat ceilings", 46, 414, 12, Ink); R($"{e.Area.Ceiling:N2} sq ft", 414);
             Label(g, "Total finish area", 46, 442, 12, Ink, true); R($"{e.Area.Installed:N2} sq ft", 442, true);
             Label(g, "Level 4 finishing labour • exposed faces", 46, 482, 12, Ink, true);
-            Label(g, p.Terms.Supply ? $"Board supply: {e.Sheets:N0} sheets across all layers. Other materials and hanging excluded." : "All materials and board installation excluded.", 46, 503, 11, Grey, false, 518);
+            Label(g, (p.Terms.Supply ? $"Board: {e.Sheets:N0} sheets" : "Board excluded") +
+                (p.Extras.HangingRate.HasValue ? " • Hanging included" : " • Hanging excluded") +
+                (p.Extras.Supplies.Length > 0 ? " • " + string.Join(", ", p.Extras.Supplies.Select(s => s.Name)) : " • Other materials excluded"), 46, 503, 11, Grey, false, 518);
             g.DrawLine(new XPen(Grey.Color, 0.7), 44, 530, 568, 530);
             Label(g, "Subtotal", 46, 560, 12, Ink); R(cash(e.Subtotal), 560);
             Label(g, $"Tax ({p.Terms.Tax:G29}%)", 46, 589, 12, Ink); R(cash(e.Tax), 589);

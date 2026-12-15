@@ -99,6 +99,7 @@ public record Project
     public string? Drawing { get; init; }
     public int Pages { get; init; }
     public Dictionary<int, Calibration> Scales { get; init; } = new();
+    public JobCosts Extras { get; init; } = new();
     public Board[] Catalogue { get; init; } = [];
     public Trace[] Traces { get; init; } = [];
     public Terms Terms { get; init; } = new();
@@ -137,7 +138,7 @@ public record Project
             takeoff.Add(t, t.Ceiling ? q.Ceiling : q.Net / t.Sides, Terms, Catalogue);
             total += q;
         }
-        return Estimate.For(total, Terms, Profile, takeoff.Lines(Terms.Waste));
+        return Estimate.For(total, Terms, Profile, takeoff.Lines(Terms.Waste), Extras);
     }
 }
 public record Estimate(Measure Area, decimal Sheets, decimal Purchase, decimal FinishSale, decimal? Labour, decimal? Boards,
@@ -149,7 +150,7 @@ public record Estimate(Measure Area, decimal Sheets, decimal Purchase, decimal F
     public decimal? Markup => Cost > 0 ? 100 * Profit / Cost : null;
     public static decimal Money(decimal x) => decimal.Round(x, 2, MidpointRounding.AwayFromZero);
     static decimal? Maybe(decimal? x) => x.HasValue ? Money(x.Value) : null;
-    public static Estimate For(Measure area, Terms t, Profile p, OrderLine[]? materials = null)
+    public static Estimate For(Measure area, Terms t, Profile p, OrderLine[]? materials = null, JobCosts? extras = null)
     {
         t.Validate();
         Rules.Require(p.Crew is > 0 and <= 1000 && p.Low > 0 && p.High >= p.Low, "Check crew size and weekly production range.");
@@ -161,7 +162,12 @@ public record Estimate(Measure Area, decimal Sheets, decimal Purchase, decimal F
         var labour = Maybe(t.LabourCost * a);
         var boards = materials is null ? Maybe(t.SheetCost * sheets)
             : materials.Any(x => x.Cost == null) ? null : materials.Sum(x => x.Cost);
-        var direct = labour + (t.Supply ? boards : 0m);
+        extras ??= new JobCosts();
+        Rules.Require(!extras.Included || t.Method != Pricing.FinishRate, "Choose markup or margin pricing before including additional costs.");
+        decimal boardArea = materials?.Sum(x => x.Area) ?? a;
+        var direct = labour + (t.Supply ? boards : 0m) + extras.Additional(a, boardArea);
+        decimal priorWeeks = extras.WaitDays / 7m;
+        if (extras.HangingRate.HasValue && extras.HangingWeekly is decimal weekly) priorWeeks += boardArea / weekly;
         var oh = Maybe(direct * t.Overhead / 100);
         var cost = direct + oh;
         var sale = t.Method switch
@@ -171,6 +177,6 @@ public record Estimate(Measure Area, decimal Sheets, decimal Purchase, decimal F
             _ => Maybe(cost * (1 + t.Profit / 100))
         };
         var tax = Maybe(sale * t.Tax / 100);
-        return new Estimate(area, sheets, materials?.Sum(x => x.Purchased) ?? size * sheets, rate, labour, boards, direct, oh, cost, sale, tax, sale + tax, a / p.High, a / p.Low) { Materials = new(materials ?? []) };
+        return new Estimate(area, sheets, materials?.Sum(x => x.Purchased) ?? size * sheets, rate, labour, boards, direct, oh, cost, sale, tax, sale + tax, priorWeeks + a / p.High / extras.Crews, priorWeeks + a / p.Low / extras.Crews) { Materials = new(materials ?? []) };
     }
 }
