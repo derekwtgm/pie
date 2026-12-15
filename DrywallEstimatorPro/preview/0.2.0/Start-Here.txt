@@ -31,7 +31,18 @@ Price and export
   • Board & pricing lets you choose a common size or type custom dimensions. The default 4 × 8 ft and 10% waste give 16 preliminary sheets for the sample. Check the cutting layout yourself before buying.
   • The editable $0.85 rate is the selling price for Level 4 finishing per installed sq ft. Materials and hanging are excluded. Enter your actual internal labour expense separately. Board cost is per sheet. A dash means unknown.
   • Choose Target margin or Markup to price from cost and optionally include board supply. Fill in the applicable costs, overhead and profit percentage. Tax is entered as a percentage, e.g. type 5 for 5%. Confirm the rate for your project. Apply changes.
-  • Export PDF requires your business, the customer, positive area, a price and an explicit tax percentage. Use a new filename for each version. Only finishing and optional board supply are priced. Review all values before sharing.
+  • Export PDF requires your business, the customer, positive area, a price and an explicit tax percentage. Use a new filename for each version. Review the included board, hanging and supplies. Review all values before sharing.
+
+Drawing and estimating tools
+  • Calibrate before measuring. Snap on uses nearby PDF line endpoints. Check for nearby dimension lines. Snap resets on page changes.
+  • Find room works on clear rectangular rooms. Click inside, away from text and doorways. Check the purple outline and dimensions before saving walls or ceiling. Count shared walls carefully. Deduct openings separately.
+  • Search text checks embedded PDF text across pages. Read scan uses local Windows OCR for the current page and requires Windows PowerShell and an installed OCR language. Verify every recognized dimension.
+  • Select a wall and + Opening. Select a segment and enter offset from its start and sill above the floor. Purple spans mark located openings. Unplaced deductions need manual overlap checks.
+  • Catalogue stores project products and supplier prices. Give each size a distinct name. Select a wall or ceiling, then Layers. Set layers from framing outward. Default is one sheet layer per face. Only exposed faces receive Level 4 finishing.
+  • Board order exports internal prices to CSV. Layout compares courses on the selected wall. Check framing and offcut reuse separately.
+  • Choose markup or margin before adding hanging, supplies or other costs. Labour, supplies & schedule uses weekly production and adds wait days. Review Price sensitivity to compare scenarios.
+  • Documents stores quotation, agreement and change-order drafts. Reopen Documents to export a revision, open it in your browser and print. Obtain legal review before signing. Record external decisions with the supporting PDF and retain the original separately.
+  • Back up before using this preview. Earlier builds can discard new fields if they save newer projects.
 
 Protect your work
   • Both versions use the same local Windows account folder. Press Windows key + R, enter %LOCALAPPDATA%\DrywallEstimatorPro and press Enter to find it.

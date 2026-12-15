@@ -56,6 +56,7 @@
        <Button x:Name="CalibrateButton" Content="Calibrate" Click="Calibrate"/>
        <Button x:Name="WallButton" Content="Wall" Click="Wall"/>
        <Button x:Name="SnapButton" Content="Snap off" Click="ToggleSnap"/>
+       <Button Content="Read scan" Click="ReadScan"/>
        <Button Content="Search text" Click="SearchPlans"/>
        <Button x:Name="RoomButton" Content="Find room" Click="FindRoom"/>
        <Button x:Name="CeilingButton" Content="Ceiling" Click="Ceiling"/>

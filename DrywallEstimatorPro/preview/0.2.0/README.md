@@ -20,8 +20,16 @@ remove the old deduction through Edit before adding its replacement. Older and g
 deductions remain unplaced and require manual overlap checks. Offsets stay fixed in feet
 when points move or the scale changes. Check placement after edits.
 
-Remaining work includes mixed assemblies, layers and the material
-catalogue remain upcoming. PROGRESS.md records the original 0.1.0 foundation checkpoint.
+## Current preview
+
+Start-Here.txt describes layered assemblies, catalogue, costing, scheduling, drawing assistance and draft revisions.
+Project JSON adds optional fields with defaults. Older applications can discard new data. Back up before upgrading.
+The foundation report and Results directory describe the original release only. See the Windows run for current test results.
+
+Remaining release work includes independent field benchmarks, automated schedule matching, nonrectangular room recognition,
+whole-job cut planning, legal review of Alberta templates, verified electronic signatures, accessibility and high-DPI checks,
+long-duration and large-plan testing, and installer signing. Windows OCR depends on local language support and policy.
+Approval entries record external evidence hashes. They do not authenticate signers or prevent database edits.
 
 ## Project structure
 

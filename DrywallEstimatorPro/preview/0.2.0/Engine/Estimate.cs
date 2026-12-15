@@ -100,6 +100,7 @@ public record Project
     public int Pages { get; init; }
     public Dictionary<int, Calibration> Scales { get; init; } = new();
     public JobCosts Extras { get; init; } = new();
+    public Approval[] Approvals { get; init; } = [];
     public Revision[] Revisions { get; init; } = [];
     public Board[] Catalogue { get; init; } = [];
     public Trace[] Traces { get; init; } = [];

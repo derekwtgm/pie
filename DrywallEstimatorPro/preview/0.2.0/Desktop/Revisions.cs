@@ -27,6 +27,33 @@ public partial class Main
             writer.Write(document.Html);
         });
         d.Add(export);
+        var evidence = new Button { Content = "Review history or record external decision" };
+        evidence.Click += (_, _) => Guard(() =>
+        {
+            Rules.Require(prior.SelectedIndex > 0, "Select a revision first.");
+            var revision = history[prior.SelectedIndex - 1];
+            revision.Verify();
+            var log = new Dialog(d, $"External decisions • R{revision.Number}", "Record");
+            log.Note("Keep the original signed file separately. This stores its SHA-256 fingerprint and your record of the decision. Verify the signer and document yourself.");
+            foreach (var item in current.Approvals.Where(x => x.RevisionHash == revision.Hash))
+                log.Note($"{item.Recorded:u} • {item.Person} • {item.Decision}\n{item.EvidenceHash}");
+            var name = log.Field("Full name of decision maker");
+            var decision = log.Choice("Recorded decision", 0, "Changes requested", "Declined", "Approved externally");
+            log.Run(() =>
+            {
+                Rules.Require(!string.IsNullOrWhiteSpace(name.Text), "Enter a name.");
+                var pick = new OpenFileDialog { Filter = "External decision or signed PDF|*.pdf" };
+                if (pick.ShowDialog(log) != true) throw new ArgumentException("Select the supporting document to record this decision.");
+                using var input = File.OpenRead(pick.FileName);
+                Rules.Require(input.Length > 0, "Empty evidence file.");
+                string digest = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(input));
+                Rules.Require(!current.Approvals.Any(a => a.RevisionHash == revision.Hash && a.EvidenceHash == digest),
+                    "This file is already recorded for this revision.");
+                var entry = new Approval(revision.Number, revision.Hash, DateTimeOffset.UtcNow, name.Text.Trim(), decision.Text, digest);
+                Commit(current with { Approvals = [.. current.Approvals, entry] }, SelectedTrace?.Id);
+            });
+        });
+        d.Add(evidence);
         var kind = d.Choice("New revision", 0, "Quotation", "Drywall agreement", "Change order");
         var client = d.Choice("Customer", 0, "Customer type unconfirmed", "Residential consumer", "Commercial contractor", "Public authority");
         var sale = d.Choice("Where was the work negotiated?", 0, "Location unconfirmed", "At business premises", "Away from business premises", "Remote");
