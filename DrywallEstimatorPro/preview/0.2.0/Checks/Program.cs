@@ -36,6 +36,12 @@ try
     Eq("hanging all layers plus three packages", expanded.Calculate().Direct, 800m);
     Eq("sequenced crews", expanded.Calculate().FastWeeks, 2m + 451m / 18000 / 2);
     Reject("fixed rate extras", () => (p with { Extras = expanded.Extras }).Calculate());
+    var review = expanded with { Address = "Test site", Customer = "<script>", Terms = expanded.Terms with { Tax = 5 } };
+    var snapshot = Revision.Create(review, "Quotation", "A101", "July", "On completion", "Scope", "Test", 0);
+    snapshot.Verify();
+    Test("escape customer text", snapshot.Html.Contains("&lt;script&gt;") && !snapshot.Html.Contains("<script>"));
+    Reject("altered snapshot", () => (snapshot with { Html = "other" }).Verify());
+    Reject("change without reference", () => Revision.Create(review, "Change order", "A101", "July", "Due", "Scope", "Test", 0));
     var layersQuote = layered.Calculate();
     Eq("finish only exposed faces", layersQuote.Area.Installed, 451);
     Eq("net area across all layers", layersQuote.Materials.Sum(x => x.Area), 782);
