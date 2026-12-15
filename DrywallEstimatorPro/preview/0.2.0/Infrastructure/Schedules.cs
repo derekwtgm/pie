@@ -69,6 +69,7 @@ public sealed partial class Blueprint
     public PlanIndex IndexPlans(CancellationToken token)
     {
         var sizes = new HashSet<ScheduleSize>();
+        var specs=new List<Specification>();
         var evidence=new List<PlanEvidence>();
         var notes = new List<string>();
         var warnings = new List<int>();
@@ -79,6 +80,7 @@ public sealed partial class Blueprint
             try
             {
                 string contents = ReadText(page);
+                specs.AddRange(Specification.Read(page,contents).Distinct().Take(100));
                 evidence.AddRange(PlanEvidence.Read(page,contents).Take(100));
                 string flat = Regex.Replace(contents, @"\s+", "").ToUpperInvariant();
                 if (flat.Contains("DOORSCHEDULE") || flat.Contains("WINDOWSCHEDULE"))
@@ -97,13 +99,14 @@ public sealed partial class Blueprint
             catch (ArgumentException) { warnings.Add(page); }
         }
         return new(sizes.OrderBy(s=>s.Page).ThenBy(s=>s.Kind).ThenBy(s=>s.Tag.Length).ThenBy(s=>s.Tag).ToArray(),
-            notes.ToArray(),warnings.ToArray()){ Evidence=evidence.ToArray() };
+            notes.ToArray(),warnings.ToArray()){ Evidence=evidence.ToArray(), Specifications=specs.ToArray() };
     }
 }
 
 public record PlanIndex(ScheduleSize[] Sizes, string[] Notes, int[] Skipped)
 {
     public PlanEvidence[] Evidence { get; init; }=[];
+    public Specification[] Specifications { get; init; }=[];
 }
 
 public record ScheduleSize(int Page, string Kind, string Tag, decimal WidthInches, decimal HeightInches)

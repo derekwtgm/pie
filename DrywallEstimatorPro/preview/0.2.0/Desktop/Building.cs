@@ -33,6 +33,14 @@ public partial class Main
         if (index.Skipped.Length>0) dialog.Note("Skipped pages " + string.Join(", ",index.Skipped));
         if (index.Sizes.Length + index.Notes.Length > 0)
             dialog.Add(new ListBox { Height=120, ItemsSource=index.Sizes.Select(s=>s.ToString()).Concat(index.Notes) });
+        if(index.Specifications.Length>0)
+        {
+            var specs=Specification.Review(index.Specifications);
+            var search=dialog.Field("Filter assembly references • check every face against source. No compliance assessment.");
+            var results=new ListBox { Height=105,ItemsSource=specs };
+            dialog.Add(results);
+            search.TextChanged+=(_,_)=>results.ItemsSource=specs.Where(x=>x.Contains(search.Text,StringComparison.OrdinalIgnoreCase)).ToArray();
+        }
         if(index.Evidence.Length>0)
         {
             dialog.Note("Height and ceiling notes across all sheets • confirm level and room. No heights are applied automatically.");

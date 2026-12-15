@@ -37,3 +37,7 @@ The development corpus index verified 23 additional hashes and 600 pages, yieldi
 ## Height and ceiling increment • 0.2.3 work in progress
 
 Windows validation 49659516371 passed for the preceding window projection checkpoint. Indexing now exposes page-linked wall and ceiling heights (feet and inches or mm), acoustic cues and ceiling features across the package. Hover over a highlighted room height to see same-line references with matching names. Red flags competing values. Similar room names on different floors can collide. No automatic override. Confirm exposed faces and exclude suspended tile manually. Choose Board layers and enter rise per 12 to calculate surface area from horizontal projection. Trace unequal slopes separately. Section interpretation, variable-height walls and automatic pitch remain open.
+
+## Specification increment • 0.2.4 work in progress
+
+Filter assembly references in Scan building. The same-line text reader records product vocabulary, imperial and metric thicknesses, layer counts, assembly marks and UL or ULC identifiers with source page and original text. Review competing descriptions and missing data manually. Save the verified reference in Board layers and select each layer independently. Listings are unverified text. No regulatory compliance inference. Split text and image-only specifications need manual review. Complete build and 156 checks passed locally, with existing field, scan and schedule suites.

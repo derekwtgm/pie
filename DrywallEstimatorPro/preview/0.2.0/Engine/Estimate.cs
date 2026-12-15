@@ -22,6 +22,7 @@ public record Opening(decimal Width, decimal Height, int Count)
 }
 public record Trace(Guid Id, int Page, bool Ceiling, Pt[] Points, decimal Height, int Sides, Opening[] Openings)
 {
+    public string? AssemblyReference { get; init; }
     public decimal RisePer12 { get; init; }
     public string? ScannedRoom { get; init; }
     public int[] FaceA { get; init; } = [0];

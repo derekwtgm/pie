@@ -44,6 +44,7 @@ public partial class Main
             .Prepend("Project default").Prepend("No layer").ToArray();
         ComboBox[] Face(string title, int[] ids) => Enumerable.Range(0, 6)
             .Select(i => d.Choice($"{title}   /   Layer {i + 1}", i < ids.Length ? ids[i] + 1 : 0, choices)).ToArray();
+        var reference=d.Field("Assembly and drawing reference • verify listed requirements separately",trace.AssemblyReference,160);
         var rise=trace.Ceiling?d.Field("Ceiling rise per 12 horizontal units (0 flat, trace differing pitches separately)",trace.RisePer12):null;
         var a = Face(trace.Ceiling ? "Ceiling" : "Face A", trace.FaceA);
         var b = trace.Sides == 2 && !trace.Ceiling ? Face("Face B", trace.FaceB) : null;
@@ -54,7 +55,7 @@ public partial class Main
             Rules.Require(layers.Length > 0 && ids.Skip(layers.Length).All(x => x < 0), "Start at layer 1 and leave no gaps.");
             return layers;
         }
-        d.Run(() => Replace(trace with { RisePer12=rise==null?0:Number(rise), FaceA = ReadFace(a), FaceB = b == null ? trace.FaceB : ReadFace(b) }));
+        d.Run(() => Replace(trace with { AssemblyReference=reference.Text.Trim(), RisePer12=rise==null?0:Number(rise), FaceA = ReadFace(a), FaceB = b == null ? trace.FaceB : ReadFace(b) }));
     });
 
     void Order(object sender, RoutedEventArgs e) => Guard(() =>
