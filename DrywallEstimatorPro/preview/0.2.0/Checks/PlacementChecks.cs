@@ -23,6 +23,12 @@ static class PlacementChecks
         var wall=new Trace(Guid.NewGuid(),1,false,room.Corners[..2],8,1,[opening]);
         test("three sided return",wall.Quantify(scale).Net==67.5m);
         test("four sided return with threshold",(wall with {Openings=[opening with {BottomReturn=true,DeductMinimum=22}]}).Quantify(scale).Net==90);
+        Space diamond=new([new(100,60),new(160,140),new(80,200),new(20,120)],100,[]);
+        Space adjacent=new([new(180,0),new(240,80),new(160,140),new(100,60)],100,[]);
+        test("angled containment",diamond.Contains(new(110,105)) && !diamond.Contains(new(45,70)));
+        test("angled partition length",BuildingTakeoff.Shared([diamond,adjacent],scale).Single().Length==10);
+        var pair=BuildingTakeoff.Mirror([new(1,"A",diamond,8,0,0,[opening]),new(1,"B",adjacent,8,0,0,[])],scale);
+        test("angled mirror without doubling return",pair[1].Openings.Single() is {Offset:5,ReturnDepth:0});
         var pixels=Enumerable.Repeat((byte)255,1000*200*4).ToArray();
         for(int j=0;j<=100;j++)
         {

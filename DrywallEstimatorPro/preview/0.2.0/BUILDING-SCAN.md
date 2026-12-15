@@ -24,3 +24,7 @@ Download the following public drawings into one folder. Run the Release Checks.d
 | BC p61 | 9 | 9 | 8 |
 
 These plans informed tuning. Point coverage does not measure outline accuracy or prove room completeness. Extra proposals include unmarked spaces. Nine of ten horizontal area comparisons were within 6% of printed dimensions, labelled area or manually traced references. BC p61 west bedroom measured 151.96 vs 171.60 sq ft (−11.45%). Check the alcove manually. Los Altos bedroom 1 picked up a closet label. No independent wall quantity, opening schedule or final bid accuracy is established.
+
+### Development update
+
+The table above is historical. The entry reconciliation pass now yields six unmarked proposals on BC page 61 and 170.045 sq ft for the west bedroom. Verify the closet boundary and manually replace any missing door spans. See Accuracy-Benchmark-Results.csv.

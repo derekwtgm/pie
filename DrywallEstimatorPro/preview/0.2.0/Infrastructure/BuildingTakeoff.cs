@@ -22,15 +22,16 @@ public static class BuildingTakeoff
             {
                 Pt a = first[u], b = first[(u + 1) % first.Length];
                 Pt c = second[v], d = second[(v + 1) % second.Length];
-                bool row = a.Y == b.Y;
-                if (row != (c.Y == d.Y)) continue;
-                double Along(Pt p) => row ? p.X : p.Y;
-                double delta = row ? a.Y - c.Y : c.X - a.X;
-                if (delta * (Along(b) - Along(a)) < 0 || Math.Abs(delta) * (double)scale.Factor > 1.25) continue;
-                if (Math.Sign(Along(b)-Along(a)) == Math.Sign(Along(d)-Along(c))) continue;
-                double start = Math.Max(Math.Min(Along(a), Along(b)), Math.Min(Along(c), Along(d)));
-                double end = Math.Min(Math.Max(Along(a), Along(b)), Math.Max(Along(c), Along(d)));
-                decimal length = (decimal)(end - start) * scale.Factor;
+                double run=a.Distance(b), opposite=c.Distance(d);
+                if(run<=0 || opposite<=0) continue;
+                double x=(b.X-a.X)/run, y=(b.Y-a.Y)/run;
+                double Along(Pt p)=>(p.X-a.X)*x+(p.Y-a.Y)*y;
+                double Normal(Pt p)=>(p.X-a.X)*y-(p.Y-a.Y)*x;
+                // Scanner outlines wind clockwise in screen coordinates.
+                if(Math.Abs(Normal(c)-Normal(d))>1e-6*opposite || Along(c)<=Along(d)) continue;
+                if(Normal(c)<-1e-6 || Normal(c)*(double)scale.Factor>1.25) continue;
+                double start=Math.Max(0,Along(d)), end=Math.Min(run,Along(c));
+                decimal length=decimal.Round((decimal)(end-start)*scale.Factor,8);
                 if (length >= 1) result.Add(new(i, j, u, v, length));
             }
         }
@@ -52,7 +53,7 @@ public static class BuildingTakeoff
                 var a = source.Room.Corners[first];
                 var b = target.Room.Corners[second];
                 var c = target.Room.Corners[(second + 1) % target.Room.Corners.Length];
-                decimal distance = (decimal)((a.X-b.X)*Math.Sign(c.X-b.X)+(a.Y-b.Y)*Math.Sign(c.Y-b.Y))*scale.Factor;
+                decimal distance = (decimal)(((a.X-b.X)*(c.X-b.X)+(a.Y-b.Y)*(c.Y-b.Y))/b.Distance(c))*scale.Factor;
                 decimal length = (decimal)b.Distance(c)*scale.Factor;
                 foreach (var gap in source.Openings.Where(o => o.Segment == first))
                 {
@@ -62,7 +63,8 @@ public static class BuildingTakeoff
                     var prior = target.Openings.FirstOrDefault(o => o.Segment == second && Math.Abs(o.Offset-offset) < .25m);
                     if (prior != null)
                     {
-                        Rules.Require(Math.Abs(prior.Width - mate.Width) < .25m && prior.Height == mate.Height && prior.Sill == mate.Sill,
+                        Rules.Require(Math.Abs(prior.Width - mate.Width) < .25m && prior.Height == mate.Height && prior.Sill == mate.Sill &&
+                            prior.DeductMinimum == mate.DeductMinimum && !(prior.ReturnDepth>0 && gap.ReturnDepth>0),
                             "Conflicting shared openings. Confirm one face only or turn off mirroring.");
                         continue;
                     }

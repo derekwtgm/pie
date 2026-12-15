@@ -45,16 +45,17 @@ static class ScanChecks
                 var room = matches.FirstOrDefault();
                 if (room == null) { Console.WriteLine($"  MISS {target.Name}"); continue; }
                 var index = rooms.IndexOf(room);
+                if(target.Reference is decimal truth) Console.Error.WriteLine(FormattableString.Invariant($"{file},{page},{target.Name},{truth:F6},{room.Area:F6},{Math.Abs(room.Area-truth):F6},{Math.Abs(room.Area/truth-1)*100:F6}"));
                 Console.WriteLine($"  {target.Name} -> #{index+1} {labels[index]} {room.Area:F2} sf {room.Gaps.Length} gaps");
                 if (target.Reference is decimal value)
                 {
                     decimal delta = (room.Area/value - 1)*100;
                     Console.WriteLine($"  reference {value:F2} sf | difference {delta:F2}%");
-                    Rules.Require(Math.Abs(delta)<(target.Name=="West bed" ? 12 : 6), "Reference area regression.");
+                    Rules.Require(Math.Abs(delta)<(target.Name=="West bed" ? 1 : 6), "Reference area regression.");
                 }
             }
             Rules.Require(matched.All(x=>x.Length==1) && merged==0, "Room coverage regression.");
-            Rules.Require(unused <= (page==61 ? 8 : file=="set0" ? 1 : 0), "Unexpected extra candidates.");
+            Rules.Require(unused <= (page==61 ? 6 : file=="set0" ? 1 : 0), "Unexpected extra candidates.");
             Rules.Require(rooms.All(r=>r.Corners.Min(p=>p.X)>450) || file=="bc", "Unexpected roof-side candidate.");
             var selected = rooms.Select((r,i)=>new RoomSelection(page,$"Room {i+1}",r,8,0,0,[])).ToArray();
             var project = new Project {Name="Scan check",Drawing="test.pdf",Pages=doc.Count}.Calibrate(page,scale);

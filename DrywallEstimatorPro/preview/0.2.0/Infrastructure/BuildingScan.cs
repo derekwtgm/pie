@@ -13,7 +13,7 @@ public record Space(Pt[] Corners, decimal Area, Gap[] Gaps)
         {
             var a = Corners[i];
             var b = Corners[(i+1)%Corners.Length];
-            if ((a.Y > point.Y) != (b.Y > point.Y) && a.X > point.X) inside = !inside;
+            if ((a.Y > point.Y) != (b.Y > point.Y) && a.X+(point.Y-a.Y)*(b.X-a.X)/(b.Y-a.Y) > point.X) inside = !inside;
         }
         return inside;
     }
@@ -309,6 +309,7 @@ public static class BuildingScan
                 a.Corners.Min(p=>p.Y) <= b.Corners.Max(p=>p.Y) + margin &&
                 b.Corners.Min(p=>p.Y) <= a.Corners.Max(p=>p.Y) + margin;
         }
+        rooms=Alcoves.Join(rooms,r,scale,token);
         bool hasLarge=rooms.Any(room=>room.Area>100);
         return rooms.Where(room=>!hasLarge || room.Area>=60 || rooms.Any(other=>Neighbor(room,other)))
             .OrderByDescending(x=>x.Area).ToList();
