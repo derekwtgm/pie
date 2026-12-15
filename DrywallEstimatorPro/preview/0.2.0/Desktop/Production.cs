@@ -13,8 +13,13 @@ public partial class Main
         d.Note("Use markup or margin pricing for added costs. Blank hanging rate excludes installation. Supply coverage is per exposed sq ft and should include your waste allowance.");
         var hanging = d.Field("Hanging cost per board sq ft across all layers", job.HangingRate);
         var other = d.Field("Other direct job costs, CAD", job.Other);
+        d.Note("Use either generic or detailed materials to avoid duplication. Linear products use an area allowance here. Verify lengths separately.");
         var inputs = new List<(string Name, TextBox Coverage, TextBox Price)>();
-        foreach (var name in new[] { "Compound", "Tape", "Primer", "Fasteners" })
+        foreach (var name in new[] { "Compound", "Tape", "Primer", "Fasteners", "Drywall screws", "Drywall adhesive",
+            "Paper tape", "Fibreglass mesh tape", "All-purpose compound", "Taping compound", "Finishing compound",
+            "Setting compound", "Corner bead", "Bullnose bead", "L-bead", "J-bead", "Tear-away bead",
+            "Control joints", "Acoustic sealant", "Fire-rated sealant", "Backing", "Resilient channel", "Drywall suspension" }
+            .Concat(job.Supplies.Select(x=>x.Name)).Distinct())
         {
             var prior = job.Supplies.FirstOrDefault(s => s.Name == name);
             inputs.Add((name, d.Field($"{name} • sq ft per package (blank excludes)", prior?.Coverage),

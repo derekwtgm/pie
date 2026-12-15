@@ -41,3 +41,11 @@ Windows validation 49659516371 passed for the preceding window projection checkp
 ## Specification increment • 0.2.4 work in progress
 
 Filter assembly references in Scan building. The same-line text reader records product vocabulary, imperial and metric thicknesses, layer counts, assembly marks and UL or ULC identifiers with source page and original text. Review competing descriptions and missing data manually. Save the verified reference in Board layers and select each layer independently. Listings are unverified text. No regulatory compliance inference. Split text and image-only specifications need manual review. Complete build and 156 checks passed locally, with existing field, scan and schedule suites.
+
+## Material increment • 0.2.5 work in progress
+
+The geometry and height builds passed dedicated Windows jobs 49659868567 and 49660151947. Re-indexed all 600 development pages after adding specification search.
+
+Open the wall layout comparison and choose Rank available sheet sizes. Select only approved equivalent products. Set the objective, permitted direction, stud spacing, site length limit and per-sheet and per-foot costs. Rankings include waste allowance, rectangular segment seams and repeated end-cut reuse within one layer. Costs exclude openings and additional labour beyond entered rates. This preliminary comparison leaves the order unchanged. Staggering, intersections, manufacturer-specific restrictions and mixed-size packing need review.
+
+Production settings now expose specialty consumables by editable area coverage. The supplier CSV includes fractional and rounded package counts. Coverage is an allowance, not measured linear quantities. Full local build and 160 checks passed.

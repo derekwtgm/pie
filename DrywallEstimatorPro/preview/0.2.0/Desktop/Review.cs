@@ -11,6 +11,42 @@ public partial class Main
         d.Note("Gross sheets per segment before waste. Compares full courses and reuse of equal end cuts within each layer. Verify stud centres, joints, openings and rated assembly requirements. The board order uses net area plus waste.");
         var t = current.Terms;
         var standard = new Board("Project default", t.Width, t.Length, t.SheetCost);
+        var compare=new System.Windows.Controls.Button{Content="Rank available sheet sizes"};
+        d.Add(compare);
+        compare.Click+=(_,_)=>Guard(()=>
+        {
+            var options=new Dialog(d,"Sheet selection • one gross layer","Close",580);
+            options.Note("Select only interchangeable and approved products. Prices in CAD. Compares each segment separately. Assumes straight aligned courses. Confirm backing, staggering and manufacturer limits. Does not change the board order.");
+            var objective=options.Choice("Rank by",0,"Lowest material cost","Lowest waste","Lowest installed cost");
+            var direction=options.Choice("Permitted installation",0,"Either","Horizontal","Vertical");
+            var studs=options.Field("Stud spacing in inches",16);
+            var access=options.Field("Maximum sheet length on site, ft",16);
+            var handling=options.Field("Handling and hanging per sheet",0);
+            var joint=options.Field("Labour per foot of joint",0);
+            var items=current.Catalogue.Prepend(standard).Select(b=>(b,box:new System.Windows.Controls.CheckBox
+                {Content=$"{b.Name} • {b.Width} × {b.Length} ft • {Cash(b.Price)}"})).ToArray();
+            foreach(var item in items) options.Add(item.box);
+            var rank=new System.Windows.Controls.Button {Content="Compare selected sizes"};
+            options.Add(rank);
+            var display=options.Note("");
+            rank.Click+=(_,_)=>Guard(()=>
+            {
+                display.Text="";
+                var selected=items.Where(i=>i.box.IsChecked==true).Select(i=>i.b).ToArray();
+                var output=new List<string>();
+                for(int i=0;i<trace.Points.Length-1;i++)
+                {
+                    var picks=SheetOptions.Rank(trace.SegmentFeet(i,current.Scales[trace.Page]),trace.Height,selected,
+                        (Objective)objective.SelectedIndex,Dialog.Number(studs),Dialog.Number(access),t.Waste,
+                        Dialog.Number(handling),Dialog.Number(joint),direction.SelectedIndex);
+                    output.Add($"S{i+1} • {picks.Length} eligible options • {t.Waste}% allowance");
+                    foreach(var p in picks.Take(3))
+                        output.Add($"{p.Board.Name} {p.Board.Width} × {p.Board.Length} {(p.Vertical?"vertical":"horizontal")} • {p.Sheets} sheets • {p.WasteArea:N1} sq ft excess • {p.Seams:N1} ft joints • {Cash(p.Material)} material • {Cash(p.Installed)} installed");
+                }
+                display.Text=string.Join(Environment.NewLine,output);
+            });
+            options.Run(()=>{});
+        });
         decimal total = 0;
         void ShowFace(int[] ids, string face)
         {

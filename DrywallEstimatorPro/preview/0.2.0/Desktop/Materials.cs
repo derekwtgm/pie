@@ -65,9 +65,11 @@ public partial class Main
         d.Note($"Includes {current.Terms.Waste:G29}% waste. Review cuts and sheet layout before ordering. Internal supplier prices included.");
         foreach (var line in q.Materials)
             d.Note($"{line.Product.Name}   •   {line.Product.Width:G29} × {line.Product.Length:G29} ft\n{line.Area:N2} sq ft   /   {line.Sheets:N0} sheets   /   {Cash(line.Cost)}");
+        foreach(var supply in current.Extras.Supplies)
+            d.Note($"{supply.Name} • {q.Area.Installed/supply.Coverage:N3} theoretical • order {supply.Quantity(q.Area.Installed):N0} packages");
         d.Run(() =>
         {
-            var save = new SaveFileDialog { Filter = "CSV|*.csv", FileName = "Board-order.csv" };
+            var save = new SaveFileDialog { Filter = "CSV|*.csv", FileName = "Material-order.csv" };
             if (save.ShowDialog(d) != true) return;
             using var stream = new System.IO.FileStream(save.FileName, System.IO.FileMode.CreateNew);
             using var writer = new System.IO.StreamWriter(stream, new System.Text.UTF8Encoding(true));
@@ -77,6 +79,18 @@ public partial class Main
                 string name = line.Product.Name.Replace("\"", "\"\"");
                 if ("=+-@".Contains(name.TrimStart()[0])) name = "'" + name;
                 writer.WriteLine(FormattableString.Invariant($"\"{name}\",{line.Product.Width},{line.Product.Length},{line.Area},{current.Terms.Waste},{line.Sheets},{line.Product.Price},{line.Cost}"));
+            }
+            if(current.Extras.Supplies.Length>0)
+            {
+                writer.WriteLine();
+                writer.WriteLine("Supply,Exposed sq ft,Sq ft per package,Theoretical packages,Order packages,Unit CAD,Total CAD");
+                foreach(var supply in current.Extras.Supplies)
+                {
+                    var name=supply.Name.Replace("\"","\"\"");
+                    if(name.TrimStart().Length>0 && "=+-@".Contains(name.TrimStart()[0])) name="'"+name;
+                    var count=supply.Quantity(q.Area.Installed);
+                    writer.WriteLine(FormattableString.Invariant($"\"{name}\",{q.Area.Installed},{supply.Coverage},{q.Area.Installed/supply.Coverage},{count},{supply.UnitCost},{count*supply.UnitCost}"));
+                }
             }
         });
     });
