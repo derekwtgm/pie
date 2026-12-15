@@ -55,6 +55,7 @@
        <Button Content="+" Click="ZoomIn" FontSize="17" Padding="10,5"/>
        <Button x:Name="CalibrateButton" Content="Calibrate" Click="Calibrate"/>
        <Button x:Name="WallButton" Content="Wall" Click="Wall"/>
+       <Button Content="Search text" Click="SearchPlans"/>
        <Button x:Name="RoomButton" Content="Find room" Click="FindRoom"/>
        <Button x:Name="CeilingButton" Content="Ceiling" Click="Ceiling"/>
       </WrapPanel>

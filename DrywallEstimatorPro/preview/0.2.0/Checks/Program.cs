@@ -156,6 +156,8 @@ try
     using (var doc = await Blueprint.Open(s => { using var file = File.OpenRead(pdf); file.CopyTo(s); }))
     {
         Test("PDFium sees two pages", doc.Count == 2);
+        Test("search door reference", (await doc.Search("d1", CancellationToken.None)).Single().Page == 1);
+        Test("search room across pages", (await doc.Search("Room 01", CancellationToken.None)).Count == 2);
         var plan = await doc.Render(1);
         var ceiling = await doc.Render(2);
         var found = RoomFinder.Find(plan, new Pt(350, 290));
