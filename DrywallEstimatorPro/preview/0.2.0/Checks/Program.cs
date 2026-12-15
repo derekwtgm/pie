@@ -148,6 +148,11 @@ try
         Test("PDFium sees two pages", doc.Count == 2);
         var plan = await doc.Render(1);
         var ceiling = await doc.Render(2);
+        var found = RoomFinder.Find(plan, new Pt(350, 290));
+        Test("room with doorway", found.Corners.Zip(wall.Points).All(pair => pair.First.Distance(pair.Second) < 1));
+        var flat = RoomFinder.Find(ceiling, new Pt(350, 290));
+        Test("ceiling area within one percent", Math.Abs(Geometry.Measure(flat.Corners, true, p.Scales[2]) - 120) < 1.2m);
+        Reject("seed on wall", () => RoomFinder.Find(plan, new Pt(250, 290)));
         Test("4:3 aspect ratio", plan.Ratio == 0.75 && ceiling.Ratio == 0.75);
         Test("raster budget", plan.Width * plan.Height <= 14000000 && plan.Width <= 4800 && plan.Height <= 4800);
         bool Dark(Raster r, int x, int y)

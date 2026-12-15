@@ -7,7 +7,7 @@ namespace Drywall;
 
 public partial class Main
 {
-    enum Mode { Pan, Scale, Wall, Ceiling, MovePoint }
+    enum Mode { Pan, Scale, Wall, Ceiling, Room, MovePoint }
     Mode mode;
     readonly List<Pt> draft = [];
     int? movingPoint;
@@ -24,15 +24,16 @@ public partial class Main
     void Tools()
     {
         bool calibrated = current.Scales.ContainsKey(page);
-        WallButton.IsEnabled = CeilingButton.IsEnabled = calibrated;
+        RoomButton.IsEnabled = WallButton.IsEnabled = CeilingButton.IsEnabled = calibrated;
         Actions.Visibility = mode is Mode.Pan or Mode.Scale ? Visibility.Collapsed : Visibility.Visible;
-        UndoPoint.Visibility = FinishTrace.Visibility = mode == Mode.MovePoint ? Visibility.Collapsed : Visibility.Visible;
+        UndoPoint.Visibility = FinishTrace.Visibility = mode is Mode.MovePoint or Mode.Room ? Visibility.Collapsed : Visibility.Visible;
         CloseWall.Visibility = mode == Mode.Wall ? Visibility.Visible : Visibility.Collapsed;
         Sheet.Cursor = mode == Mode.Pan ? Cursors.Hand : Cursors.Cross;
         Hint.Text = mode switch
         {
             Mode.MovePoint when movingPoint == null => "Click a point on the selected trace. Esc cancels.",
             Mode.MovePoint => "Click the new location for the highlighted point. Esc cancels.",
+            Mode.Room => "Click a blank spot inside a rectangular room. Avoid labels and door gaps. Esc cancels.",
             Mode.Scale => "Click both ends of a known dimension. Enter its length in feet. Esc cancels.",
             Mode.Wall => $"Wall   •   {draft.Count} points. Finish an open run or close a room. Right-drag to pan.",
             Mode.Ceiling => $"Ceiling   •   {draft.Count} points. Click each corner once, then Finish. Esc cancels.",
@@ -49,6 +50,34 @@ public partial class Main
     void Calibrate(object sender, RoutedEventArgs e) => Begin(Mode.Scale);
     void Wall(object sender, RoutedEventArgs e) => Begin(Mode.Wall);
     void Ceiling(object sender, RoutedEventArgs e) => Begin(Mode.Ceiling);
+    void FindRoom(object sender, RoutedEventArgs e) => Begin(Mode.Room);
+    void ReviewRoom(Pt seed)
+    {
+        var image = (System.Windows.Media.Imaging.BitmapSource)Plan.Source;
+        var pixels = new byte[checked(image.PixelWidth * image.PixelHeight * 4)];
+        image.CopyPixels(pixels, image.PixelWidth * 4, 0);
+        var candidate = RoomFinder.Find(new Raster(pixels, image.PixelWidth, image.PixelHeight, ratio), seed);
+        var corners = candidate.Corners;
+        var scale = current.Scales[page];
+        decimal width = Geometry.Measure([corners[0], corners[1]], false, scale);
+        decimal depth = Geometry.Measure([corners[1], corners[2]], false, scale);
+        Draw();
+        Plot([.. corners, corners[0]], Brushes.DarkMagenta, false, true, false);
+        var d = new Dialog(this, "Review room", "Continue", 360);
+        d.WindowStartupLocation = WindowStartupLocation.Manual;
+        d.Left = Math.Max(0, SystemParameters.WorkArea.Right - d.Width - 10);
+        d.Top = SystemParameters.WorkArea.Top + 100;
+        d.Note($"{width:N2} × {depth:N2} ft   /   {width * depth:N2} sq ft. Weakest side has {candidate.Support}% ink coverage.");
+        d.Note("Verify all four purple edges. Deduct doors and windows separately. Shared walls can be counted twice.");
+        var kind = d.Choice("Save as", 0, "Closed wall run", "Flat ceiling");
+        bool accept = d.Run(() => { });
+        Draw();
+        if (!accept) return;
+        mode = kind.SelectedIndex == 0 ? Mode.Wall : Mode.Ceiling;
+        draft.AddRange(corners);
+        Tools(); Draw();
+        Complete(mode == Mode.Wall);
+    }
     void StartMovePoint(object sender, RoutedEventArgs e)
     {
         if (SelectedTrace != null) Begin(Mode.MovePoint);
@@ -199,6 +228,12 @@ public partial class Main
         if (e.ClickCount > 1) return;
         var a = e.GetPosition(Sheet);
         Pt pt = new(Math.Clamp(a.X / zoom, 0, 1000), Math.Clamp(a.Y / zoom, 0, ratio * 1000));
+        if (mode == Mode.Room)
+        {
+            e.Handled = true;
+            Guard(() => ReviewRoom(pt));
+            return;
+        }
         if (mode == Mode.MovePoint)
         {
             e.Handled = true;
