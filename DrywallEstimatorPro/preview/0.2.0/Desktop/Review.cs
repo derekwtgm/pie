@@ -35,6 +35,16 @@ public partial class Main
         d.Run(() => { });
     });
 
+    void WallCuts(object sender, RoutedEventArgs e) => Guard(() =>
+    {
+        var lines = WallOrder.Plan(current);
+        Rules.Require(lines.Length > 0, "Measure walls first.");
+        var d = new Dialog(this, "Whole-project wall cuts", "Close", 560);
+        d.Note("Gross walls only. Compares separate segments with pooled full-width end cuts of matching products across all pages. Excludes ceilings, opening credits, waste and saw allowance. Confirm compatible framing, orientation and rated details.");
+        foreach (var line in lines)
+            d.Note($"{line.Product.Name} • {line.Product.Width:G29} × {line.Product.Length:G29} ft\nSeparate {line.Separate:N0} sheets   /   With reuse {line.Pooled:N0} sheets");
+        d.Run(() => { });
+    });
     void Sensitivity(object sender, RoutedEventArgs e) => Guard(() =>
     {
         var d = new Dialog(this, "Price sensitivity", "Close", 550);

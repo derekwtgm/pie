@@ -40,6 +40,32 @@ public sealed partial class Blueprint
         }
     }
 
+    public Task<List<SearchHit>> Tags(CancellationToken token) => Task.Run(() =>
+    {
+        var pattern = new System.Text.RegularExpressions.Regex(@"\b[DW][- ]?\d{1,4}[A-Z]?\b",
+            System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant,
+            TimeSpan.FromSeconds(2));
+        var pages = new SortedDictionary<string, SortedSet<int>>();
+        for (int page = 1; page <= Count; page++)
+        {
+            token.ThrowIfCancellationRequested();
+            foreach (System.Text.RegularExpressions.Match match in pattern.Matches(ReadText(page)))
+            {
+                string tag = match.Value.ToUpperInvariant();
+                if (!pages.TryGetValue(tag, out var found)) pages[tag] = found = [];
+                found.Add(page);
+            }
+        }
+        var hits = new List<SearchHit>();
+        foreach (var (tag, found) in pages)
+        {
+            var refs = string.Join(", ", found.Take(20)) + (found.Count > 20 ? "…" : "");
+            foreach (int page in found)
+                hits.Add(new(page, $"{tag}    •    Pages {refs}"));
+        }
+        return hits;
+    }, token);
+
     public Task<List<SearchHit>> Search(string query, CancellationToken token) => Task.Run(() =>
     {
         query = query.Trim();

@@ -1,4 +1,4 @@
-DRYWALL ESTIMATOR PRO     0.2.0     WINDOWS 11 x64
+DRYWALL ESTIMATOR PRO     0.2.0 B   WINDOWS 11 x64
 DEVELOPMENT BUILD   /   11 December 2026
 
 Choose one way to start
@@ -39,6 +39,8 @@ Drawing and estimating tools
   • Search text checks embedded PDF text across pages. Read scan uses local Windows OCR for the current page and requires Windows PowerShell and an installed OCR language. Verify every recognized dimension.
   • Select a wall and + Opening. Select a segment and enter offset from its start and sill above the floor. Purple spans mark located openings. Unplaced deductions need manual overlap checks.
   • Catalogue stores project products and supplier prices. Give each size a distinct name. Select a wall or ceiling, then Layers. Set layers from framing outward. Default is one sheet layer per face. Only exposed faces receive Level 4 finishing.
+  • Wall cuts compares matching products across wall runs with estimated offcut reuse. Check individual openings, framing and joint locations.
+  • Search text can index likely D and W tags. Validate against schedules before using dimensions.
   • Board order exports internal prices to CSV. Layout compares courses on the selected wall. Check framing and offcut reuse separately.
   • Choose markup or margin before adding hanging, supplies or other costs. Labour, supplies & schedule uses weekly production and adds wait days. Review Price sensitivity to compare scenarios.
   • Documents stores quotation, agreement and change-order drafts. Reopen Documents to export a revision, open it in your browser and print. Obtain legal review before signing. Record external decisions with the supporting PDF and retain the original separately.

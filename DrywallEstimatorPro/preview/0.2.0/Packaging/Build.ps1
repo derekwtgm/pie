@@ -44,6 +44,7 @@ $setup = Join-Path $dir 'DrywallEstimatorPro-0.2.0-Setup.exe'
 $check = Join-Path $dir 'expanded'
 Expand-Archive $zip $check
 Invoke-CheckedProcess "$check\DrywallEstimatorPro.exe" '--smoke'
+Get-Content "$env:TEMP\DrywallEstimatorPro-ocr.log" | Tee-Object -FilePath "$dir\Windows-tests.txt" -Append
 'PASS  extracted portable app' | Add-Content "$dir\Windows-tests.txt"
 if ($VerifyInstall) {
     $installed = Join-Path $env:LOCALAPPDATA 'Programs\DrywallEstimatorPro'

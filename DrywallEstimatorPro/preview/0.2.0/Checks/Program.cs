@@ -42,6 +42,11 @@ try
     Test("escape customer text", snapshot.Html.Contains("&lt;script&gt;") && !snapshot.Html.Contains("<script>"));
     Reject("altered snapshot", () => (snapshot with { Html = "other" }).Verify());
     Reject("change without reference", () => Revision.Create(review, "Change order", "A101", "July", "Due", "Scope", "Test", 0));
+    var shortRun = p.Traces[0] with { Points = [new Pt(0, 0), new Pt(120, 0)], Height = 4, Openings = [] };
+    var shortRuns = p with { Traces = [shortRun, shortRun with { Id = Guid.NewGuid(), Points = [new Pt(0, 100), new Pt(120, 100)] }] };
+    var pooled = WallOrder.Plan(shortRuns).Single();
+    Eq("separate short walls", pooled.Separate, 2);
+    Eq("pool cuts across walls", pooled.Pooled, 1);
     var cut = Layout.Compare(12, 8, new Board("Regular", 4, 8, 10));
     Eq("reuse two four-foot tails", cut.Horizontal, 3);
     Eq("full height boards", cut.Vertical, 3);
@@ -159,6 +164,7 @@ try
     using (var doc = await Blueprint.Open(s => { using var file = File.OpenRead(pdf); file.CopyTo(s); }))
     {
         Test("PDFium sees two pages", doc.Count == 2);
+        Test("index D1 once per sheet", (await doc.Tags(CancellationToken.None)).Count(x => x.Context.StartsWith("D1 ")) == 1);
         Test("search door reference", (await doc.Search("d1", CancellationToken.None)).Single().Page == 1);
         Test("search room across pages", (await doc.Search("Room 01", CancellationToken.None)).Count == 2);
         var endpoints = await doc.Vertices(1);

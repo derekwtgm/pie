@@ -238,6 +238,15 @@ public partial class Main : Window
     {
         await LoadProject(Documents.Sample(true), s => { using var f = App.SampleStream(); f.CopyTo(s); });
         Rules.Require(Plan.Source != null && Rows.Items.Count == 1 && current.Calculate().Area.Installed == 451, "First page smoke failed.");
+        string ocrStatus;
+        try
+        {
+            var recognized = await Recognize((BitmapSource)Plan.Source!);
+            ocrStatus = recognized.Contains("Floor", StringComparison.OrdinalIgnoreCase)
+                ? "PASS Windows OCR practice page" : "REVIEW Windows OCR missed practice title";
+        }
+        catch (Exception ex) { ocrStatus = "UNVERIFIED Windows OCR " + ex.Message; }
+        File.WriteAllText(Path.Combine(Path.GetTempPath(), "DrywallEstimatorPro-ocr.log"), ocrStatus);
         Commit(current with { Terms = current.Terms with { Tax = 0 } });
         var id = current.Id; Reset();
         await LoadProject(store.Load(id));
