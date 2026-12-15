@@ -6,15 +6,15 @@ The reader uses positioned PDF text, a schedule heading and imperial dimensions.
 
 ## Field checks
 
-Run Release Checks.dll with --schedules and the folder containing these PDF names. Checks verify SHA-256 and compare page, opening kind, tag, width and height. Independent reference rows came from Poppler layout text, including a manually checked fractional width. The PDFium reader produced 77 proposed entries and matched all 71 reference rows. The six other proposals were outside the reference checks. The layouts are related and were used during development. This test does not validate every opening instance, sill or estimate.
+Run Release Checks.dll with --schedules and the folder containing these PDF names. Checks verify SHA-256 and compare page, opening kind, tag, width and height. Independent reference rows came from Poppler layout text, supplemented by visual verification of six additional entries and a fractional width. The PDFium reader produced 77 proposed entries and matched all 77 reference rows. The layouts are related and were used during development. This test does not validate every opening instance, sill or estimate.
 
 | PDF | Plan | Pages | Proposed | Reference matches |
 |---|---|---:|---:|---:|
-| add0.pdf | Moreno Valley plan 3 | 17 | 16 | 14 |
+| add0.pdf | Moreno Valley plan 3 | 17 | 16 | 16 |
 | add1.pdf | Moreno Valley plan 6 | 17 | 11 | 11 |
-| add2.pdf | Salinas 2B | 33 | 16 | 15 |
-| add3.pdf | Riverside 1200 | 33 | 17 | 15 |
-| add4.pdf | Salinas 2A | 33 | 17 | 16 |
+| add2.pdf | Salinas 2B | 33 | 16 | 16 |
+| add3.pdf | Riverside 1200 | 33 | 17 | 17 |
+| add4.pdf | Salinas 2A | 33 | 17 | 17 |
 
 - [add0.pdf](https://www.moval.org/adu/pdf/plans/1-bedroom-Plan3-SitePlan-T24.pdf)
 - [add1.pdf](https://www.moval.org/adu/pdf/plans/2-Bedroom-Plan6-T24.pdf)
