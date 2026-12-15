@@ -27,6 +27,12 @@ var folder = Path.Combine(Path.GetTempPath(), "dep-tests-" + Guid.NewGuid());
 Directory.CreateDirectory(folder);
 ScheduleChecks.Unit(Test);
 PlacementChecks.Run(Test);
+var notes=PlanEvidence.Read(3,"BEDROOM 2 CLG HT 2438 MM\nBEDROOM 2 WALL HEIGHT 9'-0\"\nOFFICE ACT").ToArray();
+Test("metric height",notes[0].Height==7.99869m);
+Test("conflicting heights",PlanEvidence.Advice(notes,"Bedroom 2")[0].StartsWith("Conflicting"));
+Test("acoustic reference",PlanEvidence.Advice(notes,"Office")[0].Contains("acoustic"));
+var pitch=new Trace(Guid.NewGuid(),1,true,[new(0,0),new(10,0),new(10,10),new(0,10)],0,1,[]){RisePer12=9};
+Eq("9 in 12 ceiling",pitch.Quantify(new(new(0,0),new(10,0),10)).Ceiling,125);
 try
 {
     string path = Path.Combine(folder, "test.db"), copy = path + ".backup", pdf = Path.Combine(folder, "Practice.pdf");

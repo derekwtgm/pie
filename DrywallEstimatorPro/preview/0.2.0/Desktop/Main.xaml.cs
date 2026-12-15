@@ -199,7 +199,7 @@ public partial class Main : Window
                 Tag = tr,
                 Content = (tr.ScannedRoom == null ? "" : tr.ScannedRoom + " • ") + (tr.Ceiling ? $"Ceiling    {u.Ceiling:N2} sq ft" : $"Wall    {u.Length:N2} ft × {tr.Height:G29} × {tr.Sides}    |    {u.Net:N2} sf"),
                 Foreground = tr.Ceiling ? Brushes.SteelBlue : (Brush)FindResource("Teal"),
-                ToolTip = tr.Ceiling ? "Flat ceiling" : $"{tr.Openings.Sum(o => (long)o.Count)} openings, {u.Deduction:N2} sq ft deducted"
+                ToolTip = tr.Ceiling ? $"Ceiling rise {tr.RisePer12:G29} per 12" : $"{tr.Openings.Sum(o => (long)o.Count)} openings, {u.Deduction:N2} sq ft deducted"
             };
             Rows.Items.Add(row); if (tr.Id == select) row.IsSelected = true;
         }

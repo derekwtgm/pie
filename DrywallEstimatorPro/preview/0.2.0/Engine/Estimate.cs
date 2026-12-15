@@ -22,6 +22,7 @@ public record Opening(decimal Width, decimal Height, int Count)
 }
 public record Trace(Guid Id, int Page, bool Ceiling, Pt[] Points, decimal Height, int Sides, Opening[] Openings)
 {
+    public decimal RisePer12 { get; init; }
     public string? ScannedRoom { get; init; }
     public int[] FaceA { get; init; } = [0];
     public int[] FaceB { get; init; } = [0];
@@ -57,7 +58,9 @@ public record Trace(Guid Id, int Page, bool Ceiling, Pt[] Points, decimal Height
         if (Ceiling)
         {
             Rules.Require(Openings.Length == 0, "Attach openings to a wall.");
-            return new(0, 0, 0, qty);
+            Rules.Require(RisePer12 is >=0 and <=120,"Use a rise between 0 and 120 per 12 horizontal units.");
+            double slope=(double)RisePer12/12;
+            return new(0, 0, 0, decimal.Round(qty*(decimal)Math.Sqrt(1+slope*slope),8));
         }
         Rules.Require(Height is > 0 and <= 500 && Sides is 1 or 2, "Set the wall height and choose one or two faces.");
         decimal returns = 0, gross = qty * Height * Sides, deduction = 0;

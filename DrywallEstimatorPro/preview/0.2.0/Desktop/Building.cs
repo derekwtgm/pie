@@ -33,6 +33,11 @@ public partial class Main
         if (index.Skipped.Length>0) dialog.Note("Skipped pages " + string.Join(", ",index.Skipped));
         if (index.Sizes.Length + index.Notes.Length > 0)
             dialog.Add(new ListBox { Height=120, ItemsSource=index.Sizes.Select(s=>s.ToString()).Concat(index.Notes) });
+        if(index.Evidence.Length>0)
+        {
+            dialog.Note("Height and ceiling notes across all sheets • confirm level and room. No heights are applied automatically.");
+            dialog.Add(new ListBox{Height=90,ItemsSource=index.Evidence.Select(e=>$"p{e.Page} • {e.Text}")});
+        }
         var height = dialog.Field("Typical wall height, ft");
         var wall = dialog.Choice("Wall board", 1, Products());
         var ceiling = dialog.Choice("Flat ceiling board", 1, Products());
@@ -95,7 +100,7 @@ public partial class Main
                 });
                 if (cancel.IsCancellationRequested || raster == null || spaces == null || labels == null) return;
                 if (spaces.Count == 0) { summary.Add($"Page {number} • no rooms detected"); continue; }
-                var picks = ReviewFloor(number, raster, spaces, labels, settings, index.Sizes, marks);
+                var picks = ReviewFloor(number, raster, spaces, labels, settings, index.Sizes, marks, index.Evidence);
                 if (picks == null) return;
                 selected.AddRange(picks);
                 var pairs = BuildingTakeoff.Shared(picks.Where(x=>x.WallBoard>=0).Select(x=>x.Room).ToArray(),current.Scales[number]);
@@ -117,10 +122,10 @@ public partial class Main
         finally { PreviewKeyDown -= Stop; }
     }
 
-    List<RoomSelection>? ReviewFloor(int number, Raster raster, List<Space> spaces, string[] labels, ScanSettings settings, ScheduleSize[] sizes, PlanMark[] marks)
+    List<RoomSelection>? ReviewFloor(int number, Raster raster, List<Space> spaces, string[] labels, ScanSettings settings, ScheduleSize[] sizes, PlanMark[] marks, PlanEvidence[] evidence)
     {
         var dialog = new Dialog(this, $"Review page {number}", "Continue", 880);
-        dialog.Note("Select verified outlines only. Click a room to zoom. Orange marks possible openings. Review each deduction on both faces of a shared wall. Skip title blocks and duplicate views.");
+        dialog.Note("Select verified outlines only. Click a room to zoom. Orange marks possible openings. Hover over highlighted heights for source notes. Red means conflicting heights. Review each deduction on both faces of a shared wall. Skip title blocks and duplicate views.");
         var bitmap = ImageOf(raster);
         var canvas = new Canvas { Width = 780, Height = 320, Background = Brushes.White, ClipToBounds = true };
         dialog.Add(canvas);
@@ -136,6 +141,12 @@ public partial class Main
             int wall = settings.Wet > 0 && label.StartsWith("BATH", StringComparison.OrdinalIgnoreCase) ? settings.Wet : settings.Wall;
             ComboBox Board(int id) => new() { ItemsSource = products, SelectedIndex = id + 1, Width = 145 };
             var item = new Candidate(i+1, space, include, name, Board(wall), Board(settings.Ceiling), new TextBox { Width=64, Text=settings.Height.ToString(System.Globalization.CultureInfo.InvariantCulture), ToolTip="Wall height in feet" }, []);
+            var advice=PlanEvidence.Advice(evidence,label);
+            if(advice.Length>0)
+            {
+                item.Height.ToolTip=string.Join(Environment.NewLine,advice);
+                item.Height.Background=advice[0].StartsWith("Conflicting")?Brushes.MistyRose:Brushes.LemonChiffon;
+            }
             items.Add(item);
             var row = new StackPanel { Orientation = Orientation.Horizontal };
             var edit = new Button { Content = $"Gaps ({space.Gaps.Length})", IsEnabled = space.Gaps.Length > 0 };
