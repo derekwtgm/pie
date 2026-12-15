@@ -1,4 +1,4 @@
-DRYWALL ESTIMATOR PRO     0.2.0 E   WINDOWS 11 x64
+DRYWALL ESTIMATOR PRO     0.2.1 dev   WINDOWS 11 x64
 DEVELOPMENT BUILD   /   15 December 2026
 
 Choose one way to start

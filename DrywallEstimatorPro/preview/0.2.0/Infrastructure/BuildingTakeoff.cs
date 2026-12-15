@@ -58,7 +58,7 @@ public static class BuildingTakeoff
                 {
                     decimal offset = decimal.Round(distance - gap.Offset - gap.Width, 6);
                     if (offset < 0 || offset + gap.Width > length) continue;
-                    var mate = gap with { Segment = second, Offset = offset };
+                    var mate = gap with { Segment = second, Offset = offset, ReturnDepth = 0 };
                     var prior = target.Openings.FirstOrDefault(o => o.Segment == second && Math.Abs(o.Offset-offset) < .25m);
                     if (prior != null)
                     {

@@ -185,6 +185,7 @@ public partial class Main : Window
         Stat(Quantities, "Wall runs", $"{a.Length:N2} ft");
         Stat(Quantities, "Gross walls", $"{a.Gross:N2} sq ft");
         Stat(Quantities, "Openings", $"−{a.Deduction:N2} sq ft");
+        if(a.Returns>0) Stat(Quantities,"Returns",$"+{a.Returns:N2} sq ft");
         Stat(Quantities, "Net walls", $"{a.Net:N2} sq ft");
         Stat(Quantities, "Ceilings", $"{a.Ceiling:N2} sq ft");
         Stat(Quantities, "All board layers", $"{q.Materials.Sum(x => x.Area):N2} sq ft");

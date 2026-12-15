@@ -22,7 +22,7 @@ jobs:
           $ErrorActionPreference = 'Stop'
           Expand-Archive DrywallEstimatorPro/releases/0.1.0/DrywallEstimatorPro-0.1.0-Source.zip preview
           Copy-Item DrywallEstimatorPro/preview/0.2.0/* preview -Recurse -Force
-          tar.exe -a -cf DrywallEstimatorPro-0.2.0-Source.zip -C preview .
+          tar.exe -a -cf DrywallEstimatorPro-0.2.1-Source.zip -C preview .
           if ($LASTEXITCODE -ne 0) { throw 'Source packaging failed.' }
           if (!(Test-Path "${env:ProgramFiles(x86)}\NSIS\makensis.exe")) {
             choco install nsis -y --no-progress
@@ -32,9 +32,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: drywall-0.2.0-windows
+          name: drywall-0.2.1-dev-windows
           path: |
-            DrywallEstimatorPro-0.2.0-Source.zip
+            DrywallEstimatorPro-0.2.1-Source.zip
             preview/out/*.txt
             preview/out/*.zip
             preview/out/*.exe

@@ -1,4 +1,4 @@
-# Drywall Estimator Pro 0.2.0 preview E
+# Drywall Estimator Pro 0.2.1 development build
 
 Development checkpoint • 15 December 2026 • Windows 11 x64
 

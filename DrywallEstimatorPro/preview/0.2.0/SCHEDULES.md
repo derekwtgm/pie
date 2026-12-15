@@ -21,3 +21,9 @@ Run Release Checks.dll with --schedules and the folder containing these PDF name
 - [add2.pdf](https://www.salinas.gov/files/sharedassets/city/v/1/community-development/housing-documents/plan-set-2b-for-public-distribution.pdf)
 - [add3.pdf](https://riversideca.gov/cedd/sites/riversideca.gov.cedd/files/adu/3%20Bedroom%201200sf-public.pdf)
 - [add4.pdf](https://www.salinas.gov/files/sharedassets/city/v/1/community-development/housing-documents/plan-set-2a-for-public-distribution.pdf)
+
+## 0.2.1 development changes
+
+Scan building → Gaps looks for a single nearby embedded mark with one schedule row. Strong suggestions require a centre within two feet, width within 1½ inches and a fitting height. Check every prefilled value before Apply. Enter the window sill or clear the height to skip. Ambiguous marks and possible door swings are advisory. Scores describe heuristics, not measured probabilities. An isolated number can be a dimension or a detail reference. A blank height means no deduction. Gap offsets follow the traced segment direction.
+
+Set a minimum opening area per gap to retain small openings in priced wall area. Return depth adds the head and jambs, optionally the sill, to the measured wall product. Enter depth on one face only. Mirroring copies the deduction without adding another return. Confirm both sides if entered independently. Remeasure after changing geometry or scale. Source coordinates describe the original scan.

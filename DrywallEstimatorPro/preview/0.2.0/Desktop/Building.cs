@@ -10,7 +10,7 @@ public partial class Main
 {
     sealed record ScanSettings(int[] Pages, decimal Height, int Wall, int Ceiling, int Wet);
     sealed record Candidate(int Number, Space Room, CheckBox Include, TextBox Name, ComboBox Wall, ComboBox Ceiling,
-        TextBox Height, List<Opening> Openings);
+        TextBox Height, List<Opening> Openings) { public bool Reviewed { get; set; } }
 
     string[] Products() => current.Catalogue.Select(b => b.Name).Prepend("Project default").Prepend("Exclude").ToArray();
 
@@ -84,15 +84,17 @@ public partial class Main
                 Raster? raster = null;
                 List<Space>? spaces = null;
                 string[]? labels = null;
+                PlanMark[] marks = [];
                 await Run($"Scanning page {number} • Esc cancels", async () =>
                 {
                     raster = await source.Render(number);
                     spaces = await Task.Run(() => BuildingScan.Detect(raster, current.Scales[number], cancel.Token));
+                    marks = await Task.Run(() => source.OpeningMarks(number,raster.Ratio,index.Sizes,cancel.Token));
                     labels = await Task.Run(() => source.RoomLabels(number, spaces, raster.Ratio));
                 });
                 if (cancel.IsCancellationRequested || raster == null || spaces == null || labels == null) return;
                 if (spaces.Count == 0) { summary.Add($"Page {number} • no rooms detected"); continue; }
-                var picks = ReviewFloor(number, raster, spaces, labels, settings, index.Sizes);
+                var picks = ReviewFloor(number, raster, spaces, labels, settings, index.Sizes, marks);
                 if (picks == null) return;
                 selected.AddRange(picks);
                 var pairs = BuildingTakeoff.Shared(picks.Where(x=>x.WallBoard>=0).Select(x=>x.Room).ToArray(),current.Scales[number]);
@@ -114,7 +116,7 @@ public partial class Main
         finally { PreviewKeyDown -= Stop; }
     }
 
-    List<RoomSelection>? ReviewFloor(int number, Raster raster, List<Space> spaces, string[] labels, ScanSettings settings, ScheduleSize[] sizes)
+    List<RoomSelection>? ReviewFloor(int number, Raster raster, List<Space> spaces, string[] labels, ScanSettings settings, ScheduleSize[] sizes, PlanMark[] marks)
     {
         var dialog = new Dialog(this, $"Review page {number}", "Continue", 880);
         dialog.Note("Select verified outlines only. Click a room to zoom. Orange marks possible openings. Review each deduction on both faces of a shared wall. Skip title blocks and duplicate views.");
@@ -139,7 +141,7 @@ public partial class Main
             edit.Click += (_, _) =>
             {
                 list.SelectedIndex = item.Number - 1;
-                try { EditGaps(dialog, item, Feet.Parse(item.Height.Text), current.Scales[number], sizes); }
+                try { EditGaps(dialog, item, Feet.Parse(item.Height.Text), current.Scales[number], sizes, number, raster, marks); }
                 catch (Exception ex) { MessageBox.Show(dialog,ex.Message,"Check height and openings"); }
                 edit.Content = $"Gaps {item.Openings.Count}/{item.Room.Gaps.Length}";
             };
@@ -204,21 +206,28 @@ public partial class Main
         return dialog.DialogResult == true ? accepted : null;
     }
 
-    void EditGaps(Window owner, Candidate item, decimal height, Calibration scale, ScheduleSize[] sizes)
+    void EditGaps(Window owner, Candidate item, decimal height, Calibration scale, ScheduleSize[] sizes, int page, Raster raster, PlanMark[] marks)
     {
         var d = new Dialog(owner,"Opening deductions","Apply",460);
         d.WindowStartupLocation = WindowStartupLocation.Manual;
         d.Left = SystemParameters.WorkArea.Right - d.Width;
         d.Top = SystemParameters.WorkArea.Top + 30;
         d.Note("Confirm against the opening schedule. Enter height and sill in feet. Leave height blank to skip a gap.");
-        var inputs = new List<(Gap Gap,TextBox Width,TextBox Height,TextBox Sill)>();
+        var inputs = new List<Func<Opening?>>();
         foreach(var gap in item.Room.Gaps)
         {
             var prior=item.Openings.FirstOrDefault(o=>o.Segment==gap.Edge && o.Offset==gap.Offset);
             d.Note($"G{inputs.Count+1}   •   segment {gap.Edge+1}   •   offset {gap.Offset:G29} ft");
-            var width = d.Field("Width",prior?.Width??gap.Width);
-            var openingHeight = d.Field("Height",prior?.Height);
-            var sill = d.Field("Sill",prior?.Sill??0);
+            var match=OpeningPlacement.Match(item.Room,gap,scale,height,marks,sizes,raster);
+            d.Note((match.Strong?"Suggested • ":"Review • ")+match.Evidence);
+            var suggested=match.Strong && !item.Reviewed ? match.Size : null;
+            string? row=prior?.Source?.ScheduleRow ?? suggested?.ToString();
+            var width = d.Field("Width",prior?.Width??suggested?.WidthInches/12??gap.Width);
+            var openingHeight = d.Field("Height",prior?.Height??suggested?.HeightInches/12);
+            var sill = d.Field("Sill",prior?.Sill??(suggested?.Kind=="Window"?null:(decimal?)0));
+            var threshold=d.Field("Minimum area to deduct (sq ft)",prior?.DeductMinimum??0);
+            var depth=d.Field("Return depth in feet (0 for none, enter on one face only)",prior?.ReturnDepth??0);
+            var bottom=d.Choice("Return edges",prior?.BottomReturn==true?1:0,"Head and jambs","Head, jambs and sill");
             if (sizes.Length > 0)
             {
                 var sorted = sizes.OrderBy(x=>Math.Abs(x.WidthInches-gap.Width*12)).ToArray();
@@ -228,27 +237,35 @@ public partial class Main
                 {
                     if (choice.SelectedIndex <= 0)
                     {
+                        row=prior?.Source?.ScheduleRow;
                         width.Text = (prior?.Width??gap.Width).ToString();
                         openingHeight.Text = prior?.Height.ToString()??"";
                         sill.Text = (prior?.Sill??0).ToString();
                         return;
                     }
                     var size = sorted[choice.SelectedIndex-1];
+                    row=size.ToString();
                     width.Text = ScheduleSize.FeetText(size.WidthInches);
                     openingHeight.Text = ScheduleSize.FeetText(size.HeightInches);
                     sill.Text = size.Kind=="Window" ? "" : "0";
                     sill.Focus();
                 };
             }
-            inputs.Add((gap,width,openingHeight,sill));
+            inputs.Add(()=>string.IsNullOrWhiteSpace(openingHeight.Text)?null:
+                new Opening(Feet.Parse(width.Text),Feet.Parse(openingHeight.Text),1)
+                {
+                    Segment=gap.Edge, Offset=gap.Offset, Sill=Feet.Parse(sill.Text),
+                    ReturnDepth=Feet.Parse(depth.Text), BottomReturn=bottom.SelectedIndex==1,
+                    DeductMinimum=decimal.Parse(threshold.Text,System.Globalization.CultureInfo.InvariantCulture),
+                    Source=new(page,match.Center,match.Strong?"Strong":"Review",match.Evidence,gap.Width,row)
+                });
         }
         d.Run(() =>
         {
-            var openings=inputs.Where(x=>!string.IsNullOrWhiteSpace(x.Height.Text)).Select(x=>
-                new Opening(Feet.Parse(x.Width.Text),Feet.Parse(x.Height.Text),1)
-                { Segment=x.Gap.Edge, Offset=x.Gap.Offset, Sill=Feet.Parse(x.Sill.Text) }).ToArray();
+            var openings=inputs.Select(read=>read()).OfType<Opening>().ToArray();
             var p=item.Room.Corners;
             new Trace(Guid.NewGuid(),1,false,[..p,p[0]],height,1,openings).Quantify(scale);
+            item.Reviewed=true;
             item.Openings.Clear();
             item.Openings.AddRange(openings);
         });

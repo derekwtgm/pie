@@ -9,8 +9,13 @@ public static class Rules
     public static void Rate(decimal? value, string label) =>
         Require(value is null or >= 0 and <= 1000000, label + " must be between 0 and 1,000,000.");
 }
+public record OpeningSource(int Page, Pt Center, string Confidence, string Evidence, decimal GapWidth, string? ScheduleRow);
 public record Opening(decimal Width, decimal Height, int Count)
 {
+    public OpeningSource? Source { get; init; }
+    public decimal DeductMinimum { get; init; }
+    public decimal ReturnDepth { get; init; }
+    public bool BottomReturn { get; init; }
     public int? Segment { get; init; }
     public decimal Offset { get; init; }
     public decimal Sill { get; init; }
@@ -55,23 +60,26 @@ public record Trace(Guid Id, int Page, bool Ceiling, Pt[] Points, decimal Height
             return new(0, 0, 0, qty);
         }
         Rules.Require(Height is > 0 and <= 500 && Sides is 1 or 2, "Set the wall height and choose one or two faces.");
-        decimal gross = qty * Height * Sides, deduction = 0;
+        decimal returns = 0, gross = qty * Height * Sides, deduction = 0;
         foreach (var o in Openings)
         {
             Rules.Require(o.Width > 0 && o.Width <= qty && o.Height > 0 && o.Height <= Height && o.Count is > 0 and <= 10000,
                 "Check opening width, height and count against this wall run.");
-            deduction += o.Width * o.Height * o.Count * Sides;
+            Rules.Require(o.DeductMinimum is >=0 and <=1000000 && o.ReturnDepth is >=0 and <=10,"Check minimum deduction and return depth.");
+            returns += o.ReturnDepth * (2*o.Height + (o.BottomReturn ? 2 : 1)*o.Width) * o.Count;
+            if(o.Width*o.Height >= o.DeductMinimum) deduction += o.Width * o.Height * o.Count * Sides;
         }
         Rules.Require(deduction <= gross, "Openings exceed the wall area.");
         ValidateLocations(scale);
-        return new(qty, gross, deduction, 0);
+        return new(qty, gross, deduction, 0) { Returns = returns };
     }
 }
 public record Measure(decimal Length, decimal Gross, decimal Deduction, decimal Ceiling)
 {
-    public decimal Net => Gross - Deduction;
+    public decimal Returns { get; init; }
+    public decimal Net => Gross - Deduction + Returns;
     public decimal Installed => Net + Ceiling;
-    public static Measure operator +(Measure a, Measure b) => new(a.Length + b.Length, a.Gross + b.Gross, a.Deduction + b.Deduction, a.Ceiling + b.Ceiling);
+    public static Measure operator +(Measure a, Measure b) => new(a.Length + b.Length, a.Gross + b.Gross, a.Deduction + b.Deduction, a.Ceiling + b.Ceiling) { Returns = a.Returns + b.Returns };
 }
 public enum Pricing { FinishRate, TargetMargin, Markup }
 public record Profile(int Crew = 2, int Low = 12000, int High = 18000, decimal FinishRate = 0.85m);

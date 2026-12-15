@@ -24,6 +24,7 @@ void Reject(string label, Action action)
 var folder = Path.Combine(Path.GetTempPath(), "dep-tests-" + Guid.NewGuid());
 Directory.CreateDirectory(folder);
 ScheduleChecks.Unit(Test);
+PlacementChecks.Run(Test);
 try
 {
     string path = Path.Combine(folder, "test.db"), copy = path + ".backup", pdf = Path.Combine(folder, "Practice.pdf");
