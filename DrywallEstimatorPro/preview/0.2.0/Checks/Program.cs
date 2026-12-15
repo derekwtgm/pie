@@ -42,6 +42,9 @@ try
     Test("escape customer text", snapshot.Html.Contains("&lt;script&gt;") && !snapshot.Html.Contains("<script>"));
     Reject("altered snapshot", () => (snapshot with { Html = "other" }).Verify());
     Reject("change without reference", () => Revision.Create(review, "Change order", "A101", "July", "Due", "Scope", "Test", 0));
+    var cut = Layout.Compare(12, 8, new Board("Regular", 4, 8, 10));
+    Eq("reuse two four-foot tails", cut.Horizontal, 3);
+    Eq("full height boards", cut.Vertical, 3);
     var layersQuote = layered.Calculate();
     Eq("finish only exposed faces", layersQuote.Area.Installed, 451);
     Eq("net area across all layers", layersQuote.Materials.Sum(x => x.Area), 782);
@@ -158,6 +161,8 @@ try
         Test("PDFium sees two pages", doc.Count == 2);
         Test("search door reference", (await doc.Search("d1", CancellationToken.None)).Single().Page == 1);
         Test("search room across pages", (await doc.Search("Room 01", CancellationToken.None)).Count == 2);
+        var endpoints = await doc.Vertices(1);
+        Test("vector corner on plan", endpoints.Any(point => point.Distance(new Pt(250, 180)) < .1));
         var plan = await doc.Render(1);
         var ceiling = await doc.Render(2);
         var found = RoomFinder.Find(plan, new Pt(350, 290));

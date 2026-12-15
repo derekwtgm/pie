@@ -22,6 +22,7 @@ public partial class Main : Window
     }
     void Reset()
     {
+        ResetSnap();
         drawing?.Dispose(); drawing = null; Plan.Source = null;
         current = new(); page = 1;
         ClearDraft(); Rows.Items.Clear();

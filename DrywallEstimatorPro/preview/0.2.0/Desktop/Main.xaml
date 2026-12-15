@@ -55,6 +55,7 @@
        <Button Content="+" Click="ZoomIn" FontSize="17" Padding="10,5"/>
        <Button x:Name="CalibrateButton" Content="Calibrate" Click="Calibrate"/>
        <Button x:Name="WallButton" Content="Wall" Click="Wall"/>
+       <Button x:Name="SnapButton" Content="Snap off" Click="ToggleSnap"/>
        <Button Content="Search text" Click="SearchPlans"/>
        <Button x:Name="RoomButton" Content="Find room" Click="FindRoom"/>
        <Button x:Name="CeilingButton" Content="Ceiling" Click="Ceiling"/>
@@ -90,6 +91,7 @@
         <ListBox x:Name="Rows" MinHeight="60" MaxHeight="145" BorderBrush="#D3DEE4" SelectionChanged="Selected" FontSize="13" ScrollViewer.HorizontalScrollBarVisibility="Disabled"/>
         <WrapPanel>
          <Button Content="Layers" Click="AssemblyDialog" Padding="9,6"/>
+         <Button Content="Layout" Click="ReviewLayout" Padding="9,6"/>
          <Button Content="Edit" Click="Edit" Padding="9,6"/>
          <Button x:Name="MovePointButton" Content="Move point" Click="StartMovePoint" Padding="9,6" IsEnabled="False"/>
          <Button Content="+ Opening" Click="AddOpening" Padding="9,6"/>
@@ -99,6 +101,7 @@
         <StackPanel x:Name="Costs"/>
         <TextBlock x:Name="Warning" Foreground="#914806" Margin="3,9" TextWrapping="Wrap" FontSize="13"/>
         <Button Content="Labour, supplies &amp; schedule" Click="Production"/>
+        <Button Content="Price sensitivity" Click="Sensitivity"/>
         <Button Content="Review board &amp; pricing" Click="PricingDialog"/>
        </StackPanel>
       </ScrollViewer>

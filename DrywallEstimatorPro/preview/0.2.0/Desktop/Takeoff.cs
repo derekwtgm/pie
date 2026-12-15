@@ -50,6 +50,23 @@ public partial class Main
     void Calibrate(object sender, RoutedEventArgs e) => Begin(Mode.Scale);
     void Wall(object sender, RoutedEventArgs e) => Begin(Mode.Wall);
     void Ceiling(object sender, RoutedEventArgs e) => Begin(Mode.Ceiling);
+    Pt[] vertices = [];
+    void ResetSnap()
+    {
+        vertices = [];
+        SnapButton.Content = "Snap off";
+    }
+    async void ToggleSnap(object sender, RoutedEventArgs e)
+    {
+        if (drawing == null) return;
+        if (vertices.Length > 0) { ResetSnap(); return; }
+        await Run("Reading vector endpoints…", async () =>
+        {
+            vertices = await drawing.Vertices(page);
+            SnapButton.Content = vertices.Length == 0 ? "Snap off" : "Snap on";
+            Status.Text = vertices.Length == 0 ? "No vector endpoints found." : $"Snap enabled • {vertices.Length:N0} points within 8 screen units of a click are eligible.";
+        });
+    }
     void FindRoom(object sender, RoutedEventArgs e) => Begin(Mode.Room);
     void ReviewRoom(Pt seed)
     {
@@ -167,6 +184,7 @@ public partial class Main
     async Task Turn(int target)
     {
         var rendered = await drawing!.Render(target);
+        ResetSnap();
         page = target; Plan.Source = ImageOf(rendered); ratio = rendered.Ratio;
         Refresh(); FitPage();
     }
@@ -233,6 +251,11 @@ public partial class Main
             e.Handled = true;
             Guard(() => ReviewRoom(pt));
             return;
+        }
+        if (vertices.Length > 0 && (mode != Mode.MovePoint || movingPoint.HasValue))
+        {
+            var nearest = vertices.MinBy(v => v.Distance(pt));
+            if (nearest.Distance(pt) * zoom <= 8) pt = nearest;
         }
         if (mode == Mode.MovePoint)
         {
