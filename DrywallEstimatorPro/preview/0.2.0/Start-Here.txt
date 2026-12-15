@@ -1,4 +1,4 @@
-DRYWALL ESTIMATOR PRO     0.2.0 D   WINDOWS 11 x64
+DRYWALL ESTIMATOR PRO     0.2.0 E   WINDOWS 11 x64
 DEVELOPMENT BUILD   /   15 December 2026
 
 Choose one way to start
@@ -65,3 +65,6 @@ Use Gaps to check numbered orange spans against the schedule. Enter width, heigh
 This first pass favours horizontal and vertical walls and flat ceilings. Check alcoves, open rooms, stairs, missing returns, double-height spaces and closets. Correct traces, layers and specifications before quoting. Use guided or manual measurement where needed.
 
 The source archive includes BUILDING-SCAN.md with the six-sheet benchmark and download links.
+
+Preview E • Opening schedules
+Scan building searches all sheets for embedded text. Check page numbers beside schedule sizes and specification notes. In the floor review, adjust each room's wall height in feet. Select Gaps and choose the matching door or window tag under the fields. Choices are ordered by width. Check the tag, width, offset and height on the plan. Enter the window sill explicitly. Clear the height to omit a deduction. Check unmatched openings manually.

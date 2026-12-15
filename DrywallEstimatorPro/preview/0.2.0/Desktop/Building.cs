@@ -10,11 +10,11 @@ public partial class Main
 {
     sealed record ScanSettings(int[] Pages, decimal Height, int Wall, int Ceiling, int Wet);
     sealed record Candidate(int Number, Space Room, CheckBox Include, TextBox Name, ComboBox Wall, ComboBox Ceiling,
-        List<Opening> Openings);
+        TextBox Height, List<Opening> Openings);
 
     string[] Products() => current.Catalogue.Select(b => b.Name).Prepend("Project default").Prepend("Exclude").ToArray();
 
-    ScanSettings? ConfigureBuilding()
+    ScanSettings? ConfigureBuilding(PlanIndex index)
     {
         var dialog = new Dialog(this, "Building takeoff", "Scan plans", 560);
         dialog.Note("Choose calibrated floor plans once per level. Exclude alternate views, roofs and reflected ceiling plans. Pages with hand traces are protected.");
@@ -29,6 +29,10 @@ public partial class Main
             pages.Add((number, box));
             dialog.Add(box);
         }
+        dialog.Note($"{index.Sizes.Length} schedule entries • {index.Notes.Length} possible board or height notes. Verify the original sheets. Image-only or unsupported tables may be missed.");
+        if (index.Skipped.Length>0) dialog.Note("Skipped pages " + string.Join(", ",index.Skipped));
+        if (index.Sizes.Length + index.Notes.Length > 0)
+            dialog.Add(new ListBox { Height=120, ItemsSource=index.Sizes.Select(s=>s.ToString()).Concat(index.Notes) });
         var height = dialog.Field("Typical wall height, ft");
         var wall = dialog.Choice("Wall board", 1, Products());
         var ceiling = dialog.Choice("Flat ceiling board", 1, Products());
@@ -54,8 +58,6 @@ public partial class Main
             MessageBox.Show(this, "Calibrate the floor plan pages first.", "Building takeoff");
             return;
         }
-        var settings = ConfigureBuilding();
-        if (settings == null) return;
         var source = drawing;
         var selected = new List<RoomSelection>();
         var summary = new List<string>();
@@ -67,6 +69,16 @@ public partial class Main
         PreviewKeyDown += Stop;
         try
         {
+            PlanIndex? index = null;
+            await Run("Reading schedules and notes • Esc cancels", async () =>
+            {
+                try { index = await Task.Run(() => source.IndexPlans(cancel.Token)); }
+                catch (OperationCanceledException) { Status.Text = "Scan cancelled."; }
+            });
+            if (index == null || cancel.IsCancellationRequested) return;
+            Status.Text = "Review plan settings.";
+            var settings = ConfigureBuilding(index);
+            if (settings == null) return;
             foreach (int number in settings.Pages)
             {
                 Raster? raster = null;
@@ -80,7 +92,7 @@ public partial class Main
                 });
                 if (cancel.IsCancellationRequested || raster == null || spaces == null || labels == null) return;
                 if (spaces.Count == 0) { summary.Add($"Page {number} • no rooms detected"); continue; }
-                var picks = ReviewFloor(number, raster, spaces, labels, settings);
+                var picks = ReviewFloor(number, raster, spaces, labels, settings, index.Sizes);
                 if (picks == null) return;
                 selected.AddRange(picks);
                 var pairs = BuildingTakeoff.Shared(picks.Where(x=>x.WallBoard>=0).Select(x=>x.Room).ToArray(),current.Scales[number]);
@@ -102,7 +114,7 @@ public partial class Main
         finally { PreviewKeyDown -= Stop; }
     }
 
-    List<RoomSelection>? ReviewFloor(int number, Raster raster, List<Space> spaces, string[] labels, ScanSettings settings)
+    List<RoomSelection>? ReviewFloor(int number, Raster raster, List<Space> spaces, string[] labels, ScanSettings settings, ScheduleSize[] sizes)
     {
         var dialog = new Dialog(this, $"Review page {number}", "Continue", 880);
         dialog.Note("Select verified outlines only. Click a room to zoom. Orange marks possible openings. Review each deduction on both faces of a shared wall. Skip title blocks and duplicate views.");
@@ -120,17 +132,18 @@ public partial class Main
             var name = new TextBox { Text = label, Width = 160, MaxLength = 48 };
             int wall = settings.Wet > 0 && label.StartsWith("BATH", StringComparison.OrdinalIgnoreCase) ? settings.Wet : settings.Wall;
             ComboBox Board(int id) => new() { ItemsSource = products, SelectedIndex = id + 1, Width = 145 };
-            var item = new Candidate(i+1, space, include, name, Board(wall), Board(settings.Ceiling), []);
+            var item = new Candidate(i+1, space, include, name, Board(wall), Board(settings.Ceiling), new TextBox { Width=64, Text=settings.Height.ToString(System.Globalization.CultureInfo.InvariantCulture), ToolTip="Wall height in feet" }, []);
             items.Add(item);
             var row = new StackPanel { Orientation = Orientation.Horizontal };
             var edit = new Button { Content = $"Gaps ({space.Gaps.Length})", IsEnabled = space.Gaps.Length > 0 };
             edit.Click += (_, _) =>
             {
                 list.SelectedIndex = item.Number - 1;
-                EditGaps(dialog, item, settings.Height, current.Scales[number]);
+                try { EditGaps(dialog, item, Feet.Parse(item.Height.Text), current.Scales[number], sizes); }
+                catch (Exception ex) { MessageBox.Show(dialog,ex.Message,"Check height and openings"); }
                 edit.Content = $"Gaps {item.Openings.Count}/{item.Room.Gaps.Length}";
             };
-            foreach (UIElement control in new UIElement[]{include,name,item.Wall,item.Ceiling,edit}) row.Children.Add(control);
+            foreach (UIElement control in new UIElement[]{include,name,item.Wall,item.Ceiling,item.Height,edit}) row.Children.Add(control);
             list.Items.Add(row);
         }
         void Show(int index)
@@ -170,7 +183,7 @@ public partial class Main
         var all = new Button { Content = "Show all outlines" };
         all.Click += (_,_) => { list.SelectedIndex=-1; Show(-1); };
         dialog.Add(all);
-        dialog.Note("Include and area              Room name                     Wall board                  Ceiling board");
+        dialog.Note("Include and area              Room name                     Wall board                  Ceiling board             Height");
         dialog.Add(list);
         var mirror = new CheckBox { Content = "Mirror confirmed through-openings onto matched opposite faces (within 15 in)" };
         dialog.Add(mirror);
@@ -180,7 +193,7 @@ public partial class Main
         dialog.Run(() =>
         {
             accepted=items.Where(x=>x.Include.IsChecked==true).Select(x=>new RoomSelection(number,
-                $"{x.Number} {x.Name.Text.Trim()}",x.Room,settings.Height,x.Wall.SelectedIndex-1,x.Ceiling.SelectedIndex-1,x.Openings.ToArray())).ToList();
+                $"{x.Number} {x.Name.Text.Trim()}",x.Room,Feet.Parse(x.Height.Text),x.Wall.SelectedIndex-1,x.Ceiling.SelectedIndex-1,x.Openings.ToArray())).ToList();
             if (accepted.Count > 0)
             {
                 if (mirror.IsChecked == true)
@@ -191,7 +204,7 @@ public partial class Main
         return dialog.DialogResult == true ? accepted : null;
     }
 
-    void EditGaps(Window owner, Candidate item, decimal height, Calibration scale)
+    void EditGaps(Window owner, Candidate item, decimal height, Calibration scale, ScheduleSize[] sizes)
     {
         var d = new Dialog(owner,"Opening deductions","Apply",460);
         d.WindowStartupLocation = WindowStartupLocation.Manual;
@@ -203,7 +216,31 @@ public partial class Main
         {
             var prior=item.Openings.FirstOrDefault(o=>o.Segment==gap.Edge && o.Offset==gap.Offset);
             d.Note($"G{inputs.Count+1}   •   segment {gap.Edge+1}   •   offset {gap.Offset:G29} ft");
-            inputs.Add((gap,d.Field("Width",prior?.Width??gap.Width),d.Field("Height",prior?.Height),d.Field("Sill",prior?.Sill??0)));
+            var width = d.Field("Width",prior?.Width??gap.Width);
+            var openingHeight = d.Field("Height",prior?.Height);
+            var sill = d.Field("Sill",prior?.Sill??0);
+            if (sizes.Length > 0)
+            {
+                var sorted = sizes.OrderBy(x=>Math.Abs(x.WidthInches-gap.Width*12)).ToArray();
+                var choice = d.Choice("Schedule • nearest widths first, verify tag",0,
+                    sorted.Select(x=>x.ToString()).Prepend("Manual / restore original").ToArray());
+                choice.SelectionChanged += (_,_) =>
+                {
+                    if (choice.SelectedIndex <= 0)
+                    {
+                        width.Text = (prior?.Width??gap.Width).ToString();
+                        openingHeight.Text = prior?.Height.ToString()??"";
+                        sill.Text = (prior?.Sill??0).ToString();
+                        return;
+                    }
+                    var size = sorted[choice.SelectedIndex-1];
+                    width.Text = ScheduleSize.FeetText(size.WidthInches);
+                    openingHeight.Text = ScheduleSize.FeetText(size.HeightInches);
+                    sill.Text = size.Kind=="Window" ? "" : "0";
+                    sill.Focus();
+                };
+            }
+            inputs.Add((gap,width,openingHeight,sill));
         }
         d.Run(() =>
         {

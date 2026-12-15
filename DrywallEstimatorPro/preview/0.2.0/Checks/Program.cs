@@ -5,6 +5,7 @@ using System.Security.Cryptography;
 using Trace = Drywall.Trace;
 
 CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("en-CA");
+if (args is ["--schedules", var scheduleDirectory]) { await ScheduleChecks.Run(scheduleDirectory); return; }
 if (args is ["--scan", var scanDirectory]) { await ScanChecks.Run(scanDirectory); return; }
 if (args is ["--field", var referenceDirectory]) { await FieldChecks.Run(referenceDirectory); return; }
 var clock = Stopwatch.StartNew();
@@ -22,6 +23,7 @@ void Reject(string label, Action action)
 }
 var folder = Path.Combine(Path.GetTempPath(), "dep-tests-" + Guid.NewGuid());
 Directory.CreateDirectory(folder);
+ScheduleChecks.Unit(Test);
 try
 {
     string path = Path.Combine(folder, "test.db"), copy = path + ".backup", pdf = Path.Combine(folder, "Practice.pdf");

@@ -1,4 +1,4 @@
-# Drywall Estimator Pro 0.2.0 preview D
+# Drywall Estimator Pro 0.2.0 preview E
 
 Development checkpoint • 15 December 2026 • Windows 11 x64
 
@@ -77,3 +77,5 @@ The packaged executable's --smoke option is for CI. It creates an isolated tempo
 Retain this entire archive and the published package checksums. Schema user_version 1 stores per-project JSON and immutable PDF bytes in separate SQLite tables. Run the current checks before modifying either schema or pricing. Add an explicit migration with rollback tests before changing persisted records. Keep v0.1.0 backups as compatibility fixtures after obtaining permission for any customer data.
 
 Scan building • Calibrate each floor plan, choose Scan building and verify each proposed room and opening before saving. See BUILDING-SCAN.md for limitations and test results.
+
+See [opening schedules and field checks](SCHEDULES.md) for Preview E.
