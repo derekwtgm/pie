@@ -5,6 +5,7 @@ using System.Security.Cryptography;
 using Trace = Drywall.Trace;
 
 CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("en-CA");
+if (args is ["--scan", var scanDirectory]) { await ScanChecks.Run(scanDirectory); return; }
 if (args is ["--field", var referenceDirectory]) { await FieldChecks.Run(referenceDirectory); return; }
 var clock = Stopwatch.StartNew();
 int count = 0;
@@ -177,6 +178,30 @@ try
         Test("vector corner on plan", endpoints.Any(point => point.Distance(new Pt(250, 180)) < .1));
         var plan = await doc.Render(1);
         var ceiling = await doc.Render(2);
+        var scanned = BuildingScan.Detect(plan, p.Scales[1]);
+        Test("one automatic room", scanned.Count == 1 && Math.Abs(scanned[0].Area-120)<2);
+        Test("doorway detected", scanned.Single().Gaps.Any(g => Math.Abs(g.Width-3) < .25m));
+        var blank = new Raster(Enumerable.Repeat((byte)255, 40000).ToArray(),100,100,1);
+        Test("blank sheet",BuildingScan.Detect(blank,new Calibration(new(0,0),new(100,0),1)).Count==0);
+        var rectangle = new Space([new(0,0),new(400,0),new(400,400),new(0,400)],100,[]);
+        var neighbor = new Space([new(420,0),new(820,0),new(820,400),new(420,400)],100,[]);
+        var empty = p with { Traces = [], Catalogue = [new Board("Moisture resistant",4,8,18)] };
+        var rooms = new RoomSelection[] {
+            new(1,"Bath",rectangle,8,1,0,[new Opening(3,7,1){Segment=1,Offset=2}]),
+            new(1,"Hall",neighbor,8,0,0,[]) };
+        Eq("opposite shared faces",BuildingTakeoff.Shared([rectangle,neighbor],p.Scales[1]).Single().Length,10);
+        var paired = BuildingTakeoff.Mirror(rooms,p.Scales[1]);
+        Eq("opposite offset",paired[1].Openings.Single().Offset,5);
+        Test("mirror is idempotent",BuildingTakeoff.Mirror(paired,p.Scales[1])[1].Openings.Length==1);
+        var takeoff = BuildingTakeoff.Apply(empty,paired);
+        Eq("both sides of through door",takeoff.Calculate().Area.Deduction,42);
+        Eq("two rooms exposed finish",takeoff.Calculate().Area.Installed,798);
+        Eq("bathroom wall product",takeoff.Calculate().Materials.Single(x=>x.Product.Name=="Moisture resistant").Area,299);
+        Test("rescan replaces generated measurements",BuildingTakeoff.Apply(takeoff,paired).Traces.Length==4);
+        Reject("protect existing manual traces",()=>BuildingTakeoff.Apply(p,paired));
+        var combined = BuildingTakeoff.Apply(empty,[..paired,rooms[0] with { Page=2,WallBoard=-1 }]);
+        Eq("two floors and ceiling only",combined.Calculate().Area.Installed,898);
+        Test("rescan preserves other floors",BuildingTakeoff.Apply(combined,paired).Traces.Length==5);
         var guided = GuidedRoom.Fit(plan, wall.Points[..4], p.Scales[1], endpoints);
         Test("guided practice perimeter", Math.Abs(Geometry.Measure([.. guided.Corners, guided.Corners[0]], false, p.Scales[1]) - 44) < .1m);
         var corrected = GuidedRoom.Resize(guided.Corners, p.Scales[1], 12, 10, plan.Ratio);

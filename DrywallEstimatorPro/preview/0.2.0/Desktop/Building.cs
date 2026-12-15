@@ -1,0 +1,219 @@
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Shapes;
+
+namespace Drywall;
+
+public partial class Main
+{
+    sealed record ScanSettings(int[] Pages, decimal Height, int Wall, int Ceiling, int Wet);
+    sealed record Candidate(int Number, Space Room, CheckBox Include, TextBox Name, ComboBox Wall, ComboBox Ceiling,
+        List<Opening> Openings);
+
+    string[] Products() => current.Catalogue.Select(b => b.Name).Prepend("Project default").Prepend("Exclude").ToArray();
+
+    ScanSettings? ConfigureBuilding()
+    {
+        var dialog = new Dialog(this, "Building takeoff", "Scan plans", 560);
+        dialog.Note("Choose calibrated floor plans once per level. Exclude alternate views, roofs and reflected ceiling plans. Pages with hand traces are protected.");
+        var pages = new List<(int Number, CheckBox Box)>();
+        foreach (int number in current.Scales.Keys.Order())
+        {
+            var existing = current.Traces.Where(t => t.Page == number).ToArray();
+            bool locked = existing.Any(t => t.ScannedRoom == null);
+            var box = new CheckBox { Content = $"Page {number}" + (locked ? "   •   manual measurements" :
+                existing.Length > 0 ? "   •   replaces previous scan and its edits" : ""),
+                IsEnabled = !locked, IsChecked = !locked && existing.Length == 0 };
+            pages.Add((number, box));
+            dialog.Add(box);
+        }
+        var height = dialog.Field("Typical wall height, ft");
+        var wall = dialog.Choice("Wall board", 1, Products());
+        var ceiling = dialog.Choice("Flat ceiling board", 1, Products());
+        var wet = dialog.Choice("Bathroom wall override", 0, current.Catalogue.Select(x => x.Name).Prepend("Same as other walls").ToArray());
+        dialog.Note("One layer per exposed face. Review materials against the specifications. Adjust individual layer stacks after saving.");
+        ScanSettings? settings = null;
+        dialog.Run(() =>
+        {
+            int[] selected = pages.Where(p => p.Box.IsChecked == true).Select(p => p.Number).ToArray();
+            Rules.Require(selected.Length > 0, "Calibrate and select at least one eligible page.");
+            decimal feet = Feet.Parse(height.Text);
+            Rules.Require(feet is > 0 and <= 500, "Enter a positive wall height.");
+            settings = new(selected, feet, wall.SelectedIndex - 1, ceiling.SelectedIndex - 1, wet.SelectedIndex);
+        });
+        return settings;
+    }
+
+    async void ScanBuilding(object sender, RoutedEventArgs e)
+    {
+        if (drawing == null || !Discard()) return;
+        if (current.Scales.Count == 0)
+        {
+            MessageBox.Show(this, "Calibrate the floor plan pages first.", "Building takeoff");
+            return;
+        }
+        var settings = ConfigureBuilding();
+        if (settings == null) return;
+        var source = drawing;
+        var selected = new List<RoomSelection>();
+        var summary = new List<string>();
+        using var cancel = new CancellationTokenSource();
+        void Stop(object s, System.Windows.Input.KeyEventArgs key)
+        {
+            if (key.Key == System.Windows.Input.Key.Escape && busy) cancel.Cancel();
+        }
+        PreviewKeyDown += Stop;
+        try
+        {
+            foreach (int number in settings.Pages)
+            {
+                Raster? raster = null;
+                List<Space>? spaces = null;
+                string[]? labels = null;
+                await Run($"Scanning page {number} • Esc cancels", async () =>
+                {
+                    raster = await source.Render(number);
+                    spaces = await Task.Run(() => BuildingScan.Detect(raster, current.Scales[number], cancel.Token));
+                    labels = await Task.Run(() => source.RoomLabels(number, spaces, raster.Ratio));
+                });
+                if (cancel.IsCancellationRequested || raster == null || spaces == null || labels == null) return;
+                if (spaces.Count == 0) { summary.Add($"Page {number} • no rooms detected"); continue; }
+                var picks = ReviewFloor(number, raster, spaces, labels, settings);
+                if (picks == null) return;
+                selected.AddRange(picks);
+                var pairs = BuildingTakeoff.Shared(picks.Where(x=>x.WallBoard>=0).Select(x=>x.Room).ToArray(),current.Scales[number]);
+                summary.Add($"Page {number} • {picks.Count} of {spaces.Count} areas • {pairs.Sum(p=>p.Length):N1} ft possible shared partitions");
+            }
+            if (selected.Count == 0)
+            {
+                MessageBox.Show(this, string.Join(Environment.NewLine, summary), "No measurements selected");
+                return;
+            }
+            var next = BuildingTakeoff.Apply(current, selected);
+            var q = next.Calculate();
+            string replacement = current.Traces.Any(t => selected.Any(s => s.Page == t.Page))
+                ? "Saving replaces every prior scan and its edits on the accepted pages.\n" : "";
+            if (Ask(string.Join(Environment.NewLine, summary) + $"\n\n{replacement}Project after saving: {q.Area.Installed:N2} sq ft finish after {q.Area.Deduction:N2} sq ft deductions, {q.Sheets:N0} sheets, {Cash(q.Subtotal)} subtotal.\nEach room contributes its own wall face. Check missing areas and unconfirmed gaps. Save together?"))
+                Commit(next);
+        }
+        catch (Exception ex) { Error(ex); }
+        finally { PreviewKeyDown -= Stop; }
+    }
+
+    List<RoomSelection>? ReviewFloor(int number, Raster raster, List<Space> spaces, string[] labels, ScanSettings settings)
+    {
+        var dialog = new Dialog(this, $"Review page {number}", "Continue", 880);
+        dialog.Note("Select verified outlines only. Click a room to zoom. Orange marks possible openings. Review each deduction on both faces of a shared wall. Skip title blocks and duplicate views.");
+        var bitmap = ImageOf(raster);
+        var canvas = new Canvas { Width = 780, Height = 320, Background = Brushes.White, ClipToBounds = true };
+        dialog.Add(canvas);
+        var list = new ListBox { Height = 170 };
+        var items = new List<Candidate>();
+        var products = Products();
+        for (int i = 0; i < spaces.Count; i++)
+        {
+            var space = spaces[i];
+            var label = string.IsNullOrWhiteSpace(labels[i]) ? $"Area {i+1}" : labels[i];
+            var include = new CheckBox { Content = $"{i+1}   {space.Area:N1} sf", Width = 122, VerticalAlignment = VerticalAlignment.Center };
+            var name = new TextBox { Text = label, Width = 160, MaxLength = 48 };
+            int wall = settings.Wet > 0 && label.StartsWith("BATH", StringComparison.OrdinalIgnoreCase) ? settings.Wet : settings.Wall;
+            ComboBox Board(int id) => new() { ItemsSource = products, SelectedIndex = id + 1, Width = 145 };
+            var item = new Candidate(i+1, space, include, name, Board(wall), Board(settings.Ceiling), []);
+            items.Add(item);
+            var row = new StackPanel { Orientation = Orientation.Horizontal };
+            var edit = new Button { Content = $"Gaps ({space.Gaps.Length})", IsEnabled = space.Gaps.Length > 0 };
+            edit.Click += (_, _) =>
+            {
+                list.SelectedIndex = item.Number - 1;
+                EditGaps(dialog, item, settings.Height, current.Scales[number]);
+                edit.Content = $"Gaps {item.Openings.Count}/{item.Room.Gaps.Length}";
+            };
+            foreach (UIElement control in new UIElement[]{include,name,item.Wall,item.Ceiling,edit}) row.Children.Add(control);
+            list.Items.Add(row);
+        }
+        void Show(int index)
+        {
+            canvas.Children.Clear();
+            var points = (index < 0 ? spaces.SelectMany(s=>s.Corners) : spaces[index].Corners).ToArray();
+            double x = points.Min(p=>p.X), y = points.Min(p=>p.Y);
+            double width = points.Max(p=>p.X)-x, height = points.Max(p=>p.Y)-y;
+            double zoom = Math.Min(740/width,280/height);
+            Point At(Pt p) => new(390+(p.X-x-width/2)*zoom,160+(p.Y-y-height/2)*zoom);
+            void Add(UIElement control,Point point)
+            {
+                Canvas.SetLeft(control,point.X); Canvas.SetTop(control,point.Y); canvas.Children.Add(control);
+            }
+            Add(new Image { Source=bitmap, Width=1000*zoom, Height=raster.Ratio*1000*zoom, Stretch=Stretch.Fill },At(new(0,0)));
+            foreach (var item in items)
+            {
+                if (index >= 0 && item.Number != index + 1) continue;
+                var outline = item.Room.Corners;
+                canvas.Children.Add(new Polygon { Points=new PointCollection(outline.Select(At)), Stroke=Brushes.Teal,
+                    Fill=new SolidColorBrush(Color.FromArgb(35,0,155,130)), StrokeThickness=2 });
+                Add(new TextBlock { Text=$" {item.Number} ", Background=Brushes.Teal, Foreground=Brushes.White }, At(outline[0]));
+                if (index < 0) continue;
+                for(int j=0;j<item.Room.Gaps.Length;j++)
+                {
+                    var gap = item.Room.Gaps[j];
+                    Pt a=outline[gap.Edge], b=outline[(gap.Edge+1)%outline.Length];
+                    double length=a.Distance(b)*(double)current.Scales[number].Factor;
+                    Point Pos(decimal feet) => At(new(a.X+(b.X-a.X)*(double)feet/length,a.Y+(b.Y-a.Y)*(double)feet/length));
+                    var start=Pos(gap.Offset);
+                    var end=Pos(gap.Offset+gap.Width);
+                    canvas.Children.Add(new Line { X1=start.X,Y1=start.Y,X2=end.X,Y2=end.Y,Stroke=Brushes.DarkOrange,StrokeThickness=4 });
+                    Add(new TextBlock { Text=$" G{j+1} ",Background=Brushes.DarkOrange,Foreground=Brushes.White },Pos(gap.Offset+gap.Width/2));
+                }
+            }
+        }
+        var all = new Button { Content = "Show all outlines" };
+        all.Click += (_,_) => { list.SelectedIndex=-1; Show(-1); };
+        dialog.Add(all);
+        dialog.Note("Include and area              Room name                     Wall board                  Ceiling board");
+        dialog.Add(list);
+        var mirror = new CheckBox { Content = "Mirror confirmed through-openings onto matched opposite faces (within 15 in)" };
+        dialog.Add(mirror);
+        list.SelectionChanged += (s,e) => { if (e.OriginalSource == list) Show(list.SelectedIndex); };
+        Show(-1);
+        List<RoomSelection>? accepted = null;
+        dialog.Run(() =>
+        {
+            accepted=items.Where(x=>x.Include.IsChecked==true).Select(x=>new RoomSelection(number,
+                $"{x.Number} {x.Name.Text.Trim()}",x.Room,settings.Height,x.Wall.SelectedIndex-1,x.Ceiling.SelectedIndex-1,x.Openings.ToArray())).ToList();
+            if (accepted.Count > 0)
+            {
+                if (mirror.IsChecked == true)
+                    accepted = BuildingTakeoff.Mirror(accepted.ToArray(), current.Scales[number]).ToList();
+                BuildingTakeoff.Apply(current,accepted);
+            }
+        });
+        return dialog.DialogResult == true ? accepted : null;
+    }
+
+    void EditGaps(Window owner, Candidate item, decimal height, Calibration scale)
+    {
+        var d = new Dialog(owner,"Opening deductions","Apply",460);
+        d.WindowStartupLocation = WindowStartupLocation.Manual;
+        d.Left = SystemParameters.WorkArea.Right - d.Width;
+        d.Top = SystemParameters.WorkArea.Top + 30;
+        d.Note("Confirm against the opening schedule. Enter height and sill in feet. Leave height blank to skip a gap.");
+        var inputs = new List<(Gap Gap,TextBox Width,TextBox Height,TextBox Sill)>();
+        foreach(var gap in item.Room.Gaps)
+        {
+            var prior=item.Openings.FirstOrDefault(o=>o.Segment==gap.Edge && o.Offset==gap.Offset);
+            d.Note($"G{inputs.Count+1}   •   segment {gap.Edge+1}   •   offset {gap.Offset:G29} ft");
+            inputs.Add((gap,d.Field("Width",prior?.Width??gap.Width),d.Field("Height",prior?.Height),d.Field("Sill",prior?.Sill??0)));
+        }
+        d.Run(() =>
+        {
+            var openings=inputs.Where(x=>!string.IsNullOrWhiteSpace(x.Height.Text)).Select(x=>
+                new Opening(Feet.Parse(x.Width.Text),Feet.Parse(x.Height.Text),1)
+                { Segment=x.Gap.Edge, Offset=x.Gap.Offset, Sill=Feet.Parse(x.Sill.Text) }).ToArray();
+            var p=item.Room.Corners;
+            new Trace(Guid.NewGuid(),1,false,[..p,p[0]],height,1,openings).Quantify(scale);
+            item.Openings.Clear();
+            item.Openings.AddRange(openings);
+        });
+    }
+}

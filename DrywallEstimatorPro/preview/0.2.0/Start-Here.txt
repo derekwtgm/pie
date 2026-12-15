@@ -1,5 +1,5 @@
-DRYWALL ESTIMATOR PRO     0.2.0 C   WINDOWS 11 x64
-DEVELOPMENT BUILD   /   11 December 2026
+DRYWALL ESTIMATOR PRO     0.2.0 D   WINDOWS 11 x64
+DEVELOPMENT BUILD   /   15 December 2026
 
 Choose one way to start
   • Installed copy — double-click the Setup file. Start the app from the desktop or Start menu.
@@ -55,3 +55,5 @@ Protect your work
   • Close the app before uninstalling in Settings > Apps > Installed apps. Uninstall leaves project data in place. Remove the extracted folder to retire a portable copy.
 
 Check the Windows validation results for this build. Use copies of drawings for testing and independently check quantities before bidding.
+
+Scan building • Calibrate each floor plan, choose Scan building and verify each proposed room and opening before saving. See BUILDING-SCAN.md for limitations and test results.

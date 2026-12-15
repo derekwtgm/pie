@@ -17,6 +17,7 @@ public record Opening(decimal Width, decimal Height, int Count)
 }
 public record Trace(Guid Id, int Page, bool Ceiling, Pt[] Points, decimal Height, int Sides, Opening[] Openings)
 {
+    public string? ScannedRoom { get; init; }
     public int[] FaceA { get; init; } = [0];
     public int[] FaceB { get; init; } = [0];
     public decimal SegmentFeet(int index, Calibration scale) =>

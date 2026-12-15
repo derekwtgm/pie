@@ -1,0 +1,26 @@
+# Scan building • Preview D
+
+Calibrate each floor plan, then choose Scan building. Select one view per level. Omit roof, reflected ceiling and alternate layouts. Set the typical height and board products. Check each proposed room against the drawing before selecting it. Review bathroom overrides and room names, especially where several labels share one outline. Embedded PDF text is optional.
+
+Use Gaps to check numbered orange spans against the schedule. Enter width, height and sill in feet. A blank height skips that deduction. Only enable mirroring for through-openings. Check the opposite face because nearby parallel walls within 15 inches can match. Each room contributes its own finished face. Confirm the combined estimate to save. Rescanning replaces previous scan edits on accepted pages. Manual traces lock that page against replacement.
+
+This first pass favours horizontal and vertical walls and flat ceilings. Check alcoves, open rooms, stairs, missing returns, double-height spaces and closets. Correct traces, layers and specifications before quoting. Use guided or manual measurement where needed.
+
+## Reproduce the development benchmark
+
+Download the following public drawings into one folder. Run the Release Checks.dll with --scan followed by that folder. The runner checks SHA-256 hashes. See FIELD-CHECKS.md for the other two downloads, river.pdf and bc.pdf.
+
+- set0.pdf from https://riversideca.gov/cedd/sites/riversideca.gov.cedd/files/adu/2%20Bedroom%20800sf-public.pdf
+- set1.pdf from https://www.canyonlakeca.gov/vertical/Sites/%7B914485A7-E93B-4BFA-A369-593050FBB784%7D/uploads/APPROVED_ADU_PLAN_TYPE_3_BEDROOM_SAMPLE.pdf
+- set2.pdf from https://www.losaltosca.gov/DocumentCenter/View/276/2-Bed-Style-B-Architectural-Drawings-PDF?bidId=
+
+| Sheet (PDF page) | Marked locations | Distinct matches | Extra proposals |
+|---|---:|---:|---:|
+| Riverside 800 p9 | 5 | 5 | 1 |
+| Canyon Lake p10 | 7 | 7 | 0 |
+| Los Altos p2 | 6 | 6 | 0 |
+| Riverside 746 p9 | 3 | 3 | 0 |
+| BC p56 | 3 | 3 | 0 |
+| BC p61 | 9 | 9 | 8 |
+
+These plans informed tuning. Point coverage does not measure outline accuracy or prove room completeness. Extra proposals include unmarked spaces. Nine of ten horizontal area comparisons were within 6% of printed dimensions, labelled area or manually traced references. BC p61 west bedroom measured 151.96 vs 171.60 sq ft (−11.45%). Check the alcove manually. Los Altos bedroom 1 picked up a closet label. No independent wall quantity, opening schedule or final bid accuracy is established.

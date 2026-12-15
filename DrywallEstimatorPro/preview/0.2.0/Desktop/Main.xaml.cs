@@ -196,7 +196,7 @@ public partial class Main : Window
             var row = new ListBoxItem
             {
                 Tag = tr,
-                Content = tr.Ceiling ? $"Ceiling    {u.Ceiling:N2} sq ft" : $"Wall    {u.Length:N2} ft × {tr.Height:G29} × {tr.Sides}    |    {u.Net:N2} sf",
+                Content = (tr.ScannedRoom == null ? "" : tr.ScannedRoom + " • ") + (tr.Ceiling ? $"Ceiling    {u.Ceiling:N2} sq ft" : $"Wall    {u.Length:N2} ft × {tr.Height:G29} × {tr.Sides}    |    {u.Net:N2} sf"),
                 Foreground = tr.Ceiling ? Brushes.SteelBlue : (Brush)FindResource("Teal"),
                 ToolTip = tr.Ceiling ? "Flat ceiling" : $"{tr.Openings.Sum(o => (long)o.Count)} openings, {u.Deduction:N2} sq ft deducted"
             };
@@ -244,6 +244,13 @@ public partial class Main : Window
         var outline = GuidedRoom.Fit(new Raster(testPixels, testImage.PixelWidth, testImage.PixelHeight, ratio),
             current.Traces[0].Points[..4], current.Scales[1], await drawing!.Vertices(1));
         Rules.Require(Math.Abs(Geometry.Measure(outline.Corners, true, current.Scales[1]) - 120) < 1.2m, "Guided room smoke failed.");
+        var scanImage = new Raster(testPixels, testImage.PixelWidth, testImage.PixelHeight, ratio);
+        var spaces = await Task.Run(() => BuildingScan.Detect(scanImage, current.Scales[1]));
+        Rules.Require(spaces.Count == 1 && spaces[0].Gaps.Length > 0, "Automatic room and doorway failed.");
+        var autoProject = BuildingTakeoff.Apply(current with { Id = Guid.NewGuid(), Traces = [] },
+            [new RoomSelection(1,"Test room",spaces[0],8,0,0,[])]);
+        using (var sample = App.SampleStream()) store.Save(autoProject, sample);
+        Rules.Require(store.Load(autoProject.Id).Traces.All(t=>t.ScannedRoom=="Test room"),"Scanned rooms failed to persist.");
         string ocrStatus;
         try
         {
