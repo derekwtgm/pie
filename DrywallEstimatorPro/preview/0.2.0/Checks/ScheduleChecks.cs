@@ -7,8 +7,8 @@ static class ScheduleChecks
     {
         var pair = ScheduleSize.Parse(5,"|W2|2'-6\"|4'-0\"|SLIDER|12|SINGLEDOOR|3'-0\"|6'-8\"|").ToArray();
         test("Parallel window and door schedules",pair.Length==2);
-        test("Window mark and inches",pair[0]==new ScheduleSize(5,"Window","W2",30,48));
-        test("Door mark and inches",pair[1]==new ScheduleSize(5,"Door","12",36,80));
+        test("Window mark and inches",pair[0] with {Style=null}==new ScheduleSize(5,"Window","W2",30,48));
+        test("Door mark and inches",pair[1] with {Style=null}==new ScheduleSize(5,"Door","12",36,80));
         test("Round trip schedule feet",Feet.Parse(ScheduleSize.FeetText(30))==2.5m);
         test("Mixed fraction in schedule",ScheduleSize.Parse(8,"|2|BI-FOLDDOOR|4'-43/4|6'-8|").Single().WidthInches==52.75m);
         test("Reject invalid inches",!ScheduleSize.Parse(1,"|A|2'-12|4'-0|").Any());
@@ -36,7 +36,9 @@ static class ScheduleChecks
                 var fields = target.Split(',');
                 var kind = char.IsDigit(fields[0][0]) ? "Door" : "Window";
                 var expected = new ScheduleSize(page,kind,fields[0],decimal.Parse(fields[1]),decimal.Parse(fields[2]));
-                Rules.Require(plan.Sizes.SingleOrDefault(x=>x.Kind==kind && x.Tag==expected.Tag)==expected, $"Mismatch {expected}");
+                var actual=plan.Sizes.Single(x=>x.Kind==kind && x.Tag==expected.Tag);
+                Rules.Require(actual.Page==expected.Page && actual.WidthInches==expected.WidthInches &&
+                    actual.HeightInches==expected.HeightInches, $"Mismatch {expected}");
             }
         }
         await Score("add0",2,"fa6b84794d0d5e5242443f3e555eb363f03cf288c28958c1efa6c8b78943aa8b","A,24,48 1,60,80 B,36,36 2,36,80 C,24,24 3,28,80 D,48,36 4,36,80 E,36,18 5,60,80 F,72,48 7,36,80 8,28,80 9,30,80 6,44,80 10,28,80");

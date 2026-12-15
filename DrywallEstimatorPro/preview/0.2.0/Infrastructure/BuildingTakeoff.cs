@@ -63,7 +63,7 @@ public static class BuildingTakeoff
                     var prior = target.Openings.FirstOrDefault(o => o.Segment == second && Math.Abs(o.Offset-offset) < .25m);
                     if (prior != null)
                     {
-                        Rules.Require(Math.Abs(prior.Width - mate.Width) < .25m && prior.Height == mate.Height && prior.Sill == mate.Sill &&
+                        Rules.Require(Math.Abs(prior.Width - mate.Width) < .25m && prior.Height == mate.Height && prior.Sill == mate.Sill && prior.Shape==mate.Shape &&
                             prior.DeductMinimum == mate.DeductMinimum && !(prior.ReturnDepth>0 && gap.ReturnDepth>0),
                             "Conflicting shared openings. Confirm one face only or turn off mirroring.");
                         continue;

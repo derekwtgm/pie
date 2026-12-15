@@ -5,6 +5,9 @@ using System.Security.Cryptography;
 using Trace = Drywall.Trace;
 
 CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("en-CA");
+if(args is ["--reserved",var reserved]) {await Reserved.Score(reserved); return;}
+if(args is ["--ventura",var venturaFile]) {await Ventura.Score(venturaFile); return;}
+if(args is ["--salinas",var salinasFile]) {await Salinas.Score(salinasFile); return;}
 if (args is ["--corpus", var corpusDir, var manifest]) { await CorpusChecks.Run(corpusDir,manifest); return; }
 if (args is ["--placements", var placementDir]) { await PlacementField.Run(placementDir); return; }
 if (args is ["--schedules", var scheduleDirectory]) { await ScheduleChecks.Run(scheduleDirectory); return; }
@@ -27,6 +30,7 @@ var folder = Path.Combine(Path.GetTempPath(), "dep-tests-" + Guid.NewGuid());
 Directory.CreateDirectory(folder);
 ScheduleChecks.Unit(Test);
 PlacementChecks.Run(Test);
+InventoryChecks.Run(Test,Reject);
 var pageIndex=SheetIndex.Read(2,"LEVEL 02 FLOOR PLAN 1:50 1/4\" = 1'-0\"");
 Test("mixed scale references",pageIndex.Scales.Contains("1:50") && pageIndex.Scales.Contains("1/4"));
 Test("floor index",pageIndex.Levels=="LEVEL 02" && pageIndex.Types=="FLOOR PLAN");

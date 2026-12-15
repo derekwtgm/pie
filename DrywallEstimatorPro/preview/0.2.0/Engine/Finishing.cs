@@ -48,7 +48,7 @@ public record FinishTakeoff(decimal Area,decimal BoardArea,decimal Factory,decim
                 c.Points.Length==pts.Length-1 && c.Points.SequenceEqual(pts.SkipLast(1))))
                 angles+=Geometry.Measure(pts,false,scale);
             foreach(var o in trace.Openings.Where(o=>o.ReturnDepth>0))
-                returns+=o.Count*(2*o.Height+(o.BottomReturn?2:1)*o.Width);
+                returns+=o.Count*o.ReturnLength();
             for(int i=0;i<pts.Length-1;i++)
             {
                 decimal run=trace.SegmentFeet(i,scale);

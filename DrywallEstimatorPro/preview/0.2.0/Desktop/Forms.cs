@@ -136,10 +136,41 @@ public partial class Main
             n.IsEnabled = !placed;
             if (placed) n.Text = "1";
         };
+        // Geometry-filtered inventory choices
+        OpeningFinding? linked=null;
+        var options=current.Findings.Where(x=>x.Page==t.Page)
+            .Select(x=>(item:x,location:x.Locate(t,current.Scales[t.Page])))
+            .Where(x=>x.location.HasValue).ToArray();
+        if(options.Length>0)
+        {
+            var pick=d.Choice("Nearby scan suggestions • verify segment and sill",0,options.Select(x=>
+                $"{x.item} • S{x.location!.Value.Segment+1} +{x.location.Value.Offset:0.##} ft").Prepend("Manual").ToArray());
+            pick.SelectionChanged+=(_,_)=>{
+                linked=null;
+                if(pick.SelectedIndex<=0) { segment.SelectedIndex=0; w.Text=h.Text=""; offset.Text=sill.Text="0"; return; }
+                var option=options[pick.SelectedIndex-1];
+                linked=option.item;
+                segment.SelectedIndex=option.location!.Value.Segment+1;
+                offset.Text=option.location.Value.Offset.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                w.Text=linked.Width.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                h.Text=linked.Height.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                sill.Text=linked.Sill?.ToString(System.Globalization.CultureInfo.InvariantCulture)??"";
+            };
+        }
+        var shape=d.Choice("Opening profile • height to crown",0,"Rectangular","Semicircular arch","Full height without head");
+        shape.SelectionChanged+=(_,_)=>{
+            if(shape.SelectedIndex==2) {h.Text=t.Height.ToString(System.Globalization.CultureInfo.InvariantCulture); sill.Text="0";}
+        };
+        var min=d.Field("Minimum deductible area per opening, sq ft",0);
+        var depth=d.Field("Return depth, ft • enter on one face only",0);
+        var bottom=d.Choice("Return edges",0,"Head and jambs","Head, jambs and sill");
         d.Note($"Deducted on {t.Sides} face(s). S labels mark segment starts in trace order. Only placed openings are checked for overlap.");
         d.Run(() =>
         {
-            var opening = new Opening(Feet.Parse(w.Text), Feet.Parse(h.Text), Integer(n));
+            var opening = new Opening(Feet.Parse(w.Text), Feet.Parse(h.Text), Integer(n))
+            {Shape=(OpeningShape)shape.SelectedIndex,DeductMinimum=Number(min),ReturnDepth=Feet.Parse(depth.Text),BottomReturn=bottom.SelectedIndex==1,
+             Source=linked==null?null:new(page,linked.Center,linked.Strong?"Strong":"Review",linked.Evidence,linked.Width,linked.ToString())};
+            Rules.Require(linked==null || segment.SelectedIndex>0,"Place the selected opening on a segment.");
             if (segment.SelectedIndex > 0)
                 opening = opening with { Segment = segment.SelectedIndex - 1, Offset = Feet.Parse(offset.Text), Sill = Feet.Parse(sill.Text) };
             Replace(t with { Openings = [.. t.Openings, opening] });

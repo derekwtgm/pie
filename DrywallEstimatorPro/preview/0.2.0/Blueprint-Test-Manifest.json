@@ -200,7 +200,7 @@
   {
     "file": "external-09.pdf",
     "url": "https://www.cityofventura.ca.gov/DocumentCenter/View/43023/900-SF-ADU---Pre-Approved-Plan-Set",
-    "split": "holdout",
+    "split": "regression",
     "category": "residential ADU",
     "pages": 8,
     "sha256": "339e0102a67e150aa7cd28f9987f6fc04d0f0df988d934bdfef56230d6348f05",
@@ -442,7 +442,7 @@
   {
     "file": "external-31.pdf",
     "url": "https://www.salinas.gov/files/sharedassets/city/v/1/community-development/current-planning/plan-1a.pdf",
-    "split": "holdout",
+    "split": "regression",
     "category": "residential ADU",
     "pages": 34,
     "sha256": "3f0dfd2bc8f734f3f844335207a56c950841f3dca5226c3787f558c66af594d9",

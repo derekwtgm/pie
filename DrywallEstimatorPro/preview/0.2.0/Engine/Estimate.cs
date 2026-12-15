@@ -10,8 +10,19 @@ public static class Rules
         Require(value is null or >= 0 and <= 1000000, label + " must be between 0 and 1,000,000.");
 }
 public record OpeningSource(int Page, Pt Center, string Confidence, string Evidence, decimal GapWidth, string? ScheduleRow);
+public enum OpeningShape { Rectangle, RoundHead, FullHeight }
 public record Opening(decimal Width, decimal Height, int Count)
 {
+    public OpeningShape Shape { get; init; }
+    public decimal AreaPerOpening() => Shape==OpeningShape.RoundHead
+        ? Width*(Height-Width/2)+(decimal)Math.PI*Width*Width/8
+        : Width*Height;
+    public decimal ReturnLength() => (BottomReturn?Width:0) + (Shape switch
+    {
+        OpeningShape.RoundHead=>2*(Height-Width/2)+(decimal)Math.PI*Width/2,
+        OpeningShape.FullHeight=>2*Height,
+        _=>2*Height+Width
+    });
     public OpeningSource? Source { get; init; }
     public decimal DeductMinimum { get; init; }
     public decimal ReturnDepth { get; init; }
@@ -71,8 +82,12 @@ public record Trace(Guid Id, int Page, bool Ceiling, Pt[] Points, decimal Height
             Rules.Require(o.Width > 0 && o.Width <= qty && o.Height > 0 && o.Height <= Height && o.Count is > 0 and <= 10000,
                 "Check opening width, height and count against this wall run.");
             Rules.Require(o.DeductMinimum is >=0 and <=1000000 && o.ReturnDepth is >=0 and <=10,"Check minimum deduction and return depth.");
-            returns += o.ReturnDepth * (2*o.Height + (o.BottomReturn ? 2 : 1)*o.Width) * o.Count;
-            if(o.Width*o.Height >= o.DeductMinimum) deduction += o.Width * o.Height * o.Count * Sides;
+            Rules.Require(Enum.IsDefined(o.Shape) && (o.Shape!=OpeningShape.RoundHead || o.Height>=o.Width/2),
+                "A semicircular arch needs at least half the opening width in height.");
+            Rules.Require(o.Shape!=OpeningShape.FullHeight || (o.Height==Height && o.Sill==0),
+                "A full-height opening must run from floor to wall top.");
+            returns += o.ReturnDepth * o.ReturnLength() * o.Count;
+            if(o.AreaPerOpening() >= o.DeductMinimum) deduction += o.AreaPerOpening() * o.Count * Sides;
         }
         Rules.Require(deduction <= gross, "Openings exceed the wall area.");
         ValidateLocations(scale);
@@ -118,11 +133,12 @@ public record Project
     public Approval[] Approvals { get; init; } = [];
     public Revision[] Revisions { get; init; } = [];
     public Board[] Catalogue { get; init; } = [];
+    public OpeningFinding[] Findings { get; init; }=[];
     public Trace[] Traces { get; init; } = [];
     public Terms Terms { get; init; } = new();
     public Profile Profile { get; init; } = new();
     public Project Add(Trace t) => this with { Traces = [.. Traces, t] };
-    public Project Calibrate(int page, Calibration scale) => this with { Scales = new(Scales) { [page] = scale }, Traces=Traces.Select(t=>t.Page==page?t with {Reviewed=false}:t).ToArray() };
+    public Project Calibrate(int page, Calibration scale) => this with { Scales = new(Scales) { [page] = scale }, Findings=Findings.Where(x=>x.Page!=page).ToArray(), Traces=Traces.Select(t=>t.Page==page?t with {Reviewed=false}:t).ToArray() };
     public Estimate Calculate()
     {
         Rules.Require(Id != Guid.Empty && !string.IsNullOrWhiteSpace(Name), "Enter the project name.");

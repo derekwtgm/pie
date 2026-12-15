@@ -5,7 +5,7 @@ static class PlacementField
 {
     public static async Task Run(string folder)
     {
-        Console.WriteLine("file,page,rooms,gaps,marks,matched,strong,elapsed_ms,process_peak_bytes");
+        Console.WriteLine("file,page,rooms,gaps,marks,physical,strong,faces,unresolved,elapsed_ms,process_peak_bytes");
         foreach(var name in new[]{"add0","add1","add2","add3","add4","set0","river"})
         {
             var timer=Stopwatch.StartNew();
@@ -20,9 +20,10 @@ static class PlacementField
             var rooms=BuildingScan.Detect(raster,scale);
             var marks=doc.OpeningMarks(page,raster.Ratio,sizes,default);
             rooms=OpeningPlacement.ProjectWindows(rooms,scale,marks,sizes);
-            var results=rooms.SelectMany(r=>r.Gaps.Select(g=>OpeningPlacement.Match(r,g,scale,8,marks,sizes,raster))).ToArray();
+            var survey=OpeningSurvey.Inspect(rooms,scale,8,marks,sizes,raster);
+            var results=survey.Physical;
             if(name=="add0") CheckWindows(results);
-            Console.WriteLine($"{name},{page},{rooms.Count},{results.Length},{marks.Length},{results.Count(x=>x.Size!=null)},{results.Count(x=>x.Strong)},{timer.ElapsedMilliseconds},{Process.GetCurrentProcess().PeakWorkingSet64}");
+            Console.WriteLine($"{name},{page},{rooms.Count},{results.Length},{marks.Length},{results.Count(x=>x.Size!=null)},{results.Count(x=>x.Strong)},{survey.Faces.Length},{survey.Unhosted.Length},{timer.ElapsedMilliseconds},{Process.GetCurrentProcess().PeakWorkingSet64}");
             foreach(var match in results.Where(x=>x.Size!=null))
                 Console.Error.WriteLine($"{name} {match.Center} {match.Size} strong={match.Strong}");
         }

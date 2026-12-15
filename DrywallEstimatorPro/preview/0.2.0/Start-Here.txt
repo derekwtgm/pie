@@ -1,4 +1,4 @@
-DRYWALL ESTIMATOR PRO     0.2.1 dev   WINDOWS 11 x64
+DRYWALL ESTIMATOR PRO     0.2.1   WINDOWS 11 x64
 DEVELOPMENT BUILD   /   15 December 2026
 
 Choose one way to start
@@ -67,7 +67,9 @@ This first pass favours horizontal and vertical walls and flat ceilings. Check a
 The source archive includes BUILDING-SCAN.md with the six-sheet benchmark and download links.
 
 Preview E • Opening schedules
-Scan building searches all sheets for embedded text. Check page numbers beside schedule sizes and specification notes. In the floor review, adjust each room's wall height in feet. Select Gaps and choose the matching door or window tag under the fields. Choices are ordered by width. Check the tag, width, offset and height on the plan. Enter the window sill explicitly. Clear the height to omit a deduction. Check unmatched openings manually.
+Scan building searches all sheets for embedded text. Check page numbers beside schedule sizes and specification notes. In the floor review, adjust each room's wall height in feet. Select Gaps and choose the matching door or window tag under the fields. Choices are ordered by width. Check the tag, width, offset and height on the plan. Check or enter the window sill. Clear the height to omit a deduction. Check unmatched openings manually.
 
-Development snapshot 0.2.1-dev.1
+Development snapshot 0.2.1
 Read the field guide and Known-Limitations.md included with the release. Back up before opening a production project. Older versions can drop new fields if used to re-save projects. Review queue colours indicate measurement status only. Review every drawing before relying on the takeoff.
+
+Use Inventory after Scan building to locate tagged openings. Check for missing or repeated marks. Confirm dimensions, sill and wall before adding a deduction. See SCHEDULES.md in the source for details.

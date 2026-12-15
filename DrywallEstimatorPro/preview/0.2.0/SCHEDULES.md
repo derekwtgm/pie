@@ -1,6 +1,11 @@
-# Preview E • Schedule reading
+# 0.2.1 • Schedule reading
 
-Scan building searches all sheets for embedded text. Check page numbers beside schedule sizes and specification notes. In the floor review, adjust each room's wall height in feet. Select Gaps and choose the matching door or window tag under the fields. Choices are ordered by width. Check the tag, width, offset and height on the plan. Enter the window sill explicitly. Clear the height to omit a deduction. Check unmatched openings manually.
+After accepting a scan, select Inventory, choose an opening and click Locate. Look for the purple ring on the source page. If the wall is missing, trace the partition first. Select the intended wall and use + Opening to review nearby suggestions. Check for existing deductions on that face before adding another. Inventory records the last scan and can include findings outside selected rooms. Recalibration clears its locations.
+
+The reader retries quarter turns when the first orientation has no matching rows. A sill derived from head height minus window height must be checked against the section. For a round head enter the overall height to the crown. Full-height openings must match wall height. Review each face separately.
+
+
+Scan building searches all sheets for embedded text. Check page numbers beside schedule sizes and specification notes. In the floor review, adjust each room's wall height in feet. Select Gaps and choose the matching door or window tag under the fields. Choices are ordered by width. Check the tag, width, offset and height on the plan. Check or enter the window sill. Clear the height to omit a deduction. Check unmatched openings manually.
 
 The reader uses positioned PDF text, a schedule heading and imperial dimensions. It supports lettered windows and numbered doors with door type text. Rotation, uncommon fonts, missing tags, fractional sizes, image-only pages and different column orders can defeat recognition. Whole inches followed by a proper fraction in halves, quarters or eighths are supported. Verify every size against the original. Notes are keyword excerpts, capped at 12 per page. Neither notes nor width ranking prove which assembly or opening applies. Mark selection fills editable dimensions only. Recheck openings after changing heights. No deductions are created from the schedule alone.
 

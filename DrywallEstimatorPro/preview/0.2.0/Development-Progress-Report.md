@@ -3,7 +3,8 @@
 - [x] Recreate a659c88 Preview E by extracting the foundation archive and overlaying preview/0.2.0. Keep this path for backward compatibility with checkout scripts. The Results directory inherited from the foundation is historical and excluded from new distributions.
 - [x] Build with SDK 10.0.405 and locked restore. Baseline on Debian x64 passed 135 checks, guided tests, six automatic floor scans and 77 schedule checks. Prior dedicated Windows run 49639082821 succeeded. The repository also has an unrelated Windows job.
 - [x] Add schedule tag projection, swing evidence, editable thresholds and return area. Local build and 144 checks passed. All three drawing suites passed. Schedule row accuracy does not establish placement accuracy.
-- [ ] 0.2.1 Verify actual placements, specialized door and window symbols, sill extraction, shared faces and UI. Windows CI pending.
+- [x] 0.2.1 Add reviewable opening locations and run tagged placement comparisons. See current results below.
+- [ ] Expand specialty symbol and sill validation, correct missed placements on separate development fixtures and complete interactive Windows testing.
 - [ ] 0.2.2 Reconcile irregular outlines, including the 11.45% BC west bedroom shortfall. Current shared-face logic assumes axis alignment.
 - [ ] 0.2.3 Resolve heights and ceiling geometry across pages. Flat projections can understate slope.
 - [ ] 0.2.4 Link specifications and wall faces without assuming compliance.
@@ -13,6 +14,14 @@
 - [ ] 0.2.8 Review overlays, undo, navigation and correction.
 - [ ] 0.2.9 Integrate estimating, pricing and draft documents. Legal review pending.
 - [ ] 0.3.0 Validate complete workflow, package and publish.
+
+## 0.2.1 opening inventory
+
+The current build passed 201 local checks. Windows outcomes are recorded separately in Windows-Validation-Results.txt. Earlier sections describing intermediate counts are historical. The reserved result falls short of the 98% identification target. The tests use residential plans and cover tagged instances only.
+
+After the build, run Checks.dll with one flag and its matching PDF path. Use --salinas for external-31.pdf, --ventura for external-09.pdf and --reserved for external-02.pdf. Each command verifies SHA-256 before measuring. The first two are regression cases used to improve recognition. The third reports all misses without imposing a passing score. Its rotation prompted a schedule fallback tested with a rotated copy of external-09. Its placement results were withheld until the detector was frozen. These drawings share conventions and do not demonstrate general performance.
+
+References were marked visually on page crops before scoring. A match consumes one suggestion with the same tag within nine inches of a reference centre. A correct location can still lack a usable wall. Of 25 matched development locations six require partition or span review. On the reserved plan four missed centres were B, C twice and door 3. One proposal had no matching reference. No manual corrections are included. Compare Opening-Benchmark.csv and the reference arrays in Checks. The seven remaining holdouts include this scored drawing. Do not tune against them.
 
 ## Reproduction
 
@@ -24,7 +33,7 @@ The dedicated Windows job 49658698193 passed on dd6c05f. The separate repository
 
 Run --placements with the original drawing directory after checking the manifest hashes. On seven development floor views with ¼-inch scale, the initial gap-only matcher proposed 12 schedule links. Projecting nearby exterior window marks onto unambiguous wall faces increased the total to 79, including five strong links. The rest require review. These are proposal counts, including opposite faces. On Moreno Valley plan 3 page 3, nine manually marked windows matched by tag and location within 9 inches with zero extra window proposals. This case informed tuning. Door detection remains incomplete, including outlined marks on that page.
 
-Run --corpus with the external folder and Blueprint-Test-Manifest.json as arguments. Download PDFs by URL using the file names in the manifest. Only the development subset is indexed. The nine holdouts are reserved from algorithm evaluation. The runner checks hash and page count, then indexes embedded text. Zero recognized rows does not imply absence of schedules. Timings include file copy and indexing. Memory is process peak through each row, not isolated per-file RAM. Only metadata and aggregate results are committed.
+Run --corpus with the external folder and Blueprint-Test-Manifest.json as arguments. Download PDFs by URL using the file names in the manifest. Only the development subset is indexed. Two original holdouts now serve as regression cases. Seven remain outside placement tuning. The runner checks hash and page count, then indexes embedded text. Zero recognized rows does not imply absence of schedules. Timings include file copy and indexing. Memory is process peak through each row, not isolated per-file RAM. Only metadata and aggregate results are committed.
 
 ## Geometry increment • 0.2.2 work in progress
 

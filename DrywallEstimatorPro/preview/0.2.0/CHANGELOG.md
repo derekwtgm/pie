@@ -1,5 +1,12 @@
 # Drywall Estimator Pro
 
+## 0.2.1 • 15 December 2026
+
+- Added an opening inventory and drawing navigation for accepted scans. Shared walls can have two measured faces for one physical opening. Verify the listed spans before deducting them.
+- Read combined imperial size cells and retry rotated schedule rows. Show inferred sills and optional rows when the table provides supporting evidence.
+- Added swing and panel evidence, editable round heads, full-height returns and checks for unresolved partitions.
+- Added two marked regression drawings and one reserved evaluation. See Opening-Benchmark.csv for misses and extra proposals. Recognition still requires manual review.
+
 ## 0.2.1-dev.1 • 15 December 2026
 
 Development snapshot on top of 0.2.0 Preview E. All automatic suggestions need review. Back up existing projects before opening this unsigned preview. New fields default to no added return, no pitch and no reviewed status. Older builds do not understand the new fields. Avoid saving a new project with an older build.

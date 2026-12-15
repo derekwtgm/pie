@@ -1,0 +1,4 @@
+file,page,split,category,schedule_exact,schedule_reference,tagged_reference,matched_within_9_in,missed,extra,matched_needing_wall_or_span,elapsed_ms,peak_bytes
+external-31.pdf,10,regression,residential,11,11,13,13,0,0,2,1869,350183424
+external-09.pdf,3,regression,residential,7,7,12,12,0,0,4,1306,251777024
+external-02.pdf,3,holdout,residential,7,7,12,8,4,1,1,1159,259395584

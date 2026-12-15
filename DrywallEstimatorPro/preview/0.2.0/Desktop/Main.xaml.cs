@@ -253,8 +253,11 @@ public partial class Main : Window
         Rules.Require(spaces.Count == 1 && spaces[0].Gaps.Length > 0, "Automatic room and doorway failed.");
         var autoProject = BuildingTakeoff.Apply(current with { Id = Guid.NewGuid(), Traces = [] },
             [new RoomSelection(1,"Test room",spaces[0],8,0,0,[])]);
+        var finding=new OpeningFinding(1,new(200,100),new(210,101),2,"Door","D1","Pocket",3,7,0,false,true,"Smoke");
+        autoProject=autoProject with {Findings=[finding]};
         using (var sample = App.SampleStream()) store.Save(autoProject, sample);
         Rules.Require(store.Load(autoProject.Id).Traces.All(t=>t.ScannedRoom=="Test room"),"Scanned rooms failed to persist.");
+        Rules.Require(store.Load(autoProject.Id).Findings.Single()==finding,"Opening inventory failed to persist.");
         string ocrStatus;
         try
         {

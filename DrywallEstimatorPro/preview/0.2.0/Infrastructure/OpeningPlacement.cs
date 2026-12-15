@@ -48,7 +48,10 @@ public sealed partial class Blueprint
     }
 }
 
-public record Placement(Pt Center, ScheduleSize? Size, string Evidence, bool Strong);
+public record Placement(Pt Center, ScheduleSize? Size, string Evidence, bool Strong)
+{
+    public Pt? TagPoint { get; init; }
+}
 public static class OpeningPlacement
 {
     // Continuous window linework may never create a raster gap. Project
@@ -63,7 +66,7 @@ public static class OpeningPlacement
         foreach(var mark in marks)
         {
             token.ThrowIfCancellationRequested();
-            if(!windows.TryGetValue(mark.Text,out decimal width) || rooms.Any(r=>r.Contains(mark.Point))) continue;
+            if(!windows.TryGetValue(mark.Text,out decimal width)) continue;
             var hits=new List<(int Room,Gap Gap,double Distance)>();
             for(int i=0;i<rooms.Count;i++)
             {
@@ -74,7 +77,7 @@ public static class OpeningPlacement
                     double length=a.Distance(b),dx=(b.X-a.X)/length,dy=(b.Y-a.Y)/length;
                     double x=mark.Point.X-a.X,y=mark.Point.Y-a.Y;
                     double distance=Math.Abs(x*dy-y*dx)*f;
-                    if(distance<.25 || distance>2) continue;
+                    if(distance<.25 || distance>(rooms[i].Contains(mark.Point)?1:2)) continue;
                     decimal offset=decimal.Round((decimal)((x*dx+y*dy)*f)-width/2,4);
                     if(offset<0 || offset+width>(decimal)(length*f)) continue;
                     hits.Add((i,new(j,offset,width){ProjectedTag=mark.Text},distance));
@@ -104,21 +107,54 @@ public static class OpeningPlacement
             Math.Abs((m.Point.X-center.X)*dx+(m.Point.Y-center.Y)*dy)*factor<=1.25).ToArray();
         var rows=sizes.Where(s=>local.Any(m=>m.Text==s.Tag)).Distinct().Take(2).ToArray();
         bool swing=image!=null && gap.Width is >=1.75m and <=4.5m && Swing(image,center,dx,dy,radius);
-        string cue=swing?"Possible swing. ":"";
+        bool pair=image!=null && gap.Width is >=3.5m and <=9 &&
+            Swing(image,new(center.X-dx*radius/2,center.Y-dy*radius/2),dx,dy,radius/2,-1) &&
+            Swing(image,new(center.X+dx*radius/2,center.Y+dy*radius/2),dx,dy,radius/2,1);
+        string cue=pair?"Possible double swing. ":swing?"Possible swing. ":"";
         Placement Review(string reason)=>new(center,null,cue+reason,false);
         if(rows.Length==0) return Review("No nearby schedule tag");
         if(rows.Length!=1 || local.Length!=1) return Review("Competing marks or schedule rows");
         var size=rows[0];
         if(Math.Abs(size.WidthInches-gap.Width*12)>3 || size.HeightInches>height*12 ||
-            gap.Offset+size.WidthInches/12>(decimal)length*scale.Factor || (swing && size.Kind!="Door"))
+            gap.Offset+size.WidthInches/12>(decimal)length*scale.Factor || ((swing || pair) && size.Kind!="Door"))
             return Review($"Check size or symbol against {size}");
-        if(gap.ProjectedTag!=null) return new(center,size,$"Tag projection only • {size} • verify on plan",false);
+        if(gap.ProjectedTag!=null && gap.ProjectedTag!=size.Tag) return Review("Projection tag conflict");
+        if(gap.ProjectedTag!=null || size.Optional || size.Style is "Full height" or "Archway" ||
+            (pair && size.Style!="Double") || (swing && size.Style is "Sliding" or "Pocket" or "Overhead"))
+            return new(center,size,cue+$"Verify on plan • {size}",false){TagPoint=local[0].Point};
         bool strong=center.Distance(local[0].Point)*factor<=2 && Math.Abs(size.WidthInches-gap.Width*12)<=1.5m;
-        return new(center,size,cue+size,strong);
+        return new(center,size,cue+size,strong){TagPoint=local[0].Point};
+    }
+
+    // Search around a door mark when a room outline omitted a partition.
+    // Prefer the nearest supported leaf and arc. The mark itself is not
+    // treated as the opening centre, nor as evidence of a measured wall.
+    public static Pt? NearbySwing(Raster image,Pt point,double factor, decimal width,CancellationToken token)
+    {
+        if(width is <1.5m or >4.5m || image.Width/(1000*factor)<10) return null;
+        double radius=(double)width/(2*factor);
+        Pt? best=null;
+        int min=145;
+        for(int i=-12;i<=12;i++)
+        {
+            token.ThrowIfCancellationRequested();
+            for(int j=-12;j<=12;j++)
+            {
+                int distance=i*i+j*j;
+                if(distance>=min) continue;
+                Pt centre=new(point.X+i/(10*factor),point.Y+j/(10*factor));
+                if(Swing(image,centre,1,0,radius) || Swing(image,centre,0,1,radius))
+                {
+                    min=distance;
+                    best=centre;
+                }
+            }
+        }
+        return best;
     }
 
     // Require both an open leaf and a quarter arc with clear space inside.
-    static bool Swing(Raster r, Pt center, double dx, double dy, double radius)
+    static bool Swing(Raster r, Pt center, double dx, double dy, double radius,int requiredHinge=0)
     {
         bool Ink(double u,double v)
         {
@@ -132,6 +168,7 @@ public static class OpeningPlacement
         foreach(int hinge in new[]{-1,1})
         foreach(int side in new[]{-1,1})
         {
+            if(requiredHinge!=0 && requiredHinge!=hinge) continue;
             int arc=0,leaf=0,inside=0;
             for(int k=1;k<=16;k++)
             {
