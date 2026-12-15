@@ -22,6 +22,7 @@ public record Opening(decimal Width, decimal Height, int Count)
 }
 public record Trace(Guid Id, int Page, bool Ceiling, Pt[] Points, decimal Height, int Sides, Opening[] Openings)
 {
+    public bool Reviewed { get; init; }
     public string? AssemblyReference { get; init; }
     public decimal RisePer12 { get; init; }
     public string? ScannedRoom { get; init; }
@@ -121,7 +122,7 @@ public record Project
     public Terms Terms { get; init; } = new();
     public Profile Profile { get; init; } = new();
     public Project Add(Trace t) => this with { Traces = [.. Traces, t] };
-    public Project Calibrate(int page, Calibration scale) => this with { Scales = new(Scales) { [page] = scale } };
+    public Project Calibrate(int page, Calibration scale) => this with { Scales = new(Scales) { [page] = scale }, Traces=Traces.Select(t=>t.Page==page?t with {Reviewed=false}:t).ToArray() };
     public Estimate Calculate()
     {
         Rules.Require(Id != Guid.Empty && !string.IsNullOrWhiteSpace(Name), "Enter the project name.");

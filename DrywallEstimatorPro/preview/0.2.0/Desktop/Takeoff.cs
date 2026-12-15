@@ -214,6 +214,8 @@ public partial class Main
         if (busy || drawing == null) return;
         switch (e.Key)
         {
+            case Key.Z when Keyboard.Modifiers==ModifierKeys.Control: UndoEdit(this,e); break;
+            case Key.Y when Keyboard.Modifiers==ModifierKeys.Control: RedoEdit(this,e); break;
             case Key.Escape: ClearDraft(); break;
             case Key.Back when mode is Mode.Scale or Mode.Wall or Mode.Ceiling or Mode.Guide: Undo(this, e); break;
             case Key.Enter when mode is Mode.Wall or Mode.Ceiling or Mode.Guide: Finish(this, e); break;
@@ -333,9 +335,9 @@ public partial class Main
         if (drawing == null) return;
         if (current.Scales.TryGetValue(page, out var c))
             Plot([c.A, c.B], Brushes.DarkOrange, false, false, true);
-        foreach (var tr in current.Traces.Where(t => t.Page == page))
-            Plot(tr.Points, tr.Ceiling ? Brushes.RoyalBlue : Brushes.Teal, tr.Ceiling, tr.Id == SelectedTrace?.Id, false);
-        foreach (var wall in current.Traces.Where(t => t.Page == page && !t.Ceiling))
+        foreach (var tr in current.Traces.Where(t => t.Page == page && (t.Ceiling?CeilingsVisible:WallsVisible).IsChecked==true))
+            Plot(tr.Points, TraceInk(tr), tr.Ceiling, tr.Id == SelectedTrace?.Id, false);
+        foreach (var wall in current.Traces.Where(t => t.Page == page && !t.Ceiling && OpeningsVisible.IsChecked==true))
             DrawOpenings(wall);
         if (movingPoint is int index && SelectedTrace is Trace selected)
             Plot([selected.Points[index]], Brushes.DarkOrange, false, true, false);

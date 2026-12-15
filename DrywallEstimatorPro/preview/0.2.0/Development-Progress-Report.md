@@ -55,3 +55,9 @@ Production settings now expose specialty consumables by editable area coverage. 
 The specification checkpoint passed Windows job 49660440585. Local 167-check suite passes with the finishing worksheet. Open Labour, supplies and schedule → Compare finishing Levels 0–5. Edit rates and starting levels. Calculate, keep settings and apply the parent dialog. Labour and material allowances are separate. The Level 4 scenario initially uses the current contractor rate on exposed faces. Other prices need entries. Operations report crew hours only for supplied rates. The comparison does not alter quote pricing.
 
 Joint estimates cover rectangular gross wall segments in the fewer-sheet orientation. They exclude ceiling seams, partial courses around openings, unmatched ceiling outlines and open-run corners. Check field cuts, edge types, bead applicability and return depths. Fastener counts use board area. Finishing covers exposed surfaces only.
+
+## Review increment • 0.2.7 and 0.2.8 work in progress
+
+Material checkpoint passed Windows job 49660643159. The local review build passed 170 checks, including undo, redo and a revision barrier. The prior validation increment covers 42 PDFs with independent validation still pending.
+
+Review queue groups missing assembly references, uncertain/manual measurements, scanned measurements and individually checked traces. Locate takes you to the selected page and quantity. Toggle wall, ceiling and opening visibility. Use Review trace to record a measurement check. Green never certifies the whole project. Ctrl+Z and Ctrl+Y apply to saved edits in the open drawing, with up to 40 steps. Changing drawings or issuing documents or approvals clears edit history. Opening a different project also clears it. Keyboard shortcuts require a drawing.

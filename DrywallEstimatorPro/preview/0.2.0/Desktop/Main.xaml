@@ -59,6 +59,12 @@
        <Button Content="Read scan" Click="ReadScan"/>
        <Button Content="Search text" Click="SearchPlans"/>
        <Button Content="Scan building" Click="ScanBuilding"/>
+       <Button Content="Review queue" Click="ReviewQueue"/>
+       <Button Content="Undo edit" Click="UndoEdit" ToolTip="Ctrl+Z"/>
+       <Button Content="Redo edit" Click="RedoEdit" ToolTip="Ctrl+Y"/>
+       <CheckBox x:Name="WallsVisible" Content="Walls" Click="Redraw" IsChecked="True" VerticalAlignment="Center"/>
+       <CheckBox x:Name="CeilingsVisible" Content="Ceilings" Click="Redraw" IsChecked="True" VerticalAlignment="Center"/>
+       <CheckBox x:Name="OpeningsVisible" Content="Openings" Click="Redraw" IsChecked="True" VerticalAlignment="Center"/>
        <Button x:Name="GuideButton" Content="Guide room" Click="GuideRoom"/>
        <Button x:Name="RoomButton" Content="Find room" Click="FindRoom"/>
        <Button x:Name="CeilingButton" Content="Ceiling" Click="Ceiling"/>
@@ -94,6 +100,7 @@
         <ListBox x:Name="Rows" MinHeight="60" MaxHeight="145" BorderBrush="#D3DEE4" SelectionChanged="Selected" FontSize="13" ScrollViewer.HorizontalScrollBarVisibility="Disabled"/>
         <WrapPanel>
          <Button Content="Layers" Click="AssemblyDialog" Padding="9,6"/>
+         <Button Content="Review trace" Click="ReviewTrace" Padding="9,6"/>
          <Button Content="Layout" Click="ReviewLayout" Padding="9,6"/>
          <Button Content="Edit" Click="Edit" Padding="9,6"/>
          <Button x:Name="MovePointButton" Content="Move point" Click="StartMovePoint" Padding="9,6" IsEnabled="False"/>

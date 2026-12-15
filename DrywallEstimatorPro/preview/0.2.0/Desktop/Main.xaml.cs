@@ -11,6 +11,7 @@ namespace Drywall;
 public partial class Main : Window
 {
     readonly Store store;
+    readonly History edits=new();
     Project current = new();
     Blueprint? drawing;
     int page = 1;
@@ -25,6 +26,7 @@ public partial class Main : Window
         ResetSnap();
         drawing?.Dispose(); drawing = null; Plan.Source = null;
         current = new(); page = 1;
+        edits.Clear();
         ClearDraft(); Rows.Items.Clear();
         Work.Visibility = Visibility.Collapsed; Welcome.Visibility = Visibility.Visible;
         ExportButton.IsEnabled = false; Status.Text = "Local storage ready   •   Saved projects are under Projects";
@@ -48,7 +50,7 @@ public partial class Main : Window
     }
     void Commit(Project p, Guid? select = null, bool clear = false)
     {
-        store.Save(p); current = p;
+        edits.Save(current,p,x=>store.Save(x)); current=p;
         if (clear) ClearDraft();
         Refresh(select);
     }
