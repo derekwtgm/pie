@@ -68,3 +68,6 @@ The source archive includes BUILDING-SCAN.md with the six-sheet benchmark and do
 
 Preview E • Opening schedules
 Scan building searches all sheets for embedded text. Check page numbers beside schedule sizes and specification notes. In the floor review, adjust each room's wall height in feet. Select Gaps and choose the matching door or window tag under the fields. Choices are ordered by width. Check the tag, width, offset and height on the plan. Enter the window sill explicitly. Clear the height to omit a deduction. Check unmatched openings manually.
+
+Development snapshot 0.2.1-dev.1
+Read the field guide and Known-Limitations.md included with the release. Back up before opening a production project. Older versions can drop new fields if used to re-save projects. Review queue colours indicate measurement status only. Review every drawing before relying on the takeoff.

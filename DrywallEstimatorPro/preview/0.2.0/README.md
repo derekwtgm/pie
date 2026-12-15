@@ -1,8 +1,8 @@
-# Drywall Estimator Pro 0.2.1 development build
+# Drywall Estimator Pro 0.2.1-dev.1
 
 Development checkpoint • 15 December 2026 • Windows 11 x64
 
-Start with Start-Here.txt. The installer and portable ZIP are separate release assets. This archive contains the complete project sources, build definitions, test fixtures and release evidence. No Git hosting is required to use the desktop app.
+Start with Start-Here.txt. The installer and portable ZIP are separate prerelease assets. Read Known-Limitations.md and the development field guide before use. This archive contains the complete project sources, build definitions, test fixtures and release evidence. No Git hosting is required to use the desktop app.
 
 ## Move a saved point
 

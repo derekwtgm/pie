@@ -1,6 +1,6 @@
 # Development checklist • 15 December 2026
 
-- [x] Recreate a659c88 Preview E by extracting the foundation archive and overlaying preview/0.2.0. Keep this path for backward compatibility with checkout scripts. The Results directory inherited from the archive is historical.
+- [x] Recreate a659c88 Preview E by extracting the foundation archive and overlaying preview/0.2.0. Keep this path for backward compatibility with checkout scripts. The Results directory inherited from the foundation is historical and excluded from new distributions.
 - [x] Build with SDK 10.0.405 and locked restore. Baseline on Debian x64 passed 135 checks, guided tests, six automatic floor scans and 77 schedule checks. Prior dedicated Windows run 49639082821 succeeded. The repository also has an unrelated Windows job.
 - [x] Add schedule tag projection, swing evidence, editable thresholds and return area. Local build and 144 checks passed. All three drawing suites passed. Schedule row accuracy does not establish placement accuracy.
 - [ ] 0.2.1 Verify actual placements, specialized door and window symbols, sill extraction, shared faces and UI. Windows CI pending.
@@ -69,3 +69,9 @@ The package index proposes page types, building levels and printed scale referen
 ## Release decision
 
 Keep the development build designation. The feature increments above are incomplete. Real placement coverage, specialty symbols, assembly assignments, general geometry and independent validation remain release blockers. No 0.3.0 package is approved by this evidence.
+
+## Development distribution
+
+Dedicated Windows runs 49660892287 and 49661196734 passed for finishing and review. The consolidated local application compiled without warnings or errors. 174 checks passed. Guided, scan, schedule, placement and development index runs completed. Final setup and portable smoke checks, OCR status and hashes are generated in Windows CI. Read Windows-Validation-Results.txt for the recorded outcome, including any OCR warnings. The Windows host is a GitHub runner, not the specified customer workstation.
+
+The installer and portable application are built from the foundation plus overlay. The release source excludes legacy foundation test outputs. The historical 0.2.0 directory name is retained. Numeric milestones are development objectives. This prerelease does not assert completion of any milestone or professional takeoff accuracy.

@@ -1,0 +1,13 @@
+# Drywall Estimator Pro
+
+## 0.2.1-dev.1 • 15 December 2026
+
+Development snapshot on top of 0.2.0 Preview E. All automatic suggestions need review. Back up existing projects before opening this unsigned preview. New fields default to no added return, no pitch and no reviewed status. Older builds do not understand the new fields. Avoid saving a new project with an older build.
+
+- Connect schedule tags to wall gaps, detect possible swing arcs and project exterior window marks. Add return depths and deduction thresholds.
+- Reconcile some closet entries and measure shared angled walls by projection.
+- Index page types, scales, heights and board specifications. Add searchable evidence, assembly references and ceiling pitch.
+- Compare sheet options by cost, waste or installed cost. Export supply allowances. Compare finishing levels and crew operations separately from quote pricing.
+- Locate a trace from the review queue and control overlay visibility. Undo and redo saved edits in the open drawing.
+- Itemize additional trades and costs. Expand draft document choices.
+- Add a 42-file source inventory, 9 reserved cases, automatic area comparisons and field checks. See the validation report for coverage limits.

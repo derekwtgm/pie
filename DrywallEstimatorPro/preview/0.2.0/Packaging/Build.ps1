@@ -35,6 +35,7 @@ Confirm-ExitCode
 dotnet publish Desktop -c Release -m:1 --no-restore -o $folder -p:DebugType=None
 Confirm-ExitCode
 Copy-Item -Path 'Start-Here.txt','Samples\Practice.pdf','Licenses' -Destination $folder -Recurse
+Copy-Item -Path 'DrywallEstimatorPro-0.2.1-dev-UserManual.pdf','Known-Limitations.md' -Destination $folder
 Write-FileHashes $folder ((Get-ChildItem $folder -Recurse -File).FullName)
 $zip = Join-Path $dir 'DrywallEstimatorPro-0.2.1-Portable.zip'
 Compress-Archive -Path "$folder\*" -DestinationPath $zip
