@@ -11,7 +11,16 @@ Click the new location to save, or press Esc to cancel. Zoom in to separate near
 The estimate updates after a valid move. Closed walls stay closed and existing opening deductions
 stay attached to the wall. If the edit fails validation, choose a different location or press Esc.
 
-This preview begins the 0.2.0 roadmap. Located openings, mixed assemblies, layers and the material
+## Position an opening
+
+Select a wall and choose + Opening. S1 starts at the first traced point. Each label sits
+near the start of its segment. Select the segment, enter the distance to the near edge
+and the sill height in feet, and save. Purple lines show the opening spans. To reposition,
+remove the old deduction through Edit before adding its replacement. Older and grouped
+deductions remain unplaced and require manual overlap checks. Offsets stay fixed in feet
+when points move or the scale changes. Check placement after edits.
+
+Remaining work includes mixed assemblies, layers and the material
 catalogue remain upcoming. PROGRESS.md records the original 0.1.0 foundation checkpoint.
 
 ## Project structure

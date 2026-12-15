@@ -220,6 +220,8 @@ public partial class Main
             Plot([c.A, c.B], Brushes.DarkOrange, false, false, true);
         foreach (var tr in current.Traces.Where(t => t.Page == page))
             Plot(tr.Points, tr.Ceiling ? Brushes.RoyalBlue : Brushes.Teal, tr.Ceiling, tr.Id == SelectedTrace?.Id, false);
+        foreach (var wall in current.Traces.Where(t => t.Page == page && !t.Ceiling))
+            DrawOpenings(wall);
         if (movingPoint is int index && SelectedTrace is Trace selected)
             Plot([selected.Points[index]], Brushes.DarkOrange, false, true, false);
         if (draft.Count > 0)
@@ -228,6 +230,31 @@ public partial class Main
             var last = new Point(draft[^1].X * zoom, draft[^1].Y * zoom);
             rubber = new Polyline { Points = new() { last, last }, Stroke = Brushes.DarkOrange, StrokeThickness = 2, StrokeDashArray = new() { 3, 2 } };
             Overlay.Children.Add(rubber);
+        }
+    }
+    void DrawOpenings(Trace wall)
+    {
+        if (wall.Id == SelectedTrace?.Id)
+        {
+            for (int i = 0; i < wall.Points.Length - 1; i++)
+            {
+                var a = wall.Points[i];
+                var b = wall.Points[i + 1];
+                var label = new TextBlock { Text = $"S{i + 1}", Background = Brushes.White, Foreground = Brushes.Teal };
+                Canvas.SetLeft(label, (a.X + .12 * (b.X - a.X)) * zoom);
+                Canvas.SetTop(label, (a.Y + .12 * (b.Y - a.Y)) * zoom);
+                Overlay.Children.Add(label);
+            }
+        }
+        foreach (var opening in wall.Openings)
+        {
+            if (opening.Segment is not int i) continue;
+            var a = wall.Points[i];
+            var b = wall.Points[i + 1];
+            decimal length = wall.SegmentFeet(i, current.Scales[page]);
+            Pt At(decimal feet) => new(a.X + (b.X - a.X) * (double)(feet / length),
+                                       a.Y + (b.Y - a.Y) * (double)(feet / length));
+            Plot([At(opening.Offset), At(opening.Offset + opening.Width)], Brushes.DarkMagenta, false, true, false);
         }
     }
     void Plot(IEnumerable<Pt> pts, Brush colour, bool fill, bool selected, bool dashed)

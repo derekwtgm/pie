@@ -1,0 +1,162 @@
+using Drywall;
+using System.Diagnostics;
+using System.Globalization;
+using System.Security.Cryptography;
+using Trace = Drywall.Trace;
+
+CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("en-CA");
+var clock = Stopwatch.StartNew();
+int count = 0;
+void Test(string label, bool valid)
+{
+    if (!valid) throw new Exception("FAIL " + label);
+    Console.WriteLine($"PASS  {label}"); count++;
+}
+void Eq(string label, decimal? actual, decimal expected) => Test($"{label} = {actual:G29}", actual == expected);
+void Reject(string label, Action action)
+{
+    try { action(); } catch (ArgumentException) { Test("Reject " + label, true); return; }
+    Test(label, false);
+}
+var folder = Path.Combine(Path.GetTempPath(), "dep-tests-" + Guid.NewGuid());
+Directory.CreateDirectory(folder);
+try
+{
+    string path = Path.Combine(folder, "test.db"), copy = path + ".backup", pdf = Path.Combine(folder, "Practice.pdf");
+    Documents.WriteSample(pdf);
+    if (args.Contains("--sample")) File.Copy(pdf, "Samples/Practice.pdf", true);
+    var p = Documents.Sample(true);
+    var e = p.Calculate();
+    var door = new Opening(3, 7, 1) { Segment = 0, Offset = 9 };
+    Trace WithLocations(params Opening[] items) => p.Traces[0] with { Openings = items };
+    Eq("door flush with corner", WithLocations(door).Quantify(p.Scales[1]).Net, 331);
+    Reject("past corner", () => WithLocations(door with { Offset = 10 }).Quantify(p.Scales[1]));
+    Reject("overlap", () => WithLocations(door, door).Quantify(p.Scales[1]));
+    Reject("above wall", () => WithLocations(door with { Sill = 2 }).Quantify(p.Scales[1]));
+    Reject("shortened scale", () => WithLocations(door).Quantify(p.Scales[1] with { Feet = 11 }));
+    Eq("stacked transom", WithLocations(door, door with { Sill = 7, Height = 1 }).Quantify(p.Scales[1]).Deduction, 24);
+    Eq("adjacent doors", WithLocations(door, door with { Offset = 6 }).Quantify(p.Scales[1]).Deduction, 42);
+    var legacy = System.Text.Json.JsonSerializer.Deserialize<Opening>("""{"Width":3,"Height":7,"Count":1}""");
+    Test("old opening retains deduction", legacy == new Opening(3, 7, 1));
+    Eq("feet per drawing unit", p.Scales[1].Factor, .025m);
+    Eq("wall perimeter ft", e.Area.Length, 44);
+    Eq("gross wall sq ft", e.Area.Gross, 352);
+    Eq("door deduction sq ft", e.Area.Deduction, 21);
+    Eq("net walls sq ft", e.Area.Net, 331);
+    Eq("ceiling sq ft", e.Area.Ceiling, 120);
+    Eq("installed sq ft", e.Area.Installed, 451);
+    Eq("Level 4 labour sale CAD", e.FinishSale, 383.35m);
+    Eq("selling subtotal", e.Subtotal, 383.35m);
+    Test("unentered costs stay unknown", e.Labour == null && e.Profit == null && e.Boards == null);
+    Test("unset tax blocks total", e.Total == null);
+    Eq("4x8 with 10% preliminary", e.Sheets, 16);
+    Eq("purchasable area", e.Purchase, 512);
+    Eq("4x12 at 0%", (p with { Terms = new(4, 12, 0) }).Calculate().Sheets, 10);
+    Eq("exact sheet multiple", Estimate.For(new(0, 0, 0, 96), new(Waste: 0), new()).Sheets, 3);
+    var wall = p.Traces[0];
+    var two = (wall with { Sides = 2 }).Quantify(p.Scales[1]);
+    Eq("two faces opening", two.Deduction, 42);
+    Eq("two faces net", two.Net, 662);
+    Eq("wall height", (wall with { Height = 9 }).Quantify(p.Scales[1]).Gross, 396);
+    Eq("recalibrated ceiling", p.Calibrate(2, p.Scales[2] with { Feet = 6 }).Calculate().Area.Ceiling, 30);
+    Calibration one = new(new(0, 0), new(1, 0), 1);
+    Eq("diagonal", Geometry.Measure([new(0, 0), new(3, 4)], false, one), 5);
+    Eq("concave polygon", Geometry.Measure([new(0, 0), new(2, 0), new(2, 1), new(1, 1), new(1, 2), new(0, 2)], true, one), 3);
+    Reject("crossing polygon", () => Geometry.Measure([new(0, 0), new(2, 2), new(0, 2), new(2, 0)], true, one));
+    Reject("zero calibration", () => { _ = new Calibration(new(), new(), 12).Factor; });
+    Reject("missing scale", () => (p with { Scales = [] }).Calculate());
+    Reject("reversed duplicate", () => p.Add(wall with { Id = Guid.NewGuid(), Points = wall.Points.Reverse().ToArray() }).Calculate());
+    Reject("oversized door", () => (wall with { Openings = [new(3, 9, 1)] }).Quantify(one));
+    Reject("excessive area", () => (wall with { Openings = [new(4, 8, 12)] }).Quantify(p.Scales[1]));
+    Reject("three faces", () => (wall with { Sides = 3 }).Quantify(one));
+    Reject("negative price", () => new Terms(SheetCost: -1).Validate());
+    Reject("100% margin", () => new Terms(Profit: 100, Method: Pricing.TargetMargin).Validate());
+    Reject("rate plus material", () => new Terms(Supply: true).Validate());
+    Reject("export without tax", () => Documents.Export(p, path + ".pdf"));
+    var t = new Terms(4, 8, 10, 10, .40m, 10, 20, 5, Pricing.TargetMargin, true);
+    var q = p with { Terms = t };
+    var m = q.Calculate();
+    Eq("labour cost", m.Labour, 180.40m);
+    Eq("board cost", m.Boards, 160);
+    Eq("direct cost", m.Direct, 340.40m);
+    Eq("overhead", m.Overhead, 34.04m);
+    Eq("cost", m.Cost, 374.44m);
+    Eq("target margin sale", m.Subtotal, 468.05m);
+    Eq("profit", m.Profit, 93.61m);
+    Eq("actual margin", m.Margin, 20);
+    Eq("equivalent markup", m.Markup, 25);
+    Eq("tax", m.Tax, 23.40m);
+    Eq("customer total", m.Total, 491.45m);
+    Eq("markup sale", (q with { Terms = t with { Method = Pricing.Markup } }).Calculate().Subtotal, 449.33m);
+    Eq("round half up", Estimate.Money(1.005m), 1.01m);
+    var store = new Store(path);
+    using (var stream = File.OpenRead(pdf)) store.Save(q, stream);
+    var reopened = new Store(path);
+    Test("reopen project and recalculate", reopened.Load(p.Id).Calculate() == m);
+    Test("customer index", reopened.List().Single().Customer == p.Customer);
+    using var memory = new MemoryStream(); reopened.Extract(p.Id, memory);
+    Test("original PDF identical", File.ReadAllBytes(pdf).SequenceEqual(memory.ToArray()));
+    store.Backup(copy);
+    store.Save(q with { Name = "Changed" });
+    Test("edit persists", store.Load(p.Id).Name == "Changed");
+    var rollback = Store.Restore(copy, path);
+    Test("restore project", store.Load(p.Id).Name == p.Name);
+    Test("pre-restore safety copy", new Store(rollback).Load(q.Id).Name == "Changed");
+    Reject("inconsistent save", () => store.Save(q with { Name = "Not saved", Pages = 0, Scales = [], Drawing = null, Traces = [] }));
+    Test("transaction rolled back", store.Load(p.Id).Name == p.Name);
+    var badBackup = path + ".broken";
+    File.Copy(copy, badBackup);
+    using (var db = new Microsoft.Data.Sqlite.SqliteConnection("Data Source="+badBackup+";Pooling=False"))
+    {
+        db.Open();
+        using var command = db.CreateCommand();
+        command.CommandText = "UPDATE drawing SET sha='broken'";
+        command.ExecuteNonQuery();
+    }
+    Reject("changed backup drawing", () => Store.Restore(badBackup, path));
+    Test("damaged backup leaves projects intact", store.Load(p.Id).Calculate() == m);
+    var fixedPrice = p with { Terms = new(SheetCost: 19, LabourCost: .33m, Overhead: 15, Tax: 0) };
+    Eq("fixed selling rate unaffected by expense", fixedPrice.Calculate().Subtotal, 383.35m);
+    Eq("labour-only excludes boards", fixedPrice.Calculate().Direct, 148.83m);
+    Eq("custom 54 inch sheets", (p with { Terms = new(4.5m, 12, 10) }).Calculate().Sheets, 10);
+    Eq("custom selling rate", (p with { Profile = new(FinishRate: .90m) }).Calculate().FinishSale, 405.90m);
+    Test("missing board price blocks supply sale", (q with { Terms = t with { SheetCost = null } }).Calculate().Total == null);
+    Test("missing labour blocks margin sale", (q with { Terms = t with { LabourCost = null } }).Calculate().Total == null);
+    var sampleSale = path + ".sample.pdf";
+    Documents.Export(fixedPrice, sampleSale);
+    if (args.Contains("--sample")) File.Copy(sampleSale, "Samples/Level4-Example.pdf", true);
+    var estimate = path + ".pdf";
+    Documents.Export(q, estimate);
+    Test("PDF output", File.ReadAllBytes(estimate).AsSpan(0, 5).SequenceEqual("%PDF-"u8));
+    using (var doc = await Blueprint.Open(s => { using var file = File.OpenRead(pdf); file.CopyTo(s); }))
+    {
+        Test("PDFium sees two pages", doc.Count == 2);
+        var plan = await doc.Render(1);
+        var ceiling = await doc.Render(2);
+        Test("4:3 aspect ratio", plan.Ratio == 0.75 && ceiling.Ratio == 0.75);
+        Test("raster budget", plan.Width * plan.Height <= 14000000 && plan.Width <= 4800 && plan.Height <= 4800);
+        bool Dark(Raster r, int x, int y)
+        {
+            int i = ((int)Math.Round(y * r.Height / 750.0) * r.Width + (int)Math.Round(x * r.Width / 1000.0)) * 4;
+            return r.Pixels[i + 2] < 70 && r.Pixels[i + 1] < 160;
+        }
+        Test("pixel locations of four reference dots", wall.Points.Take(4).All(v => Dark(plan, (int)v.X, (int)v.Y)));
+        Test("door gap on floor plan only", !Dark(plan, 490, 580) && Dark(ceiling, 490, 580));
+        Test("interior blank", !Dark(plan, 350, 290));
+        bool rejected = false;
+        try { await doc.Render(3); } catch (ArgumentException) { rejected = true; }
+        Test("out of range page blocked", rejected);
+    }
+    bool corrupt = false;
+    try { using var invalid = await Blueprint.Open(s => s.Write("invalid bytes"u8)); }
+    catch (ArgumentException) { corrupt = true; }
+    Test("corrupt PDF blocked", corrupt);
+    using (var bid = await Blueprint.Open(s => { using var file = File.OpenRead(estimate); file.CopyTo(s); }))
+    {
+        Test("PDF estimate reopens as one page", bid.Count == 1 && (await bid.Render(1)).Height > 0);
+    }
+    if (args.Contains("--sample")) File.Copy(estimate, "Results/TestEstimate.pdf", true);
+    Console.WriteLine($"{count} checks passed | {clock.ElapsedMilliseconds} ms | process peak working set {Process.GetCurrentProcess().PeakWorkingSet64 / 1048576.0:F1} MiB");
+    Console.WriteLine($"{System.Runtime.InteropServices.RuntimeInformation.OSDescription} | .NET {Environment.Version} | synthetic fixture only");
+}
+finally { Directory.Delete(folder, true); }

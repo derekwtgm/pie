@@ -248,6 +248,10 @@ public partial class Main : Window
         var updatedWall = store.Load(id).Traces.Single(t => t.Id == wall.Id);
         Rules.Require(updatedWall.Points[0] == updatedWall.Points[^1] && updatedWall.Points[0] != wall.Points[0]
             && updatedWall.Openings.Single() == opening, "Closed wall point edit lost closure or opening deductions.");
+        var positioned = opening with { Segment = 0, Offset = 2 };
+        Replace(updatedWall with { Openings = [positioned] });
+        Rules.Require(store.Load(id).Traces.Single(t => t.Id == wall.Id).Openings.Single() == positioned,
+            "Opening location failed to persist.");
         Documents.Export(current, Path.Combine(home, "estimate.pdf"));
     }
 }

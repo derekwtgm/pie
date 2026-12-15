@@ -91,8 +91,10 @@ public partial class Main
         d.Note("Openings are deducted from every boarded face. Add an opening after saving the run.");
         if (openings.Count > 0)
         {
-            var list = new ListBox { Height = 110 };
-            void Update() => list.ItemsSource = openings.Select(o => $"{o.Count} × opening    {o.Width:G29} by {o.Height:G29} ft").ToArray();
+            var list = new ListBox { Height = 135 };
+            void Update() => list.ItemsSource = openings.Select(o =>
+                o.Segment is int i ? $"S{i + 1} +{o.Offset:G29} ft   {o.Width:G29} × {o.Height:G29} ft   sill {o.Sill:G29} ft"
+                    : $"{o.Count} × unplaced    {o.Width:G29} by {o.Height:G29} ft").ToArray();
             Update(); d.Add(list);
             var remove = new Button { Content = "Remove selected opening" };
             remove.Click += (_, _) => { if (list.SelectedIndex >= 0) { openings.RemoveAt(list.SelectedIndex); Update(); } };
@@ -120,8 +122,28 @@ public partial class Main
         var w = d.Field("Opening width, ft");
         var h = d.Field("Opening height, ft");
         var n = d.Field("Number of identical openings", 1);
-        d.Note($"Deducted on {t.Sides} face(s). Check that openings fit without overlapping.");
-        d.Run(() => Replace(t with { Openings = [.. t.Openings, new(Number(w), Number(h), Integer(n))] }));
+        var segments = Enumerable.Range(0, t.Points.Length - 1)
+            .Select(i => $"S{i + 1}   •   {t.SegmentFeet(i, current.Scales[page]):N2} ft")
+            .Prepend("Unplaced deduction only").ToArray();
+        var segment = d.Choice("Wall segment", 0, segments);
+        var offset = d.Field("Distance from segment start to opening edge, ft", 0);
+        var sill = d.Field("Sill above floor, ft (0 for doors)", 0);
+        offset.IsEnabled = sill.IsEnabled = false;
+        segment.SelectionChanged += (_, _) =>
+        {
+            bool placed = segment.SelectedIndex > 0;
+            offset.IsEnabled = sill.IsEnabled = placed;
+            n.IsEnabled = !placed;
+            if (placed) n.Text = "1";
+        };
+        d.Note($"Deducted on {t.Sides} face(s). S labels mark segment starts in trace order. Only placed openings are checked for overlap.");
+        d.Run(() =>
+        {
+            var opening = new Opening(Number(w), Number(h), Integer(n));
+            if (segment.SelectedIndex > 0)
+                opening = opening with { Segment = segment.SelectedIndex - 1, Offset = Number(offset), Sill = Number(sill) };
+            Replace(t with { Openings = [.. t.Openings, opening] });
+        });
     });
     void Remove(object sender, RoutedEventArgs e) => Guard(() =>
     {
