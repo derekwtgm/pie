@@ -56,4 +56,12 @@ Protect your work
 
 Check the Windows validation results for this build. Use copies of drawings for testing and independently check quantities before bidding.
 
-Scan building • Calibrate each floor plan, choose Scan building and verify each proposed room and opening before saving. See BUILDING-SCAN.md for limitations and test results.
+Scan building • Preview D
+
+Calibrate each floor plan, then choose Scan building. Select one view per level. Omit roof, reflected ceiling and alternate layouts. Set the typical height and board products. Check each proposed room against the drawing before selecting it. Review bathroom overrides and room names, especially where several labels share one outline. Embedded PDF text is optional.
+
+Use Gaps to check numbered orange spans against the schedule. Enter width, height and sill in feet. A blank height skips that deduction. Only enable mirroring for through-openings. Check the opposite face because nearby parallel walls within 15 inches can match. Each room contributes its own finished face. Confirm the combined estimate to save. Rescanning replaces previous scan edits on accepted pages. Manual traces lock that page against replacement.
+
+This first pass favours horizontal and vertical walls and flat ceilings. Check alcoves, open rooms, stairs, missing returns, double-height spaces and closets. Correct traces, layers and specifications before quoting. Use guided or manual measurement where needed.
+
+The source archive includes BUILDING-SCAN.md with the six-sheet benchmark and download links.
