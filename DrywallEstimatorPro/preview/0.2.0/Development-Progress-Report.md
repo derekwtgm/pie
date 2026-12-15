@@ -49,3 +49,9 @@ The geometry and height builds passed dedicated Windows jobs 49659868567 and 496
 Open the wall layout comparison and choose Rank available sheet sizes. Select only approved equivalent products. Set the objective, permitted direction, stud spacing, site length limit and per-sheet and per-foot costs. Rankings include waste allowance, rectangular segment seams and repeated end-cut reuse within one layer. Costs exclude openings and additional labour beyond entered rates. This preliminary comparison leaves the order unchanged. Staggering, intersections, manufacturer-specific restrictions and mixed-size packing need review.
 
 Production settings now expose specialty consumables by editable area coverage. The supplier CSV includes fractional and rounded package counts. Coverage is an allowance, not measured linear quantities. Full local build and 160 checks passed.
+
+## Finishing increment • 0.2.6 work in progress
+
+The specification checkpoint passed Windows job 49660440585. Local 167-check suite passes with the finishing worksheet. Open Labour, supplies and schedule → Compare finishing Levels 0–5. Edit rates and starting levels. Calculate, keep settings and apply the parent dialog. Labour and material allowances are separate. The Level 4 scenario initially uses the current contractor rate on exposed faces. Other prices need entries. Operations report crew hours only for supplied rates. The comparison does not alter quote pricing.
+
+Joint estimates cover rectangular gross wall segments in the fewer-sheet orientation. They exclude ceiling seams, partial courses around openings, unmatched ceiling outlines and open-run corners. Check field cuts, edge types, bead applicability and return depths. Fastener counts use board area. Finishing covers exposed surfaces only.

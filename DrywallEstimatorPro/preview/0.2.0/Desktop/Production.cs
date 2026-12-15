@@ -10,6 +10,10 @@ public partial class Main
     {
         var d = new Dialog(this, "Labour, supplies and schedule", "Apply", 540);
         var job = current.Extras;
+        var finishing=current.Finishing;
+        var compare=new Button{Content="Compare finishing Levels 0–5"};
+        d.Add(compare);
+        compare.Click+=(_,_)=>Guard(()=>finishing=FinishReview(d,finishing));
         d.Note("Use markup or margin pricing for added costs. Blank hanging rate excludes installation. Supply coverage is per exposed sq ft and should include your waste allowance.");
         var hanging = d.Field("Hanging cost per board sq ft across all layers", job.HangingRate);
         var other = d.Field("Other direct job costs, CAD", job.Other);
@@ -40,7 +44,7 @@ public partial class Main
             }
             var next = new JobCosts(Optional(hanging), Number(other), Integer(crews), Optional(weekly), Integer(wait))
                 { Supplies = supplies.ToArray() };
-            Commit(current with { Extras = next }, SelectedTrace?.Id);
+            Commit(current with { Extras = next, Finishing=finishing }, SelectedTrace?.Id);
         });
     });
 }

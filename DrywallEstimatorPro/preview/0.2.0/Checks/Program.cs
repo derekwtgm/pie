@@ -217,6 +217,15 @@ try
         var takeoff = BuildingTakeoff.Apply(empty,paired);
         Eq("both sides of through door",takeoff.Calculate().Area.Deduction,42);
         Eq("two rooms exposed finish",takeoff.Calculate().Area.Installed,798);
+        var finish=FinishTakeoff.Measure(takeoff,new(){FastenersPerFoot=1,ExtraBead=5});
+        Eq("closed inside angles",finish.Inside,64);
+        Eq("matching ceiling angles",finish.CeilingAngles,80);
+        Eq("extra bead",finish.Bead,5);
+        var scenario=finish.For(new(5,1.2m,.4m,400),[new("Skim coating",5,100)]);
+        Eq("skim hours",scenario.Hours["Skim coating"],7.98m);
+        Eq("level packages",scenario.CompoundPackages,2);
+        Eq("level five skim",scenario.Skim,798);
+        Eq("level zero skim",finish.For(new(0,0,0,null),[]).Skim,0);
         Eq("bathroom wall product",takeoff.Calculate().Materials.Single(x=>x.Product.Name=="Moisture resistant").Area,299);
         Test("rescan replaces generated measurements",BuildingTakeoff.Apply(takeoff,paired).Traces.Length==4);
         Reject("protect existing manual traces",()=>BuildingTakeoff.Apply(p,paired));

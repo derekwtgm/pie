@@ -112,6 +112,7 @@ public record Project
     public string? Drawing { get; init; }
     public int Pages { get; init; }
     public Dictionary<int, Calibration> Scales { get; init; } = new();
+    public FinishProfile Finishing { get; init; } = new();
     public JobCosts Extras { get; init; } = new();
     public Approval[] Approvals { get; init; } = [];
     public Revision[] Revisions { get; init; } = [];
