@@ -17,6 +17,8 @@ public partial class Main
     ScanSettings? ConfigureBuilding(PlanIndex index)
     {
         var dialog = new Dialog(this, "Building takeoff", "Scan plans", 560);
+        dialog.Note("Drawing index • title and scale candidates only. Confirm each view and calibrate manually.");
+        dialog.Add(new ListBox{Height=100,ItemsSource=index.Sheets});
         dialog.Note("Choose calibrated floor plans once per level. Exclude alternate views, roofs and reflected ceiling plans. Pages with hand traces are protected.");
         var pages = new List<(int Number, CheckBox Box)>();
         foreach (int number in current.Scales.Keys.Order())

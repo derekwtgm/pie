@@ -61,3 +61,11 @@ Joint estimates cover rectangular gross wall segments in the fewer-sheet orienta
 Material checkpoint passed Windows job 49660643159. The local review build passed 170 checks, including undo, redo and a revision barrier. The prior validation increment covers 42 PDFs with independent validation still pending.
 
 Review queue groups missing assembly references, uncertain/manual measurements, scanned measurements and individually checked traces. Locate takes you to the selected page and quantity. Toggle wall, ceiling and opening visibility. Use Review trace to record a measurement check. Green never certifies the whole project. Ctrl+Z and Ctrl+Y apply to saved edits in the open drawing, with up to 40 steps. Changing drawings or issuing documents or approvals clears edit history. Opening a different project also clears it. Keyboard shortcuts require a drawing.
+
+## Integrated workflow increment • 0.2.9 work in progress
+
+The package index proposes page types, building levels and printed scale references. Verify the selected view before calibration. Added separate delivery, insulation, framing, equipment, waste removal, travel and management costs to markup and margin jobs. Agreement variants are draft labels with editable scope and payment fields. They are not jurisdiction-specific templates. Qualified legal review is required. Electronic signature integration and progress invoicing remain pending. Complete local build passed 174 checks.
+
+## Release decision
+
+Keep the development build designation. The feature increments above are incomplete. Real placement coverage, specialty symbols, assembly assignments, general geometry and independent validation remain release blockers. No 0.3.0 package is approved by this evidence.

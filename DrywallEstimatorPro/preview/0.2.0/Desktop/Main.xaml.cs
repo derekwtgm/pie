@@ -213,6 +213,7 @@ public partial class Main : Window
         var job = current.Extras;
         if (job.Included)
             Stat(Costs, "Added costs", Cash(job.Additional(a.Installed, q.Materials.Sum(x => x.Area))));
+        foreach(var expense in job.Expenses) Stat(Costs,"  "+expense.Name,Cash(expense.Amount));
         foreach (var supply in job.Supplies)
             Stat(Costs, supply.Name, $"{supply.Quantity(a.Installed):N0} packages");
         if (job.HangingRate.HasValue && job.HangingWeekly == null)

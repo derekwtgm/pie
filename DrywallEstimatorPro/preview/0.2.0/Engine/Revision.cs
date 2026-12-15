@@ -38,6 +38,7 @@ public record Revision(int Number, DateTimeOffset Created, string Kind, string H
         Section("Board and installation", (project.Terms.Supply ? string.Join("\n", q.Materials.Select(x =>
             $"{x.Product.Name} • {x.Product.Width:G29} × {x.Product.Length:G29} ft • {x.Sheets:N0} sheets")) : "Board supply excluded")
             + (project.Extras.HangingRate.HasValue ? "\nHanging included" : "\nHanging excluded"));
+        if(project.Extras.Expenses.Length>0) Section("Additional scope included",string.Join(", ",project.Extras.Expenses.Select(e=>e.Name)));
         Section("Additional supplies", project.Extras.Supplies.Length == 0 ? "Excluded" : string.Join(", ", project.Extras.Supplies.Select(x => x.Name)));
         Section("Schedule", schedule);
         Section(kind == "Change order" ? "Revised full project price • CAD" : "Project price • CAD",

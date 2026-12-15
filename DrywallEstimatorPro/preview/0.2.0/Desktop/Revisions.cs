@@ -54,7 +54,7 @@ public partial class Main
             });
         });
         d.Add(evidence);
-        var kind = d.Choice("New revision", 0, "Quotation", "Drywall agreement", "Change order");
+        var kind = d.Choice("New revision", 0, "Quotation", "Drywall agreement", "Change order", "Residential agreement", "Commercial subcontract", "Labour-only agreement", "Supply-and-install agreement");
         var client = d.Choice("Customer", 0, "Customer type unconfirmed", "Residential consumer", "Commercial contractor", "Public authority");
         var sale = d.Choice("Where was the work negotiated?", 0, "Location unconfirmed", "At business premises", "Away from business premises", "Remote");
         var deposit = d.Choice("Payment before completion", 0, "Payment timing unconfirmed", "Advance or progress payments", "On completion");
@@ -66,6 +66,8 @@ public partial class Main
         d.Note("Change orders show the revised full job price. Enter the change amount in the description.");
         d.Run(() =>
         {
+            Rules.Require(kind.Text!="Labour-only agreement" || (!current.Terms.Supply && current.Extras.Supplies.Length==0),"Exclude material supply for a labour-only agreement.");
+            Rules.Require(kind.Text!="Supply-and-install agreement" || (current.Terms.Supply && current.Extras.HangingRate.HasValue),"Include supply and hanging before drafting this agreement.");
             var document = Revision.Create(current, kind.Text, scope.Text, schedule.Text, payment.Text, terms.Text,
                 $"{client.Text} • {sale.Text} • {deposit.Text}", prior.SelectedIndex);
             Commit(current with { Revisions = [.. history, document] }, SelectedTrace?.Id);
