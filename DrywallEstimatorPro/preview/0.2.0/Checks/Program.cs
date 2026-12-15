@@ -5,6 +5,8 @@ using System.Security.Cryptography;
 using Trace = Drywall.Trace;
 
 CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("en-CA");
+if (args is ["--corpus", var corpusDir, var manifest]) { await CorpusChecks.Run(corpusDir,manifest); return; }
+if (args is ["--placements", var placementDir]) { await PlacementField.Run(placementDir); return; }
 if (args is ["--schedules", var scheduleDirectory]) { await ScheduleChecks.Run(scheduleDirectory); return; }
 if (args is ["--scan", var scanDirectory]) { await ScanChecks.Run(scanDirectory); return; }
 if (args is ["--field", var referenceDirectory]) { await FieldChecks.Run(referenceDirectory); return; }

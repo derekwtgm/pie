@@ -1,6 +1,9 @@
 namespace Drywall;
 
-public record Gap(int Edge, decimal Offset, decimal Width);
+public record Gap(int Edge, decimal Offset, decimal Width)
+{
+    public string? ProjectedTag { get; init; }
+}
 public record Space(Pt[] Corners, decimal Area, Gap[] Gaps)
 {
     public bool Contains(Pt point)

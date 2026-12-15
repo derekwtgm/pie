@@ -90,6 +90,7 @@ public partial class Main
                     raster = await source.Render(number);
                     spaces = await Task.Run(() => BuildingScan.Detect(raster, current.Scales[number], cancel.Token));
                     marks = await Task.Run(() => source.OpeningMarks(number,raster.Ratio,index.Sizes,cancel.Token));
+                    spaces = await Task.Run(() => OpeningPlacement.ProjectWindows(spaces,current.Scales[number],marks,index.Sizes,cancel.Token));
                     labels = await Task.Run(() => source.RoomLabels(number, spaces, raster.Ratio));
                 });
                 if (cancel.IsCancellationRequested || raster == null || spaces == null || labels == null) return;

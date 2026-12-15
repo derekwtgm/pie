@@ -51,6 +51,46 @@ public sealed partial class Blueprint
 public record Placement(Pt Center, ScheduleSize? Size, string Evidence, bool Strong);
 public static class OpeningPlacement
 {
+    // Continuous window linework may never create a raster gap. Project
+    // exterior marks only onto a unique nearest edge, never over another gap.
+    public static List<Space> ProjectWindows(List<Space> rooms, Calibration scale,
+        PlanMark[] marks, ScheduleSize[] sizes, CancellationToken token=default)
+    {
+        var windows=sizes.GroupBy(s=>s.Tag).Where(g=>g.Count()==1 && g.First().Kind=="Window")
+            .ToDictionary(g=>g.Key,g=>g.First().WidthInches/12);
+        var result=rooms.ToList();
+        double f=(double)scale.Factor;
+        foreach(var mark in marks)
+        {
+            token.ThrowIfCancellationRequested();
+            if(!windows.TryGetValue(mark.Text,out decimal width) || rooms.Any(r=>r.Contains(mark.Point))) continue;
+            var hits=new List<(int Room,Gap Gap,double Distance)>();
+            for(int i=0;i<rooms.Count;i++)
+            {
+                var points=rooms[i].Corners;
+                for(int j=0;j<points.Length;j++)
+                {
+                    Pt a=points[j], b=points[(j+1)%points.Length];
+                    double length=a.Distance(b),dx=(b.X-a.X)/length,dy=(b.Y-a.Y)/length;
+                    double x=mark.Point.X-a.X,y=mark.Point.Y-a.Y;
+                    double distance=Math.Abs(x*dy-y*dx)*f;
+                    if(distance<.25 || distance>2) continue;
+                    decimal offset=decimal.Round((decimal)((x*dx+y*dy)*f)-width/2,4);
+                    if(offset<0 || offset+width>(decimal)(length*f)) continue;
+                    hits.Add((i,new(j,offset,width){ProjectedTag=mark.Text},distance));
+                }
+            }
+            if(hits.Count==0) continue;
+            var best=hits.MinBy(h=>h.Distance);
+            if(hits.Count(h=>h.Distance<best.Distance+.4)>1) continue;
+            var room=result[best.Room];
+            var gap=best.Gap;
+            if(room.Gaps.Any(g=>g.Edge==gap.Edge && g.Offset<gap.Offset+width && gap.Offset<g.Offset+g.Width)) continue;
+            result[best.Room]=room with { Gaps=[..room.Gaps,gap] };
+        }
+        return result;
+    }
+
     public static Placement Match(Space room, Gap gap, Calibration scale, decimal height,
         PlanMark[] marks, ScheduleSize[] sizes, Raster? image=null)
     {
@@ -72,6 +112,7 @@ public static class OpeningPlacement
         if(Math.Abs(size.WidthInches-gap.Width*12)>3 || size.HeightInches>height*12 ||
             gap.Offset+size.WidthInches/12>(decimal)length*scale.Factor || (swing && size.Kind!="Door"))
             return Review($"Check size or symbol against {size}");
+        if(gap.ProjectedTag!=null) return new(center,size,$"Tag projection only • {size} • verify on plan",false);
         bool strong=center.Distance(local[0].Point)*factor<=2 && Math.Abs(size.WidthInches-gap.Width*12)<=1.5m;
         return new(center,size,cue+size,strong);
     }

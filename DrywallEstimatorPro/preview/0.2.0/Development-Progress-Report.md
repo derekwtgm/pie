@@ -17,3 +17,11 @@
 ## Reproduction
 
 From the reconstructed source directory run dotnet build -c Release -m:1 -p:RestoreLockedMode=true. Run dotnet Checks/bin/Release/net10.0/Checks.dll alone and again with each of --field, --scan and --schedules followed by the external drawing folder. See FIELD-CHECKS.md, BUILDING-SCAN.md and SCHEDULES.md.
+
+## Opening placement field work
+
+The dedicated Windows job 49658698193 passed on dd6c05f. The separate repository-wide Windows workflow failed as it also did on the baseline. No unrelated product files changed.
+
+Run --placements with the original drawing directory after checking the manifest hashes. On seven development floor views with ¼-inch scale, the initial gap-only matcher proposed 12 schedule links. Projecting nearby exterior window marks onto unambiguous wall faces increased the total to 79, including five strong links. The rest require review. These are proposal counts, including opposite faces. On Moreno Valley plan 3 page 3, nine manually marked windows matched by tag and location within 9 inches with zero extra window proposals. This case informed tuning. Door detection remains incomplete, including outlined marks on that page.
+
+Run --corpus with the external folder and Blueprint-Test-Manifest.json as arguments. Download PDFs by URL using the file names in the manifest. Only the development subset is indexed. The nine holdouts are reserved from algorithm evaluation. The runner checks hash and page count, then indexes embedded text. Zero recognized rows does not imply absence of schedules. Timings include file copy and indexing. Memory is process peak through each row, not isolated per-file RAM. Only metadata and aggregate results are committed.

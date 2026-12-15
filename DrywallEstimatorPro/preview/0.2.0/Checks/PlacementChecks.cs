@@ -15,6 +15,10 @@ static class PlacementChecks
         test("height conflict",Match(door with {HeightInches=100}).Size==null);
         test("width conflict",Match(door with {WidthInches=30}).Size==null);
         test("remote tag",OpeningPlacement.Match(room,gap,scale,8,[new("12",new(35,145))],[door]).Size==null);
+        ScheduleSize window=new(2,"Window","A",36,48);
+        var projected=OpeningPlacement.ProjectWindows([room],scale,[new("A",new(35,90)),new("A",new(75,90))],[window]);
+        test("project only non-overlapping windows",projected[0].Gaps.Length==2 && projected[0].Gaps[1].Offset==6);
+        test("window needs verification",!OpeningPlacement.Match(projected[0],projected[0].Gaps[1],scale,8,[new("A",new(75,90))],[window]).Strong);
         var opening=new Opening(3,7,1){Segment=0,Offset=2,ReturnDepth=.5m};
         var wall=new Trace(Guid.NewGuid(),1,false,room.Corners[..2],8,1,[opening]);
         test("three sided return",wall.Quantify(scale).Net==67.5m);
