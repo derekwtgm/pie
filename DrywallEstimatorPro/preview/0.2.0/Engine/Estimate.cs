@@ -17,6 +17,8 @@ public record Opening(decimal Width, decimal Height, int Count)
 }
 public record Trace(Guid Id, int Page, bool Ceiling, Pt[] Points, decimal Height, int Sides, Opening[] Openings)
 {
+    public int[] FaceA { get; init; } = [0];
+    public int[] FaceB { get; init; } = [0];
     public decimal SegmentFeet(int index, Calibration scale) =>
         decimal.Round((decimal)Points[index].Distance(Points[index + 1]) * scale.Factor, 8, MidpointRounding.AwayFromZero);
 
@@ -97,6 +99,7 @@ public record Project
     public string? Drawing { get; init; }
     public int Pages { get; init; }
     public Dictionary<int, Calibration> Scales { get; init; } = new();
+    public Board[] Catalogue { get; init; } = [];
     public Trace[] Traces { get; init; } = [];
     public Terms Terms { get; init; } = new();
     public Profile Profile { get; init; } = new();
@@ -111,6 +114,14 @@ public record Project
             Rules.Require(page >= 1 && page <= Pages, "Invalid calibration page.");
             _ = scale.Factor;
         }
+        Terms.Validate();
+        var takeoff = new Takeoff();
+        var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "Project default" };
+        foreach (var board in Catalogue)
+        {
+            board.Validate();
+            Rules.Require(names.Add(board.Name.Trim()), "Use a distinct product name for each board size.");
+        }
         Measure total = new(0, 0, 0, 0);
         HashSet<Guid> seen = new();
         HashSet<string> shapes = new();
@@ -123,30 +134,33 @@ public record Project
             var edges = t.Points.Zip(t.Points.Skip(1).Concat(t.Ceiling ? t.Points.Take(1) : []),
                 (a, b) => string.Join("/", new[] { a.ToString(), b.ToString() }.Order(StringComparer.Ordinal)));
             Rules.Require(shapes.Add($"{t.Page}|{t.Ceiling}|" + string.Join("|", edges.Order(StringComparer.Ordinal))), "This exact trace is already on this page.");
+            takeoff.Add(t, t.Ceiling ? q.Ceiling : q.Net / t.Sides, Terms, Catalogue);
             total += q;
         }
-        return Estimate.For(total, Terms, Profile);
+        return Estimate.For(total, Terms, Profile, takeoff.Lines(Terms.Waste));
     }
 }
 public record Estimate(Measure Area, decimal Sheets, decimal Purchase, decimal FinishSale, decimal? Labour, decimal? Boards,
     decimal? Direct, decimal? Overhead, decimal? Cost, decimal? Subtotal, decimal? Tax, decimal? Total, decimal FastWeeks, decimal SlowWeeks)
 {
+    public OrderLine[] Materials { get; init; } = [];
     public decimal? Profit => Subtotal - Cost;
     public decimal? Margin => Subtotal > 0 ? 100 * Profit / Subtotal : null;
     public decimal? Markup => Cost > 0 ? 100 * Profit / Cost : null;
     public static decimal Money(decimal x) => decimal.Round(x, 2, MidpointRounding.AwayFromZero);
     static decimal? Maybe(decimal? x) => x.HasValue ? Money(x.Value) : null;
-    public static Estimate For(Measure area, Terms t, Profile p)
+    public static Estimate For(Measure area, Terms t, Profile p, OrderLine[]? materials = null)
     {
         t.Validate();
         Rules.Require(p.Crew is > 0 and <= 1000 && p.Low > 0 && p.High >= p.Low, "Check crew size and weekly production range.");
         Rules.Rate(p.FinishRate, "Selling rate");
         decimal a = area.Installed, size = t.Width * t.Length;
         Rules.Require(a >= 0 && area.Net >= 0 && area.Ceiling >= 0, "Check measured area.");
-        var sheets = decimal.Ceiling(a * (1 + t.Waste / 100) / size);
+        var sheets = materials?.Sum(x => x.Sheets) ?? decimal.Ceiling(a * (1 + t.Waste / 100) / size);
         var rate = Money(p.FinishRate * a);
         var labour = Maybe(t.LabourCost * a);
-        var boards = Maybe(t.SheetCost * sheets);
+        var boards = materials is null ? Maybe(t.SheetCost * sheets)
+            : materials.Any(x => x.Cost == null) ? null : materials.Sum(x => x.Cost);
         var direct = labour + (t.Supply ? boards : 0m);
         var oh = Maybe(direct * t.Overhead / 100);
         var cost = direct + oh;
@@ -157,6 +171,6 @@ public record Estimate(Measure Area, decimal Sheets, decimal Purchase, decimal F
             _ => Maybe(cost * (1 + t.Profit / 100))
         };
         var tax = Maybe(sale * t.Tax / 100);
-        return new(area, sheets, size * sheets, rate, labour, boards, direct, oh, cost, sale, tax, sale + tax, a / p.High, a / p.Low);
+        return new Estimate(area, sheets, materials?.Sum(x => x.Purchased) ?? size * sheets, rate, labour, boards, direct, oh, cost, sale, tax, sale + tax, a / p.High, a / p.Low) { Materials = materials ?? [] };
     }
 }

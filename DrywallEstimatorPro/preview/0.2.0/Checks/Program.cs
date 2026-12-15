@@ -27,6 +27,21 @@ try
     if (args.Contains("--sample")) File.Copy(pdf, "Samples/Practice.pdf", true);
     var p = Documents.Sample(true);
     var e = p.Calculate();
+    var layered = p with {
+        Catalogue = [new Board("Type X", 4, 12, 20)],
+        Terms = new Terms(SheetCost: 10, LabourCost: 0.4m, Supply: true, Method: Pricing.Markup),
+        Traces = [p.Traces[0] with { FaceA = [1, 0] }, p.Traces[1]]
+    };
+    var layersQuote = layered.Calculate();
+    Eq("finish only exposed faces", layersQuote.Area.Installed, 451);
+    Eq("net area across all layers", layersQuote.Materials.Sum(x => x.Area), 782);
+    Eq("round by product", layersQuote.Sheets, 24);
+    Eq("mixed board costs", layersQuote.Boards, 320);
+    Eq("cost with finishing once", layersQuote.Subtotal, 500.40m);
+    Eq("asymmetric faces", (layered with { Traces = [layered.Traces[0] with { Sides = 2, FaceB = [1] }] }).Calculate().Materials.Sum(x => x.Area), 993);
+    Reject("bad catalogue reference", () => (layered with { Catalogue = [] }).Calculate());
+    Reject("empty layer stack", () => (p with { Traces = [p.Traces[0] with { FaceA = [] }] }).Calculate());
+    Test("missing supplier price", (layered with { Catalogue = [new Board("Type X", 4, 12, null)] }).Calculate().Total == null);
     var door = new Opening(3, 7, 1) { Segment = 0, Offset = 9 };
     Trace WithLocations(params Opening[] items) => p.Traces[0] with { Openings = items };
     Eq("door flush with corner", WithLocations(door).Quantify(p.Scales[1]).Net, 331);

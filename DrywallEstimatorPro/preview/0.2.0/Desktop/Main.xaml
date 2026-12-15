@@ -22,7 +22,7 @@
   </Border>
   <Border DockPanel.Dock="Bottom" Background="White" Padding="18,8" BorderThickness="0,1,0,0" BorderBrush="#D1DDE4">
    <DockPanel>
-    <TextBlock DockPanel.Dock="Right" Foreground="{StaticResource Grey}" FontSize="12" Text="CAD    /    ft    /    One layer"/>
+    <TextBlock DockPanel.Dock="Right" Foreground="{StaticResource Grey}" FontSize="12" Text="CAD    /    ft    /    Layered takeoff"/>
     <TextBlock x:Name="Status" Foreground="{StaticResource Teal}" TextTrimming="CharacterEllipsis"/>
    </DockPanel>
   </Border>
@@ -82,9 +82,11 @@
         <TextBlock Text="TAKEOFF   /   ALL PAGES" Style="{StaticResource Cap}"/>
         <TextBlock x:Name="Headline" Foreground="{StaticResource Teal}" FontSize="28" FontWeight="SemiBold" Margin="3,0"/>
         <StackPanel x:Name="Quantities"/>
+        <WrapPanel><Button Content="Catalogue" Click="Catalogue"/><Button Content="Board order" Click="Order"/></WrapPanel>
         <TextBlock Text="THIS PAGE" Style="{StaticResource Cap}"/>
         <ListBox x:Name="Rows" MinHeight="60" MaxHeight="145" BorderBrush="#D3DEE4" SelectionChanged="Selected" FontSize="13" ScrollViewer.HorizontalScrollBarVisibility="Disabled"/>
         <WrapPanel>
+         <Button Content="Layers" Click="AssemblyDialog" Padding="9,6"/>
          <Button Content="Edit" Click="Edit" Padding="9,6"/>
          <Button x:Name="MovePointButton" Content="Move point" Click="StartMovePoint" Padding="9,6" IsEnabled="False"/>
          <Button Content="+ Opening" Click="AddOpening" Padding="9,6"/>

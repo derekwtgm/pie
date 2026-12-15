@@ -186,7 +186,8 @@ public partial class Main : Window
         Stat(Quantities, "Openings", $"−{a.Deduction:N2} sq ft");
         Stat(Quantities, "Net walls", $"{a.Net:N2} sq ft");
         Stat(Quantities, "Ceilings", $"{a.Ceiling:N2} sq ft");
-        Stat(Quantities, $"Prelim. {t.Width:G29} × {t.Length:G29} ft (+{t.Waste:G29}%)", $"{q.Sheets:N0} sheets", true);
+        Stat(Quantities, "All board layers", $"{q.Materials.Sum(x => x.Area):N2} sq ft");
+        Stat(Quantities, $"Prelim. (+{t.Waste:G29}%)", $"{q.Sheets:N0} sheets", true);
         Rows.Items.Clear();
         foreach (var tr in current.Traces.Where(x => x.Page == page))
         {
@@ -252,6 +253,10 @@ public partial class Main : Window
         Replace(updatedWall with { Openings = [positioned] });
         Rules.Require(store.Load(id).Traces.Single(t => t.Id == wall.Id).Openings.Single() == positioned,
             "Opening location failed to persist.");
-        Documents.Export(current, Path.Combine(home, "estimate.pdf"));
+        Commit(current with { Catalogue = [new Board("Type X", 4, 12, 20)] }, wall.Id);
+        Replace(SelectedTrace! with { FaceA = [1, 0] });
+        var loaded = store.Load(id);
+        Rules.Require(loaded.Calculate().Materials.Length == 2 && loaded.Traces.Single(t => t.Id == wall.Id).FaceA.SequenceEqual(new[] { 1, 0 }), "Layer persistence failed.");
+        Documents.Export(loaded, Path.Combine(home, "estimate.pdf"));
     }
 }
