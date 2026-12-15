@@ -85,7 +85,7 @@ public partial class Main
     void WallForm(Trace t, bool add)
     {
         var d = new Dialog(this, add ? "Wall run" : "Edit wall run");
-        var height = d.Field("Wall height, decimal ft", add ? null : t.Height);
+        var height = d.Field("Wall height • decimal feet or feet and inches", add ? null : t.Height);
         var sides = d.Choice("Boarded faces", t.Sides - 1, "One side", "Both sides");
         var openings = t.Openings.ToList();
         d.Note("Openings are deducted from every boarded face. Add an opening after saving the run.");
@@ -102,7 +102,7 @@ public partial class Main
         }
         d.Run(() =>
         {
-            var changed = t with { Height = Number(height), Sides = sides.SelectedIndex + 1, Openings = openings.ToArray() };
+            var changed = t with { Height = Feet.Parse(height.Text), Sides = sides.SelectedIndex + 1, Openings = openings.ToArray() };
             if (add) Commit(current.Add(changed), changed.Id, true);
             else Replace(changed);
         });
@@ -139,9 +139,9 @@ public partial class Main
         d.Note($"Deducted on {t.Sides} face(s). S labels mark segment starts in trace order. Only placed openings are checked for overlap.");
         d.Run(() =>
         {
-            var opening = new Opening(Number(w), Number(h), Integer(n));
+            var opening = new Opening(Feet.Parse(w.Text), Feet.Parse(h.Text), Integer(n));
             if (segment.SelectedIndex > 0)
-                opening = opening with { Segment = segment.SelectedIndex - 1, Offset = Number(offset), Sill = Number(sill) };
+                opening = opening with { Segment = segment.SelectedIndex - 1, Offset = Feet.Parse(offset.Text), Sill = Feet.Parse(sill.Text) };
             Replace(t with { Openings = [.. t.Openings, opening] });
         });
     });
@@ -154,12 +154,12 @@ public partial class Main
     void Reference()
     {
         var d = new Dialog(this, "Calibrate page " + page, "Set scale");
-        var length = d.Field("Actual distance between your two points, decimal ft");
+        var length = d.Field("Actual distance • decimal feet or feet and inches");
         d.Note("Use a known dimension in the same view as your takeoff. Only one scale is supported on each page.");
         var a = draft[0]; var b = draft[1];
         if (!d.Run(() =>
         {
-            Calibration c = new(a, b, Number(length));
+            Calibration c = new(a, b, Feet.Parse(length.Text));
             var f = c.Factor;
             if (current.Scales.TryGetValue(page, out var old))
             {

@@ -1,4 +1,4 @@
-# Drywall Estimator Pro 0.2.0 preview B
+# Drywall Estimator Pro 0.2.0 preview C
 
 Development checkpoint • 11 December 2026 • Windows 11 x64
 
@@ -21,6 +21,8 @@ deductions remain unplaced and require manual overlap checks. Offsets stay fixed
 when points move or the scale changes. Check placement after edits.
 
 ## Current preview
+
+See FIELD-CHECKS.md for the guided room benchmark and reference PDF locations.
 
 Start-Here.txt describes layered assemblies, catalogue, costing, scheduling, drawing assistance and draft revisions.
 Project JSON adds optional fields with defaults. Older applications can discard new data. Back up before upgrading.

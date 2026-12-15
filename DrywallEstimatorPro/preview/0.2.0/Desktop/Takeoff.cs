@@ -7,7 +7,7 @@ namespace Drywall;
 
 public partial class Main
 {
-    enum Mode { Pan, Scale, Wall, Ceiling, Room, MovePoint }
+    enum Mode { Pan, Scale, Wall, Ceiling, Room, Guide, MovePoint }
     Mode mode;
     readonly List<Pt> draft = [];
     int? movingPoint;
@@ -24,7 +24,7 @@ public partial class Main
     void Tools()
     {
         bool calibrated = current.Scales.ContainsKey(page);
-        RoomButton.IsEnabled = WallButton.IsEnabled = CeilingButton.IsEnabled = calibrated;
+        GuideButton.IsEnabled = RoomButton.IsEnabled = WallButton.IsEnabled = CeilingButton.IsEnabled = calibrated;
         Actions.Visibility = mode is Mode.Pan or Mode.Scale ? Visibility.Collapsed : Visibility.Visible;
         UndoPoint.Visibility = FinishTrace.Visibility = mode is Mode.MovePoint or Mode.Room ? Visibility.Collapsed : Visibility.Visible;
         CloseWall.Visibility = mode == Mode.Wall ? Visibility.Visible : Visibility.Collapsed;
@@ -33,6 +33,7 @@ public partial class Main
         {
             Mode.MovePoint when movingPoint == null => "Click a point on the selected trace. Esc cancels.",
             Mode.MovePoint => "Click the new location for the highlighted point. Esc cancels.",
+            Mode.Guide => $"Mark each right-angle corner near the inside face ({draft.Count} marked). Finish to fit the outline. Backspace undoes.",
             Mode.Room => "Click a blank spot inside a rectangular room. Avoid labels and door gaps. Esc cancels.",
             Mode.Scale => "Click both ends of a known dimension. Enter its length in feet. Esc cancels.",
             Mode.Wall => $"Wall   •   {draft.Count} points. Finish an open run or close a room. Right-drag to pan.",
@@ -67,31 +68,86 @@ public partial class Main
             Status.Text = vertices.Length == 0 ? "No vector endpoints found." : $"Snap enabled • {vertices.Length:N0} points within 8 screen units of a click are eligible.";
         });
     }
+    void GuideRoom(object sender, RoutedEventArgs e) => Begin(Mode.Guide);
     void FindRoom(object sender, RoutedEventArgs e) => Begin(Mode.Room);
-    void ReviewRoom(Pt seed)
+    void ReviewRoom(Pt? seed)
     {
         var image = (System.Windows.Media.Imaging.BitmapSource)Plan.Source;
         var pixels = new byte[checked(image.PixelWidth * image.PixelHeight * 4)];
         image.CopyPixels(pixels, image.PixelWidth * 4, 0);
-        var candidate = RoomFinder.Find(new Raster(pixels, image.PixelWidth, image.PixelHeight, ratio), seed);
-        var corners = candidate.Corners;
+        var raster = new Raster(pixels, image.PixelWidth, image.PixelHeight, ratio);
         var scale = current.Scales[page];
-        decimal width = Geometry.Measure([corners[0], corners[1]], false, scale);
-        decimal depth = Geometry.Measure([corners[1], corners[2]], false, scale);
+        var sketch = draft.ToList();
+        if (sketch.Count > 1 && sketch[0] == sketch[^1]) sketch.RemoveAt(sketch.Count - 1);
+        var candidate = seed.HasValue ? RoomFinder.Find(raster, seed.Value)
+            : GuidedRoom.Fit(raster, sketch.ToArray(), scale, vertices);
+        var corners = candidate.Corners;
+        decimal area = Geometry.Measure(corners, true, scale);
+        decimal perimeter = Geometry.Measure([.. corners, corners[0]], false, scale);
         Draw();
         Plot([.. corners, corners[0]], Brushes.DarkMagenta, false, true, false);
-        var d = new Dialog(this, "Review room", "Continue", 360);
+        foreach (int edge in candidate.Unconfirmed)
+            Plot([corners[edge], corners[(edge + 1) % corners.Length]], Brushes.OrangeRed, false, true, true);
+        var d = new Dialog(this, "Review room", "Continue", 390);
         d.WindowStartupLocation = WindowStartupLocation.Manual;
         d.Left = Math.Max(0, SystemParameters.WorkArea.Right - d.Width - 10);
         d.Top = SystemParameters.WorkArea.Top + 100;
-        d.Note($"{width:N2} × {depth:N2} ft   /   {width * depth:N2} sq ft. Weakest side has {candidate.Support}% ink coverage.");
-        d.Note("Verify all four purple edges. Deduct doors and windows separately. Shared walls can be counted twice.");
+        d.Note($"{corners.Length} corners • {area:N2} sq ft • {perimeter:N2} ft perimeter. Weakest edge has {candidate.Support}% ink coverage.");
+        d.Note("Check the purple outline. Deduct openings separately. Shared walls can be counted twice.");
         var kind = d.Choice("Save as", 0, "Closed wall run", "Flat ceiling");
-        bool accept = d.Run(() => { });
+        var confirm = new CheckBox { Content = "I checked the flagged edges against the plan." };
+        var selected = corners;
+        Action validate = () => { };
+        if (corners.Length == 4)
+        {
+            decimal width = Geometry.Measure([corners[0], corners[1]], false, scale);
+            decimal depth = Geometry.Measure([corners[1], corners[2]], false, scale);
+            d.Note($"First edge {width:N3} ft, second {depth:N3} ft. Optional printed dimensions resize the outline from corner 1. Use decimal feet or 5' 2 1/2\".");
+            var w = d.Field("Printed first edge");
+            var h = d.Field("Printed second edge");
+            var delta = d.Note("");
+            Pt[] Adjust()
+            {
+                if (string.IsNullOrWhiteSpace(w.Text) && string.IsNullOrWhiteSpace(h.Text)) return corners;
+                var adjusted = GuidedRoom.Resize(corners, scale, Feet.Parse(w.Text), Feet.Parse(h.Text), ratio);
+                decimal revised = Geometry.Measure(adjusted, true, scale);
+                delta.Text = $"Revised {revised:N2} sq ft • {100 * (revised / area - 1):+0.00;-0.00;0.00}% change";
+                return adjusted;
+            }
+            void Preview()
+            {
+                Draw();
+                delta.Text = "";
+                confirm.IsChecked = false;
+                try
+                {
+                    var pts = Adjust();
+                    Plot([.. pts, pts[0]], Brushes.DarkMagenta, false, true, false);
+                    foreach (int edge in candidate.Unconfirmed)
+                        Plot([pts[edge], pts[(edge + 1) % pts.Length]], Brushes.OrangeRed, false, true, true);
+                }
+                catch (Exception ex) { delta.Text = ex.Message; }
+            }
+            w.TextChanged += (_, _) => Preview();
+            h.TextChanged += (_, _) => Preview();
+            validate = () => selected = Adjust();
+        }
+        if (candidate.Unconfirmed.Length > 0)
+        {
+            d.Note("Weak edges in orange (counting from the first click): " + string.Join(", ", candidate.Unconfirmed.Select(i => i + 1))
+                + ". Edges below 40% use your sketch. Check doorways and printed dimensions.");
+            d.Add(confirm);
+        }
+        bool accept = d.Run(() =>
+        {
+            Rules.Require(candidate.Unconfirmed.Length == 0 || confirm.IsChecked == true, "Verify the flagged edges before saving.");
+            validate();
+        });
         Draw();
         if (!accept) return;
         mode = kind.SelectedIndex == 0 ? Mode.Wall : Mode.Ceiling;
-        draft.AddRange(corners);
+        draft.Clear();
+        draft.AddRange(selected);
         Tools(); Draw();
         Complete(mode == Mode.Wall);
     }
@@ -136,6 +192,7 @@ public partial class Main
     void CloseRoom(object sender, RoutedEventArgs e) => Guard(() => Complete(true));
     void Complete(bool close)
     {
+        if (mode == Mode.Guide) { ReviewRoom(null); return; }
         if (mode is not (Mode.Ceiling or Mode.Wall)) return;
         var pts = draft.ToList();
         if (close)
@@ -158,8 +215,8 @@ public partial class Main
         switch (e.Key)
         {
             case Key.Escape: ClearDraft(); break;
-            case Key.Back when mode is Mode.Scale or Mode.Wall or Mode.Ceiling: Undo(this, e); break;
-            case Key.Enter when mode is Mode.Wall or Mode.Ceiling: Finish(this, e); break;
+            case Key.Back when mode is Mode.Scale or Mode.Wall or Mode.Ceiling or Mode.Guide: Undo(this, e); break;
+            case Key.Enter when mode is Mode.Wall or Mode.Ceiling or Mode.Guide: Finish(this, e); break;
             case Key.PageDown: Next(this, e); break;
             case Key.PageUp: Previous(this, e); break;
             default: return;
@@ -252,7 +309,7 @@ public partial class Main
             Guard(() => ReviewRoom(pt));
             return;
         }
-        if (vertices.Length > 0 && (mode != Mode.MovePoint || movingPoint.HasValue))
+        if (vertices.Length > 0 && mode != Mode.Guide && (mode != Mode.MovePoint || movingPoint.HasValue))
         {
             var nearest = vertices.MinBy(v => v.Distance(pt));
             if (nearest.Distance(pt) * zoom <= 8) pt = nearest;

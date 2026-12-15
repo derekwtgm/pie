@@ -238,6 +238,12 @@ public partial class Main : Window
     {
         await LoadProject(Documents.Sample(true), s => { using var f = App.SampleStream(); f.CopyTo(s); });
         Rules.Require(Plan.Source != null && Rows.Items.Count == 1 && current.Calculate().Area.Installed == 451, "First page smoke failed.");
+        var testImage = (BitmapSource)Plan.Source!;
+        var testPixels = new byte[testImage.PixelWidth * testImage.PixelHeight * 4];
+        testImage.CopyPixels(testPixels, testImage.PixelWidth * 4, 0);
+        var outline = GuidedRoom.Fit(new Raster(testPixels, testImage.PixelWidth, testImage.PixelHeight, ratio),
+            current.Traces[0].Points[..4], current.Scales[1], await drawing!.Vertices(1));
+        Rules.Require(Math.Abs(Geometry.Measure(outline.Corners, true, current.Scales[1]) - 120) < 1.2m, "Guided room smoke failed.");
         string ocrStatus;
         try
         {

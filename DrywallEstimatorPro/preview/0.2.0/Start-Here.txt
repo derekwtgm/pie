@@ -1,4 +1,4 @@
-DRYWALL ESTIMATOR PRO     0.2.0 B   WINDOWS 11 x64
+DRYWALL ESTIMATOR PRO     0.2.0 C   WINDOWS 11 x64
 DEVELOPMENT BUILD   /   11 December 2026
 
 Choose one way to start
@@ -23,7 +23,7 @@ Trace the same room yourself
 
 Start a customer job
   • New project saves the name, site, business and customer information. Project details edits these fields. Use Import PDF for a single unlocked package up to 512 MiB. Imported pages are preserved. Start another project for a revision.
-  • Use decimal feet, e.g. 8.5 for 8 ft 6 in. Calibrate each page separately. Measure a known second dimension to check the scale before relying on a page. Recalibration changes all measurements on that page.
+  • Calibration, wall height and openings accept decimal feet or feet and inches, including 5' 2 1/2". Use decimal feet for board sizes. Calibrate each page separately. Measure a known second dimension to check the scale before relying on a page. Recalibration changes all measurements on that page.
   • Stay inside a single scale per page. Check overlaps across drawings yourself. Trace only required faces. Do not estimate interiors from a site plan alone.
   • Saved actions are automatic. An unfinished line is temporary. Use Projects to search by name or customer and reopen a job.
 
@@ -35,6 +35,8 @@ Price and export
 
 Drawing and estimating tools
   • Calibrate before measuring. Snap on uses nearby PDF line endpoints. Check for nearby dimension lines. Snap resets on page changes.
+  • Guide room fits horizontal and vertical walls, including L-shaped rooms. Calibrate and turn Snap on for vector plans. Click once near each inside corner in order, then Finish. Check the purple outline. Orange edges need confirmation. Where ink support is below 40%, the tool uses the sketched edge position. Cancel to correct your sketch with Backspace.
+  • For rectangles enter both printed dimensions in trace order to resize from corner 1. Check the revised area and alignment. Use only dimensions matching the intended measurement faces.
   • Find room works on clear rectangular rooms. Click inside, away from text and doorways. Check the purple outline and dimensions before saving walls or ceiling. Count shared walls carefully. Deduct openings separately.
   • Search text checks embedded PDF text across pages. Read scan uses local Windows OCR for the current page and requires Windows PowerShell and an installed OCR language. Verify every recognized dimension.
   • Select a wall and + Opening. Select a segment and enter offset from its start and sill above the floor. Purple spans mark located openings. Unplaced deductions need manual overlap checks.

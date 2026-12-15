@@ -5,6 +5,7 @@ using System.Security.Cryptography;
 using Trace = Drywall.Trace;
 
 CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("en-CA");
+if (args is ["--field", var referenceDirectory]) { await FieldChecks.Run(referenceDirectory); return; }
 var clock = Stopwatch.StartNew();
 int count = 0;
 void Test(string label, bool valid)
@@ -26,6 +27,11 @@ try
     Documents.WriteSample(pdf);
     if (args.Contains("--sample")) File.Copy(pdf, "Samples/Practice.pdf", true);
     var p = Documents.Sample(true);
+    Eq("feet and fractional inches", Feet.Parse("5' - 2 1/2\""), 5m + 2.5m / 12);
+    Eq("inch fraction", Feet.Parse("1/2\""), .5m / 12);
+    Eq("decimal feet", Feet.Parse("8.5"), 8.5m);
+    Reject("invalid inches", () => Feet.Parse("2' 12\""));
+    Reject("invalid denominator", () => Feet.Parse("1/0\""));
     var e = p.Calculate();
     var layered = p with {
         Catalogue = [new Board("Type X", 4, 12, 20)],
@@ -171,6 +177,12 @@ try
         Test("vector corner on plan", endpoints.Any(point => point.Distance(new Pt(250, 180)) < .1));
         var plan = await doc.Render(1);
         var ceiling = await doc.Render(2);
+        var guided = GuidedRoom.Fit(plan, wall.Points[..4], p.Scales[1], endpoints);
+        Test("guided practice perimeter", Math.Abs(Geometry.Measure([.. guided.Corners, guided.Corners[0]], false, p.Scales[1]) - 44) < .1m);
+        var corrected = GuidedRoom.Resize(guided.Corners, p.Scales[1], 12, 10, plan.Ratio);
+        Eq("printed area", Geometry.Measure(corrected, true, p.Scales[1]), 120);
+        Reject("off-page resize", () => GuidedRoom.Resize(corrected, p.Scales[1], 200, 10, plan.Ratio));
+        Reject("blank guided room", () => GuidedRoom.Fit(new Raster(new byte[40000], 100, 100, 1), wall.Points[..4], p.Scales[1]));
         var found = RoomFinder.Find(plan, new Pt(350, 290));
         Test("room with doorway", found.Corners.Zip(wall.Points).All(pair => pair.First.Distance(pair.Second) < 1));
         var flat = RoomFinder.Find(ceiling, new Pt(350, 290));

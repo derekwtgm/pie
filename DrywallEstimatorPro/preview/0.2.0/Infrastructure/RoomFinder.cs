@@ -1,6 +1,9 @@
 namespace Drywall;
 
-public record RoomCandidate(Pt[] Corners, int Support);
+public record RoomCandidate(Pt[] Corners, int Support)
+{
+    public int[] Unconfirmed { get; init; } = [];
+}
 
 public static class RoomFinder
 {
