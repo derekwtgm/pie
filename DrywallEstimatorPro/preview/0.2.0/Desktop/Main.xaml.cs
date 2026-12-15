@@ -256,7 +256,7 @@ public partial class Main : Window
         Commit(current with { Catalogue = [new Board("Type X", 4, 12, 20)] }, wall.Id);
         Replace(SelectedTrace! with { FaceA = [1, 0] });
         var loaded = store.Load(id);
-        Rules.Require(loaded.Calculate().Materials.Length == 2 && loaded.Traces.Single(t => t.Id == wall.Id).FaceA.SequenceEqual(new[] { 1, 0 }), "Layer persistence failed.");
+        Rules.Require(loaded.Calculate().Materials.Count == 2 && loaded.Traces.Single(t => t.Id == wall.Id).FaceA.SequenceEqual(new[] { 1, 0 }), "Layer persistence failed.");
         Documents.Export(loaded, Path.Combine(home, "estimate.pdf"));
     }
 }

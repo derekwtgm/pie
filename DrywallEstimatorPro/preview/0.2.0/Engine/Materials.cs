@@ -38,3 +38,16 @@ public sealed class Takeoff
         new OrderLine(pair.Key, pair.Value, decimal.Ceiling(pair.Value * (1 + waste / 100) /
             (pair.Key.Width * pair.Key.Length)))).ToArray();
 }
+
+// Reopened estimates compare by ordered product quantities, including prices.
+public sealed class OrderLines(OrderLine[] lines) : System.Collections.ObjectModel.ReadOnlyCollection<OrderLine>(lines), IEquatable<OrderLines>
+{
+    public bool Equals(OrderLines? other) => other is not null && this.SequenceEqual(other);
+    public override bool Equals(object? obj) => obj is OrderLines other && Equals(other);
+    public override int GetHashCode()
+    {
+        var hash = new HashCode();
+        foreach (var line in this) hash.Add(line);
+        return hash.ToHashCode();
+    }
+}

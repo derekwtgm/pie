@@ -143,7 +143,7 @@ public record Project
 public record Estimate(Measure Area, decimal Sheets, decimal Purchase, decimal FinishSale, decimal? Labour, decimal? Boards,
     decimal? Direct, decimal? Overhead, decimal? Cost, decimal? Subtotal, decimal? Tax, decimal? Total, decimal FastWeeks, decimal SlowWeeks)
 {
-    public OrderLine[] Materials { get; init; } = [];
+    public OrderLines Materials { get; init; } = new([]);
     public decimal? Profit => Subtotal - Cost;
     public decimal? Margin => Subtotal > 0 ? 100 * Profit / Subtotal : null;
     public decimal? Markup => Cost > 0 ? 100 * Profit / Cost : null;
@@ -171,6 +171,6 @@ public record Estimate(Measure Area, decimal Sheets, decimal Purchase, decimal F
             _ => Maybe(cost * (1 + t.Profit / 100))
         };
         var tax = Maybe(sale * t.Tax / 100);
-        return new Estimate(area, sheets, materials?.Sum(x => x.Purchased) ?? size * sheets, rate, labour, boards, direct, oh, cost, sale, tax, sale + tax, a / p.High, a / p.Low) { Materials = materials ?? [] };
+        return new Estimate(area, sheets, materials?.Sum(x => x.Purchased) ?? size * sheets, rate, labour, boards, direct, oh, cost, sale, tax, sale + tax, a / p.High, a / p.Low) { Materials = new(materials ?? []) };
     }
 }
