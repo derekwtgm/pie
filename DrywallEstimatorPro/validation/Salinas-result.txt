@@ -1,0 +1,17 @@
+Schedule exact 11/11, extras 0
+Rooms 3, schedule-linked face proposals 11
+A 224,597 miss
+A 265,597 miss
+B 257,236 review
+B 312,236 review
+B 187,547 review
+C 187,294 review
+D 384,411 review
+E 384,506 review
+1 335,597 review
+3 249,367 review
+4 353,299 miss
+5 276,389 review
+6 226,426 miss
+Unmatched face proposals 2
+Elapsed 1823 ms, peak 348184576 bytes
