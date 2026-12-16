@@ -1,3 +1,7 @@
+## 0.2.3 development preview
+
+Added contractor-selected height evidence, linear wall profiles, vertex labels, vault splitting and soffit sides. Updated opening clearance, layout and review. Added 116 checks and 35 field PDFs to the manifest. Read Known-Limitations.md before use.
+
 # Drywall Estimator Pro
 
 ## 0.2.2 • 15 December 2026

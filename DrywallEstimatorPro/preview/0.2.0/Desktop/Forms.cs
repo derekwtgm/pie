@@ -86,6 +86,8 @@ public partial class Main
     {
         var d = new Dialog(this, add ? "Wall run" : "Edit wall run");
         var height = d.Field("Wall height • decimal feet or feet and inches", add ? null : t.Height);
+        height.IsEnabled=t.Tops==null;
+        if(t.Tops!=null) d.Note("Maximum shown. Edit the profile in Heights.");
         var sides = d.Choice("Boarded faces", t.Sides - 1, "One side", "Both sides");
         if (t.Arc() is WallArc arc)
         {
@@ -107,7 +109,8 @@ public partial class Main
         }
         d.Run(() =>
         {
-            var changed = t with { Height = Feet.Parse(height.Text), Sides = sides.SelectedIndex + 1, Openings = openings.ToArray() };
+            var changed = t with { Height = Vertical.Dimension(height.Text), Sides = sides.SelectedIndex + 1, Openings = openings.ToArray() };
+            if(changed.Height!=t.Height) changed=changed with {HeightSource="Manual"};
             if (add) Commit(current.Add(changed), changed.Id, true);
             else Replace(changed);
         });

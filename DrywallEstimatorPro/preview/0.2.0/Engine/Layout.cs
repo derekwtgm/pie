@@ -38,7 +38,7 @@ public record WallOrder(Board Product, decimal Separate, decimal Pooled)
                 var product = id == 0 ? standard : project.Catalogue[id - 1];
                 if (!groups.TryGetValue(product, out var items)) groups[product] = items = [];
                 for (int i = 0; i < wall.Points.Length - 1; i++)
-                    items.Add((wall.SegmentFeet(i, project.Scales[wall.Page]), wall.Height));
+                    items.Add((wall.SegmentFeet(i, project.Scales[wall.Page]), Math.Max(wall.At(i),wall.At(i+1))));
             }
         }
         var result = new List<WallOrder>();

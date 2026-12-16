@@ -33,6 +33,10 @@ public record Opening(decimal Width, decimal Height, int Count)
 }
 public record Trace(Guid Id, int Page, bool Ceiling, Pt[] Points, decimal Height, int Sides, Opening[] Openings)
 {
+    public decimal[]? Tops { get; init; }
+    public decimal? CeilingLevel { get; init; }
+    public string? HeightSource { get; init; }
+    public decimal At(int i)=>Tops?[i]??Height;
     public Pt? ArcThrough { get; init; }
     public WallArc? Arc()
     {
@@ -60,7 +64,14 @@ public record Trace(Guid Id, int Page, bool Ceiling, Pt[] Points, decimal Height
                 "Choose one segment and place one opening at a time.");
             Rules.Require(opening.Offset >= 0 && opening.Offset <= SegmentFeet(index, scale) - opening.Width,
                 $"Opening extends beyond segment {index + 1}. Check its offset and width.");
-            Rules.Require(opening.Sill >= 0 && opening.Sill <= Height - opening.Height,
+            decimal limit=Height;
+            if(Tops!=null)
+            {
+                var length=SegmentFeet(index,scale);
+                decimal Top(decimal x)=>At(index)+(At(index+1)-At(index))*x/length;
+                limit=Math.Min(Top(opening.Offset),Top(opening.Offset+opening.Width));
+            }
+            Rules.Require(opening.Sill >= 0 && opening.Sill <= limit - opening.Height,
                 "Check sill height. The opening must fit below the top of the wall.");
             foreach (var other in placed)
             {
@@ -85,6 +96,19 @@ public record Trace(Guid Id, int Page, bool Ceiling, Pt[] Points, decimal Height
         }
         Rules.Require(Height is > 0 and <= 500 && Sides is 1 or 2, "Set the wall height and choose one or two faces.");
         decimal returns = 0, gross = qty * Height * Sides, deduction = 0;
+        if(Tops!=null)
+        {
+            Rules.Require(Tops.Length==Points.Length && Tops.All(h=>h>=0 && h<=500) && Tops.Max()==Height,
+                "Enter one height per vertex. The maximum must match the run height.");
+            gross=0;
+            for(int i=0;i<Points.Length-1;i++)
+            {
+                Rules.Require(At(i)+At(i+1)>0,"Zero-height segment.");
+                gross+=SegmentFeet(i,scale)*(At(i)+At(i+1))/2*Sides;
+            }
+            Rules.Require(Openings.All(o=>o.Segment!=null && o.Shape!=OpeningShape.FullHeight),
+                "Place openings individually on a variable wall. Split full-height gaps into separate runs.");
+        }
         foreach (var o in Openings)
         {
             Rules.Require(o.Width > 0 && o.Width <= qty && o.Height > 0 && o.Height <= Height && o.Count is > 0 and <= 10000,

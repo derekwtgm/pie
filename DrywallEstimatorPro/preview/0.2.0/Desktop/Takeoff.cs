@@ -376,6 +376,16 @@ public partial class Main
                 foreach (var p in tr.Points.Append(tr.ArcThrough!.Value)) Plot([p],TraceInk(tr),false,false,false);
             }
             else Plot(tr.Points, TraceInk(tr), tr.Ceiling, tr.Id == SelectedTrace?.Id, false);
+            if(tr.Id==SelectedTrace?.Id)
+            {
+                for(int i=0;i<tr.Points.Length;i++)
+                {
+                    var pt=tr.Points[i];
+                    var caption=tr.Ceiling && i>0?$"Edge {i+1}":tr.Ceiling?$"1 • CLG {tr.CeilingLevel?.ToString("0.##")??"?"} ft • {tr.RisePer12}/12":$"{i+1} • {tr.At(i):0.##} ft";
+                    var tag=new TextBlock{Text=caption,Background=Brushes.White,Foreground=tr.HeightSource==null?Brushes.DarkOrange:tr.At(i)>10?Brushes.Purple:Brushes.Teal,IsHitTestVisible=false};
+                    Canvas.SetLeft(tag,pt.X*zoom); Canvas.SetTop(tag,pt.Y*zoom-20); Overlay.Children.Add(tag);
+                }
+            }
         }
         foreach (var wall in current.Traces.Where(t => t.Page == page && !t.Ceiling && OpeningsVisible.IsChecked==true))
             DrawOpenings(wall);

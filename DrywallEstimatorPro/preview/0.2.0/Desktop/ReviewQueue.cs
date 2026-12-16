@@ -56,7 +56,7 @@ public partial class Main
             bool flagged=audit.TryGetValue(t.Id,out var reasons);
             string warning=flagged ? Environment.NewLine+string.Join(Environment.NewLine,reasons!) : "";
             list.Items.Add(new ListBoxItem{Tag=t,Foreground=flagged?Brushes.Crimson:TraceInk(t),Content=
-                $"p{t.Page} #{numbers[t.Id]} • {t.ScannedRoom??"Manual"} • {(t.Ceiling?"Ceiling":t.ArcThrough!=null?"Arc":"Wall")} {qty.Installed:N1} sf • {products}{warning}"});
+                $"p{t.Page} #{numbers[t.Id]} • {t.ScannedRoom??"Manual"} • {(t.Ceiling?"Ceiling":t.ArcThrough!=null?"Arc":"Wall")} {qty.Installed:N1} sf • {products} • {t.HeightSource??"Height source unrecorded"}{warning}"});
         }
         d.Add(list);
         if(list.Items.Count>0) list.SelectedIndex=0;

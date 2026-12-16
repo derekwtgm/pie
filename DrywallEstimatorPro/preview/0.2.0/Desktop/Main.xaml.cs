@@ -201,7 +201,7 @@ public partial class Main : Window
             var row = new ListBoxItem
             {
                 Tag = tr,
-                Content = (tr.ScannedRoom == null ? "" : tr.ScannedRoom + " • ") + (tr.Ceiling ? $"Ceiling    {u.Ceiling:N2} sq ft" : $"{(tr.ArcThrough==null?"Wall":"Arc")}    {u.Length:N2} ft × {tr.Height:G29} × {tr.Sides}    |    {u.Net:N2} sf"),
+                Content = (tr.ScannedRoom == null ? "" : tr.ScannedRoom + " • ") + (tr.Ceiling ? $"Ceiling    {u.Ceiling:N2} sq ft" : $"{(tr.ArcThrough==null?"Wall":"Arc")}    {u.Length:N2} ft × {(tr.Tops==null?"":"max ")}{tr.Height:G29} × {tr.Sides}    |    {u.Net:N2} sf"),
                 Foreground = tr.Ceiling ? Brushes.SteelBlue : (Brush)FindResource("Teal"),
                 ToolTip = tr.Ceiling ? $"Ceiling rise {tr.RisePer12:G29} per 12" : $"{tr.Openings.Sum(o => (long)o.Count)} openings, {u.Deduction:N2} sq ft deducted"
             };
@@ -310,5 +310,15 @@ public partial class Main : Window
         Rules.Require(savedArc.ArcThrough==new Pt(400,90) &&
             savedArc.SegmentFeet(0,current.Scales[page])>15.7m && savedArc.Openings.Single().Offset==11,
             "Curved face or opening lost after edit.");
+        Replace(savedArc with {Height=12,Tops=[8,12],HeightSource="Smoke"});
+        var profile=store.Load(id).Traces.Single(t=>t.Id==curved.Id);
+        Rules.Require(profile.HeightSource=="Smoke" && profile.Quantify(current.Scales[page]).Gross==
+            profile.SegmentFeet(0,current.Scales[page])*10,"Height edit or persistence failed.");
+        await Turn(2);
+        var plane=SelectedTrace!;
+        Replace(plane with {RisePer12=6,CeilingLevel=9});
+        var savedPlane=store.Load(id).Traces.Single(t=>t.Id==plane.Id);
+        Rules.Require(savedPlane.CeilingLevel==9 && savedPlane.Quantify(current.Scales[page]).Ceiling>
+            plane.Quantify(current.Scales[page]).Ceiling,"Ceiling slope failed.");
     }
 }

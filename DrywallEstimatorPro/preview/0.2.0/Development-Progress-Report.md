@@ -1,3 +1,18 @@
+# 0.2.3   /   Validation and development progress
+
+The verified starting point was 30229048232d3feef639493b76c7beaa8d85cb6d. The prior 275 checks passed. The new build passed 391 checks on Linux, including 116 additional checks. The synthetic suite reported 5.122 seconds and 387.9 MiB peak working set. See Windows-Validation-Results.txt for runner evidence.
+
+Geometry examples A through D matched at the requested precision. Geometry-Validation-Results.csv covers measured examples. Tests exercise profiles, slopes, placed openings, layers, ordering, history, conversions and conflicts. These results do not measure field accuracy.
+
+35 new Oakville municipal PDFs with distinct hashes supplied 338 pages. Nine files with 137 pages were reserved before text inspection. Previous splits remain unchanged. These are chiefly planning elevations. Building categories and units are tentative text cues. Submission codes are not verified revision dates. The requested geographic and category mix was not achieved.
+
+The embedded text pass processed 338 pages in 19.004 seconds summed across files. Peak process working set reached 723.8 MiB on Linux. 17 pages were empty or failed. Four other candidates appeared in one file. No direct wall or ceiling height candidates were found. The CSV records candidates and cumulative process peak, not successful assignments.
+
+On d841170a9c.pdf page 1 a printed 10 ft dimension reaches the finished ceiling. Four 10 ft ceiling datum candidates appeared. Their spatial correspondence and uniqueness remain unverified. On reserved d25270520b.pdf page 33, printed levels 02 to 05 read 110.560, 115.260, 119.460 and 123.660 m. The scanner missed all four level markers. The first difference of 4.700 m is a storey interval, insufficient to infer board coverage.
+
+There is no representative ground truth for wall or ceiling accuracy, associations, false positives, duplicates, corrections, conflicts or quantity errors. No field target is established. The runner does not benchmark the specified Windows workstation. Next priorities are spatial datum recognition, reliable scope matching and independent room takeoffs before broader automation.
+
+
 # Development checklist • 15 December 2026
 
 ## 0.2.2 • room geometry snapshot

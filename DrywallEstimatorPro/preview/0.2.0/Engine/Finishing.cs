@@ -52,12 +52,13 @@ public record FinishTakeoff(decimal Area,decimal BoardArea,decimal Factory,decim
             for(int i=0;i<pts.Length-1;i++)
             {
                 decimal run=trace.SegmentFeet(i,scale);
+                decimal peak=Math.Max(trace.At(i),trace.At(i+1));
                 foreach(int id in trace.Sides==2?new[]{trace.FaceA[^1],trace.FaceB[^1]}:new[]{trace.FaceA[^1]})
                 {
                     var board=id==0?new Board("Default",project.Terms.Width,project.Terms.Length,null):project.Catalogue[id-1];
-                    var plan=Layout.Compare(run,trace.Height,board);
+                    var plan=Layout.Compare(run,peak,board);
                     bool h=plan.Horizontal<=plan.Vertical;
-                    decimal along=h?run:trace.Height,depth=h?trace.Height:run;
+                    decimal along=h?run:peak,depth=h?peak:run;
                     factory+=(decimal.Ceiling(depth/board.Width)-1)*along;
                     butt+=(decimal.Ceiling(along/board.Length)-1)*depth;
                 }
@@ -65,8 +66,8 @@ public record FinishTakeoff(decimal Area,decimal BoardArea,decimal Factory,decim
                 Pt a=pts[i==0?pts.Length-2:i-1],b=pts[i],c=pts[i+1];
                 var turn=((b.X-a.X)*(c.Y-b.Y)-(b.Y-a.Y)*(c.X-b.X))*signed;
                 if(turn==0) continue;
-                if(turn>0 || trace.Sides==2) inside+=trace.Height;
-                if(turn<0 || trace.Sides==2) outside+=trace.Height;
+                if(turn>0 || trace.Sides==2) inside+=trace.At(i);
+                if(turn<0 || trace.Sides==2) outside+=trace.At(i);
             }
         }
         decimal boardArea=q.Materials.Sum(m=>m.Area);

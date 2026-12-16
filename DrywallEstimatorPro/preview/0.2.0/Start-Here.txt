@@ -1,3 +1,20 @@
+0.2.3   /   Height and ceiling tools
+
+Back up projects before opening them. Older builds may discard profiles and charge the maximum height along the entire run.
+
+Select a measurement and choose Heights. Scan embedded text across sheets. Ctrl-select notes for one building, floor, room and current revision. Check the source before confirming. Go to selected page closes without saving. Cancel closes the scan.
+
+A direct wall note can fill a wall height. A top and finished floor pair gives their difference. Verify common datum and full drywall coverage. Ceiling levels are separate. Never infer board coverage from a suspended ceiling. Resolve conflicts manually. Use the review queue to see the saved source.
+
+Use one dimension or comma-separated vertex heights. For a gable draw a vertex under the ridge and enter 8,11,8. For a closed path repeat the first height at the end. Place openings by segment first. A single height can also update selected unconfirmed runs. Undo and redo apply to the whole edit.
+
+Select a rectangular ceiling and choose Vault / soffit. Choose split, select the edge across the ridge and enter rise, run and eave. For a 12 ft span at 6 in 12 enter 3, 6 and 8. The two planes share a ridge at 11 ft. Check the gable walls separately.
+
+For a soffit draw the underside as a ceiling. Select exposed edges and enter the drop. Each side becomes an editable wall. Keep the surrounding ceiling clear of the underside. Review layers and deductions on each surface. Exclude tile, voids and exposed structure manually.
+
+Orange labels indicate missing provenance. Purple flags recorded heights over 10 ft on wall vertices. Review access, lift and scaffold costs. No surcharge is applied. Check every surface before quoting.
+
+
 DRYWALL ESTIMATOR PRO     0.2.2   WINDOWS 11 x64
 
 15 December 2026   /   Room geometry preview

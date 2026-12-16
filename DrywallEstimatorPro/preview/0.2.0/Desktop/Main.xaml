@@ -17,7 +17,7 @@
      <Button Content="Restore" Click="Restore"/>
      <Button Content="Export PDF" x:Name="ExportButton" Click="Export" Style="{StaticResource Primary}"/>
     </StackPanel>
-    <TextBlock Text="0.2.2   /   OFFLINE" Foreground="#A5BCCC" VerticalAlignment="Center" FontSize="12"/>
+    <TextBlock Text="0.2.3   /   OFFLINE" Foreground="#A5BCCC" VerticalAlignment="Center" FontSize="12"/>
    </DockPanel>
   </Border>
   <Border DockPanel.Dock="Bottom" Background="White" Padding="18,8" BorderThickness="0,1,0,0" BorderBrush="#D1DDE4">
@@ -59,6 +59,8 @@
        <Button x:Name="SnapButton" Content="Snap off" Click="ToggleSnap"/>
        <Button Content="Read scan" Click="ReadScan"/>
        <Button Content="Search text" Click="SearchPlans"/>
+       <Button Content="Heights" Click="HeightReview"/>
+       <Button Content="Vault / soffit" Click="CeilingShape"/>
        <Button Content="Scan building" Click="ScanBuilding"/>
        <Button Content="Review queue" Click="ReviewQueue"/>
        <Button Content="Inventory" Click="Inventory"/>
@@ -122,7 +124,7 @@
    </Grid>
    <Border x:Name="Welcome" Background="White" Width="640" Padding="38,34" CornerRadius="12" HorizontalAlignment="Center" VerticalAlignment="Center">
     <StackPanel>
-     <TextBlock Text="DRYWALL ESTIMATOR PRO    /    0.2.2" Style="{StaticResource Cap}" Foreground="{StaticResource Teal}"/>
+     <TextBlock Text="DRYWALL ESTIMATOR PRO    /    0.2.3" Style="{StaticResource Cap}" Foreground="{StaticResource Teal}"/>
      <TextBlock Text="Start a takeoff" FontSize="32" FontWeight="SemiBold"/>
      <TextBlock Text="Create a project for your drawings or try the practice room." Margin="0,10,0,20" Foreground="{StaticResource Grey}" FontSize="16"/>
      <WrapPanel>
