@@ -1,0 +1,5 @@
+file,page,scope,mode,reference_sf,measured_sf,reference_ft,measured_ft
+external-30,5,WC,fine lines,120.3966,119.6565,49.9046,49.8547
+external-30,5,WC,guided,120.3966,120.5162,49.9046,49.9055
+external-14,12,trapezoid envelope,guided,511.3176,522.4262,,
+bc,61,east bedroom core only,standard,106.4920,105.2002,,

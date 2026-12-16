@@ -1,11 +1,33 @@
 # Development checklist • 15 December 2026
 
+## 0.2.2 • room geometry snapshot
+
+Built from fe916ec on drywall-estimator-pro. Restore with the existing lock files and .NET SDK 10.0.405. A local Release build of all projects passed without warnings. The synthetic suite passed 275 checks, up from 201. Windows installation, OCR and application smoke results belong to the Windows log for the published commit. Earlier counts and roadmap notes below record prior checkpoints.
+
+### Measurements and review
+
+Scan building checks every orthogonal orientation and reflection of a rectangular entry next to a closet. It requires a clear threshold, wall return and supported partition, skips competing matches, and projects surviving gaps onto the revised faces. Gold marks a repair. Optional fine-line and 45-degree detection operate on the selected pages. Guide room fits angled lines near the sketch. Curved wall stores one additional point to measure one circular face. The arc is sampled for display only.
+
+The review step measures the intersection of concave polygons in plan. Same-scope overlaps of 0.01 sq ft or more must be resolved before committing a scan. Review queue also flags projected ceiling overlaps, exactly coincident straight spans of at least 0.05 ft, mismatched scanned pairs and open runs of four or more points ending within one foot of the start. Opposing single-sided closed room faces remain separate. These checks are advisory for saved projects. Each issue must be resolved against the plan.
+
+### Reproduction and evidence
+
+Use --field, --scan, --schedules, --placements and --irregular followed by the drawing directory. Run the existing --salinas and --ventura cases and --corpus as described below. The 35 non-reserved inputs were verified against the manifest. The 23 development files with 600 pages produced the same schedule counts as before. The seven reserved PDFs were excluded. Public plans remain external. The new Oakville checks are development cases.
+
+- Standard scan on six views found distinct shapes at all 33 marked points and six further proposals. Point coverage does not measure complete room detection. Eleven area comparisons yielded mean absolute error 1.581 sq ft (2.078% mean absolute percentage error), median 1.471 sq ft (1.424%) and maximum 2.681 sq ft (5.928%). Three fell within 1%. Different reference scopes preclude a direct average comparison with 0.2.1.
+- B.C. catalogue p61. The prior east bedroom target covered the rectangular part only. The separate core check remains 105.200 vs 106.492 sq ft. The updated target adds the entry beside the closet, using (485.32 − 461.845) × (505.165 − 468.013) PDF points times (35 / 242.35)². Full east result 123.361 vs 124.682. The new middle reference uses the same scale on (417.061 − 352.837) × (582.925 − 505.165) plus (374.869 − 352.837) × (505.165 − 468.013). All three entries must lie inside their bedrooms, with the study remaining separate.
+- Oakville external-30 p5. Calibrate 17,400 mm across 268.701 normalized units. The top W/C follows eight inside corners, excluding the toilet compartment and closet. The standard scan missed its marked location. Fine lines returned 119.6565 vs 120.3966 sq ft and 49.8547 vs 49.9046 ft. The 47 page proposals include non-room linework. Guided values were 120.5162 sq ft and 49.9055 ft.
+- Oakville external-14 p12, A.303A. The guided 1B+D trapezoidal envelope below the balcony returned 522.4262 vs 511.3176 sq ft (+2.17%). The printed 1:200 scale on a 36-inch sheet and a straight-line approximation across a short jog limit the reference. It is not a finished room takeoff.
+- Opening regressions retained 77 schedule matches and 25 of 25 tagged locations across Salinas and Ventura. Six locations still need a wall or span check. No new held-out accuracy claim.
+
+Next priority is height resolution across sheets. Curved ceiling geometry, other oblique orientations in full-page detection, clipped voids and automatic stair and shaft interpretation remain open. No whole-job accuracy or production-readiness claim.
+
 - [x] Recreate a659c88 Preview E by extracting the foundation archive and overlaying preview/0.2.0. Keep this path for backward compatibility with checkout scripts. The Results directory inherited from the foundation is historical and excluded from new distributions.
 - [x] Build with SDK 10.0.405 and locked restore. Baseline on Debian x64 passed 135 checks, guided tests, six automatic floor scans and 77 schedule checks. Prior dedicated Windows run 49639082821 succeeded. The repository also has an unrelated Windows job.
 - [x] Add schedule tag projection, swing evidence, editable thresholds and return area. Local build and 144 checks passed. All three drawing suites passed. Schedule row accuracy does not establish placement accuracy.
 - [x] 0.2.1 Add reviewable opening locations and run tagged placement comparisons. See current results below.
 - [ ] Expand specialty symbol and sill validation, correct missed placements on separate development fixtures and complete interactive Windows testing.
-- [ ] 0.2.2 Reconcile irregular outlines, including the 11.45% BC west bedroom shortfall. Current shared-face logic assumes axis alignment.
+- [x] 0.2.2 Expand entry repair, angled geometry, curve measurement and overlap checks. See current results above.
 - [ ] 0.2.3 Resolve heights and ceiling geometry across pages. Flat projections can understate slope.
 - [ ] 0.2.4 Link specifications and wall faces without assuming compliance.
 - [ ] 0.2.5 Optimize constrained layouts and accessories. Area rounding and pooled offcuts cannot guarantee feasible cuts.
@@ -35,7 +57,7 @@ Run --placements with the original drawing directory after checking the manifest
 
 Run --corpus with the external folder and Blueprint-Test-Manifest.json as arguments. Download PDFs by URL using the file names in the manifest. Only the development subset is indexed. Two original holdouts now serve as regression cases. Seven remain outside placement tuning. The runner checks hash and page count, then indexes embedded text. Zero recognized rows does not imply absence of schedules. Timings include file copy and indexing. Memory is process peak through each row, not isolated per-file RAM. Only metadata and aggregate results are committed.
 
-## Geometry increment • 0.2.2 work in progress
+## Earlier geometry increment • 0.2.1 baseline
 
 Corrected polygon containment and projected shared-wall lengths and opposite offsets along angled edges. A conservative upper-left entry detector checks an open threshold, closet return and partition ink before recomputing a six-corner outline. On BC page 61 this joined entries in two bedrooms. It also changes the middle bedroom, which lacks an independent reference. Check attached closets and missed openings manually. Other orientations, curved walls and general boundary repair remain open.
 

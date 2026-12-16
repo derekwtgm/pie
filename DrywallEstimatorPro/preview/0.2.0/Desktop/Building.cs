@@ -8,7 +8,7 @@ namespace Drywall;
 
 public partial class Main
 {
-    sealed record ScanSettings(int[] Pages, decimal Height, int Wall, int Ceiling, int Wet);
+    sealed record ScanSettings(int[] Pages, decimal Height, int Wall, int Ceiling, int Wet, bool FineLines, bool Diagonals);
     sealed record Candidate(int Number, Space Room, CheckBox Include, TextBox Name, ComboBox Wall, ComboBox Ceiling,
         TextBox Height, List<Opening> Openings) { public bool Reviewed { get; set; } }
 
@@ -48,6 +48,11 @@ public partial class Main
             dialog.Note("Height and ceiling notes across all sheets • confirm level and room. No heights are applied automatically.");
             dialog.Add(new ListBox{Height=90,ItemsSource=index.Evidence.Select(e=>$"p{e.Page} • {e.Text}")});
         }
+        var fine = new CheckBox { Content="Fine lines • try for thin partitions missed on the first pass" };
+        var angled = new CheckBox { Content="Look for continuous 45° walls and bay windows" };
+        dialog.Add(fine);
+        dialog.Add(angled);
+        dialog.Note("Both options can pick up hatching, symbols and sheet borders. Only select verified rooms.");
         var height = dialog.Field("Typical wall height, ft");
         var wall = dialog.Choice("Wall board", 1, Products());
         var ceiling = dialog.Choice("Flat ceiling board", 1, Products());
@@ -60,7 +65,7 @@ public partial class Main
             Rules.Require(selected.Length > 0, "Calibrate and select at least one eligible page.");
             decimal feet = Feet.Parse(height.Text);
             Rules.Require(feet is > 0 and <= 500, "Enter a positive wall height.");
-            settings = new(selected, feet, wall.SelectedIndex - 1, ceiling.SelectedIndex - 1, wet.SelectedIndex);
+            settings = new(selected, feet, wall.SelectedIndex - 1, ceiling.SelectedIndex - 1, wet.SelectedIndex, fine.IsChecked==true, angled.IsChecked==true);
         });
         return settings;
     }
@@ -100,12 +105,15 @@ public partial class Main
                 Raster? raster = null;
                 List<Space>? spaces = null;
                 string[]? labels = null;
+                List<RoomConflict> overlaps=[];
                 PlanMark[] marks = [];
                 OpeningSurvey? survey=null;
                 await Run($"Scanning page {number} • Esc cancels", async () =>
                 {
                     raster = await source.Render(number);
-                    spaces = await Task.Run(() => BuildingScan.Detect(raster, current.Scales[number], cancel.Token));
+                    spaces = await Task.Run(() => BuildingScan.Detect(raster, current.Scales[number], cancel.Token,
+                        settings.FineLines, settings.Diagonals));
+                    overlaps = await Task.Run(() => Footprints.Conflicts(spaces,current.Scales[number],cancel.Token));
                     marks = await Task.Run(() => source.OpeningMarks(number,raster.Ratio,index.Sizes,cancel.Token));
                     spaces = await Task.Run(() => OpeningPlacement.ProjectWindows(spaces,current.Scales[number],marks,index.Sizes,cancel.Token));
                     survey=await Task.Run(()=>OpeningSurvey.Inspect(spaces,current.Scales[number],settings.Height,marks,index.Sizes,raster,cancel.Token));
@@ -113,7 +121,7 @@ public partial class Main
                 });
                 if (cancel.IsCancellationRequested || raster == null || spaces == null || labels == null || survey == null) return;
                 if (spaces.Count == 0) { summary.Add($"Page {number} • no rooms detected"); continue; }
-                var picks = ReviewFloor(number, raster, spaces, labels, settings, index.Sizes, marks, index.Evidence, survey);
+                var picks = ReviewFloor(number, raster, spaces, labels, settings, index.Sizes, marks, index.Evidence, survey, overlaps);
                 if (picks == null) return;
                 selected.AddRange(picks);
                 if(picks.Count>0) findings.AddRange(survey.Findings(number));
@@ -138,11 +146,18 @@ public partial class Main
         finally { PreviewKeyDown -= Stop; }
     }
 
-    List<RoomSelection>? ReviewFloor(int number, Raster raster, List<Space> spaces, string[] labels, ScanSettings settings, ScheduleSize[] sizes, PlanMark[] marks, PlanEvidence[] evidence, OpeningSurvey survey)
+    List<RoomSelection>? ReviewFloor(int number, Raster raster, List<Space> spaces, string[] labels, ScanSettings settings, ScheduleSize[] sizes, PlanMark[] marks, PlanEvidence[] evidence, OpeningSurvey survey, List<RoomConflict> overlaps)
     {
         var dialog = new Dialog(this, $"Review page {number}", "Continue", 880);
         dialog.Note("Select verified outlines only. Click a room to zoom. Orange marks possible openings. Hover over highlighted heights for source notes. Red means conflicting heights. Review each deduction on both faces of a shared wall. Skip title blocks and duplicate views.");
         dialog.Note($"Whole page • {survey.Physical.Length} possible physical openings • {survey.Faces.Length} face matches • {survey.Unhosted.Length} partition or span checks. Open Inventory after saving to locate suggestions. Only confirmed deductions affect costs.");
+        var flags = overlaps.SelectMany(c=>new[]{c.First,c.Second}).ToHashSet();
+        if (overlaps.Count>0)
+            dialog.Note("Red outlines overlap. Exclude repeated walls or ceilings. " +
+                string.Join(" • ",overlaps.Take(3).Select(c=>c.Description)));
+        if (spaces.Any(s=>s.RepairedEntry))
+            dialog.Note("Gold outlines include a reconstructed entry. Check the doorway, return and closet before including it.");
+        var detail=dialog.Note("Click a row to check its perimeter and corners.");
         var bitmap = ImageOf(raster);
         var canvas = new Canvas { Width = 780, Height = 320, Background = Brushes.White, ClipToBounds = true };
         dialog.Add(canvas);
@@ -180,6 +195,15 @@ public partial class Main
         void Show(int index)
         {
             canvas.Children.Clear();
+            detail.Text="Click a row to check its perimeter and corners.";
+            if (index>=0)
+            {
+                var room=spaces[index];
+                var perimeter=Geometry.Measure([..room.Corners,room.Corners[0]],false,current.Scales[number]);
+                detail.Text=$"Area {index+1} • {room.Corners.Length} corners • {perimeter:N2} ft perimeter • {room.Area:N2} sq ft" +
+                    (room.RepairedEntry ? " • Check entry return" : "") +
+                    string.Concat(overlaps.Where(c=>c.First==index || c.Second==index).Take(3).Select(c=>" • "+c.Description));
+            }
             var points = (index < 0 ? spaces.SelectMany(s=>s.Corners) : spaces[index].Corners).ToArray();
             double x = points.Min(p=>p.X), y = points.Min(p=>p.Y);
             double width = points.Max(p=>p.X)-x, height = points.Max(p=>p.Y)-y;
@@ -194,9 +218,10 @@ public partial class Main
             {
                 if (index >= 0 && item.Number != index + 1) continue;
                 var outline = item.Room.Corners;
-                canvas.Children.Add(new Polygon { Points=new PointCollection(outline.Select(At)), Stroke=Brushes.Teal,
+                var ink=flags.Contains(item.Number-1) ? Brushes.Crimson : item.Room.RepairedEntry ? Brushes.DarkGoldenrod : Brushes.Teal;
+                canvas.Children.Add(new Polygon { Points=new PointCollection(outline.Select(At)), Stroke=ink,
                     Fill=new SolidColorBrush(Color.FromArgb(35,0,155,130)), StrokeThickness=2 });
-                Add(new TextBlock { Text=$" {item.Number} ", Background=Brushes.Teal, Foreground=Brushes.White }, At(outline[0]));
+                Add(new TextBlock { Text=$" {item.Number} ", Background=ink, Foreground=Brushes.White }, At(outline[0]));
                 if (index < 0) continue;
                 for(int j=0;j<item.Room.Gaps.Length;j++)
                 {

@@ -6,6 +6,7 @@ public record Gap(int Edge, decimal Offset, decimal Width)
 }
 public record Space(Pt[] Corners, decimal Area, Gap[] Gaps)
 {
+    public bool RepairedEntry { get; init; }
     public bool Contains(Pt point)
     {
         bool inside = false;
@@ -23,7 +24,7 @@ public static class BuildingScan
 {
     // Keep dense, long horizontal/vertical strokes. Close short gaps before
     // finding enclosed components, but retain original ink for opening review.
-    public static List<Space> Detect(Raster r, Calibration scale, CancellationToken token = default)
+    public static List<Space> Detect(Raster r, Calibration scale, CancellationToken token = default, bool fineLines = false, bool diagonals = false)
     {
         int w = r.Width, h = r.Height;
         double foot = w / (1000 * (double)scale.Factor);
@@ -74,7 +75,7 @@ public static class BuildingScan
                     int lo=x,hi=x;
                     while(lo>0 && (strokes[row*step+(lo-1)*stride]&bits)!=0 && x-lo<2) lo--;
                     while(hi<size-1 && (strokes[row*step+(hi+1)*stride]&bits)!=0 && hi-x<2) hi++;
-                    if(hi-lo<2) mask[n]&=(byte)~bits;
+                    if(hi-lo<(fineLines ? 1 : 2)) mask[n]&=(byte)~bits;
                 }
             }
         }
@@ -205,6 +206,7 @@ public static class BuildingScan
         }
         Windows(w,h,1,w,17);
         Windows(h,w,w,1,34);
+        if (diagonals) DiagonalScan.Mark(r,mask,foot,token);
         var raw=strokes;
         Array.Copy(mask,raw,mask.Length);
         for(int i=w+1;i<raw.Length-w-1;i++)
@@ -241,8 +243,8 @@ public static class BuildingScan
             }
             if (left==0 || right==w-1 || top==0 || bottom==h-1 || tail<foot*foot*18 || tail>foot*foot*3000 ||
                 right-left < foot*2.5 || bottom-top < foot*2.5) continue;
-            var corners = Outline(queue,tail,w,foot);
-            if (corners.Length < 4) continue;
+            var corners = Outline(queue,tail,w,foot,diagonals ? mask : null);
+            if (corners.Length < 3) continue;
             Pt[] normalized = corners.Select(p=>new Pt(p.X*1000/w,p.Y*1000*r.Ratio/h)).ToArray();
             decimal area;
             try { area = Geometry.Measure(normalized,true,scale); }
@@ -253,16 +255,18 @@ public static class BuildingScan
             for(int i=0;i<corners.Length;i++)
             {
                 var a=corners[i]; var b=corners[(i+1)%corners.Length];
-                int dx=Math.Sign(b.X-a.X), dy=Math.Sign(b.Y-a.Y);
+                double length=a.Distance(b);
+                double dx=(b.X-a.X)/length, dy=(b.Y-a.Y)/length;
+                int bit=Math.Abs(dx)<.2 ? 2 : Math.Abs(dy)<.2 ? 1 : 64;
                 int len=(int)a.Distance(b), start=-1;
                 for(int j=0;j<len;j++)
                 {
-                    int x=(int)a.X+dx*j,y=(int)a.Y+dy*j;
+                    double x=a.X+dx*j,y=a.Y+dy*j;
                     bool ink=false;
                     for(int k=-5;k<=5;k++)
                     {
-                        int u=x+dy*k,v=y-dx*k;
-                        if(u>=0 && u<w && v>=0 && v<h && (mask[v*w+u] & (dx==0?2:1))!=0) { ink=true; break; }
+                        int u=(int)Math.Round(x+dy*k),v=(int)Math.Round(y-dx*k);
+                        if(u>=0 && u<w && v>=0 && v<h && (mask[v*w+u] & bit)!=0) { ink=true; break; }
                     }
                     total++;
                     if(ink) supported++;
@@ -280,7 +284,7 @@ public static class BuildingScan
             // Return to the original ink after the flood-fill mask expansion.
             try
             {
-                var fit = GuidedRoom.Fit(r,normalized,scale);
+                var fit = AngledRoom.NeedsAngles(normalized) ? AngledRoom.Fit(r,normalized,scale) : GuidedRoom.Fit(r,normalized,scale);
                 var revised = Geometry.Measure(fit.Corners,true,scale);
                 if (Math.Abs(revised-area) < area*.08m)
                 {
@@ -317,7 +321,7 @@ public static class BuildingScan
 
     // Trace the outside of the component. Ignore interior ink islands and
     // coalesce small steps introduced by door symbols and drafting ticks.
-    static Pt[] Outline(int[] queue,int count,int width,double foot)
+    static Pt[] Outline(int[] queue,int count,int width,double foot,byte[]? diagonalMask)
     {
         var cells = new HashSet<int>(queue.Take(count));
         int first=queue[0], x=first%width,y=first/width,dir=0;
@@ -336,6 +340,7 @@ public static class BuildingScan
             x+=dx[dir];y+=dy[dir];
             if(++steps>4L*count || turns.Count>4000) return [];
         } while(x!=first%width || y!=first/width);
+        if (diagonalMask!=null && DiagonalScan.Simplify(turns,diagonalMask,width,foot) is Pt[] fitted) return fitted;
         bool changed=true;
         while(changed && turns.Count>4)
         {

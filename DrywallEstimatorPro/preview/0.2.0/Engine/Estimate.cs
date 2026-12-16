@@ -33,6 +33,14 @@ public record Opening(decimal Width, decimal Height, int Count)
 }
 public record Trace(Guid Id, int Page, bool Ceiling, Pt[] Points, decimal Height, int Sides, Opening[] Openings)
 {
+    public Pt? ArcThrough { get; init; }
+    public WallArc? Arc()
+    {
+        if (ArcThrough is not Pt via) return null;
+        Rules.Require(!Ceiling && Points.Length==2 && Sides==1,
+            "Measure each curved wall face separately using its start, bend and end.");
+        return WallArc.Through(Points[0],via,Points[1]);
+    }
     public bool Reviewed { get; init; }
     public string? AssemblyReference { get; init; }
     public decimal RisePer12 { get; init; }
@@ -40,7 +48,7 @@ public record Trace(Guid Id, int Page, bool Ceiling, Pt[] Points, decimal Height
     public int[] FaceA { get; init; } = [0];
     public int[] FaceB { get; init; } = [0];
     public decimal SegmentFeet(int index, Calibration scale) =>
-        decimal.Round((decimal)Points[index].Distance(Points[index + 1]) * scale.Factor, 8, MidpointRounding.AwayFromZero);
+        Arc()?.Feet(scale) ?? decimal.Round((decimal)Points[index].Distance(Points[index + 1]) * scale.Factor, 8, MidpointRounding.AwayFromZero);
 
     void ValidateLocations(Calibration scale)
     {
@@ -67,7 +75,7 @@ public record Trace(Guid Id, int Page, bool Ceiling, Pt[] Points, decimal Height
 
     public Measure Quantify(Calibration scale)
     {
-        var qty = Geometry.Measure(Points, Ceiling, scale);
+        var qty = Arc()?.Feet(scale) ?? Geometry.Measure(Points, Ceiling, scale);
         if (Ceiling)
         {
             Rules.Require(Openings.Length == 0, "Attach openings to a wall.");
@@ -167,7 +175,8 @@ public record Project
             // Canonical undirected edges catch reversed and rotated copies.
             var edges = t.Points.Zip(t.Points.Skip(1).Concat(t.Ceiling ? t.Points.Take(1) : []),
                 (a, b) => string.Join("/", new[] { a.ToString(), b.ToString() }.Order(StringComparer.Ordinal)));
-            Rules.Require(shapes.Add($"{t.Page}|{t.Ceiling}|" + string.Join("|", edges.Order(StringComparer.Ordinal))), "This exact trace is already on this page.");
+            var shape=t.Arc() is WallArc arc ? $"Arc {Math.Round(arc.At(.5).X,6)} {Math.Round(arc.At(.5).Y,6)}" : "";
+            Rules.Require(shapes.Add($"{t.Page}|{t.Ceiling}|{shape}|" + string.Join("|", edges.Order(StringComparer.Ordinal))), "This exact trace is already on this page.");
             takeoff.Add(t, t.Ceiling ? q.Ceiling : q.Net / t.Sides, Terms, Catalogue);
             total += q;
         }

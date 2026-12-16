@@ -87,6 +87,11 @@ public partial class Main
         var d = new Dialog(this, add ? "Wall run" : "Edit wall run");
         var height = d.Field("Wall height • decimal feet or feet and inches", add ? null : t.Height);
         var sides = d.Choice("Boarded faces", t.Sides - 1, "One side", "Both sides");
+        if (t.Arc() is WallArc arc)
+        {
+            sides.IsEnabled=false;
+            d.Note($"Curved face • {arc.Feet(current.Scales[page]):N2} ft run, {(decimal)arc.Radius*current.Scales[page].Factor:N2} ft radius. Trace the other face separately. Verify material bend limits.");
+        }
         var openings = t.Openings.ToList();
         d.Note("Openings are deducted from every boarded face. Add an opening after saving the run.");
         if (openings.Count > 0)
@@ -119,6 +124,7 @@ public partial class Main
     {
         var t = GetWall();
         var d = new Dialog(this, "Deduct openings", "Add");
+        if (t.ArcThrough!=null) d.Note("Use the developed width and offset along this curve. S1 begins at your first point.");
         var w = d.Field("Opening width, ft");
         var h = d.Field("Opening height, ft");
         var n = d.Field("Number of identical openings", 1);

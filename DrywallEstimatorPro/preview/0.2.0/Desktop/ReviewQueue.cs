@@ -37,17 +37,26 @@ public partial class Main
     async void ReviewQueue(object sender,RoutedEventArgs e)
     {
         if(!Discard()) return;
+        Dictionary<Guid,List<string>>? audit=null;
+        await Run("Comparing room outlines…",async()=>audit=await Task.Run(()=>GeometryAudit.Inspect(current)));
+        if (audit==null) return;
+        Status.Text="Geometry review complete.";
         var d=new Dialog(this,"Review measurements","Locate",720);
         d.Note("Red • missing assembly reference   /   Yellow • manual or uncertain   /   Blue • scanned   /   Green • checked measurement   /   Purple • openings");
+        if (audit.Count>0)
+            d.Note($"{audit.Count} measurements need geometry review. Check repeated runs and intentional overlaps. Numbers refer to traces on the same page.");
         var list=new ListBox{Height=380};
-        foreach(var t in current.Traces.OrderBy(Priority).ThenBy(t=>t.Page))
+        var numbers=current.Traces.GroupBy(t=>t.Page).SelectMany(g=>g.Select((t,i)=>(t.Id,N:i+1))).ToDictionary(x=>x.Id,x=>x.N);
+        foreach(var t in current.Traces.OrderBy(t=>audit.ContainsKey(t.Id)?-1:Priority(t)).ThenBy(t=>t.Page))
         {
             var qty=t.Quantify(current.Scales[t.Page]);
             var takeoff=new Takeoff();
             takeoff.Add(t,t.Ceiling?qty.Ceiling:qty.Net/t.Sides,current.Terms,current.Catalogue);
             var products=string.Join(", ",takeoff.Lines(0).Select(x=>$"{x.Product.Name} {x.Area:N1} sf"));
-            list.Items.Add(new ListBoxItem{Tag=t,Foreground=TraceInk(t),Content=
-                $"p{t.Page} • {t.ScannedRoom??"Manual"} • {(t.Ceiling?"Ceiling":"Wall")} {qty.Installed:N1} sf • {products}"});
+            bool flagged=audit.TryGetValue(t.Id,out var reasons);
+            string warning=flagged ? Environment.NewLine+string.Join(Environment.NewLine,reasons!) : "";
+            list.Items.Add(new ListBoxItem{Tag=t,Foreground=flagged?Brushes.Crimson:TraceInk(t),Content=
+                $"p{t.Page} #{numbers[t.Id]} • {t.ScannedRoom??"Manual"} • {(t.Ceiling?"Ceiling":t.ArcThrough!=null?"Arc":"Wall")} {qty.Installed:N1} sf • {products}{warning}"});
         }
         d.Add(list);
         if(list.Items.Count>0) list.SelectedIndex=0;
@@ -57,8 +66,9 @@ public partial class Main
         if(page!=tr.Page) return;
         WallsVisible.IsChecked=CeilingsVisible.IsChecked=OpeningsVisible.IsChecked=true;
         Refresh(tr.Id);
-        double x=tr.Points.Min(p=>p.X),y=tr.Points.Min(p=>p.Y);
-        double w=tr.Points.Max(p=>p.X)-x,h=tr.Points.Max(p=>p.Y)-y;
+        var bounds=tr.Arc()?.Display() ?? tr.Points;
+        double x=bounds.Min(p=>p.X),y=bounds.Min(p=>p.Y);
+        double w=bounds.Max(p=>p.X)-x,h=bounds.Max(p=>p.Y)-y;
         SetWidth(Math.Clamp(800*Math.Min(Viewport.ViewportWidth/Math.Max(w,1),Viewport.ViewportHeight/Math.Max(h,1)),150,12000));
         Viewport.UpdateLayout();
         Viewport.ScrollToHorizontalOffset((x+w/2)*zoom-Viewport.ViewportWidth/2);

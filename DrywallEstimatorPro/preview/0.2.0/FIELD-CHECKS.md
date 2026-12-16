@@ -11,7 +11,7 @@ These are horizontal areas in square feet. The B.C. reference uses manually read
 |---|---:|---:|---:|
 | B.C. 56 bedroom | 181.722 | 181.726 | +0.002% |
 | B.C. 56 living and kitchen | 335.510 | 334.863 | −0.193% |
-| B.C. 61 east bedroom | 106.492 | 106.087 | −0.381% |
+| B.C. 61 east bedroom core only | 106.492 | 106.087 | −0.381% |
 | B.C. 61 west bedroom | 171.596 | 171.393 | −0.118% |
 | Riverside 9 bathroom | 44.271 | 43.230 | −2.352% |
 

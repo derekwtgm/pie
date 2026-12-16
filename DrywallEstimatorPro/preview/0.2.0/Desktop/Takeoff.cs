@@ -7,7 +7,7 @@ namespace Drywall;
 
 public partial class Main
 {
-    enum Mode { Pan, Scale, Wall, Ceiling, Room, Guide, MovePoint }
+    enum Mode { Pan, Scale, Wall, Arc, Ceiling, Room, Guide, MovePoint }
     Mode mode;
     readonly List<Pt> draft = [];
     int? movingPoint;
@@ -24,7 +24,7 @@ public partial class Main
     void Tools()
     {
         bool calibrated = current.Scales.ContainsKey(page);
-        GuideButton.IsEnabled = RoomButton.IsEnabled = WallButton.IsEnabled = CeilingButton.IsEnabled = calibrated;
+        ArcButton.IsEnabled = GuideButton.IsEnabled = RoomButton.IsEnabled = WallButton.IsEnabled = CeilingButton.IsEnabled = calibrated;
         Actions.Visibility = mode is Mode.Pan or Mode.Scale ? Visibility.Collapsed : Visibility.Visible;
         UndoPoint.Visibility = FinishTrace.Visibility = mode is Mode.MovePoint or Mode.Room ? Visibility.Collapsed : Visibility.Visible;
         CloseWall.Visibility = mode == Mode.Wall ? Visibility.Visible : Visibility.Collapsed;
@@ -33,9 +33,16 @@ public partial class Main
         {
             Mode.MovePoint when movingPoint == null => "Click a point on the selected trace. Esc cancels.",
             Mode.MovePoint => "Click the new location for the highlighted point. Esc cancels.",
-            Mode.Guide => $"Mark each right-angle corner near the inside face ({draft.Count} marked). Finish to fit the outline. Backspace undoes.",
+            Mode.Guide => (forceAngles?"Free angles • ":"")+$"Mark every inside corner, including bends ({draft.Count} marked). Finish to fit the outline. Backspace undoes.",
             Mode.Room => "Click a blank spot inside a rectangular room. Avoid labels and door gaps. Esc cancels.",
             Mode.Scale => "Click both ends of a known dimension. Enter its length in feet. Esc cancels.",
+            Mode.Arc => draft.Count switch
+            {
+                0 => "Curved wall • click the start of one circular face.",
+                1 => "Click a point on the curve between the two ends.",
+                2 => "Click the end of this face to preview the arc.",
+                _ => "Check the curve, then Finish. Backspace moves back one point."
+            },
             Mode.Wall => $"Wall   •   {draft.Count} points. Finish an open run or close a room. Right-drag to pan.",
             Mode.Ceiling => $"Ceiling   •   {draft.Count} points. Click each corner once, then Finish. Esc cancels.",
             _ when drawing == null => "Import one multipage PDF per project.",
@@ -50,6 +57,7 @@ public partial class Main
     }
     void Calibrate(object sender, RoutedEventArgs e) => Begin(Mode.Scale);
     void Wall(object sender, RoutedEventArgs e) => Begin(Mode.Wall);
+    void CurvedWall(object sender, RoutedEventArgs e) => Begin(Mode.Arc);
     void Ceiling(object sender, RoutedEventArgs e) => Begin(Mode.Ceiling);
     Pt[] vertices = [];
     void ResetSnap()
@@ -68,7 +76,12 @@ public partial class Main
             Status.Text = vertices.Length == 0 ? "No vector endpoints found." : $"Snap enabled • {vertices.Length:N0} points within 8 screen units of a click are eligible.";
         });
     }
-    void GuideRoom(object sender, RoutedEventArgs e) => Begin(Mode.Guide);
+    bool forceAngles;
+    void GuideRoom(object sender, RoutedEventArgs e)
+    {
+        forceAngles=Keyboard.Modifiers.HasFlag(ModifierKeys.Shift);
+        Begin(Mode.Guide);
+    }
     void FindRoom(object sender, RoutedEventArgs e) => Begin(Mode.Room);
     void ReviewRoom(Pt? seed)
     {
@@ -80,6 +93,7 @@ public partial class Main
         var sketch = draft.ToList();
         if (sketch.Count > 1 && sketch[0] == sketch[^1]) sketch.RemoveAt(sketch.Count - 1);
         var candidate = seed.HasValue ? RoomFinder.Find(raster, seed.Value)
+            : forceAngles || AngledRoom.NeedsAngles(sketch.ToArray()) ? AngledRoom.Fit(raster,sketch.ToArray(),scale)
             : GuidedRoom.Fit(raster, sketch.ToArray(), scale, vertices);
         var corners = candidate.Corners;
         decimal area = Geometry.Measure(corners, true, scale);
@@ -98,7 +112,7 @@ public partial class Main
         var confirm = new CheckBox { Content = "I checked the flagged edges against the plan." };
         var selected = corners;
         Action validate = () => { };
-        if (corners.Length == 4)
+        if (corners.Length==4 && corners.Select(p=>p.X).Distinct().Count()==2 && corners.Select(p=>p.Y).Distinct().Count()==2)
         {
             decimal width = Geometry.Measure([corners[0], corners[1]], false, scale);
             decimal depth = Geometry.Measure([corners[1], corners[2]], false, scale);
@@ -164,9 +178,10 @@ public partial class Main
             return;
         }
         double nearest = 12;
-        for (int i = 0; i < trace.Points.Length; i++)
+        Pt[] handles=trace.ArcThrough is Pt bend ? [..trace.Points,bend] : trace.Points;
+        for (int i = 0; i < handles.Length; i++)
         {
-            double distance = trace.Points[i].Distance(point) * zoom;
+            double distance = handles[i].Distance(point) * zoom;
             if (distance >= nearest) continue;
             nearest = distance;
             movingPoint = i;
@@ -177,10 +192,19 @@ public partial class Main
     {
         var points = (Pt[])trace.Points.Clone();
         bool closedWall = !trace.Ceiling && points[0] == points[^1];
+        if (trace.ArcThrough!=null && index==2)
+        {
+            var adjusted=trace with { ArcThrough=point };
+            adjusted.Arc()?.CheckBounds(1000*ratio);
+            Replace(adjusted,clear:true);
+            return;
+        }
         points[index] = point;
         if (closedWall && index == 0) points[^1] = point;
         if (closedWall && index == points.Length - 1) points[0] = point;
-        Replace(trace with { Points = points }, clear: true);
+        var changed=trace with { Points=points };
+        changed.Arc()?.CheckBounds(1000*ratio);
+        Replace(changed,clear:true);
     }
     void Undo(object sender, RoutedEventArgs e)
     {
@@ -193,6 +217,14 @@ public partial class Main
     void Complete(bool close)
     {
         if (mode == Mode.Guide) { ReviewRoom(null); return; }
+        if (mode == Mode.Arc)
+        {
+            Rules.Require(draft.Count==3,"Mark the start, one point along the curve and the end.");
+            var arc=new Trace(Guid.NewGuid(),page,false,[draft[0],draft[2]],0,1,[]){ArcThrough=draft[1]};
+            arc.Arc()?.CheckBounds(1000*ratio);
+            WallForm(arc,true);
+            return;
+        }
         if (mode is not (Mode.Ceiling or Mode.Wall)) return;
         var pts = draft.ToList();
         if (close)
@@ -217,8 +249,8 @@ public partial class Main
             case Key.Z when Keyboard.Modifiers==ModifierKeys.Control: UndoEdit(this,e); break;
             case Key.Y when Keyboard.Modifiers==ModifierKeys.Control: RedoEdit(this,e); break;
             case Key.Escape: ClearDraft(); break;
-            case Key.Back when mode is Mode.Scale or Mode.Wall or Mode.Ceiling or Mode.Guide: Undo(this, e); break;
-            case Key.Enter when mode is Mode.Wall or Mode.Ceiling or Mode.Guide: Finish(this, e); break;
+            case Key.Back when mode is Mode.Scale or Mode.Wall or Mode.Ceiling or Mode.Guide or Mode.Arc: Undo(this, e); break;
+            case Key.Enter when mode is Mode.Wall or Mode.Ceiling or Mode.Guide or Mode.Arc: Finish(this, e); break;
             case Key.PageDown: Next(this, e); break;
             case Key.PageUp: Previous(this, e); break;
             default: return;
@@ -322,6 +354,7 @@ public partial class Main
             Guard(() => PickMovePoint(pt));
             return;
         }
+        if (mode==Mode.Arc && draft.Count==3) return;
         if (draft.Count > 0 && draft[^1].Distance(pt) * zoom < 2) return;
         if (draft.Count >= 3 && pt.Distance(draft[0]) * zoom < 6) pt = draft[0];
         draft.Add(pt); Tools(); Draw();
@@ -336,13 +369,33 @@ public partial class Main
         if (current.Scales.TryGetValue(page, out var c))
             Plot([c.A, c.B], Brushes.DarkOrange, false, false, true);
         foreach (var tr in current.Traces.Where(t => t.Page == page && (t.Ceiling?CeilingsVisible:WallsVisible).IsChecked==true))
-            Plot(tr.Points, TraceInk(tr), tr.Ceiling, tr.Id == SelectedTrace?.Id, false);
+        {
+            if (tr.Arc() is WallArc arc)
+            {
+                Plot(arc.Display(),TraceInk(tr),false,tr.Id==SelectedTrace?.Id,false,false);
+                foreach (var p in tr.Points.Append(tr.ArcThrough!.Value)) Plot([p],TraceInk(tr),false,false,false);
+            }
+            else Plot(tr.Points, TraceInk(tr), tr.Ceiling, tr.Id == SelectedTrace?.Id, false);
+        }
         foreach (var wall in current.Traces.Where(t => t.Page == page && !t.Ceiling && OpeningsVisible.IsChecked==true))
             DrawOpenings(wall);
         if (movingPoint is int index && SelectedTrace is Trace selected)
-            Plot([selected.Points[index]], Brushes.DarkOrange, false, true, false);
+            Plot([index==2 && selected.ArcThrough is Pt bend ? bend : selected.Points[index]], Brushes.DarkOrange, false, true, false);
         if (draft.Count > 0)
         {
+            if (mode==Mode.Arc && draft.Count==3)
+            {
+                try
+                {
+                    var arc=WallArc.Through(draft[0],draft[1],draft[2]);
+                    arc.CheckBounds(1000*ratio);
+                    Plot(arc.Display(),Brushes.DarkOrange,false,true,false,false);
+                    foreach (var p in draft) Plot([p],Brushes.DarkOrange,false,true,false);
+                    Hint.Text=$"Curve • {arc.Feet(current.Scales[page]):N2} ft along one face. Finish to set height or Backspace to adjust.";
+                }
+                catch (ArgumentException ex) { Hint.Text=ex.Message+" Backspace to adjust."; }
+                return;
+            }
             Plot(draft, Brushes.DarkOrange, false, true, false);
             var last = new Point(draft[^1].X * zoom, draft[^1].Y * zoom);
             rubber = new Polyline { Points = new() { last, last }, Stroke = Brushes.DarkOrange, StrokeThickness = 2, StrokeDashArray = new() { 3, 2 } };
@@ -358,8 +411,9 @@ public partial class Main
                 var a = wall.Points[i];
                 var b = wall.Points[i + 1];
                 var label = new TextBlock { Text = $"S{i + 1}", Background = Brushes.White, Foreground = Brushes.Teal };
-                Canvas.SetLeft(label, (a.X + .12 * (b.X - a.X)) * zoom);
-                Canvas.SetTop(label, (a.Y + .12 * (b.Y - a.Y)) * zoom);
+                Pt at=wall.Arc()?.At(.12) ?? new Pt(a.X+.12*(b.X-a.X),a.Y+.12*(b.Y-a.Y));
+                Canvas.SetLeft(label,at.X*zoom);
+                Canvas.SetTop(label,at.Y*zoom);
                 Overlay.Children.Add(label);
             }
         }
@@ -369,18 +423,25 @@ public partial class Main
             var a = wall.Points[i];
             var b = wall.Points[i + 1];
             decimal length = wall.SegmentFeet(i, current.Scales[page]);
+            if (wall.Arc() is WallArc arc)
+            {
+                Plot(arc.Display((double)(opening.Offset/length),(double)((opening.Offset+opening.Width)/length)),
+                    Brushes.DarkMagenta,false,true,false,false);
+                continue;
+            }
             Pt At(decimal feet) => new(a.X + (b.X - a.X) * (double)(feet / length),
                                        a.Y + (b.Y - a.Y) * (double)(feet / length));
             Plot([At(opening.Offset), At(opening.Offset + opening.Width)], Brushes.DarkMagenta, false, true, false);
         }
     }
-    void Plot(IEnumerable<Pt> pts, Brush colour, bool fill, bool selected, bool dashed)
+    void Plot(IEnumerable<Pt> pts, Brush colour, bool fill, bool selected, bool dashed, bool handles=true)
     {
         var points = new PointCollection(pts.Select(v => new Point(v.X * zoom, v.Y * zoom)));
         Shape line = fill ? new Polygon { Points = points, Fill = new SolidColorBrush(Color.FromArgb(48, 56, 112, 227)) } : new Polyline { Points = points };
         line.Stroke = colour; line.StrokeThickness = selected ? 4 : 2.5;
         if (dashed) line.StrokeDashArray = new() { 4, 3 };
         Overlay.Children.Add(line);
+        if (!handles) return;
         foreach (var v in points)
         {
             var dot = new Ellipse { Width = 8, Height = 8, Fill = colour, Stroke = Brushes.White, StrokeThickness = 1 };

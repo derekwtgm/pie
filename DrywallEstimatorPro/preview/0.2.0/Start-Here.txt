@@ -1,5 +1,12 @@
-DRYWALL ESTIMATOR PRO     0.2.1   WINDOWS 11 x64
-DEVELOPMENT BUILD   /   15 December 2026
+DRYWALL ESTIMATOR PRO     0.2.2   WINDOWS 11 x64
+
+15 December 2026   /   Room geometry preview
+  • Back up before upgrading. An earlier version can read a curve as a straight wall.
+  • Scan building has optional Fine lines and 45° detection. Verify every additional outline, especially title blocks. Gold marks reconstructed entries. Red outlines overlap. Deselect one or exclude the repeated scope.
+  • Choose Guide room for a polygon. Hold Shift while choosing Guide room to keep shallow angles. Click inside corners in order. Finish and check the purple boundary. Use printed resize only on axis-aligned rectangles.
+  • Choose Curved wall. Mark start, a point along the circular face, then end. Check the preview, choose Finish and enter height. Enter opening widths and offsets along the curve. Move point adjusts any of the three markers. Trace the opposite face separately.
+  • Review queue puts geometry warnings first. Locate each flagged measurement and check it against the drawing. Review both traces after moving a scanned corner.
+
 
 Choose one way to start
   • Installed copy — double-click the Setup file. Start the app from the desktop or Start menu.
@@ -35,7 +42,7 @@ Price and export
 
 Drawing and estimating tools
   • Calibrate before measuring. Snap on uses nearby PDF line endpoints. Check for nearby dimension lines. Snap resets on page changes.
-  • Guide room fits horizontal and vertical walls, including L-shaped rooms. Calibrate and turn Snap on for vector plans. Click once near each inside corner in order, then Finish. Check the purple outline. Orange edges need confirmation. Where ink support is below 40%, the tool uses the sketched edge position. Cancel to correct your sketch with Backspace.
+  • Guide room fits straight walls, including L-shaped rooms and angled layouts. Calibrate and turn Snap on for vector plans. Click once near each inside corner in order, then Finish. Check the purple outline. Orange edges need confirmation. Where ink support is below 40%, the tool uses the sketched edge position. Cancel to correct your sketch with Backspace.
   • For rectangles enter both printed dimensions in trace order to resize from corner 1. Check the revised area and alignment. Use only dimensions matching the intended measurement faces.
   • Find room works on clear rectangular rooms. Click inside, away from text and doorways. Check the purple outline and dimensions before saving walls or ceiling. Count shared walls carefully. Deduct openings separately.
   • Search text checks embedded PDF text across pages. Read scan uses local Windows OCR for the current page and requires Windows PowerShell and an installed OCR language. Verify every recognized dimension.
@@ -69,7 +76,7 @@ The source archive includes BUILDING-SCAN.md with the six-sheet benchmark and do
 Preview E • Opening schedules
 Scan building searches all sheets for embedded text. Check page numbers beside schedule sizes and specification notes. In the floor review, adjust each room's wall height in feet. Select Gaps and choose the matching door or window tag under the fields. Choices are ordered by width. Check the tag, width, offset and height on the plan. Check or enter the window sill. Clear the height to omit a deduction. Check unmatched openings manually.
 
-Development snapshot 0.2.1
+Development snapshot 0.2.2
 Read the field guide and Known-Limitations.md included with the release. Back up before opening a production project. Older versions can drop new fields if used to re-save projects. Review queue colours indicate measurement status only. Review every drawing before relying on the takeoff.
 
 Use Inventory after Scan building to locate tagged openings. Check for missing or repeated marks. Confirm dimensions, sill and wall before adding a deduction. See SCHEDULES.md in the source for details.

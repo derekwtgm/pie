@@ -28,3 +28,7 @@ These plans informed tuning. Point coverage does not measure outline accuracy or
 ### Development update
 
 The table above is historical. The entry reconciliation pass now yields six unmarked proposals on BC page 61 and 170.045 sq ft for the west bedroom. Verify the closet boundary and manually replace any missing door spans. See Accuracy-Benchmark-Results.csv.
+
+### 0.2.2 geometry
+
+Entry recognition now works at either end of all four walls. The six scans have 39 proposals, including 33 distinct matches and six unmarked shapes. Page 61 has 14 proposals. See Development-Progress-Report.md for the east bedroom core check, full bedroom targets and --irregular Oakville benchmarks. Fine lines and 45-degree recognition are optional. Use the review queue to investigate geometry warnings before export.

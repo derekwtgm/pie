@@ -1,4 +1,8 @@
-# Drywall Estimator Pro 0.2.1
+# Drywall Estimator Pro 0.2.2
+
+**Room geometry preview.** Select Scan building for optional fine-line and diagonal detection. Use Guide room for irregular polygons or Curved wall for one circular wall face. Refer to the included 0.2.2 guide for control details and Known-Limitations.md before using the quantities.
+
+The Git branch retains the original preview/0.2.0 overlay folder. To reconstruct the source from the branch, extract DrywallEstimatorPro/releases/0.1.0/DrywallEstimatorPro-0.1.0-Source.zip and then copy the contents of DrywallEstimatorPro/preview/0.2.0 over it. The new source ZIP already includes this overlay. The dedicated CI workflow is .github/workflows/drywall-preview.yml at the repository root.
 
 Development checkpoint • 15 December 2026 • Windows 11 x64
 
@@ -26,7 +30,7 @@ See FIELD-CHECKS.md for the guided room benchmark and reference PDF locations.
 
 Start-Here.txt describes layered assemblies, catalogue, costing, scheduling, drawing assistance and draft revisions.
 Project JSON adds optional fields with defaults. Older applications can discard new data. Back up before upgrading.
-The foundation report and Results directory describe the original release only. See the Windows run for current test results.
+The inherited foundation report and any historical Results directory describe the original release only. See the Windows run for current test results.
 
 Remaining release work includes independent field benchmarks, automated schedule matching, nonrectangular room recognition,
 whole-job cut planning, legal review of Alberta templates, verified electronic signatures, accessibility and high-DPI checks,
@@ -40,7 +44,7 @@ Approval entries record external evidence hashes. They do not authenticate signe
 - Desktop is the WPF application. Main.xaml and its partial classes separate shell, dialogs and tracing. The executable embeds the practice drawing. The normal launch path has no web client, remote accounts or cloud transfers.
 - Checks is a console test runner for developers. It uses the same engine, PDF and SQLite implementation as Desktop. The process exits unsuccessfully on any failed assertion.
 - Samples contains the synthetic PDF and a sample customer estimate. The example's explicit 0% tax is a test input. New projects start with unknown tax and unknown internal expenses.
-- Results contains the 0.1.0 foundation evidence. Current Windows checks and package checksums are produced under out.
+- The assembled source archive omits legacy Results. Current Windows checks and package checksums are produced under out.
 - Packaging and .github/workflows contain automated Windows build and test definitions. Licenses contains the dependency inventory and redistribution notices.
 - See PROGRESS.md for the feature ledger, limitations and release gates.
 
@@ -56,7 +60,7 @@ Run from the extracted source root in PowerShell.
 
 The script uses the SDK in global.json and restores packages from lock files. It runs the cross-platform checks, publishes a self-contained GUI bundle, creates the portable ZIP and NSIS setup, expands the ZIP, runs an isolated WPF smoke test and records checksums under out. Move any prior out folder aside before repeating. For installer testing in a disposable Windows environment use the -VerifyInstall switch. This creates shortcuts and a per-user installation and invokes the uninstaller. Do not run this switch on a contractor's workstation with existing installs or shortcuts.
 
-To use CI, put the tree at a repository root including .github/workflows/windows.yml. Run **Build and exercise Windows x64** from Actions. A successful job publishes the new ZIP, installer and Windows log to that run. Hosted runner smoke tests supplement clean Windows 11 testing.
+For this repository run **Drywall preview Windows validation** from Actions. A successful job publishes the new ZIP, installer and Windows log to that run. Hosted runner smoke tests supplement clean Windows 11 testing.
 
 ## Independent developer checks
 
@@ -78,4 +82,4 @@ Retain this entire archive and the published package checksums. Schema user_vers
 
 Scan building • Calibrate each floor plan, choose Scan building and verify each proposed room and opening before saving. See BUILDING-SCAN.md for limitations and test results.
 
-See [opening schedules and field checks](SCHEDULES.md) for Preview E.
+See [opening schedules and field checks](SCHEDULES.md) for the schedule baseline.

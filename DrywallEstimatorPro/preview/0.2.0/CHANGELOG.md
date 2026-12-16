@@ -1,5 +1,14 @@
 # Drywall Estimator Pro
 
+## 0.2.2 • 15 December 2026
+
+- Scan building now checks for recessed entries on all four walls and either end. Gold outlines identify reconstructed entries. Verify their doorways and returns.
+- Try the optional fine-line and 45-degree passes for thin walls and bay windows. Guide room handles nonrectangular sketches. Shift-click the button to keep shallow angles.
+- Select Curved wall to measure a circular face with three clicks. The wall length, deductions, material area and layout use arc length.
+- Check overlaps before accepting rooms. Review queue identifies overlapping ceilings, repeated straight runs, nearly closed paths and scanned wall/ceiling pairs that no longer align. PDF export warns if issues remain.
+- Added 74 local regression checks and two Oakville field cases. The development report explains the expanded B.C. bedroom reference.
+- Back up first. Older builds can treat a curve as a straight wall and lose its bend on save.
+
 ## 0.2.1 • 15 December 2026
 
 - Added an opening inventory and drawing navigation for accepted scans. Shared walls can have two measured faces for one physical opening. Verify the listed spans before deducting them.

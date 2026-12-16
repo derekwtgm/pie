@@ -147,7 +147,9 @@ public partial class Main : Window
         Rules.Require(quote.Total != null, "Set tax and any missing costs under Board & pricing.");
         Rules.Require(quote.Area.Installed > 0, "Measure a wall or ceiling first.");
         Rules.Require(current.Company != "" && current.Customer != "", "Fill in your business and customer names under Project details.");
-        if (!Ask($"Check the scale on each measured page, opening deductions and duplicate views. Export the measured scope for {Cash(quote.Total)} including tax?")) return;
+        int flagged=GeometryAudit.Inspect(current).Count;
+        string caution=flagged>0 ? $"Review queue flags {flagged} measurements for possible geometry errors. Check them before bidding.\n\n" : "";
+        if (!Ask($"{caution}Check the scale on each measured page, opening deductions and duplicate views. Export the measured scope for {Cash(quote.Total)} including tax?")) return;
         var d = new SaveFileDialog { Filter = "PDF estimate|*.pdf", FileName = $"Estimate-{DateTime.Now:yyyyMMdd-HHmmss}.pdf" };
         if (d.ShowDialog(this) == true)
         {
@@ -199,7 +201,7 @@ public partial class Main : Window
             var row = new ListBoxItem
             {
                 Tag = tr,
-                Content = (tr.ScannedRoom == null ? "" : tr.ScannedRoom + " • ") + (tr.Ceiling ? $"Ceiling    {u.Ceiling:N2} sq ft" : $"Wall    {u.Length:N2} ft × {tr.Height:G29} × {tr.Sides}    |    {u.Net:N2} sf"),
+                Content = (tr.ScannedRoom == null ? "" : tr.ScannedRoom + " • ") + (tr.Ceiling ? $"Ceiling    {u.Ceiling:N2} sq ft" : $"{(tr.ArcThrough==null?"Wall":"Arc")}    {u.Length:N2} ft × {tr.Height:G29} × {tr.Sides}    |    {u.Net:N2} sf"),
                 Foreground = tr.Ceiling ? Brushes.SteelBlue : (Brush)FindResource("Teal"),
                 ToolTip = tr.Ceiling ? $"Ceiling rise {tr.RisePer12:G29} per 12" : $"{tr.Openings.Sum(o => (long)o.Count)} openings, {u.Deduction:N2} sq ft deducted"
             };
@@ -299,5 +301,14 @@ public partial class Main : Window
         Commit(job with { Revisions = [revision] });
         store.Load(id).Revisions.Single().Verify();
         Documents.Export(loaded, Path.Combine(home, "estimate.pdf"));
+        var curved=new Trace(Guid.NewGuid(),page,false,[new(200,300),new(600,300)],8,1,
+            [new Opening(3,7,1){Segment=0,Offset=11}]){ArcThrough=new(400,100)};
+        Commit(current.Add(curved),curved.Id);
+        Rules.Require(SelectedTrace?.ArcThrough==curved.ArcThrough,"Arc selection failed.");
+        SaveMovedPoint(curved,2,new(400,90));
+        var savedArc=store.Load(id).Traces.Single(t=>t.Id==curved.Id);
+        Rules.Require(savedArc.ArcThrough==new Pt(400,90) &&
+            savedArc.SegmentFeet(0,current.Scales[page])>15.7m && savedArc.Openings.Single().Offset==11,
+            "Curved face or opening lost after edit.");
     }
 }

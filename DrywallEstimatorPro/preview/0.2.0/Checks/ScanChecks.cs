@@ -15,7 +15,7 @@ static class ScanChecks
         {
             var a = points[i];
             var b = points[(i+1)%points.Length];
-            if ((a.Y > target.Y) != (b.Y > target.Y) && a.X > target.X) inside = !inside;
+            if ((a.Y > target.Y) != (b.Y > target.Y) && a.X + (target.Y-a.Y)*(b.X-a.X)/(b.Y-a.Y) > target.X) inside = !inside;
         }
         return inside;
     }
@@ -51,11 +51,26 @@ static class ScanChecks
                 {
                     decimal delta = (room.Area/value - 1)*100;
                     Console.WriteLine($"  reference {value:F2} sf | difference {delta:F2}%");
-                    Rules.Require(Math.Abs(delta)<(target.Name=="West bed" ? 1 : 6), "Reference area regression.");
+                    Rules.Require(Math.Abs(delta)<(target.Name=="West bed" ? 1 : target.Name is "Middle bed" or "East bed" ? 2 : 6), "Reference area regression.");
                 }
             }
+            if (file=="bc" && page==61)
+            {
+                var east=rooms.Single(r=>r.Contains(new(745,910)));
+                // Keep the original rectangular core check separately.
+                // The full east bedroom includes the east entry beside the closet.
+                var corner=east.Corners.Where(p=>p.Y>800).Min(p=>p.Y);
+                var core=Footprints.Intersection(east.Corners,
+                    [new(680,corner),new(800,corner),new(800,960),new(680,960)],scale);
+                Console.WriteLine($"  East bed rectangular core {core:F3} sf vs 106.492 sf");
+                Rules.Require(Math.Abs(core/106.492m-1)<.02m,"Original bedroom core regression");
+                foreach (double x in new[]{430d,589d,782d})
+                    Rules.Require(rooms.Single(r=>r.Contains(new(x,790))) is { RepairedEntry:true } room &&
+                        room.Contains(new(x,895)),"Missing or misassigned bedroom entry.");
+                Rules.Require(!rooms.Single(r=>r.Contains(new(505,731))).RepairedEntry,"Study claimed west entry.");
+            }
             Rules.Require(matched.All(x=>x.Length==1) && merged==0, "Room coverage regression.");
-            Rules.Require(unused <= (page==61 ? 6 : file=="set0" ? 1 : 0), "Unexpected extra candidates.");
+            Rules.Require(unused <= (page==61 ? 5 : file=="set0" ? 1 : 0), "Unexpected extra candidates.");
             Rules.Require(rooms.All(r=>r.Corners.Min(p=>p.X)>450) || file=="bc", "Unexpected roof-side candidate.");
             var selected = rooms.Select((r,i)=>new RoomSelection(page,$"Room {i+1}",r,8,0,0,[])).ToArray();
             var project = new Project {Name="Scan check",Drawing="test.pdf",Pages=doc.Count}.Calibrate(page,scale);
@@ -76,7 +91,7 @@ static class ScanChecks
         const string bc="b65ffb85a9751539909605e09337ca40c5cead75041e406d8ac3509ed97da29a";
         await Score("bc",bc,56,612,6.912,new("Bedroom",520,510,181.722m),new("Bath",420,513),new("Living/kitchen",450,673,335.51m));
         await Score("bc",bc,61,612,242.35/35,new("Living/kitchen",470,455),new("Garage",685,498),new("Ground bath",548,332),
-            new("West bed",458,890,171.596m),new("Middle bed",625,900),new("East bed",745,910,106.492m),
+            new("West bed",458,890,171.596m),new("Middle bed",625,900,121.233m),new("East bed",745,910,124.682m),
             new("West bath",525,800),new("East bath",685,800),new("Study",505,731));
     }
 }

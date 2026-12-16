@@ -12,7 +12,7 @@ public record OpeningFinding(int Page, Pt Center, Pt Mark, int SchedulePage, str
     // segment. Never move a deduction silently to an adjacent wall.
     public (int Segment,decimal Offset)? Locate(Trace trace,Calibration scale)
     {
-        if(trace.Ceiling || trace.Page!=Page || Height+(Sill??0)>trace.Height) return null;
+        if(trace.ArcThrough!=null || trace.Ceiling || trace.Page!=Page || Height+(Sill??0)>trace.Height) return null;
         (int,decimal)? result=null;
         double f=(double)scale.Factor;
         for(int i=0;i<trace.Points.Length-1;i++)

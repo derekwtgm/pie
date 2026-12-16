@@ -81,6 +81,7 @@ public static class BuildingTakeoff
     public static Project Apply(Project project, IReadOnlyList<RoomSelection> selected)
     {
         Rules.Require(selected.Count > 0, "Select at least one room.");
+        Footprints.Validate(project, selected);
         var pages = selected.Select(s => s.Page).ToHashSet();
         Rules.Require(!project.Traces.Any(t => pages.Contains(t.Page) && t.ScannedRoom == null),
             "These pages contain manual measurements. Use a separate project to avoid double counting.");
