@@ -60,6 +60,8 @@
        <Button Content="Read scan" Click="ReadScan"/>
        <Button Content="Search text" Click="SearchPlans"/>
        <Button Content="Heights" Click="HeightReview"/>
+      <Button Content="Auto heights" Click="AutoHeights" ToolTip="Read height notes on every page and propose heights for review"/>
+      <Button Content="3D preview" Click="RoomPreview"/>
        <Button Content="Vault / soffit" Click="CeilingShape"/>
        <Button Content="Scan building" Click="ScanBuilding"/>
        <Button Content="Review queue" Click="ReviewQueue"/>

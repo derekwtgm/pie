@@ -1,3 +1,14 @@
+## 0.2.3.1 development preview • 19 December 2026
+
+- Auto heights: reads every page in the background (with progress and cancel), proposes a wall height or ceiling level for each measurement, shows the reason and every source note, and applies only the rows you keep ticked. One Undo reverses it.
+- Recognition reads many more printed forms: value-first notes (9'-0" CLG), room tags with sizes, CLG @, plate heights, underside of structure and joists, bulkheads, soffits, dropped and suspended ceilings, slopes in x:12, x/12, x IN 12 and degrees, vault and open-to-below notes, level markers with metric or imperial elevations, typical notes (TYP, U.N.O.), Unicode fractions and quote marks. Labels and values printed as separate pieces are joined by position. Overprinted duplicates are removed.
+- Notes are matched to measurements by position inside the room, by room name on the same storey, or as a typical note on the same page. Statuses: Confirmed, High, Medium, Low, Conflict, Missing. Conflicts and missing heights are recorded on the measurement and never filled in. Acoustic ceilings never set a wall height.
+- Lock a confirmed height in Heights. Locked heights are never changed automatically.
+- Vault / soffit adds triangular gable faces above the eave.
+- Colour-coded height labels, height status in the review queue (conflicts and missing first), and a simple 3D preview of the current page.
+- Optional high work allowance per sq ft above a chosen height, blank by default.
+- Checks: 509 local checks, up from 391, including a database written by the 0.2.3 build that must open with identical quantities.
+
 ## 0.2.3 development preview
 
 Added contractor-selected height evidence, linear wall profiles, vertex labels, vault splitting and soffit sides. Updated opening clearance, layout and review. Added 116 checks and 35 field PDFs to the manifest. Read Known-Limitations.md before use.

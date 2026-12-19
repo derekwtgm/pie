@@ -47,7 +47,7 @@ public partial class Main
             d.Note($"{audit.Count} measurements need geometry review. Check repeated runs and intentional overlaps. Numbers refer to traces on the same page.");
         var list=new ListBox{Height=380};
         var numbers=current.Traces.GroupBy(t=>t.Page).SelectMany(g=>g.Select((t,i)=>(t.Id,N:i+1))).ToDictionary(x=>x.Id,x=>x.N);
-        foreach(var t in current.Traces.OrderBy(t=>audit.ContainsKey(t.Id)?-1:Priority(t)).ThenBy(t=>t.Page))
+        foreach(var t in current.Traces.OrderBy(t=>audit.ContainsKey(t.Id)||t.HeightStatus is HeightStatus.Conflict or HeightStatus.Missing?-1:Priority(t)).ThenBy(t=>t.Page))
         {
             var qty=t.Quantify(current.Scales[t.Page]);
             var takeoff=new Takeoff();
@@ -55,8 +55,8 @@ public partial class Main
             var products=string.Join(", ",takeoff.Lines(0).Select(x=>$"{x.Product.Name} {x.Area:N1} sf"));
             bool flagged=audit.TryGetValue(t.Id,out var reasons);
             string warning=flagged ? Environment.NewLine+string.Join(Environment.NewLine,reasons!) : "";
-            list.Items.Add(new ListBoxItem{Tag=t,Foreground=flagged?Brushes.Crimson:TraceInk(t),Content=
-                $"p{t.Page} #{numbers[t.Id]} • {t.ScannedRoom??"Manual"} • {(t.Ceiling?"Ceiling":t.ArcThrough!=null?"Arc":"Wall")} {qty.Installed:N1} sf • {products} • {t.HeightSource??"Height source unrecorded"}{warning}"});
+            list.Items.Add(new ListBoxItem{Tag=t,Foreground=flagged?Brushes.Crimson:t.HeightStatus is HeightStatus.Conflict?Brushes.Magenta:TraceInk(t),Content=
+                $"p{t.Page} #{numbers[t.Id]} • {t.ScannedRoom??"Manual"} • {(t.Ceiling?"Ceiling":t.ArcThrough!=null?"Arc":"Wall")} {qty.Installed:N1} sf • {products} • Height {HeightLabel(t)} • {t.HeightSource??"Height source unrecorded"}{warning}"});
         }
         d.Add(list);
         if(list.Items.Count>0) list.SelectedIndex=0;

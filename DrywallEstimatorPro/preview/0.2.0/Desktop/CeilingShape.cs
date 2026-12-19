@@ -12,7 +12,7 @@ public partial class Main
         var scale=current.Scales[page];
         var d=new Dialog(this,"Vault or bulkhead","Apply",600);
         var kind=d.Choice("Operation",0,"Add vertical sides to flat underside","Split rectangular ceiling at ridge");
-        d.Note("Select exposed edges for sides. For a vault choose one edge crossing the ridge, starting at the first eave. Use the same eave level on both sides. Measure gables separately.");
+        d.Note("Select exposed edges for sides. For a vault choose one edge crossing the ridge, starting at the first eave. Use the same eave level on both sides. Gable faces are added above the eave; walls traced to the eave keep their own area.");
         var edges=new ListBox{Height=120,SelectionMode=SelectionMode.Multiple};
         for(int i=0;i<lid.Points.Length;i++)
         {
@@ -23,6 +23,8 @@ public partial class Main
         var height=d.Field("Drop or vertical rise to ridge");
         var run=d.Field("Vault only • horizontal run to ridge from edge start");
         var eave=d.Field("Vault only • eave height",lid.CeilingLevel);
+        var gable=new CheckBox{Content="Vault only • also add the two triangular gable faces above the eave on the end walls",IsChecked=true,Margin=new(0,6,0,0)};
+        d.Add(gable);
         d.Note("New surfaces inherit underside layers. Edit each independently. Exclude overlapping ceiling area. Undo reverses the whole operation.");
         d.Run(()=>
         {
@@ -32,6 +34,7 @@ public partial class Main
             Rules.Require(vault?ids.Length==1:ids.Length>0,"Check selected edges.");
             var additions=vault?CeilingTools.Vault(lid,scale,ids[0],Vertical.Dimension(run.Text),h,Vertical.Dimension(eave.Text)):
                 ids.Select(i=>CeilingTools.Drop(lid,i,h)).ToArray();
+            if(vault && gable.IsChecked==true) additions=[..additions,..CeilingTools.Gables(lid,scale,ids[0],Vertical.Dimension(run.Text),h)];
             var job=current with {Traces=[..current.Traces.Where(x=>!vault || x.Id!=lid.Id),..additions]};
             job.Calculate();
             Commit(job,additions[0].Id);

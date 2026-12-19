@@ -5,6 +5,19 @@ using System.Security.Cryptography;
 
 static class HeightField
 {
+    // Prints every height note with its page, position and pairing for review.
+    public static async Task Dump(IEnumerable<string> files)
+    {
+        foreach(var f in files)
+        {
+            using var doc=await Blueprint.Open(o=>{using var s=File.OpenRead(f);s.CopyTo(o);});
+            var timer=Stopwatch.StartNew();
+            var r=await doc.Heights(null,default);
+            Console.WriteLine($"== {Path.GetFileName(f)} pages={doc.Count} notes={r.Notes.Count} skipped={r.Skipped.Count} ms={timer.ElapsedMilliseconds}");
+            foreach(var n in r.Notes) Console.WriteLine($"{Path.GetFileName(f)}\t{n.Page}\t{n.Surface}\t{(n.Rise is decimal q?q+"/12":n.Feet.ToString("0.####"))}\t{n.Unit}\t{n.Level}\t{n.Room}\t{(n.General?"typ":"")}\t{n.At?.X:0}\t{n.At?.Y:0}\t{n.Line}");
+        }
+    }
+
     public static async Task Score(string folder,string manifest)
     {
         using var data=JsonDocument.Parse(File.ReadAllBytes(manifest));

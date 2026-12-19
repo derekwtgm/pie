@@ -24,7 +24,7 @@ public partial class Main : Window
     void Reset()
     {
         ResetSnap();
-        drawing?.Dispose(); drawing = null; Plan.Source = null;
+        drawing?.Dispose(); drawing = null; Plan.Source = null; heightNotes = null; heightLevels = [];
         current = new(); page = 1;
         edits.Clear();
         ClearDraft(); Rows.Items.Clear();
@@ -214,7 +214,9 @@ public partial class Main : Window
         Stat(Costs, t.Supply ? "Board expense" : "Board (excluded)", Cash(q.Boards));
         var job = current.Extras;
         if (job.Included)
-            Stat(Costs, "Added costs", Cash(job.Additional(a.Installed, q.Materials.Sum(x => x.Area))));
+            Stat(Costs, "Added costs", Cash(job.Additional(a.Installed, q.Materials.Sum(x => x.Area), q.HighArea)));
+        if (job.HighAbove is decimal above)
+            Stat(Costs, $"  Area above {above:G29} ft", $"{q.HighArea:N1} sf");
         foreach(var expense in job.Expenses) Stat(Costs,"  "+expense.Name,Cash(expense.Amount));
         foreach (var supply in job.Supplies)
             Stat(Costs, supply.Name, $"{supply.Quantity(a.Installed):N0} packages");
@@ -320,5 +322,24 @@ public partial class Main : Window
         var savedPlane=store.Load(id).Traces.Single(t=>t.Id==plane.Id);
         Rules.Require(savedPlane.CeilingLevel==9 && savedPlane.Quantify(current.Scales[page]).Ceiling>
             plane.Quantify(current.Scales[page]).Ceiling,"Ceiling slope failed.");
+        // 0.2.3.1 automatic heights, lock, undo, gables and 3D preview.
+        var scan=await drawing!.Heights(null,default);
+        Rules.Require(scan.Skipped.Count<drawing.Count,"Height text reading failed.");
+        var centre=new Pt(plane.Points.Average(p=>p.X),plane.Points.Average(p=>p.Y));
+        var note=Vertical.Read(page,[new TextPiece("CLG HT",centre,2),new TextPiece("9'-6\"",centre with {Y=centre.Y+4},2)],"REFLECTED CEILING PLAN").Single();
+        var proposal=HeightResolver.ProposeAll(current,[note],_=>null).Single(x=>x.Trace==plane.Id);
+        Rules.Require(proposal is {Status:HeightStatus.Medium,Feet:9.5m},"Height proposal failed.");
+        Commit(HeightResolver.Apply(current,[proposal]),plane.Id);
+        Rules.Require(store.Load(id).Traces.Single(t=>t.Id==plane.Id) is {CeilingLevel:9.5m,HeightStatus:HeightStatus.Medium},"Applied height failed to persist.");
+        MoveHistory(false);
+        Rules.Require(store.Load(id).Traces.Single(t=>t.Id==plane.Id).CeilingLevel==9,"Height undo failed.");
+        MoveHistory(true);
+        Rules.Require(store.Load(id).Traces.Single(t=>t.Id==plane.Id).CeilingLevel==9.5m,"Height redo failed.");
+        Commit(current with {Traces=current.Traces.Select(t=>t.Id==plane.Id?t with {Locked=true,HeightStatus=HeightStatus.Confirmed}:t).ToArray()},plane.Id);
+        var relocked=HeightResolver.Apply(current,HeightResolver.ProposeAll(current with {Traces=current.Traces.Select(t=>t with {Locked=false}).ToArray()},[note with {Feet=12}],_=>null));
+        Rules.Require(relocked.Traces.Single(t=>t.Id==plane.Id).CeilingLevel==9.5m && store.Load(id).Traces.Single(t=>t.Id==plane.Id).Locked,"Locked height changed.");
+        Draw();
+        var preview=new Canvas();
+        Rules.Require(DrawPreview(preview,current.Traces.Where(t=>t.Page==page && t.ArcThrough==null).ToList(),current.Scales[page],35,800,600)>0 && preview.Children.Count>0,"3D preview failed.");
     }
 }

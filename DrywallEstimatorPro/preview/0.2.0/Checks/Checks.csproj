@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
+  <ItemGroup><ProjectReference Include="../Infrastructure/Infrastructure.csproj"/></ItemGroup>
+  <ItemGroup><None Include="../Samples/Projects-0.2.3.db" Link="Projects-0.2.3.db" CopyToOutputDirectory="PreserveNewest"/></ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="bblanchon.PDFium.Win32" Version="[161.0.8206]"/>
+    <PackageReference Include="bblanchon.PDFium.Linux" Version="[161.0.8206]"/>
+  </ItemGroup>
+</Project>

@@ -41,7 +41,7 @@ public partial class Main
         if(!t.Ceiling)
         {
             foreach(var pair in current.Traces.Where(x=>x.Page==page).Select((x,i)=>(x,i)))
-                if(pair.x.Id!=t.Id && !pair.x.Ceiling && !pair.x.Reviewed && pair.x.HeightSource==null && pair.x.Tops==null)
+                if(pair.x.Id!=t.Id && !pair.x.Ceiling && !pair.x.Reviewed && !pair.x.Locked && pair.x.HeightSource==null && pair.x.Tops==null)
                     others.Items.Add(new ListBoxItem{Tag=pair.x.Id,Content=$"#{pair.i+1} {pair.x.ScannedRoom??"Manual"} • {pair.x.Height} ft • {pair.x.Quantify(scale).Length:N2} ft long"});
             if(others.Items.Count>0)
             {
@@ -49,14 +49,18 @@ public partial class Main
                 d.Add(others);
             }
         }
+        var lockBox=new CheckBox{Content="Lock this height (contractor confirmed). Automatic heights never change a locked measurement.",IsChecked=t.Locked,Margin=new(0,6,0,0)};
+        d.Add(lockBox);
         var preview=d.Note("");
         string? source=t.HeightSource;
         Trace Read()
         {
             var a=box.Text.Split(',').Select(Vertical.Dimension).ToArray();
             Rules.Require(a.Max() is >0 and <=500 && (!t.Ceiling || a.Length==1),"Check the height.");
-            return t.Ceiling?t with {CeilingLevel=a[0],RisePer12=Dialog.Number(rise!),HeightSource=source??"Manual"}:
-                t with {Height=a.Max(),Tops=a.Length==1?null:a,HeightSource=source??"Manual"};
+            bool locked=lockBox.IsChecked==true;
+            string? status=locked?HeightStatus.Confirmed:source==null?null:HeightStatus.All.Contains(state.Text)?state.Text:HeightStatus.Low;
+            return t.Ceiling?t with {CeilingLevel=a[0],RisePer12=Dialog.Number(rise!),HeightSource=source??"Manual",Locked=locked,HeightStatus=status}:
+                t with {Height=a.Max(),Tops=a.Length==1?null:a,HeightSource=source??"Manual",Locked=locked,HeightStatus=status};
         }
         void Update()
         {

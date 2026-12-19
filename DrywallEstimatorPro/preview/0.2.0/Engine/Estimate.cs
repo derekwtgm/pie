@@ -36,6 +36,10 @@ public record Trace(Guid Id, int Page, bool Ceiling, Pt[] Points, decimal Height
     public decimal[]? Tops { get; init; }
     public decimal? CeilingLevel { get; init; }
     public string? HeightSource { get; init; }
+    // Review status of the height (HeightStatus constants). Null on traces saved before 0.2.3.1.
+    public string? HeightStatus { get; init; }
+    // Contractor-confirmed height. Automatic proposals never change a locked trace.
+    public bool Locked { get; init; }
     public decimal At(int i)=>Tops?[i]??Height;
     public Pt? ArcThrough { get; init; }
     public WallArc? Arc()
@@ -189,6 +193,7 @@ public record Project
             Rules.Require(names.Add(board.Name.Trim()), "Use a distinct product name for each board size.");
         }
         Measure total = new(0, 0, 0, 0);
+        decimal high = 0;
         HashSet<Guid> seen = new();
         HashSet<string> shapes = new();
         foreach (var t in Traces)
@@ -203,8 +208,10 @@ public record Project
             Rules.Require(shapes.Add($"{t.Page}|{t.Ceiling}|{shape}|" + string.Join("|", edges.Order(StringComparer.Ordinal))), "This exact trace is already on this page.");
             takeoff.Add(t, t.Ceiling ? q.Ceiling : q.Net / t.Sides, Terms, Catalogue);
             total += q;
+            if (Extras.HighAbove is decimal above && (t.Ceiling ? t.CeilingLevel > above : (t.Tops?.Max() ?? t.Height) > above))
+                high += t.Ceiling ? q.Ceiling : q.Net;
         }
-        return Estimate.For(total, Terms, Profile, takeoff.Lines(Terms.Waste), Extras);
+        return Estimate.For(total, Terms, Profile, takeoff.Lines(Terms.Waste), Extras, high);
     }
 }
 public record Estimate(Measure Area, decimal Sheets, decimal Purchase, decimal FinishSale, decimal? Labour, decimal? Boards,
@@ -216,7 +223,8 @@ public record Estimate(Measure Area, decimal Sheets, decimal Purchase, decimal F
     public decimal? Markup => Cost > 0 ? 100 * Profit / Cost : null;
     public static decimal Money(decimal x) => decimal.Round(x, 2, MidpointRounding.AwayFromZero);
     static decimal? Maybe(decimal? x) => x.HasValue ? Money(x.Value) : null;
-    public static Estimate For(Measure area, Terms t, Profile p, OrderLine[]? materials = null, JobCosts? extras = null)
+    public decimal HighArea { get; init; }
+    public static Estimate For(Measure area, Terms t, Profile p, OrderLine[]? materials = null, JobCosts? extras = null, decimal highArea = 0)
     {
         t.Validate();
         Rules.Require(p.Crew is > 0 and <= 1000 && p.Low > 0 && p.High >= p.Low, "Check crew size and weekly production range.");
@@ -231,7 +239,7 @@ public record Estimate(Measure Area, decimal Sheets, decimal Purchase, decimal F
         extras ??= new JobCosts();
         Rules.Require(!extras.Included || t.Method != Pricing.FinishRate, "Choose markup or margin pricing before including additional costs.");
         decimal boardArea = materials?.Sum(x => x.Area) ?? a;
-        var direct = labour + (t.Supply ? boards : 0m) + extras.Additional(a, boardArea);
+        var direct = labour + (t.Supply ? boards : 0m) + extras.Additional(a, boardArea, highArea);
         decimal priorWeeks = extras.WaitDays / 7m;
         if (extras.HangingRate.HasValue && extras.HangingWeekly is decimal weekly) priorWeeks += boardArea / weekly;
         var oh = Maybe(direct * t.Overhead / 100);
@@ -243,6 +251,6 @@ public record Estimate(Measure Area, decimal Sheets, decimal Purchase, decimal F
             _ => Maybe(cost * (1 + t.Profit / 100))
         };
         var tax = Maybe(sale * t.Tax / 100);
-        return new Estimate(area, sheets, materials?.Sum(x => x.Purchased) ?? size * sheets, rate, labour, boards, direct, oh, cost, sale, tax, sale + tax, priorWeeks + a / p.High / extras.Crews, priorWeeks + a / p.Low / extras.Crews) { Materials = new(materials ?? []) };
+        return new Estimate(area, sheets, materials?.Sum(x => x.Purchased) ?? size * sheets, rate, labour, boards, direct, oh, cost, sale, tax, sale + tax, priorWeeks + a / p.High / extras.Crews, priorWeeks + a / p.Low / extras.Crews) { Materials = new(materials ?? []), HighArea = highArea };
     }
 }

@@ -16,6 +16,8 @@ public partial class Main
         compare.Click+=(_,_)=>Guard(()=>finishing=FinishReview(d,finishing));
         d.Note("Use markup or margin pricing for added costs. Blank hanging rate excludes installation. Supply coverage is per exposed sq ft and should include your waste allowance.");
         var hanging = d.Field("Hanging cost per board sq ft across all layers", job.HangingRate);
+        var highRate = d.Field("Optional high work allowance per board sq ft, CAD (blank adds nothing)", job.HighRate);
+        var highAbove = d.Field("…applies to walls whose top, and ceilings whose level, is above this height in feet", job.HighAbove);
         var other = d.Field("Other direct job costs, CAD", job.Other);
         var expenses=new[]{"Material delivery","Insulation","Steel framing","Scaffolding and equipment","Waste removal","Travel and accommodation","Project management"}
             .Concat(job.Expenses.Select(x=>x.Name)).Distinct().Select(name=>(name,box:d.Field(name+" • CAD",job.Expenses.FirstOrDefault(x=>x.Name==name)?.Amount))).ToArray();
@@ -45,7 +47,7 @@ public partial class Main
                 if (coverage.HasValue) supplies.Add(new(input.Name, coverage.Value, price));
             }
             var next = new JobCosts(Optional(hanging), Number(other), Integer(crews), Optional(weekly), Integer(wait))
-                { Supplies = supplies.ToArray(), Expenses=expenses.Where(x=>!string.IsNullOrWhiteSpace(x.box.Text)).Select(x=>new Expense(x.name,Number(x.box))).ToArray() };
+                { Supplies = supplies.ToArray(), HighRate = Optional(highRate), HighAbove = string.IsNullOrWhiteSpace(highAbove.Text) ? null : Vertical.Dimension(highAbove.Text), Expenses=expenses.Where(x=>!string.IsNullOrWhiteSpace(x.box.Text)).Select(x=>new Expense(x.name,Number(x.box))).ToArray() };
             Commit(current with { Extras = next, Finishing=finishing }, SelectedTrace?.Id);
         });
     });

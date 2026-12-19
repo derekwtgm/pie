@@ -382,7 +382,8 @@ public partial class Main
                 {
                     var pt=tr.Points[i];
                     var caption=tr.Ceiling && i>0?$"Edge {i+1}":tr.Ceiling?$"1 • CLG {tr.CeilingLevel?.ToString("0.##")??"?"} ft • {tr.RisePer12}/12":$"{i+1} • {tr.At(i):0.##} ft";
-                    var tag=new TextBlock{Text=caption,Background=Brushes.White,Foreground=tr.HeightSource==null?Brushes.DarkOrange:tr.At(i)>10?Brushes.Purple:Brushes.Teal,IsHitTestVisible=false};
+                    if(i==0) caption+=$" • {HeightLabel(tr)}";
+                    var tag=new TextBlock{Text=caption,Background=Brushes.White,Foreground=HeightInk(tr),FontWeight=tr.At(i)>10?FontWeights.Bold:FontWeights.Normal,IsHitTestVisible=false};
                     Canvas.SetLeft(tag,pt.X*zoom); Canvas.SetTop(tag,pt.Y*zoom-20); Overlay.Children.Add(tag);
                 }
             }

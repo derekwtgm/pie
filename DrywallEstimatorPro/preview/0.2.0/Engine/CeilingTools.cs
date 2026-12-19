@@ -25,6 +25,24 @@ public static class CeilingTools
         return [first,second];
     }
 
+    // Triangular gable faces above the eave on the two end walls of a rectangular
+    // vault: the same edge, run and rise as Vault. Each face is a separate wall
+    // trace with a 0 / rise / 0 profile, so walls traced to the eave keep their area.
+    public static Trace[] Gables(Trace lid,Calibration scale,int edge,decimal run,decimal rise)
+    {
+        Rules.Require(lid.Ceiling && lid.Points.Length==4 && edge is >=0 and <4,"Select a rectangular ceiling.");
+        Pt P(int i)=>lid.Points[(edge+i)%4];
+        decimal span=(decimal)P(0).Distance(P(1))*scale.Factor;
+        Rules.Require(run>0 && run<span && rise>0 && rise<=500,"Check run and rise.");
+        double f=(double)(run/span);
+        Pt Cut(Pt a,Pt b)=>new(a.X+(b.X-a.X)*f,a.Y+(b.Y-a.Y)*f);
+        Trace Face(Pt a,Pt b)=>new(Guid.NewGuid(),lid.Page,false,[a,Cut(a,b),b],rise,1,[])
+            {Tops=[0,rise,0],HeightSource=$"Manual gable above eave • rise {rise:0.###} ft",HeightStatus=HeightStatus.Low,FaceA=lid.FaceA,AssemblyReference=lid.AssemblyReference};
+        var faces=new[]{Face(P(0),P(1)),Face(P(3),P(2))};
+        foreach(var face in faces) face.Quantify(scale);
+        return faces;
+    }
+
     public static Trace Drop(Trace lid,int edge,decimal drop)
     {
         Rules.Require(lid.Ceiling && lid.RisePer12==0 && edge>=0 && edge<lid.Points.Length && drop>0 && drop<=500,

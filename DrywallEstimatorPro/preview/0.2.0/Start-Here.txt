@@ -1,3 +1,26 @@
+0.2.3.1   /   Automatic heights from the drawings
+
+Back up projects before opening them. Projects saved by 0.2.3 open unchanged. Older builds ignore the new lock and status fields and drop them if they save the project.
+
+Auto heights reads the text of every page in the background (Cancel stops it). It looks for ceiling heights (9'-0" CLG, CLG HT 2700 MM, room tags such as BEDROOM 2 9'-0" CLG), wall heights, top of plate, top of wall, underside of structure, bulkheads and soffits, acoustic and suspended ceilings, slopes (6:12 VAULTED CLG, 10° roofs), vaulted ceilings, open to below, and level markers (LEVEL 2 24.866, FIN. FLR. 0'-0"). A marker printed above or beside its value is joined to the nearest value.
+
+Each measurement gets one row: the proposed height, the reason, every source note with its page, and a status:
+  • Confirmed — you locked it. Automatic heights never change it.
+  • High confidence — two or more sheets agree.
+  • Medium confidence — one clear note inside the room or naming the room on the same storey.
+  • Low confidence — inferred: a typical note (TYP, U.N.O.), a wall taken from the drywall ceiling, or a plate or structure level. Unticked by default.
+  • Conflict — notes disagree. Nothing is changed. Both values and pages are listed.
+  • Missing — no note applies. Nothing is changed. Enter the height yourself.
+Rows for acoustic or suspended ceilings are flagged and never set a wall height. Level markers show floor-to-floor distances for context only; they are never used as a board height. Before and after totals show at the bottom. Apply ticked changes everything ticked at once; Undo reverses it.
+
+Heights now has a Lock box. A locked height shows green and is never changed by Auto heights or by the batch option.
+
+Vault / soffit can add the two triangular gable faces above the eave (ticked by default). For a 12 × 16 ft room with 8 ft eaves at 6 in 12, walls traced at 8 ft give 448 sq ft, the gables add 36 and the two ceiling planes 214.66.
+
+Height labels on the drawing are coloured: green locked, teal high or medium, gold low, magenta conflict, red missing, orange no source. Bold labels are over 10 ft. 3D preview draws the current page in a simple rotating view to spot a wall at the wrong height.
+
+Labour, supplies & schedule has an optional high-work rate per sq ft above a height you choose. Both are blank by default and nothing is charged unless you fill them in (markup or margin pricing only).
+
 0.2.3   /   Height and ceiling tools
 
 Back up projects before opening them. Older builds may discard profiles and charge the maximum height along the entire run.

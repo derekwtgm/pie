@@ -5,6 +5,7 @@ using System.Security.Cryptography;
 using Trace = Drywall.Trace;
 
 CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("en-CA");
+if(args is ["--height-dump",..var dumpFiles]) {await HeightField.Dump(dumpFiles);return;}
 if(args is ["--heights",var planDir,var heightManifest]) {await HeightField.Score(planDir,heightManifest);return;}
 if(args is ["--irregular",var drawings]) {await IrregularPlans.Check(drawings);return;}
 if(args is ["--reserved",var reserved]) {await Reserved.Score(reserved); return;}
@@ -34,6 +35,7 @@ ScheduleChecks.Unit(Test);
 PlacementChecks.Run(Test);
 InventoryChecks.Run(Test,Reject);
 VerticalChecks.Run(Test,Reject);
+HeightChecks.Run(Test,Reject);
 GeometryChecks.Run(Test,Reject);
 var pageIndex=SheetIndex.Read(2,"LEVEL 02 FLOOR PLAN 1:50 1/4\" = 1'-0\"");
 Test("mixed scale references",pageIndex.Scales.Contains("1:50") && pageIndex.Scales.Contains("1/4"));

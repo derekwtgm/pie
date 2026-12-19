@@ -10,13 +10,19 @@ public record JobCosts(decimal? HangingRate = null, decimal Other = 0, int Crews
 {
     public Expense[] Expenses { get; init; }=[];
     public Supply[] Supplies { get; init; } = [];
-    public decimal? Additional(decimal finishArea, decimal boardArea)
+    // Optional allowance for board on high walls and ceilings. Both blank by default:
+    // no rate or threshold is assumed. Area counts surfaces whose top or level exceeds HighAbove.
+    public decimal? HighRate { get; init; }
+    public decimal? HighAbove { get; init; }
+    public decimal? Additional(decimal finishArea, decimal boardArea, decimal highArea = 0)
     {
+        Rules.Rate(HighRate, "High work rate");
+        Rules.Require(HighRate is null || HighAbove is > 0 and <= 500, "Enter the height above which the high work rate applies.");
         Rules.Rate(HangingRate, "Hanging rate");
         Rules.Rate(Other, "Additional costs");
         Rules.Require(Crews is >= 1 and <= 100 && WaitDays is >= 0 and <= 365 &&
             HangingWeekly is null or > 0 and <= 10000000, "Check crew count, hanging production and wait days.");
-        decimal? cost = Other + Estimate.Money((HangingRate ?? 0) * boardArea);
+        decimal? cost = Other + Estimate.Money((HangingRate ?? 0) * boardArea) + Estimate.Money((HighRate ?? 0) * highArea);
         foreach(var item in Expenses)
         {
             Rules.Require(!string.IsNullOrWhiteSpace(item.Name),"Name the expense.");
@@ -31,5 +37,5 @@ public record JobCosts(decimal? HangingRate = null, decimal Other = 0, int Crews
         }
         return cost;
     }
-    public bool Included => Expenses.Length>0 || HangingRate.HasValue || Supplies.Length > 0 || Other > 0;
+    public bool Included => Expenses.Length>0 || HangingRate.HasValue || HighRate.HasValue || Supplies.Length > 0 || Other > 0;
 }
