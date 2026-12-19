@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Windows.Media.Imaging;
 using System.ComponentModel;
 using System.IO;
@@ -311,6 +312,42 @@ public partial class Main : Window
         }
         catch (Exception) { }
     }
+    // Measurement only (CI): DEP_OCR_JOBS lists downloaded drawings and pages ("path|1,2,3;path|4").
+    // Every listed page is read with Windows OCR, whether or not it has a text layer, and the height
+    // readings are written for scoring. Nothing is checked here; the drawings are never stored with the program.
+    internal async Task OcrValidation()
+    {
+        var jobs = Environment.GetEnvironmentVariable("DEP_OCR_JOBS");
+        var target = Path.Combine(Path.GetTempPath(), "DrywallEstimatorPro-ocr-validation.tsv");
+        if (string.IsNullOrEmpty(jobs)) return;
+        var output = new List<string>();
+        foreach (var job in jobs.Split(';', StringSplitOptions.RemoveEmptyEntries))
+        {
+            var parts = job.Split('|');
+            var name = Path.GetFileName(parts[0]);
+            try
+            {
+                using var pdf = await Blueprint.Open(s => { using var f = File.OpenRead(parts[0]); f.CopyTo(s); });
+                var problems = new List<string>();
+                var read = HeightOcr(pdf, _ => { }, problems);
+                var collector = new HeightCollector();
+                foreach (var part in parts[1].Split(','))
+                {
+                    int number = int.Parse(part, CultureInfo.InvariantCulture);
+                    var watch = System.Diagnostics.Stopwatch.StartNew();
+                    var pieces = await read(number, CancellationToken.None);
+                    output.Add($"PAGE\t{name}\t{number}\t{pieces.Count}\t{watch.ElapsedMilliseconds}\t{(problems.Count > 0 ? problems[0] : "")}");
+                    foreach (var piece in pieces) output.Add($"TEXT\t{name}\t{number}\t{piece.At.X.ToString("0.#", CultureInfo.InvariantCulture)}\t{piece.At.Y.ToString("0.#", CultureInfo.InvariantCulture)}\t{piece.Text}");
+                    if (pieces.Count > 0) collector.Add(number, pieces, string.Join("\n", pieces.Select(x => x.Text)), OcrText.Method);
+                }
+                foreach (var n in collector.Finish().Notes)
+                    output.Add(string.Join('\t', "NOTE", name, n.Page, n.Surface, n.Rise is decimal r ? r.ToString("0.##", CultureInfo.InvariantCulture) + "/12" : n.Feet.ToString("0.####", CultureInfo.InvariantCulture), n.Unit ?? "", n.Line));
+            }
+            catch (Exception ex) { output.Add($"ERROR\t{name}\t{ex.Message}"); }
+        }
+        File.WriteAllLines(target, output);
+    }
+
     internal async Task Smoke(string home)
     {
         if (Testing) { Width = 1366; Height = 820; }

@@ -30,7 +30,11 @@ public record TextPiece(string Text,Pt At,double Size);
 public static class Vertical
 {
     public const string MillimetresInferred="mm inferred", MetresOrFeet="m or ft unconfirmed", MetricDrawing="mm (metric drawing)",
-        MetresMetric="m (metric drawing)", FeetImperial="ft (imperial drawing)";
+        MetresMetric="m (metric drawing)", FeetImperial="ft (imperial drawing)",
+        // An EL value measured from the project datum. A bare number keeps its unit open until the set settles it.
+        Elevation="elevation", ElevationUnconfirmed="elevation, m or ft unconfirmed",
+        ElevationMetric="elevation, m (metric drawing)", ElevationImperial="elevation, ft (imperial drawing)";
+    public static bool IsElevation(HeightNote n)=>n.Unit is Elevation or ElevationUnconfirmed or ElevationMetric or ElevationImperial;
     static readonly Regex MetricSign=new(@"\b1\s*:\s*(?:5|10|20|25|50|75|100|125|200|250|500)\b|\d\s?MM\b|(?<![\d.])\d{1,3} \d{3}(?![\d.])",RegexOptions.IgnoreCase,TimeSpan.FromMilliseconds(500));
     static readonly Regex ImperialSign=new(@"\d'\s*-\s*\d|\d""\s*=\s*1'|\d'\s*-?\s*0""",RegexOptions.NonBacktracking);
     // Counts of metric and imperial dimension signs in page text: scale ratios, "mm" and grouped digits
@@ -43,6 +47,13 @@ public static class Vertical
     public static HeightNote Settle(HeightNote n,string? system)
     {
         if(n.Unit==MillimetresInferred) return system=="metric"?n with {Unit=MetricDrawing}:n;
+        if(n.Unit==ElevationUnconfirmed)
+            return system switch
+            {
+                "metric"=>n with {Unit=ElevationMetric},
+                "imperial"=>n with {Feet=decimal.Round(n.Feet*.3048m,2),Unit=ElevationImperial},
+                _=>n
+            };
         if(n.Unit==MetresOrFeet)
             return system switch
             {
@@ -208,7 +219,7 @@ public static class Vertical
             if(v is not decimal height) return null;
             // An EL value is an elevation from the project datum, not a height above this floor.
             bool elevation=m.Groups["el"].Success && kind is not ("Level" or "Floor");
-            if(elevation) unit="elevation";
+            if(elevation) unit=unit==MetresOrFeet?ElevationUnconfirmed:Elevation;
             bool mm=unit==MillimetresInferred;
             if(mm && kind is "Wall" or "Ceiling" or "Bulkhead" or "Acoustic" or "Ceiling datum" or "Board note" or "Pony wall" && height*304.8m is <1500 or >15000) return null;
             if(unit!=null && !mm && !elevation && kind is not ("Level" or "Floor" or "Structure" or "Top" or "Plate")) return null;

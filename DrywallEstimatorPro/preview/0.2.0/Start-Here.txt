@@ -1,3 +1,9 @@
+0.2.3.2   /   Safer exports, Canadian drawings, OCR, evidence
+
+Back up projects before opening them. The first time 0.2.3.2 opens your project database it upgrades it and keeps an untouched copy beside it (projects.db.before-v2-...depbackup). Projects from 0.2.0 to 0.2.3.1 keep their quantities.
+
+New: a readiness check before customer exports (or an internal preliminary PDF), Conflict for contradictory slopes, Ambiguous for repeated room names, finish area by surface type, metric level markers and ceiling tags read from the drawing's legend, OCR for scanned pages (always Low until you confirm), click-to-source evidence in the Review queue, four high work methods, and per-project reading corrections. Read the user manual and Known-Limitations.md first.
+
 0.2.3.1   /   Automatic heights from the drawings
 
 Back up projects before opening them. Projects saved by 0.2.3 open unchanged. Older builds ignore the new lock and status fields and drop them if they save the project.

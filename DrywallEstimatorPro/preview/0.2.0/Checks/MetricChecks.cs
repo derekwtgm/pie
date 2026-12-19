@@ -40,6 +40,13 @@ static class MetricChecks
         var el = One("EL: 85.00")!;
         test("7.1 two-decimal level settled as metres on a metric set", Vertical.Settle(el, "metric") is { Unit: Vertical.MetresMetric } m && Near(m.Feet, 85 / .3048m));
         test("7.1 two-decimal level settled as feet on an imperial set", Vertical.Settle(el, "imperial") is { Unit: Vertical.FeetImperial, Feet: 85.00m });
+        // Found on held-back drawings: a bare EL number on an imperial set was shown as metres (230.59 -> 756.5 ft).
+        var plate = One("TOP PLATE EL 230.59");
+        test("7.1 bare-number elevation keeps its unit open", plate is { Surface: "Plate", Unit: Vertical.ElevationUnconfirmed } && Vertical.IsElevation(plate));
+        test("7.1 bare-number elevation settled as feet on an imperial set", Vertical.Settle(plate!, "imperial") is { Unit: Vertical.ElevationImperial, Feet: 230.59m } ip && Vertical.IsElevation(ip));
+        test("7.1 bare-number elevation settled as metres on a metric set", Vertical.Settle(plate!, "metric") is { Unit: Vertical.ElevationMetric } mp && Near(mp.Feet, 230.59m / .3048m));
+        test("7.1 bare-number elevation stays unconfirmed without evidence", Vertical.Settle(plate!, null).Unit == Vertical.ElevationUnconfirmed);
+        test("7.1 elevation with printed feet is not reconverted", One("TOP OF WALL EL 223'-3\"") is { Unit: Vertical.Elevation } fe && Vertical.Settle(fe, "imperial").Feet == fe.Feet);
         test("7.1 unsettled mm stays unusable", Vertical.Settle(One("CLG 2700")!, null).Unit == Vertical.MillimetresInferred);
 
         // 7.2 Metric ceiling tags and legends.

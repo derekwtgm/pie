@@ -38,7 +38,7 @@ public static class Datums
     // same sheet, same unit system and not mixing a geodetic or relative-to-floor value.
     public static decimal? Difference(HeightNote low,HeightNote high)
     {
-        if(low.Page!=high.Page || low.Unit=="elevation" || high.Unit=="elevation") return null;
+        if(low.Page!=high.Page || Vertical.IsElevation(low) || Vertical.IsElevation(high)) return null;
         if(Measure(low) is not var (a,x) || Measure(high) is not var (b,y) || a!=b) return null;
         return a=="metric" ? decimal.Round((y-x)/304.8m,6) : (y-x)/192m;
     }
@@ -93,7 +93,7 @@ public static class Datums
         if(metric.Count==0 && feet.Count==0) yield break;
         var printed=notes.Select(n=>(n.Page,Vertical.Normal(n.Line))).ToHashSet();
         // Elevations and sections print level markers; bare numbers there repeat those markers.
-        var marked=notes.Where(n=>n.Surface is "Level" or "Floor" or "Structure" or "Structure AFF" or "Top" or "Plate" && n.Unit!="elevation" && !n.General)
+        var marked=notes.Where(n=>n.Surface is "Level" or "Floor" or "Structure" or "Structure AFF" or "Top" or "Plate" && !Vertical.IsElevation(n) && !n.General)
             .Select(n=>n.Page).ToHashSet();
         foreach(var (page,(pieces,sheet)) in pages.Where(x=>!marked.Contains(x.Key)).OrderBy(x=>x.Key))
         foreach(var piece in pieces)

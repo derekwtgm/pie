@@ -13,7 +13,7 @@ public partial class App : Application
         base.OnStartup(e);
         CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("en-CA");
         ShutdownMode = ShutdownMode.OnExplicitShutdown;
-        bool test = e.Args.Contains("--smoke");
+        bool test = e.Args.Contains("--smoke") || e.Args.Contains("--ocr-measure");
         string home = test ? Path.Combine(Path.GetTempPath(), "Drywall-test-" + Guid.NewGuid()) :
             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DrywallEstimatorPro");
         string path = Path.Combine(home, "projects.db");
@@ -34,8 +34,8 @@ public partial class App : Application
             if (test)
             {
                 main.Testing = true;
-                main.Show();
-                await main.Smoke(home);
+                if (e.Args.Contains("--ocr-measure")) await main.OcrValidation();
+                else { main.Show(); await main.Smoke(home); }
                 main.Close(); exclusive.Dispose();
                 Directory.Delete(home, true); Shutdown(0); return;
             }
