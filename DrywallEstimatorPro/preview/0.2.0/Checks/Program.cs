@@ -5,6 +5,7 @@ using System.Security.Cryptography;
 using Trace = Drywall.Trace;
 
 CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("en-CA");
+if(args is ["--release-csv",var releaseFolder,var fixtureDb]) {await ReleaseCsv.Write(releaseFolder,fixtureDb);return;}
 if(args is ["--height-dump",..var dumpFiles]) {await HeightField.Dump(dumpFiles);return;}
 if(args is ["--heights",var planDir,var heightManifest]) {await HeightField.Score(planDir,heightManifest);return;}
 if(args is ["--irregular",var drawings]) {await IrregularPlans.Check(drawings);return;}

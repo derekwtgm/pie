@@ -233,7 +233,10 @@ public partial class Main : Window
         Stat(Quantities, "Net walls", $"{a.Net:N2} sq ft");
         Stat(Quantities, "Ceilings", $"{a.Ceiling:N2} sq ft");
         if (q.Surfaces.Length > 2 || q.Surfaces.Any(x => x.Kind is not (SurfaceKind.Walls or SurfaceKind.Flat)))
+        {
+            Stat(Quantities, "By surface type", "");
             foreach (var x in q.Surfaces) Stat(Quantities, "   " + x.Kind, $"{x.Area:N2} sq ft");
+        }
         Stat(Quantities, "All board layers", $"{q.Materials.Sum(x => x.Area):N2} sq ft");
         Stat(Quantities, $"Prelim. (+{t.Waste:G29}%)", $"{q.Sheets:N0} sheets", true);
         Rows.Items.Clear();
