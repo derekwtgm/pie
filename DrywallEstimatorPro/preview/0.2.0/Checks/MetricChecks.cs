@@ -116,6 +116,11 @@ static class MetricChecks
         test("7.2 PDF: gypsum tag read as a metric ceiling from the legend", notes.Any(n => n is { Surface: "Ceiling", Unit: Vertical.MetricDrawing, Tag: "GWB-1" } && Near(n.Feet, 2700 / 304.8m)));
         test("7.2 PDF: acoustic tag stays acoustic", notes.Any(n => n is { Surface: "Acoustic", Tag: "ACT-1" }) && !notes.Any(n => n.Tag == "ACT-1" && n.Surface == "Ceiling"));
 
+        // A plan's own storey title joined to a nearby door height is not a level marker.
+        var titled = Blueprint.PageHeights(1, [P("THIRD FLOOR", 100, 100), P("6'-8\"", 104, 104), P("CLG HT 9'-0\"", 400, 400)], "THIRD FLOOR PLAN");
+        test("Storey title on its own plan is not read as a level", titled.Count() == 1 && titled.Single().Surface == "Ceiling");
+        test("Storey marker on a section still read", Blueprint.PageHeights(1, [P("THIRD FLOOR", 100, 100), P("20'-8\"", 104, 104)], "BUILDING SECTION").Single().Surface == "Level");
+
         // Order independence of the new readers.
         TextPiece[] markers = [P("LEVEL 1", 800, 500), P("85000", 800, 506), P("LEVEL 2", 800, 300), P("89250", 800, 306), P("4250", 780, 400), P("TOP OF PLATE", 140, 600, 7.4), P("19'-1", 100, 600, 7.4), P("1/2\"", 113, 599, 4.9)];
         var reference = Vertical.Read(1, markers, "").Select(n => n.ToString()).Order().ToArray();

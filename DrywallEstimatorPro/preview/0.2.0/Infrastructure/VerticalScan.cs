@@ -139,7 +139,10 @@ public sealed partial class Blueprint
         string? level=PageLevel(page,text);
         // Overprinted duplicate text objects yield one note.
         var sheet=Vertical.SheetType(text);
-        var read=Vertical.Read(page,lines,sheet).ToList();
+        // On a plan titled for one storey, that storey's name is the title or a unit label;
+        // a dimension joined to it (a 6'-8" door) is not a level marker.
+        var read=Vertical.Read(page,lines,sheet).Where(n=>!(level!=null && n.Surface=="Level" && n.Level!=null
+            && Vertical.Normal(n.Level)==Vertical.Normal(level) && !n.Line.Contains('.') && n.Unit==null)).ToList();
         read.AddRange(Datums.Between(page,read,Vertical.JoinFractions(lines),sheet));
         return read.Select(n=>n.Level==null && level!=null?n with {Level=level}:n)
             .DistinctBy(n=>(n.Surface,n.Feet,n.Rise,Vertical.Normal(n.Line),Math.Round(n.At?.X??0),Math.Round(n.At?.Y??0))).ToList();
