@@ -99,6 +99,9 @@ public sealed partial class Blueprint
                 progress?.Report(p);
                 Rules.Require(notes.Count<=20000,"Too many annotations. Split this PDF by building.");
             }
+            // A fixed order (page, position, text) so results never depend on PDF storage order.
+            notes=notes.OrderBy(n=>n.Page).ThenBy(n=>n.At?.Y??double.MaxValue).ThenBy(n=>n.At?.X??double.MaxValue)
+                .ThenBy(n=>n.Line,StringComparer.Ordinal).ThenBy(n=>n.Surface,StringComparer.Ordinal).ThenBy(n=>n.Feet).ToList();
             return (notes,skipped,levels);
         },token);
     // The storey a page shows, taken only from plan titles such as "UPPER FLOOR PLAN".

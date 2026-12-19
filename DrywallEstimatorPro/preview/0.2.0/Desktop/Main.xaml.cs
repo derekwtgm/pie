@@ -153,13 +153,44 @@ public partial class Main : Window
         Rules.Require(quote.Total != null, "Set tax and any missing costs under Board & pricing.");
         Rules.Require(quote.Area.Installed > 0, "Measure a wall or ceiling first.");
         Rules.Require(current.Company != "" && current.Customer != "", "Fill in your business and customer names under Project details.");
+        var purpose = ExportPurpose.Customer;
+        var open = Readiness.Open(current);
+        if (open.Length > 0)
+        {
+            // Pre-export check: fix, accept with a note, or export an internal copy.
+            var d = new Dialog(this, "Before a customer estimate", "Continue", 760);
+            d.Note($"{open.Length} item{(open.Length == 1 ? "" : "s")} must be fixed or accepted before a customer estimate. Accepting records your note in the project. It lapses if the measurement, its scale or the drawing changes.");
+            var list = new ListBox { Height = 220, ItemsSource = open };
+            d.Add(list); list.SelectedIndex = 0;
+            var note = d.Field("Why the selected item is acceptable (saved with the project)", "", 500);
+            var choice = d.Choice("Action", 0, "Accept the selected item with this note", "Export an internal preliminary estimate (marked not for customer)", "Go back and fix");
+            int picked = -1; ReadinessIssue? item = null;
+            if (!d.Run(() =>
+            {
+                picked = choice.SelectedIndex; item = list.SelectedItem as ReadinessIssue;
+                if (picked == 0)
+                {
+                    Rules.Require(item != null, "Select an item.");
+                    Rules.Require(item!.CanAccept, "This item must be fixed. It cannot be accepted.");
+                    Rules.Require(!string.IsNullOrWhiteSpace(note.Text), "Write why this is acceptable.");
+                }
+            }) || picked == 2) return;
+            if (picked == 0)
+            {
+                Commit(Readiness.Accept(current, item!, note.Text, DateTimeOffset.Now), SelectedTrace?.Id);
+                Status.Text = "Accepted • " + item!.Kind + ". Export again to continue.";
+                if (Readiness.Open(current).Length > 0) { Export(sender, e); return; }
+            }
+            else purpose = ExportPurpose.Internal;
+        }
         int flagged=GeometryAudit.Inspect(current).Count;
         string caution=flagged>0 ? $"Review queue flags {flagged} measurements for possible geometry errors. Check them before bidding.\n\n" : "";
-        if (!Ask($"{caution}Check the scale on each measured page, opening deductions and duplicate views. Export the measured scope for {Cash(quote.Total)} including tax?")) return;
-        var d = new SaveFileDialog { Filter = "PDF estimate|*.pdf", FileName = $"Estimate-{DateTime.Now:yyyyMMdd-HHmmss}.pdf" };
-        if (d.ShowDialog(this) == true)
+        string kind = purpose == ExportPurpose.Internal ? "an INTERNAL preliminary estimate (not for the customer)" : "the customer estimate";
+        if (!Ask($"{caution}Check the scale on each measured page, opening deductions and duplicate views. Export {kind} for {Cash(quote.Total)} including tax?")) return;
+        var save = new SaveFileDialog { Filter = "PDF estimate|*.pdf", FileName = $"{(purpose == ExportPurpose.Internal ? "Internal-" : "")}Estimate-{DateTime.Now:yyyyMMdd-HHmmss}.pdf" };
+        if (save.ShowDialog(this) == true)
         {
-            Documents.Export(current, d.FileName); Status.Text = "Estimate saved   •   " + d.FileName;
+            Documents.Export(current, save.FileName, purpose); Status.Text = "Estimate saved   •   " + save.FileName;
         }
     });
     static string Cash(decimal? x) => x?.ToString("C2") ?? "—";
@@ -198,6 +229,8 @@ public partial class Main : Window
         if(a.Returns>0) Stat(Quantities,"Returns",$"+{a.Returns:N2} sq ft");
         Stat(Quantities, "Net walls", $"{a.Net:N2} sq ft");
         Stat(Quantities, "Ceilings", $"{a.Ceiling:N2} sq ft");
+        if (q.Surfaces.Length > 2 || q.Surfaces.Any(x => x.Kind is not (SurfaceKind.Walls or SurfaceKind.Flat)))
+            foreach (var x in q.Surfaces) Stat(Quantities, "   " + x.Kind, $"{x.Area:N2} sq ft");
         Stat(Quantities, "All board layers", $"{q.Materials.Sum(x => x.Area):N2} sq ft");
         Stat(Quantities, $"Prelim. (+{t.Waste:G29}%)", $"{q.Sheets:N0} sheets", true);
         Rows.Items.Clear();
@@ -309,6 +342,16 @@ public partial class Main : Window
         Commit(job with { Revisions = [revision] });
         store.Load(id).Revisions.Single().Verify();
         Documents.Export(loaded, Path.Combine(home, "estimate.pdf"));
+        var before = current;
+        var clash = before with { Traces = before.Traces.Select(t => t.Ceiling ? t : t with { HeightStatus = HeightStatus.Conflict }).ToArray() };
+        bool refused = false;
+        try { Documents.Export(clash, Path.Combine(home, "blocked.pdf")); } catch (ArgumentException) { refused = true; }
+        Rules.Require(refused && !File.Exists(Path.Combine(home, "blocked.pdf")), "A height conflict reached a customer estimate.");
+        Documents.Export(clash, Path.Combine(home, "internal.pdf"), ExportPurpose.Internal);
+        var cleared = Readiness.Accept(clash, Readiness.Open(clash).First(), "Smoke check", DateTimeOffset.Now);
+        Commit(cleared);
+        Rules.Require(store.Load(id).Accepted.Length == 1 && Readiness.Open(store.Load(id)).Length == Readiness.Open(clash).Length - 1, "Export acceptance not saved.");
+        Commit(before);
         var curved=new Trace(Guid.NewGuid(),page,false,[new(200,300),new(600,300)],8,1,
             [new Opening(3,7,1){Segment=0,Offset=11}]){ArcThrough=new(400,100)};
         Commit(current.Add(curved),curved.Id);

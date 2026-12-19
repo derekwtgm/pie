@@ -53,6 +53,8 @@ public record Trace(Guid Id, int Page, bool Ceiling, Pt[] Points, decimal Height
     public string? AssemblyReference { get; init; }
     public decimal RisePer12 { get; init; }
     public string? ScannedRoom { get; init; }
+    // SurfaceKind chosen by the contractor. Null: decided from the geometry (SurfaceKind.Of).
+    public string? Surface { get; init; }
     public int[] FaceA { get; init; } = [0];
     public int[] FaceB { get; init; } = [0];
     public decimal SegmentFeet(int index, Calibration scale) =>
@@ -173,6 +175,8 @@ public record Project
     public Trace[] Traces { get; init; } = [];
     public Terms Terms { get; init; } = new();
     public Profile Profile { get; init; } = new();
+    // Documented contractor decisions for open readiness items (database version 2).
+    public Acceptance[] Accepted { get; init; } = [];
     public Project Add(Trace t) => this with { Traces = [.. Traces, t] };
     public Project Calibrate(int page, Calibration scale) => this with { Scales = new(Scales) { [page] = scale }, Findings=Findings.Where(x=>x.Page!=page).ToArray(), Traces=Traces.Select(t=>t.Page==page?t with {Reviewed=false}:t).ToArray() };
     public Estimate Calculate()
@@ -197,11 +201,15 @@ public record Project
         int unchecked_ = 0;
         HashSet<Guid> seen = new();
         HashSet<string> shapes = new();
+        Dictionary<string, decimal> surfaces = new();
         foreach (var t in Traces)
         {
             Rules.Require(t.Id != Guid.Empty && seen.Add(t.Id), "Repeated measurement ID.");
             Rules.Require(Scales.ContainsKey(t.Page), "Calibrate this page first.");
+            SurfaceKind.Validate(t);
             var q = t.Quantify(Scales[t.Page]);
+            var kind = SurfaceKind.Of(t);
+            surfaces[kind] = surfaces.GetValueOrDefault(kind) + (t.Ceiling ? q.Ceiling : q.Net);
             // Canonical undirected edges catch reversed and rotated copies.
             var edges = t.Points.Zip(t.Points.Skip(1).Concat(t.Ceiling ? t.Points.Take(1) : []),
                 (a, b) => string.Join("/", new[] { a.ToString(), b.ToString() }.Order(StringComparer.Ordinal)));
@@ -218,7 +226,9 @@ public record Project
                     high += t.Ceiling ? q.Ceiling : q.Net;
             }
         }
-        return Estimate.For(total, Terms, Profile, takeoff.Lines(Terms.Waste), Extras, high) with { HighUnchecked = unchecked_ };
+        var split = SurfaceKind.Order.Where(surfaces.ContainsKey).Select(k => new SurfaceArea(k, surfaces[k])).ToArray();
+        Rules.Require(split.Sum(x => x.Area) == total.Installed, "Surface types do not add up to the installed area.");
+        return Estimate.For(total, Terms, Profile, takeoff.Lines(Terms.Waste), Extras, high) with { HighUnchecked = unchecked_, Surfaces = new(split) };
     }
 }
 public record Estimate(Measure Area, decimal Sheets, decimal Purchase, decimal FinishSale, decimal? Labour, decimal? Boards,
@@ -233,6 +243,8 @@ public record Estimate(Measure Area, decimal Sheets, decimal Purchase, decimal F
     public decimal HighArea { get; init; }
     // Ceilings the high work allowance could not judge: no recorded level, or sloped with the eave below the height.
     public int HighUnchecked { get; init; }
+    // Installed area by surface type. Adds up exactly to Area.Installed.
+    public SurfaceSplit Surfaces { get; init; } = new([]);
     public static Estimate For(Measure area, Terms t, Profile p, OrderLine[]? materials = null, JobCosts? extras = null, decimal highArea = 0)
     {
         t.Validate();

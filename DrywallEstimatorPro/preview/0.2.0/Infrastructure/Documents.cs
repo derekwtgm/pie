@@ -29,14 +29,22 @@ public static class Documents
         }
         g.DrawString(text, f, colour, new XPoint(x, y), right ? XStringFormats.BaseLineRight : XStringFormats.BaseLineLeft);
     }
-    public static void Export(Project p, string file)
+    // Customer estimates need every readiness item fixed or accepted with a note.
+    // Internal estimates are allowed with open items, marked on every page and listed.
+    public static void Export(Project p, string file, ExportPurpose purpose = ExportPurpose.Customer)
     {
         var e = p.Calculate();
         Rules.Require(e.Area.Installed > 0, "Measure some board area first.");
         Rules.Require(e.Subtotal != null && e.Total != null, "Enter the required costs and tax percentage. Use 0 only if appropriate.");
         Rules.Require(p.Customer.Trim() != "" && p.Company.Trim() != "", "Enter your business and customer names in Project details.");
+        if (purpose == ExportPurpose.Customer) Readiness.RequireCustomerReady(p);
+        bool internalCopy = purpose == ExportPurpose.Internal;
+        var issues = Readiness.Issues(p);
+        var open = issues.Where(i => !Readiness.IsAccepted(p, i)).ToArray();
+        var rows = e.Surfaces.Select(x => (Name: SurfaceKind.Label(x.Kind), x.Area)).ToArray();
+        bool split = rows.Length > 4;
         using var pdf = new PdfDocument();
-        pdf.Info.Title = "Preliminary estimate • " + p.Name;
+        pdf.Info.Title = (internalCopy ? "INTERNAL preliminary estimate • " : "Preliminary estimate • ") + p.Name;
         var page = pdf.AddPage(); page.Width = XUnit.FromPoint(612); page.Height = XUnit.FromPoint(792);
         using (var g = XGraphics.FromPdfPage(page))
         {
@@ -44,7 +52,7 @@ public static class Documents
             void R(string s, int y, bool bold = false) => Label(g, s, 566, y, 12, Ink, bold, 230, true);
             g.DrawRectangle(Ink, 0, 0, 612, 117);
             Label(g, p.Company, 44, 44, 14, XBrushes.White, true, 345);
-            Label(g, "Preliminary estimate", 44, 88, 28, XBrushes.White, true);
+            Label(g, internalCopy ? "Internal preliminary" : "Preliminary estimate", 44, 88, 28, XBrushes.White, true);
             Label(g, DateTime.Today.ToString("dd MMM yyyy", CultureInfo.InvariantCulture), 566, 44, 12, XBrushes.White, false, 145, true);
             Label(g, "CAD   /   " + p.Id.ToString("N")[..8].ToUpperInvariant(), 566, 87, 11, XBrushes.White, true, 155, true);
             Label(g, "PREPARED FOR", 44, 155, 10, Green, true);
@@ -56,8 +64,14 @@ public static class Documents
             g.DrawRectangle(Pale, 36, 314, 540, 45);
             Label(g, "Drywall scope", 46, 342, 13, Green, true);
             Label(g, "Measured quantity", 566, 342, 12, Green, true, 250, true);
-            Label(g, "Walls after opening deductions", 46, 387, 12, Ink); R($"{e.Area.Net:N2} sq ft", 387);
-            Label(g, "Flat ceilings", 46, 414, 12, Ink); R($"{e.Area.Ceiling:N2} sq ft", 414);
+            // Each surface type on its own line; the lines add up exactly to the total.
+            var shown = split ? [("Walls, all types (see page 2)", e.Area.Net), ("Ceilings and soffits, all types (see page 2)", e.Area.Ceiling)] : rows;
+            double step = shown.Length <= 2 ? 27 : 48.0 / (shown.Length - 1), y0 = shown.Length <= 2 ? 387 : 374;
+            for (int i = 0; i < shown.Length; i++)
+            {
+                Label(g, shown[i].Item1, 46, y0 + i * step, shown.Length > 3 ? 11 : 12, Ink, false, 330);
+                R($"{shown[i].Item2:N2} sq ft", (int)(y0 + i * step));
+            }
             Label(g, "Total finish area", 46, 442, 12, Ink, true); R($"{e.Area.Installed:N2} sq ft", 442, true);
             Label(g, "Level 4 finishing labour • exposed faces", 46, 482, 12, Ink, true);
             Label(g, (p.Terms.Supply ? $"Board: {e.Sheets:N0} sheets" : "Board excluded") +
@@ -71,9 +85,73 @@ public static class Documents
             Label(g, cash(e.Total), 566, 645, 20, XBrushes.White, true, 255, true);
             Label(g, "Subject to site verification and review of the drawings and specifications.", 46, 709, 11, Grey);
             Label(g, "For budgeting only. This estimate does not authorize work.", 46, 728, 11, Grey);
+            if (internalCopy) Mark(g, open.Length);
+        }
+        if (split || internalCopy)
+        {
+            var more = pdf.AddPage(); more.Width = XUnit.FromPoint(612); more.Height = XUnit.FromPoint(792);
+            using var g = XGraphics.FromPdfPage(more);
+            double y = 60;
+            void Line(string text, double size = 11, XBrush? colour = null, bool bold = false, double x = 46)
+            {
+                foreach (var part in Wrap(g, text, size, bold, 566 - x))
+                {
+                    if (y > 760) return;
+                    Label(g, part, x, y, size, colour ?? Ink, bold); y += size + 5;
+                }
+            }
+            Line("Finish area by surface type", 15, Green, true); y += 4;
+            foreach (var (name, area) in rows) { Label(g, name, 46, y, 11, Ink, false, 330); Label(g, $"{area:N2} sq ft", 566, y, 11, Ink, false, 230, true); y += 17; }
+            Label(g, "Total finish area", 46, y, 11, Ink, true); Label(g, $"{e.Area.Installed:N2} sq ft", 566, y, 11, Ink, true, 230, true); y += 30;
+            if (internalCopy)
+            {
+                Line($"Readiness • {open.Length} open item{(open.Length == 1 ? "" : "s")}", 15, Green, true); y += 4;
+                if (open.Length == 0) Line("No open items.");
+                foreach (var i in open) Line("• " + i, 10);
+                var accepted = issues.Where(i => Readiness.IsAccepted(p, i)).ToArray();
+                if (accepted.Length > 0)
+                {
+                    y += 8; Line("Accepted by the contractor", 13, Green, true);
+                    foreach (var i in accepted) Line($"• {i} — {p.Accepted.Single(a => a.Key == i.Key).Note}", 10);
+                }
+                Mark(g, open.Length);
+            }
         }
         using var stream = new FileStream(file, FileMode.CreateNew, FileAccess.ReadWrite);
         pdf.Save(stream, false);
+    }
+    static void Mark(XGraphics g, int open)
+    {
+        var red = new XSolidBrush(XColor.FromArgb(176, 46, 38));
+        g.DrawRectangle(red, 0, 760, 612, 32);
+        Label(g, $"INTERNAL PRELIMINARY • NOT FOR CUSTOMER • {open} open item{(open == 1 ? "" : "s")}", 24, 781, 11, XBrushes.White, true, 560);
+    }
+    static IEnumerable<string> Wrap(XGraphics g, string text, double size, bool bold, double width)
+    {
+        var f = new XFont("Liberation Sans", size, bold ? XFontStyleEx.Bold : XFontStyleEx.Regular);
+        var line = "";
+        foreach (var word in text.Split(' '))
+        {
+            var next = line == "" ? word : line + " " + word;
+            if (line != "" && g.MeasureString(next, f).Width > width) { yield return line; line = word; }
+            else line = next;
+        }
+        if (line != "") yield return line;
+    }
+    // A plain drawing for checks: each text is drawn in the order given, so two calls
+    // with the same items in a different order give visually identical pages whose
+    // text objects are stored in a different order.
+    public static void WriteText(string file, double width, double height, IEnumerable<(string Text, double X, double Y, double Size)> items, IEnumerable<(double X1, double Y1, double X2, double Y2)>? lines = null)
+    {
+        using var pdf = new PdfDocument();
+        var page = pdf.AddPage(); page.Width = XUnit.FromPoint(width); page.Height = XUnit.FromPoint(height);
+        using (var g = XGraphics.FromPdfPage(page))
+        {
+            var pen = new XPen(Ink.Color, 1);
+            foreach (var (x1, y1, x2, y2) in lines ?? []) g.DrawLine(pen, x1, y1, x2, y2);
+            foreach (var (text, x, y, size) in items) Label(g, text, x, y, size, Ink);
+        }
+        pdf.Save(file);
     }
     public static void WriteSample(string file)
     {

@@ -68,6 +68,7 @@ public partial class Main
         {
             Rules.Require(kind.Text!="Labour-only agreement" || (!current.Terms.Supply && current.Extras.Supplies.Length==0),"Exclude material supply for a labour-only agreement.");
             Rules.Require(kind.Text!="Supply-and-install agreement" || (current.Terms.Supply && current.Extras.HangingRate.HasValue),"Include supply and hanging before drafting this agreement.");
+            Readiness.RequireCustomerReady(current);
             var document = Revision.Create(current, kind.Text, scope.Text, schedule.Text, payment.Text, terms.Text,
                 $"{client.Text} • {sale.Text} • {deposit.Text}", prior.SelectedIndex);
             Commit(current with { Revisions = [.. history, document] }, SelectedTrace?.Id);

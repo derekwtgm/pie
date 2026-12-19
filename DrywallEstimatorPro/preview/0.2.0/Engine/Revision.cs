@@ -34,7 +34,7 @@ public record Revision(int Number, DateTimeOffset Created, string Kind, string H
         Section("Project", $"{project.Name}\n{project.Address}\n{project.Customer} • {project.Contact}");
         if (prior > 0) Section("Related revision", $"R{prior} • {project.Revisions[prior - 1].Hash}");
         Section(kind == "Change order" ? "Proposed changes" : "Work and drawing references", scope);
-        Section("Level 4 finishing", $"{q.Area.Net:N2} sq ft walls after deductions and {q.Area.Ceiling:N2} sq ft ceilings.");
+        Section("Level 4 finishing", string.Join("\n", q.Surfaces.Select(x => $"{SurfaceKind.Label(x.Kind)}: {x.Area:N2} sq ft")) + $"\nTotal finish area: {q.Area.Installed:N2} sq ft");
         Section("Board and installation", (project.Terms.Supply ? string.Join("\n", q.Materials.Select(x =>
             $"{x.Product.Name} • {x.Product.Width:G29} × {x.Product.Length:G29} ft • {x.Sheets:N0} sheets")) : "Board supply excluded")
             + (project.Extras.HangingRate.HasValue ? "\nHanging included" : "\nHanging excluded"));

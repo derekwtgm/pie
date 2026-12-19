@@ -3,8 +3,10 @@ namespace Drywall;
 public static class HeightStatus
 {
     public const string Confirmed="Confirmed", High="High confidence", Medium="Medium confidence",
-        Low="Low confidence", Conflict="Conflict", Missing="Missing";
-    public static readonly string[] All=[Confirmed,High,Medium,Low,Conflict,Missing];
+        Low="Low confidence", Ambiguous="Ambiguous", Conflict="Conflict", Missing="Missing";
+    public static readonly string[] All=[Confirmed,High,Medium,Low,Ambiguous,Conflict,Missing];
+    // Results that must be settled by the contractor before a customer document.
+    public static bool Unresolved(string? s)=>s is Ambiguous or Conflict;
 }
 
 // A proposed height for one trace. Feet is the wall height or ceiling level;
@@ -96,21 +98,57 @@ public static class HeightResolver
                 if(room.Count>0) {result.Add((n,room.All(r=>r.Run)?"inside the wall run":"inside the room"));continue;}
             }
             bool named=n.Room!=null && t.ScannedRoom!=null && t.ScannedRoom.Split(" / ").Any(r=>Vertical.Normal(r)==Vertical.Normal(n.Room));
-            if(named && storey!=null && n.Level==storey) {result.Add((n,$"room name {n.Room} on {storey}"));continue;}
-            if(named && n.Page==t.Page) {result.Add((n,$"room name {n.Room} on this page"));continue;}
+            if(named && (storey!=null && n.Level==storey || n.Page==t.Page))
+            {
+                // A room name alone never picks one room when several rooms carry it.
+                int same=NamedRooms(n.Room!,storey!=null && n.Level==storey?storey:null,t.Page,traces,level);
+                string where=storey!=null && n.Level==storey?$"on {storey}":"on this page";
+                result.Add((n,same>1?$"room name {n.Room} {where} ({Ambiguous}: {same} rooms carry this name)":$"room name {n.Room} {where}"));
+                continue;
+            }
             if(n.General && n.Room==null && n.Page==t.Page) result.Add((n,"typical note on this page"));
         }
-        return result;
+        return Canonical(result);
     }
+    // Independent sources: the same text at the same spot on another page (a repeated or
+    // reissued sheet) is one source, so duplicates never raise confidence.
+    public static int Independent(IEnumerable<HeightNote> sources)=>sources
+        .GroupBy(x=>(Vertical.Normal(x.Line),x.At is Pt a?Math.Round(a.X/10):-1,x.At is Pt b?Math.Round(b.Y/10):-1))
+        .Select(g=>g.Select(x=>x.Page).Min()).Distinct().Count();
+    const string Ambiguous="ambiguous";
+    public static bool IsAmbiguous(string why)=>why.Contains($"({Ambiguous}:",StringComparison.Ordinal);
+    // Distinct rooms with this name on any one page of the storey (or on the given page).
+    // A room's wall run and ceiling share one outline, so they count once.
+    public static int NamedRooms(string name,string? storey,int page,IEnumerable<Trace> traces,Func<int,string?> level)
+    {
+        string key=Vertical.Normal(name);
+        return traces.Where(x=>x.ScannedRoom!=null && x.ScannedRoom.Split(" / ").Any(r=>Vertical.Normal(r)==key)
+                && (storey!=null?level(x.Page)==storey:x.Page==page))
+            .GroupBy(x=>x.Page)
+            .Select(g=>g.Select(x=>
+            {
+                // A wall belongs to the room outline it lies on; otherwise it stands for itself.
+                var outline=RoomsOf(x,traces.Where(y=>y.Page==x.Page)).Select(r=>r.Outline).OrderByDescending(Area).FirstOrDefault()??x.Points;
+                return (Math.Round((outline.Min(p=>p.X)+outline.Max(p=>p.X))/10),Math.Round((outline.Min(p=>p.Y)+outline.Max(p=>p.Y))/10));
+            }).Distinct().Count())
+            .DefaultIfEmpty(0).Max();
+    }
+    // Evidence is put in a fixed order (page, position, text) so the result never depends
+    // on the order in which a PDF happens to store its text objects.
+    public static List<(HeightNote Note,string Why)> Canonical(IEnumerable<(HeightNote Note,string Why)> items)=>items
+        .OrderBy(x=>x.Note.Page).ThenBy(x=>x.Note.At?.Y??double.MaxValue).ThenBy(x=>x.Note.At?.X??double.MaxValue)
+        .ThenBy(x=>x.Note.Line,StringComparer.Ordinal).ThenBy(x=>x.Note.Surface,StringComparer.Ordinal).ThenBy(x=>x.Note.Feet).ThenBy(x=>x.Why,StringComparer.Ordinal).ToList();
 
     public static HeightProposal Propose(Trace t,IEnumerable<Trace> traces,IReadOnlyList<HeightNote> notes,Func<int,string?> level)
     {
         if(t.Locked) return new(t.Id,HeightStatus.Confirmed,t.Ceiling?t.CeilingLevel:t.Height,t.Ceiling?t.RisePer12:null,"Contractor confirmed",[],"Locked. Automatic heights never change this measurement.");
-        var found=Evidence(t,traces,notes,level);
+        var all=Evidence(t,traces,notes,level);
+        var unsure=all.Where(x=>IsAmbiguous(x.Why)).ToList();
+        var found=all.Where(x=>!IsAmbiguous(x.Why)).ToList();
         var direct=new List<(HeightNote Note,string Why)>();
         var inferred=new List<(HeightNote Note,string Why)>();
         var warnings=new List<string>();
-        decimal? rise=null;
+        var slopes=new List<(HeightNote Note,string Why)>();
         foreach(var (n,why) in found)
         {
             switch(n.Surface)
@@ -128,8 +166,7 @@ public static class HeightResolver
                     warnings.Add($"Vaulted or sloped ceiling noted ({n.Line}). Enter slope and ridge.");
                     break;
                 case "Slope" when t.Ceiling:
-                    if(rise!=null && rise!=n.Rise) warnings.Add("Different slopes noted.");
-                    rise??=n.Rise;
+                    slopes.Add((n,why));
                     break;
                 case "Pony wall" or "Foundation wall":
                     warnings.Add($"Short wall noted ({n.Line}). Trace it separately at that height.");
@@ -153,9 +190,19 @@ public static class HeightResolver
         // An acoustic ceiling in the room means the walls may stop above it: a ceiling note is no wall height.
         if(!t.Ceiling && found.Any(x=>x.Note.Surface=="Acoustic" && !x.Note.General) && inferred.RemoveAll(x=>x.Note.Surface is "Ceiling" or "Ceiling datum")>0)
             warnings.Add("Ceiling notes are not used for walls because an acoustic ceiling is noted here.");
+        // Contradictory slopes are never chosen between: the contractor confirms one.
+        var rises=slopes.Select(x=>x.Note.Rise).Distinct().ToList();
+        if(rises.Count>1)
+            return new(t.Id,HeightStatus.Conflict,null,null,"Conflicting slopes",slopes.Select(x=>x.Note).Concat(direct.Select(x=>x.Note)).Distinct().ToArray(),
+                "Slopes disagree: "+string.Join(", ",slopes.Select(x=>$"{x.Note.Rise:0.##}/12 on p{x.Note.Page} ({x.Note.Line}; {x.Why})"))+". Confirm the slope before quantities change."+(warnings.Count==0?"":" "+string.Join(" ",warnings.Distinct())));
+        decimal? rise=rises.Count==1?rises[0]:null;
         if(rise is decimal slope) warnings.Add($"Slope {slope:0.##}/12 from the drawings.");
         string notesText=warnings.Count==0?"":" "+string.Join(" ",warnings.Distinct());
         var used=direct.Count>0?direct:inferred;
+        if(used.Count==0 && unsure.Count>0)
+            return new(t.Id,HeightStatus.Ambiguous,null,rise,"Ambiguous room name",unsure.Select(x=>x.Note).Distinct().ToArray(),
+                "A note names this room, but several rooms carry that name: "+string.Join(", ",unsure.Select(x=>$"{x.Note.Line} on p{x.Note.Page} ({x.Why})"))+". Confirm which room it belongs to (unit, building, grid or position) and enter the height."+notesText);
+        if(unsure.Count>0) notesText+=" Notes naming several rooms were not used: "+string.Join(", ",unsure.Select(x=>x.Note.Line).Distinct())+".";
         if(used.Count==0)
             return new(t.Id,HeightStatus.Missing,null,rise,"No applicable height",[],"No drawing note applies to this measurement. Enter the height from the drawings."+notesText);
         // Local notes outrank typical notes when both exist.
@@ -179,7 +226,7 @@ public static class HeightResolver
                 "Notes disagree: "+string.Join(", ",used.Select(x=>$"{x.Note.Feet:0.###} ft on p{x.Note.Page} ({x.Why})"))+". Confirm which applies."+notesText);
         string status=direct.Count==0?HeightStatus.Low:
             used.All(x=>x.Note.General)?HeightStatus.Low:
-            sources.Select(x=>x.Page).Distinct().Count()>1?HeightStatus.High:HeightStatus.Medium;
+            Independent(sources)>1?HeightStatus.High:HeightStatus.Medium;
         string method=direct.Count==0?"Inferred":used.All(x=>x.Note.General)?"Typical note":"Direct note";
         return new(t.Id,status,values[0],rise,method,sources,string.Join("; ",used.Select(x=>x.Why).Distinct())+"."+notesText);
     }
@@ -191,10 +238,10 @@ public static class HeightResolver
     // any unlocked trace; missing marks only traces that have no height source yet.
     public static Project Mark(Project job,IEnumerable<HeightProposal> all)
     {
-        var map=all.Where(p=>p.Status is HeightStatus.Conflict or HeightStatus.Missing).ToDictionary(p=>p.Trace);
+        var map=all.Where(p=>p.Status is HeightStatus.Conflict or HeightStatus.Ambiguous or HeightStatus.Missing).ToDictionary(p=>p.Trace);
         return job with {Traces=job.Traces.Select(t=>
             t.Locked || !map.TryGetValue(t.Id,out var p) ? t :
-            p.Status==HeightStatus.Conflict ? t with {HeightStatus=HeightStatus.Conflict} :
+            HeightStatus.Unresolved(p.Status) ? t with {HeightStatus=p.Status} :
             t.HeightSource==null ? t with {HeightStatus=HeightStatus.Missing} : t).ToArray()};
     }
 
