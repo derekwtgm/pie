@@ -2,7 +2,7 @@
 
 **Version.** 0.2.3 was already published when this work began, and the roadmap reserves 0.2.4 for specification reading. This work is therefore numbered 0.2.3.1: a fuller version of the 0.2.3 height work, not a new milestone.
 
-**Starting point.** Commit 7f0baad (0.2.3), with 391 passing checks. The build now passes 564 checks on Linux and on the Windows runner. The worked example still gives 451 sq ft installed, 16 sheets and $383.35. A database saved by 0.2.3 opens with identical quantities. No change was made to the database layout: new fields are optional, and older projects read them as empty.
+**Starting point.** Commit 7f0baad (0.2.3), with 391 passing checks. The build now passes 564 checks on Linux and on the Windows runner. Windows validation run 50530237336 on commit cd53ce2 built with 0 warnings and 0 errors, passed all 564 checks, kept the worked example at 451 sq ft and read the text-recognition practice page. The release run repeats these checks on the published commit, and its results are in Windows-Validation-Results.txt. The worked example still gives 451 sq ft installed, 16 sheets and $383.35. A database saved by 0.2.3 opens with identical quantities. No change was made to the database layout: new fields are optional, and older projects read them as empty.
 
 **What was built.**
 
