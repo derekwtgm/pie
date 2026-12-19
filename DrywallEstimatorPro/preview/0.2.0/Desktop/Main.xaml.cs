@@ -24,7 +24,7 @@ public partial class Main : Window
     void Reset()
     {
         ResetSnap();
-        drawing?.Dispose(); drawing = null; Plan.Source = null; heightNotes = null; heightLevels = [];
+        drawing?.Dispose(); drawing = null; Plan.Source = null; heightNotes = null; heightLevels = []; sourceMark = null;
         current = new(); page = 1;
         edits.Clear();
         ClearDraft(); Rows.Items.Clear();
@@ -309,7 +309,33 @@ public partial class Main : Window
                 ? "PASS Windows OCR practice page" : "REVIEW Windows OCR missed practice title";
         }
         catch (Exception ex) { ocrStatus = "UNVERIFIED Windows OCR " + ex.Message; }
-        File.WriteAllText(Path.Combine(Path.GetTempPath(), "DrywallEstimatorPro-ocr.log"), ocrStatus);
+        // OCR inside automatic heights: a wide synthetic sheet (wider than one OCR tile) with a
+        // ceiling note far to the right. Checks the value, the OCR mark and the page position.
+        string ocrHeights;
+        try
+        {
+            const int width = 9000, height = 1800;
+            var visual = new DrawingVisual();
+            using (var dc = visual.RenderOpen())
+            {
+                dc.DrawRectangle(Brushes.White, null, new Rect(0, 0, width, height));
+                var face = new Typeface("Arial");
+                dc.DrawText(new FormattedText("CLG HT 9'-0\"", System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight, face, 60, Brushes.Black, 1), new Point(7200, 900));
+                dc.DrawText(new FormattedText("BEDROOM 2", System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight, face, 60, Brushes.Black, 1), new Point(1200, 400));
+            }
+            var sheet = new RenderTargetBitmap(width, height, 96, 96, PixelFormats.Pbgra32);
+            sheet.Render(visual);
+            var lines = OcrText.Parse(await RunOcr(ReadLinesScript, sheet, TimeSpan.FromMinutes(3)));
+            var pieces = OcrText.Pieces(lines, width);
+            var found = Blueprint.PageHeights(1, pieces, string.Join("\n", pieces.Select(x => x.Text))).Select(n => n with { Method = OcrText.Method }).ToList();
+            var ceilingNote = found.FirstOrDefault(n => n.Surface == "Ceiling");
+            // The note is drawn from x 7200 px: about 800 to 850 page units across, 100 to 110 down.
+            ocrHeights = ceilingNote is { Feet: 9m, At: Pt at } && at.X is > 790 and < 880 && at.Y is > 95 and < 115
+                ? $"PASS Windows OCR heights tiled sheet ({lines.Count} lines, note at {at.X:0},{at.Y:0})"
+                : $"REVIEW Windows OCR heights read: {string.Join(" | ", lines.Select(l => l.Text))} -> {string.Join(" | ", found)}";
+        }
+        catch (Exception ex) { ocrHeights = "UNVERIFIED Windows OCR heights " + ex.Message; }
+        File.WriteAllLines(Path.Combine(Path.GetTempPath(), "DrywallEstimatorPro-ocr.log"), [ocrStatus, ocrHeights]);
         Commit(current with { Terms = current.Terms with { Tax = 0 } });
         var id = current.Id; Reset();
         await LoadProject(store.Load(id));
@@ -380,6 +406,10 @@ public partial class Main : Window
         Rules.Require(proposal is {Status:HeightStatus.Medium,Feet:9.5m},"Height proposal failed.");
         Commit(HeightResolver.Apply(current,[proposal]),plane.Id);
         Rules.Require(store.Load(id).Traces.Single(t=>t.Id==plane.Id) is {CeilingLevel:9.5m,HeightStatus:HeightStatus.Medium},"Applied height failed to persist.");
+        var sourceRef=store.Load(id).Traces.Single(t=>t.Id==plane.Id).Evidence().SingleOrDefault();
+        Rules.Require(sourceRef is {Page:var sp,At:Pt sa} && sp==page && sa==note.At,"Height evidence not recorded.");
+        await ShowSource(sourceRef!);
+        Rules.Require(sourceMark?.At==note.At && Overlay.Children.OfType<System.Windows.Shapes.Ellipse>().Any(),"Click-to-source navigation failed.");
         MoveHistory(false);
         Rules.Require(store.Load(id).Traces.Single(t=>t.Id==plane.Id).CeilingLevel==9,"Height undo failed.");
         MoveHistory(true);

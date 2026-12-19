@@ -112,7 +112,7 @@ static class MetricChecks
         Documents.WriteText(pdf, 1000, 750, [.. filler, ("SCALE 1:100", 40, 700, 8), ("GWB-1", 600, 600, 6), ("GYPSUM BOARD CEILING", 650, 600, 6),
             ("GWB-1 2700", 300, 300, 6), ("ACT-1", 600, 640, 6), ("SUSPENDED ACOUSTIC TILE CEILING", 650, 640, 6), ("ACT-1 2440", 400, 300, 6)]);
         using var doc = await Blueprint.Open(st => { using var fs = File.OpenRead(pdf); fs.CopyTo(st); });
-        var (notes, _, _) = await doc.Heights(null, CancellationToken.None);
+        var (notes, _, _, _) = await doc.Heights(null, CancellationToken.None);
         test("7.2 PDF: gypsum tag read as a metric ceiling from the legend", notes.Any(n => n is { Surface: "Ceiling", Unit: Vertical.MetricDrawing, Tag: "GWB-1" } && Near(n.Feet, 2700 / 304.8m)));
         test("7.2 PDF: acoustic tag stays acoustic", notes.Any(n => n is { Surface: "Acoustic", Tag: "ACT-1" }) && !notes.Any(n => n.Tag == "ACT-1" && n.Surface == "Ceiling"));
 

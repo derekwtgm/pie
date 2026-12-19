@@ -27,9 +27,11 @@ public partial class Main
             scan.IsEnabled=false;
             try
             {
-                var result=await pdf.Heights(new Progress<int>(i=>status.Text=$"Page {i}/{pdf.Count}"),cancel.Token);
+                var problems=new List<string>();
+                var result=await pdf.Heights(new Progress<int>(i=>status.Text=$"Page {i}/{pdf.Count}"),cancel.Token,HeightOcr(pdf,x=>status.Text=x,problems));
                 list.ItemsSource=result.Notes;
-                status.Text=$"{result.Notes.Count} candidates • {result.Skipped.Count} unreadable or empty pages";
+                status.Text=$"{result.Notes.Count} candidates • {result.Ocr.Count} scanned pages read by OCR • {result.Skipped.Count} unreadable or empty pages"+
+                    (problems.Count>0?" • OCR unavailable: "+problems[0]:"");
             }
             catch(Exception ex){status.Text=ex.Message;}
             finally{scan.IsEnabled=true;}
@@ -54,6 +56,7 @@ public partial class Main
         var preview=d.Note("");
         string? source=t.HeightSource;
         bool picked=false;
+        HeightNote[] chosen=[];
         Trace Read()
         {
             var a=box.Text.Split(',').Select(Vertical.Dimension).ToArray();
@@ -61,8 +64,9 @@ public partial class Main
             bool locked=lockBox.IsChecked==true;
             // Locked is confirmed; a typed height has no evidence status; otherwise keep the status of the chosen notes, or the trace's own.
             string? status=locked?HeightStatus.Confirmed:source==null?null:picked?(HeightStatus.All.Contains(state.Text) && state.Text!=HeightStatus.Missing?state.Text:HeightStatus.Low):t.HeightStatus==HeightStatus.Confirmed?null:t.HeightStatus;
-            return t.Ceiling?t with {CeilingLevel=a[0],RisePer12=Dialog.Number(rise!),HeightSource=source??"Manual",Locked=locked,HeightStatus=status}:
-                t with {Height=a.Max(),Tops=a.Length==1?null:a,HeightSource=source??"Manual",Locked=locked,HeightStatus=status};
+            var evidence=picked && source!=null?HeightResolver.Evidence(current.Drawing,source,status??"Picked",chosen):t.HeightEvidence;
+            return t.Ceiling?t with {CeilingLevel=a[0],RisePer12=Dialog.Number(rise!),HeightSource=source??"Manual",Locked=locked,HeightStatus=status,HeightEvidence=evidence}:
+                t with {Height=a.Max(),Tops=a.Length==1?null:a,HeightSource=source??"Manual",Locked=locked,HeightStatus=status,HeightEvidence=evidence};
         }
         void Update()
         {
@@ -79,6 +83,7 @@ public partial class Main
             var notes=list.SelectedItems.Cast<HeightNote>().ToArray();
             state.Text=Vertical.Status(notes);
             picked=notes.Length>0;
+            chosen=notes;
             box.Clear();
             if(notes.Length==0) return;
             decimal h;
@@ -102,7 +107,7 @@ public partial class Main
             var ids=others.SelectedItems.Cast<ListBoxItem>().Select(x=>(Guid)x.Tag).ToHashSet();
             Rules.Require(ids.Count==0 || updated.Tops==null,"Batch edits need one uniform height.");
             var job=current with {Traces=current.Traces.Select(x=>x.Id==t.Id?updated with {Reviewed=false}:
-                ids.Contains(x.Id)?x with {Height=updated.Height,HeightSource=updated.HeightSource}:x).ToArray()};
+                ids.Contains(x.Id)?x with {Height=updated.Height,HeightSource=updated.HeightSource,HeightEvidence=updated.HeightEvidence}:x).ToArray()};
             job.Calculate();
             Commit(job,t.Id);
         });

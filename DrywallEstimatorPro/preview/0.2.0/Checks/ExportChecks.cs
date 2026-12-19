@@ -210,6 +210,19 @@ static class ExportChecks
         again.Save(withDecision);
         var reread = new Store(db).Load(fullId);
         test("acceptances and surface types save and reopen", reread.Accepted.Single().Note == "Elevations only" && reread.Traces[0].Surface != null && reread.Calculate().Area == fq.Area);
+        test("upgraded 0.2.0 traces carry no height evidence", full.Traces.All(t => t.HeightEvidence == null && t.Evidence().Length == 0));
+        // P6 evidence: an applied automatic height records file, page, position, reading and status, and survives saving.
+        var evTrace = full.Traces.First();
+        var mid = new Pt(evTrace.Points.Average(p => p.X), evTrace.Points.Average(p => p.Y));
+        var evNote = Vertical.Read(evTrace.Page, [new TextPiece(evTrace.Ceiling ? "CLG HT 9'-0\"" : "WALL HT 9'-0\"", mid, 2)], "PLAN").Single() with { Method = OcrText.Method };
+        var applied = HeightResolver.Apply(full, HeightResolver.ProposeAll(full, [evNote], _ => null).Where(x => x.Trace == evTrace.Id));
+        var ev = applied.Traces.Single(t => t.Id == evTrace.Id).Evidence();
+        test("applied height records file, page, position, reading and status", ev.Length == 1 && ev[0].File == full.Drawing && ev[0].Page == evTrace.Page && ev[0].At == mid
+            && ev[0].Reading == OcrText.Method && ev[0].Status == HeightStatus.Low && ev[0].Value == 9m && ev[0].Line == evNote.Line);
+        again.Save(applied);
+        var evBack = new Store(db).Load(fullId).Traces.Single(t => t.Id == evTrace.Id);
+        test("height evidence saves and reopens", evBack.Evidence().SequenceEqual(ev) && evBack.HeightEvidence == applied.Traces.Single(t => t.Id == evTrace.Id).HeightEvidence);
+        test("a later manual edit stops old evidence applying", (evBack with { HeightSource = "Manual" }).Evidence().Length == 0);
         test("fixture file itself never modified", Rows(fixture) == originalRows && (long)Raw(fixture, "PRAGMA user_version")! == 1);
 
         var broken = Path.Combine(dir, "broken.db"); File.Copy(fixture, broken);

@@ -59,9 +59,20 @@ public partial class Main
                 $"p{t.Page} #{numbers[t.Id]} • {t.ScannedRoom??"Manual"} • {(t.Ceiling?"Ceiling":t.ArcThrough!=null?"Arc":"Wall")} {qty.Installed:N1} sf • {products} • Height {HeightLabel(t)} • {t.HeightSource??"Height source unrecorded"}{warning}"});
         }
         d.Add(list);
+        var toSource=new CheckBox{Content="Go to the drawing note the height came from (marked with a magenta ring)",Margin=new(0,6,0,0)};
+        d.Add(toSource);
+        var evidence=d.Note("");
+        list.SelectionChanged+=(_,_)=>evidence.Text=list.SelectedItem is ListBoxItem {Tag:Trace s}?SourceText(s):"";
         if(list.Items.Count>0) list.SelectedIndex=0;
         if(!d.Run(()=>Rules.Require(list.SelectedItem!=null,"Choose a measurement."))) return;
         var tr=(Trace)((ListBoxItem)list.SelectedItem).Tag;
+        if(toSource.IsChecked==true)
+        {
+            var at=tr.Evidence().FirstOrDefault(x=>x.At!=null);
+            if(at==null){Status.Text="No recorded position for this height. Its source: "+(tr.HeightSource??"unrecorded");return;}
+            await ShowSource(at);
+            return;
+        }
         if(page!=tr.Page) await Navigate(tr.Page);
         if(page!=tr.Page) return;
         WallsVisible.IsChecked=CeilingsVisible.IsChecked=OpeningsVisible.IsChecked=true;
@@ -73,5 +84,29 @@ public partial class Main
         Viewport.UpdateLayout();
         Viewport.ScrollToHorizontalOffset((x+w/2)*zoom-Viewport.ViewportWidth/2);
         Viewport.ScrollToVerticalOffset((y+h/2)*zoom-Viewport.ViewportHeight/2);
+    }
+
+    // Evidence lines for one measurement: file, page, position, how it was read, confidence.
+    static string SourceText(Trace t)
+    {
+        var items=t.Evidence();
+        if(items.Length==0) return "Height evidence: "+(t.HeightSource??"unrecorded")+" (no recorded drawing position).";
+        return "Height evidence:\n"+string.Join("\n",items.Select(x=>$"{x.File??"drawing"} • page {x.Page}"+
+            (x.At is Pt a?$" • at {a.X:0},{a.Y:0}":" • no position")+$" • {x.Reading} • {x.Status} • {x.Surface} {x.Value:0.###} ft • \"{x.Line}\""));
+    }
+
+    // Opens the page of a recorded note, zooms to it and rings it.
+    (int Page,Pt At)? sourceMark;
+    async Task ShowSource(SourceRef source)
+    {
+        if(page!=source.Page) await Navigate(source.Page);
+        if(page!=source.Page || source.At is not Pt at) return;
+        sourceMark=(source.Page,at);
+        SetWidth(Math.Clamp(4*Viewport.ViewportWidth,150,12000));
+        Viewport.UpdateLayout();
+        Viewport.ScrollToHorizontalOffset(at.X*zoom-Viewport.ViewportWidth/2);
+        Viewport.ScrollToVerticalOffset(at.Y*zoom-Viewport.ViewportHeight/2);
+        Draw();
+        Status.Text=$"Height source on page {source.Page}: {source.Line} ({source.Reading}, {source.Status}).";
     }
 }

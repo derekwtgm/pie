@@ -390,6 +390,11 @@ public partial class Main
         }
         foreach (var wall in current.Traces.Where(t => t.Page == page && !t.Ceiling && OpeningsVisible.IsChecked==true))
             DrawOpenings(wall);
+        if (sourceMark is { } mark && mark.Page == page)
+        {
+            var ring = new System.Windows.Shapes.Ellipse { Width = 36, Height = 36, Stroke = Brushes.Magenta, StrokeThickness = 3, IsHitTestVisible = false };
+            Canvas.SetLeft(ring, mark.At.X * zoom - 18); Canvas.SetTop(ring, mark.At.Y * zoom - 18); Overlay.Children.Add(ring);
+        }
         if (movingPoint is int index && SelectedTrace is Trace selected)
             Plot([index==2 && selected.ArcThrough is Pt bend ? bend : selected.Points[index]], Brushes.DarkOrange, false, true, false);
         if (draft.Count > 0)

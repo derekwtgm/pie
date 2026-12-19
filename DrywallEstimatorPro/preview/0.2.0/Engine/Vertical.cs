@@ -15,10 +15,12 @@ public record HeightNote(int Page,string Surface,decimal Feet,string Line,string
     // Finish tag code (GWB-1) and the legend text that defines it, when there is one.
     public string? Tag { get; init; }
     public string? Legend { get; init; }
+    // How the text was read: null for text embedded in the PDF, OcrText.Method for a scanned page.
+    public string? Method { get; init; }
     public bool HasValue => Feet!=0 || Surface is "Floor" or "Level" or "Floor AFF";
     public override string ToString()=>$"p{Page} {Sheet} • {Surface}"+
         (Rise is decimal r?$" {r:0.##}/12":HasValue?$" {Feet:0.###} ft":"")+
-        (Unit==null?"":" ("+Unit+")")+(Legend==null?"":" • "+Tag+" = "+Legend)+(Room==null?"":" • "+Room)+(General?" • typical":"")+$" • {Line}";
+        (Unit==null?"":" ("+Unit+")")+(Legend==null?"":" • "+Tag+" = "+Legend)+(Room==null?"":" • "+Room)+(General?" • typical":"")+(Method==null?"":" • read by "+Method)+$" • {Line}";
 }
 // One positioned line of drawing text. Size is the character height in page units.
 public record TextPiece(string Text,Pt At,double Size);

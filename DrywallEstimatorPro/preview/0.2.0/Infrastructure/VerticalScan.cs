@@ -76,52 +76,44 @@ public sealed partial class Blueprint
         }
     }
 
-    public Task<(List<HeightNote> Notes,List<int> Skipped,Dictionary<int,string> Levels)> Heights(IProgress<int>? progress,CancellationToken token)
-        => Task.Run(() =>
+    // Reads every page. Pages without embedded text are passed to ocr, when given, which returns
+    // positioned text in page units (an empty list when nothing was recognized). OCR runs on the
+    // caller's context because the Windows recognizer is driven from the desktop app.
+    public async Task<(List<HeightNote> Notes,List<int> Skipped,Dictionary<int,string> Levels,List<int> Ocr)> Heights(IProgress<int>? progress,CancellationToken token,
+        Func<int,CancellationToken,Task<List<TextPiece>>>? ocr=null)
+    {
+        var scan=new HeightCollector();
+        List<int> skipped=await Task.Run(() =>
         {
-            List<HeightNote> notes=[];
-            List<int> skipped=[];
-            Dictionary<int,string> levels=[];
-            int metric=0,imperial=0;
-            Dictionary<int,Dictionary<string,string>> legends=[];
-            Dictionary<int,(List<TextPiece>,string)> bare=[];
+            List<int> none=[];
             for(int p=1;p<=Count;p++)
             {
                 token.ThrowIfCancellationRequested();
                 try
                 {
                     var (lines,text)=Pieces(p);
-                    if(string.IsNullOrWhiteSpace(text)) skipped.Add(p);
-                    else
-                    {
-                        notes.AddRange(PageHeights(p,lines,text));
-                        var (m,i)=Vertical.UnitEvidence(text);metric+=m;imperial+=i;
-                        if(Vertical.Legend(lines) is {Count:>0} legend) legends[p]=legend;
-                        var numbers=lines.Where(x=>x.Text.Length<=12 && System.Text.RegularExpressions.Regex.IsMatch(x.Text.Trim(),@"^[\d .']+$")).ToList();
-                        // Site plans carry ground grades, not floor spots. Sheets with their own level
-                        // markers are left out in Datums.Spots.
-                        if(numbers.Count>0 && !System.Text.RegularExpressions.Regex.IsMatch(text,@"SITE PLAN",System.Text.RegularExpressions.RegexOptions.IgnoreCase))
-                            bare[p]=(numbers,Vertical.SheetType(text));
-                        if(PageLevel(p,text) is string level) levels[p]=level;
-                    }
+                    if(string.IsNullOrWhiteSpace(text)) none.Add(p);
+                    else scan.Add(p,lines,text,null);
                 }
-                catch(ArgumentException){skipped.Add(p);}
+                catch(ArgumentException){none.Add(p);}
                 progress?.Report(p);
-                Rules.Require(notes.Count<=20000,"Too many annotations. Split this PDF by building.");
             }
-            notes.AddRange(Datums.Spots(notes,bare));
-            // Numbers printed without a unit are settled only when the whole set is clearly metric or imperial.
-            var system=Vertical.System((metric,imperial));
-            // Tag meanings come from this drawing set only: the page's own legend first, then a code
-            // defined the same way everywhere in the set.
-            var set=legends.Values.SelectMany(x=>x).GroupBy(x=>x.Key).Where(g=>g.Select(x=>x.Value).Distinct().Count()==1)
-                .ToDictionary(g=>g.Key,g=>g.First().Value);
-            notes=notes.Select(n=>Vertical.Meaning(Vertical.Settle(n,system),legends.GetValueOrDefault(n.Page),set)).ToList();
-            // A fixed order (page, position, text) so results never depend on PDF storage order.
-            notes=notes.OrderBy(n=>n.Page).ThenBy(n=>n.At?.Y??double.MaxValue).ThenBy(n=>n.At?.X??double.MaxValue)
-                .ThenBy(n=>n.Line,StringComparer.Ordinal).ThenBy(n=>n.Surface,StringComparer.Ordinal).ThenBy(n=>n.Feet).ToList();
-            return (notes,skipped,levels);
+            return none;
         },token);
+        List<int> read=[];
+        if(ocr!=null)
+            foreach(int p in skipped.ToList())
+            {
+                token.ThrowIfCancellationRequested();
+                var pieces=await ocr(p,token);
+                if(pieces.Count==0) continue;
+                scan.Add(p,pieces,string.Join("\n",pieces.Select(x=>x.Text)),OcrText.Method);
+                skipped.Remove(p);read.Add(p);
+            }
+        var (notes,levels)=await Task.Run(scan.Finish,token);
+        return (notes,skipped,levels,read);
+    }
+
     // The storey a page shows, taken only from plan titles such as "UPPER FLOOR PLAN".
     // Cross-references ("SEE", "BELOW", "ABOVE") and pages titled with several storeys give none.
     static readonly System.Text.RegularExpressions.Regex Storey=new(@"\b(?<s>BASEMENT|(?:GROUND|MAIN|FIRST|SECOND|THIRD|FOURTH|UPPER|LOWER) (?:FLOOR|LEVEL)|LEVEL [A-Z]?\d{1,3}[A-Z]?)\b.{0,30}?\bPLAN\b");
@@ -146,5 +138,50 @@ public sealed partial class Blueprint
         read.AddRange(Datums.Between(page,read,Vertical.JoinFractions(lines),sheet));
         return read.Select(n=>n.Level==null && level!=null?n with {Level=level}:n)
             .DistinctBy(n=>(n.Surface,n.Feet,n.Rise,Vertical.Normal(n.Line),Math.Round(n.At?.X??0),Math.Round(n.At?.Y??0))).ToList();
+    }
+}
+
+// Collects height evidence page by page, then settles units and tag meanings across the whole set.
+public sealed class HeightCollector
+{
+    readonly List<HeightNote> notes=[];
+    readonly Dictionary<int,string> levels=[];
+    readonly Dictionary<int,Dictionary<string,string>> legends=[];
+    readonly Dictionary<int,(List<TextPiece>,string)> bare=[];
+    int metric,imperial;
+
+    public void Add(int p,List<TextPiece> lines,string text,string? method)
+    {
+        var found=Blueprint.PageHeights(p,lines,text);
+        notes.AddRange(method==null?found:found.Select(n=>n with {Method=method}));
+        var (m,i)=Vertical.UnitEvidence(text);metric+=m;imperial+=i;
+        if(Vertical.Legend(lines) is {Count:>0} legend) legends[p]=legend;
+        var numbers=lines.Where(x=>x.Text.Length<=12 && System.Text.RegularExpressions.Regex.IsMatch(x.Text.Trim(),@"^[\d .']+$")).ToList();
+        // Site plans carry ground grades, not floor spots. Sheets with their own level
+        // markers are left out in Datums.Spots.
+        if(numbers.Count>0 && !System.Text.RegularExpressions.Regex.IsMatch(text,@"SITE PLAN",System.Text.RegularExpressions.RegexOptions.IgnoreCase))
+            bare[p]=(numbers,Vertical.SheetType(text));
+        if(Blueprint.PageLevel(p,text) is string level) levels[p]=level;
+        Rules.Require(notes.Count<=20000,"Too many annotations. Split this PDF by building.");
+    }
+
+    public (List<HeightNote> Notes,Dictionary<int,string> Levels) Finish()
+    {
+        var all=new List<HeightNote>(notes);
+        var spots=Datums.Spots(all,bare).ToList();
+        // A spot elevation inherits OCR from its page.
+        var scanned=notes.Where(n=>n.Method!=null).Select(n=>n.Page).ToHashSet();
+        all.AddRange(spots.Select(n=>scanned.Contains(n.Page)?n with {Method=OcrText.Method}:n));
+        // Numbers printed without a unit are settled only when the whole set is clearly metric or imperial.
+        var system=Vertical.System((metric,imperial));
+        // Tag meanings come from this drawing set only: the page's own legend first, then a code
+        // defined the same way everywhere in the set.
+        var set=legends.Values.SelectMany(x=>x).GroupBy(x=>x.Key).Where(g=>g.Select(x=>x.Value).Distinct().Count()==1)
+            .ToDictionary(g=>g.Key,g=>g.First().Value);
+        all=all.Select(n=>Vertical.Meaning(Vertical.Settle(n,system),legends.GetValueOrDefault(n.Page),set)).ToList();
+        // A fixed order (page, position, text) so results never depend on PDF storage order.
+        all=all.OrderBy(n=>n.Page).ThenBy(n=>n.At?.Y??double.MaxValue).ThenBy(n=>n.At?.X??double.MaxValue)
+            .ThenBy(n=>n.Line,StringComparer.Ordinal).ThenBy(n=>n.Surface,StringComparer.Ordinal).ThenBy(n=>n.Feet).ToList();
+        return (all,new(levels));
     }
 }

@@ -43,9 +43,12 @@ public partial class Main
             busy=true;progress.Show();IsEnabled=false;
             try
             {
-                var result=await pdf.Heights(new Progress<int>(i=>line.Text=$"Page {i} of {pdf.Count}"),cancel.Token);
+                var problems=new List<string>();
+                var result=await pdf.Heights(new Progress<int>(i=>line.Text=$"Page {i} of {pdf.Count}"),cancel.Token,HeightOcr(pdf,x=>line.Text=x,problems));
                 heightNotes=result.Notes;heightLevels=result.Levels;
-                Status.Text=$"{result.Notes.Count} height notes on {pdf.Count-result.Skipped.Count} readable pages • {result.Skipped.Count} pages without text";
+                Status.Text=$"{result.Notes.Count} height notes on {pdf.Count-result.Skipped.Count} readable pages"+
+                    (result.Ocr.Count>0?$" ({result.Ocr.Count} scanned pages read by OCR: check those digits)":"")+
+                    $" • {result.Skipped.Count} pages without text"+(problems.Count>0?" • OCR unavailable: "+problems[0]:"");
             }
             catch(OperationCanceledException){Status.Text="Height reading cancelled. Nothing changed.";return;}
             catch(Exception ex){Error(ex);return;}

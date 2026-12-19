@@ -6,7 +6,7 @@ static class ReliabilityChecks
     static async Task<List<HeightNote>> Scan(string file)
     {
         using var doc=await Blueprint.Open(s=>{using var f=File.OpenRead(file);f.CopyTo(s);});
-        var (notes,_,_)=await doc.Heights(null,CancellationToken.None);
+        var (notes,_,_,_)=await doc.Heights(null,CancellationToken.None);
         return notes;
     }
     static string Key(HeightNote n)=>$"{n.Page}|{n.Surface}|{n.Feet}|{n.Rise}|{n.Room}|{n.Level}|{n.General}|{n.Line}|{n.At}";

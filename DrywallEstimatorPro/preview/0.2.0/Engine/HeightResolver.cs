@@ -224,11 +224,16 @@ public static class HeightResolver
         if(values[^1]-values[0]>Same)
             return new(t.Id,HeightStatus.Conflict,null,rise,"Conflicting notes",sources,
                 "Notes disagree: "+string.Join(", ",used.Select(x=>$"{x.Note.Feet:0.###} ft on p{x.Note.Page} ({x.Why})"))+". Confirm which applies."+notesText);
-        string status=direct.Count==0?HeightStatus.Low:
+        // OCR readings never raise confidence: alone they are Low, and they do not count as an
+        // independent confirmation of a note read from embedded text.
+        bool scanned=sources.All(x=>x.Method==OcrText.Method);
+        string status=direct.Count==0 || scanned?HeightStatus.Low:
             used.All(x=>x.Note.General)?HeightStatus.Low:
-            Independent(sources)>1?HeightStatus.High:HeightStatus.Medium;
+            Independent(sources.Where(x=>x.Method!=OcrText.Method))>1?HeightStatus.High:HeightStatus.Medium;
         string method=direct.Count==0?"Inferred":used.All(x=>x.Note.General)?"Typical note":"Direct note";
-        return new(t.Id,status,values[0],rise,method,sources,string.Join("; ",used.Select(x=>x.Why).Distinct())+"."+notesText);
+        if(scanned) method+=" (OCR)";
+        return new(t.Id,status,values[0],rise,method,sources,string.Join("; ",used.Select(x=>x.Why).Distinct())+"."+
+            (scanned?" Read by OCR from a scanned page: check every digit against the drawing.":"")+notesText);
     }
 
     public static List<HeightProposal> ProposeAll(Project job,IReadOnlyList<HeightNote> notes,Func<int,string?> level)=>
@@ -245,6 +250,9 @@ public static class HeightResolver
             t.HeightSource==null ? t with {HeightStatus=HeightStatus.Missing} : t).ToArray()};
     }
 
+    public static SourceEvidence Evidence(string? file,string source,string status,IEnumerable<HeightNote> notes)=>
+        new(source,notes.Select(n=>new SourceRef(file,n.Page,n.At,n.Method??"PDF text",status,n.Surface,n.Feet,n.Line)).ToArray());
+
     // Applies chosen proposals. Locked traces, profiled walls and unresolved
     // proposals are never changed. Every applied height records its status and sources.
     public static Project Apply(Project job,IEnumerable<HeightProposal> chosen,List<string>? skipped=null)
@@ -259,6 +267,7 @@ public static class HeightResolver
             var changed=t.Ceiling
                 ? t with {CeilingLevel=p.Feet,RisePer12=p.Rise??t.RisePer12,HeightSource=p.Source(),HeightStatus=p.Status,Reviewed=false}
                 : t with {Height=p.Feet!.Value,HeightSource=p.Source(),HeightStatus=p.Status,Reviewed=false};
+            changed=changed with {HeightEvidence=Evidence(job.Drawing,p.Source(),p.Status,p.Sources)};
             try{changed.Quantify(job.Scales[t.Page]);return changed;}
             catch(ArgumentException e){skipped?.Add($"{numbers[t.Id]}: {e.Message}");return t;}
         }).ToArray();

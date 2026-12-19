@@ -31,11 +31,23 @@ public record Opening(decimal Width, decimal Height, int Count)
     public decimal Offset { get; init; }
     public decimal Sill { get; init; }
 }
+// One drawing note behind a value: file, page, position (page units), how it was read
+// (text embedded in the PDF or OCR), the confidence given, and the note text itself.
+public record SourceRef(string? File, int Page, Pt? At, string Reading, string Status, string Surface, decimal Value, string Line);
+public record SourceEvidence(string For, SourceRef[] Items)
+{
+    public virtual bool Equals(SourceEvidence? other) => other is not null && For == other.For && Items.SequenceEqual(other.Items);
+    public override int GetHashCode() => HashCode.Combine(For, Items.Length);
+}
 public record Trace(Guid Id, int Page, bool Ceiling, Pt[] Points, decimal Height, int Sides, Opening[] Openings)
 {
     public decimal[]? Tops { get; init; }
     public decimal? CeilingLevel { get; init; }
     public string? HeightSource { get; init; }
+    // Where an automatic or picked height came from. It applies only while HeightSource is
+    // still the source it was recorded for: any later manual edit leaves it unused.
+    public SourceEvidence? HeightEvidence { get; init; }
+    public SourceRef[] Evidence() => HeightEvidence is { } e && e.For == HeightSource ? e.Items : [];
     // Review status of the height (HeightStatus constants). Null on traces saved before 0.2.3.1.
     public string? HeightStatus { get; init; }
     // Contractor-confirmed height. Automatic proposals never change a locked trace.
