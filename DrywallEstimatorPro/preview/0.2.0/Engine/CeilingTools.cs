@@ -17,7 +17,7 @@ public static class CeilingTools
         double f=(double)(run/span);
         Pt Cut(Pt a,Pt b)=>new(a.X+(b.X-a.X)*f,a.Y+(b.Y-a.Y)*f);
         var u=Cut(P(0),P(1));var v=Cut(P(3),P(2));
-        var first=lid with {Reviewed=false,Points=[P(0),u,v,P(3)],RisePer12=12*rise/run,CeilingLevel=eave,
+        var first=lid with {Reviewed=false,Locked=false,HeightStatus=null,Points=[P(0),u,v,P(3)],RisePer12=12*rise/run,CeilingLevel=eave,
             HeightSource=$"Manual vault • eave {eave} ft • ridge {eave+rise} ft"};
         var second=first with {Id=Guid.NewGuid(),Points=[u,P(1),P(2),v],RisePer12=12*rise/(span-run)};
         first.Quantify(scale);
@@ -28,6 +28,7 @@ public static class CeilingTools
     // Triangular gable faces above the eave on the two end walls of a rectangular
     // vault: the same edge, run and rise as Vault. Each face is a separate wall
     // trace with a 0 / rise / 0 profile, so walls traced to the eave keep their area.
+    // CeilingLevel on a gable face is the eave it stands on (used by the high work allowance and preview).
     public static Trace[] Gables(Trace lid,Calibration scale,int edge,decimal run,decimal rise)
     {
         Rules.Require(lid.Ceiling && lid.Points.Length==4 && edge is >=0 and <4,"Select a rectangular ceiling.");
@@ -37,7 +38,7 @@ public static class CeilingTools
         double f=(double)(run/span);
         Pt Cut(Pt a,Pt b)=>new(a.X+(b.X-a.X)*f,a.Y+(b.Y-a.Y)*f);
         Trace Face(Pt a,Pt b)=>new(Guid.NewGuid(),lid.Page,false,[a,Cut(a,b),b],rise,1,[])
-            {Tops=[0,rise,0],HeightSource=$"Manual gable above eave • rise {rise:0.###} ft",HeightStatus=HeightStatus.Low,FaceA=lid.FaceA,AssemblyReference=lid.AssemblyReference};
+            {Tops=[0,rise,0],CeilingLevel=lid.CeilingLevel,HeightSource=$"Manual gable above eave • rise {rise:0.###} ft",HeightStatus=HeightStatus.Low,FaceA=lid.FaceA,AssemblyReference=lid.AssemblyReference};
         var faces=new[]{Face(P(0),P(1)),Face(P(3),P(2))};
         foreach(var face in faces) face.Quantify(scale);
         return faces;

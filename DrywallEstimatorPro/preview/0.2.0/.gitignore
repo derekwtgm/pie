@@ -1,0 +1,10 @@
+bin/
+obj/
+out/
+.vs/
+*.user
+*.depbackup
+*.db
+*.db-*
+!Samples/Projects-0.2.3.db
+!Checks/Fixtures/*.db

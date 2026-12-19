@@ -85,6 +85,8 @@ public static class BuildingTakeoff
         var pages = selected.Select(s => s.Page).ToHashSet();
         Rules.Require(!project.Traces.Any(t => pages.Contains(t.Page) && t.ScannedRoom == null),
             "These pages contain manual measurements. Use a separate project to avoid double counting.");
+        Rules.Require(!project.Traces.Any(t => pages.Contains(t.Page) && t.Locked),
+            "These pages contain locked heights. Saving the scan would replace them: unlock them first or use a separate project.");
         var traces = project.Traces.Where(t => !pages.Contains(t.Page)).ToList();
         foreach (var item in selected)
         {

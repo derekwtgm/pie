@@ -43,39 +43,62 @@ public static class HeightResolver
         return false;
     }
     static bool Closed(Trace t)=>!t.Ceiling && t.Points.Length>=4 && t.Points[0].Distance(t.Points[^1])<=Touch;
-
-    // Rooms that bound a trace on its own page: its own outline, a closed wall
-    // run, or a ceiling whose outline carries every wall point.
-    public static List<Pt[]> Rooms(Trace t,IEnumerable<Trace> page)
+    static double Area(IReadOnlyList<Pt> p)
     {
-        var rooms=new List<Pt[]>();
-        if(t.Ceiling){rooms.Add(t.Points);return rooms;}
-        if(Closed(t)) rooms.Add(t.Points);
+        double a=0;
+        for(int i=0,j=p.Count-1;i<p.Count;j=i++) a+=(p[j].X+p[i].X)*(p[j].Y-p[i].Y);
+        return Math.Abs(a/2);
+    }
+
+    // Measurements that automatic heights never change: bulkhead sides (their
+    // height is the drop), gable and other profiled faces, and vault planes.
+    public static string? Protected(Trace t)=>
+        t.HeightSource=="Manual bulkhead side"?"is a bulkhead side. Edit the drop.":
+        !t.Ceiling && t.Tops!=null?"has a variable profile. Edit its vertex heights.":
+        t.Ceiling && t.HeightSource?.StartsWith("Manual vault")==true?"is a vault plane. Use Vault / soffit to change it.":null;
+
+    static List<(Pt[] Outline,bool Run)> RoomsOf(Trace t,IEnumerable<Trace> page)
+    {
+        var rooms=new List<(Pt[],bool)>();
+        if(t.Ceiling){rooms.Add((t.Points,false));return rooms;}
+        if(Closed(t)) rooms.Add((t.Points,true));
         foreach(var other in page)
         {
             if(other.Id==t.Id) continue;
             var outline=other.Ceiling?other.Points:Closed(other)?other.Points:null;
             if(outline==null) continue;
-            if(t.Points.All(p=>OnOutline(p,outline))) rooms.Add(outline);
+            if(t.Points.All(p=>OnOutline(p,outline))) rooms.Add((outline,!other.Ceiling));
         }
         return rooms;
     }
+    // Rooms that bound a trace on its own page: its own outline, a closed wall
+    // run, or a ceiling whose outline carries every wall point.
+    public static List<Pt[]> Rooms(Trace t,IEnumerable<Trace> page)=>RoomsOf(t,page).Select(r=>r.Outline).ToList();
 
     // Evidence that may apply to the trace: positioned notes inside one of its
     // rooms, room-name matches on the same storey, and typical notes on its own page.
     public static List<(HeightNote Note,string Why)> Evidence(Trace t,IEnumerable<Trace> traces,IReadOnlyList<HeightNote> notes,Func<int,string?> level)
     {
         var page=traces.Where(x=>x.Page==t.Page).ToList();
-        var rooms=Rooms(t,page);
+        var rooms=RoomsOf(t,page);
+        // Every outline on the page, so a note counts only for the smallest room around it.
+        var outlines=page.Where(x=>x.Ceiling||Closed(x)).Select(x=>x.Points).ToList();
         string? storey=level(t.Page);
         var result=new List<(HeightNote,string)>();
         foreach(var n in notes)
         {
             if(n.Surface is "Level" or "Floor" or "Floor AFF" or "Board note" or "Roof slope") continue;
-            if(n.Page==t.Page && n.At is Pt at && rooms.Any(r=>Inside(at,r))) {result.Add((n,"inside the room"));continue;}
-            if(n.Room!=null && t.ScannedRoom!=null && storey!=null && n.Level==storey &&
-               t.ScannedRoom.Split(" / ").Any(r=>Vertical.Normal(r)==Vertical.Normal(n.Room))) {result.Add((n,$"room name {n.Room} on {storey}"));continue;}
-            if(n.General && n.Page==t.Page) result.Add((n,"typical note on this page"));
+            if(n.Page==t.Page && n.At is Pt at)
+            {
+                var around=outlines.Where(o=>Inside(at,o)).ToList();
+                double inner=around.Count==0?0:around.Min(Area);
+                var room=rooms.Where(r=>Inside(at,r.Outline) && Area(r.Outline)<=inner*1.0001).ToList();
+                if(room.Count>0) {result.Add((n,room.All(r=>r.Run)?"inside the wall run":"inside the room"));continue;}
+            }
+            bool named=n.Room!=null && t.ScannedRoom!=null && t.ScannedRoom.Split(" / ").Any(r=>Vertical.Normal(r)==Vertical.Normal(n.Room));
+            if(named && storey!=null && n.Level==storey) {result.Add((n,$"room name {n.Room} on {storey}"));continue;}
+            if(named && n.Page==t.Page) {result.Add((n,$"room name {n.Room} on this page"));continue;}
+            if(n.General && n.Room==null && n.Page==t.Page) result.Add((n,"typical note on this page"));
         }
         return result;
     }
@@ -98,6 +121,9 @@ public static class HeightResolver
                 case "Open to below":
                     warnings.Add("Open to below. Exclude the void from ceiling area.");
                     break;
+                case "Open to above":
+                    warnings.Add("Open to above: a double-height space. Walls and ceiling here are taller than the storey; check the sections.");
+                    break;
                 case "Vault":
                     warnings.Add($"Vaulted or sloped ceiling noted ({n.Line}). Enter slope and ridge.");
                     break;
@@ -105,26 +131,47 @@ public static class HeightResolver
                     if(rise!=null && rise!=n.Rise) warnings.Add("Different slopes noted.");
                     rise??=n.Rise;
                     break;
+                case "Pony wall" or "Foundation wall":
+                    warnings.Add($"Short wall noted ({n.Line}). Trace it separately at that height.");
+                    break;
                 case "Bulkhead":
                     warnings.Add($"Bulkhead at {n.Feet:0.###} ft ({n.Line}). Trace it separately.");
                     break;
+                case "Ceiling" or "Ceiling datum" or "Wall" or "Top AFF" or "Top" or "Plate" or "Structure" or "Structure AFF" when n.Unit!=null || n.Feet is <3 or >60:
+                    warnings.Add($"Not used: {n.Line} ({(n.Unit=="elevation"?"an elevation from the project datum, not a height above this floor":n.Unit=="m assumed"?"unit not printed":"outside 3 to 60 ft")}).");
+                    break;
                 case "Ceiling" or "Ceiling datum" when t.Ceiling:
                     direct.Add((n,why));break;
-                case "Wall" or "Top" or "Top AFF" when !t.Ceiling:
+                case "Wall" or "Top AFF" when !t.Ceiling:
                     direct.Add((n,why));break;
                 case "Ceiling" or "Ceiling datum" when !t.Ceiling:
                     inferred.Add((n,why+" • wall assumed to stop at the drywall ceiling"));break;
-                case "Plate" or "Structure" or "Structure AFF" when !t.Ceiling && n.Unit==null && n.Feet<=40:
-                    inferred.Add((n,why+$" • {n.Surface.ToLowerInvariant()} level, verify finished ceiling below it"));break;
+                case "Plate" or "Top" or "Structure" or "Structure AFF" when !t.Ceiling && n.Feet<=40:
+                    inferred.Add((n,why+$" • {n.Surface.ToLowerInvariant()} level, verify it is measured from this floor and the finished ceiling below it"));break;
             }
         }
+        // An acoustic ceiling in the room means the walls may stop above it: a ceiling note is no wall height.
+        if(!t.Ceiling && found.Any(x=>x.Note.Surface=="Acoustic" && !x.Note.General) && inferred.RemoveAll(x=>x.Note.Surface is "Ceiling" or "Ceiling datum")>0)
+            warnings.Add("Ceiling notes are not used for walls because an acoustic ceiling is noted here.");
+        if(rise is decimal slope) warnings.Add($"Slope {slope:0.##}/12 from the drawings.");
         string notesText=warnings.Count==0?"":" "+string.Join(" ",warnings.Distinct());
         var used=direct.Count>0?direct:inferred;
         if(used.Count==0)
             return new(t.Id,HeightStatus.Missing,null,rise,"No applicable height",[],"No drawing note applies to this measurement. Enter the height from the drawings."+notesText);
         // Local notes outrank typical notes when both exist.
         var local=used.Where(x=>!x.Note.General).ToList();
-        if(local.Count>0 && local.Count<used.Count){notesText+=" A typical note was overridden by a room-specific note.";used=local;}
+        if(local.Count>0 && local.Count<used.Count)
+        {
+            // A closed wall run can enclose several rooms: its notes are not specific enough to overrule a typical note.
+            if(local.All(x=>x.Why.StartsWith("inside the wall run")) && local.Any(x=>Math.Abs(x.Note.Feet-used.First(y=>y.Note.General).Note.Feet)>Same))
+                return new(t.Id,HeightStatus.Conflict,null,rise,"Conflicting notes",used.Select(x=>x.Note).Distinct().ToArray(),
+                    "A typical note and a note inside this wall run disagree, and a wall run can enclose several rooms: "+string.Join(", ",used.Select(x=>$"{x.Note.Feet:0.###} ft ({x.Why})"))+". Split the run by room or confirm the height."+notesText);
+            notesText+=" A typical note was overridden by a room-specific note.";used=local;
+        }
+        // A typical note does not hide a different room-specific ceiling note.
+        if(used.All(x=>x.Note.General) && direct.Count>0 && inferred.Where(x=>!x.Note.General).Any(x=>Math.Abs(x.Note.Feet-used[0].Note.Feet)>Same))
+            return new(t.Id,HeightStatus.Conflict,null,rise,"Conflicting notes",used.Concat(inferred).Select(x=>x.Note).Distinct().ToArray(),
+                "The typical wall height differs from a ceiling note for this room: "+string.Join(", ",used.Concat(inferred.Where(x=>!x.Note.General)).Select(x=>$"{x.Note.Feet:0.###} ft ({x.Why})"))+". Confirm which applies."+notesText);
         var values=used.Select(x=>x.Note.Feet).Distinct().OrderBy(x=>x).ToArray();
         var sources=used.Select(x=>x.Note).Distinct().ToArray();
         if(values[^1]-values[0]>Same)
@@ -138,7 +185,7 @@ public static class HeightResolver
     }
 
     public static List<HeightProposal> ProposeAll(Project job,IReadOnlyList<HeightNote> notes,Func<int,string?> level)=>
-        job.Traces.Where(t=>t.ArcThrough==null||!t.Ceiling).Select(t=>Propose(t,job.Traces,notes,level)).ToList();
+        job.Traces.Where(t=>(t.ArcThrough==null||!t.Ceiling) && (t.Locked || Protected(t)==null)).Select(t=>Propose(t,job.Traces,notes,level)).ToList();
 
     // Records unresolved results without changing any height: a conflict marks
     // any unlocked trace; missing marks only traces that have no height source yet.
@@ -161,7 +208,7 @@ public static class HeightResolver
         {
             if(!map.TryGetValue(t.Id,out var p)) return t;
             if(t.Locked){skipped?.Add(numbers[t.Id]+" is locked.");return t;}
-            if(!t.Ceiling && t.Tops!=null){skipped?.Add(numbers[t.Id]+" has a variable profile. Edit its vertex heights.");return t;}
+            if(Protected(t) is string why){skipped?.Add(numbers[t.Id]+" "+why);return t;}
             var changed=t.Ceiling
                 ? t with {CeilingLevel=p.Feet,RisePer12=p.Rise??t.RisePer12,HeightSource=p.Source(),HeightStatus=p.Status,Reviewed=false}
                 : t with {Height=p.Feet!.Value,HeightSource=p.Source(),HeightStatus=p.Status,Reviewed=false};

@@ -101,10 +101,15 @@ public sealed partial class Blueprint
             }
             return (notes,skipped,levels);
         },token);
+    // The storey a page shows, taken only from plan titles such as "UPPER FLOOR PLAN".
+    // Cross-references ("SEE", "BELOW", "ABOVE") and pages titled with several storeys give none.
+    static readonly System.Text.RegularExpressions.Regex Storey=new(@"\b(?<s>BASEMENT|(?:GROUND|MAIN|FIRST|SECOND|THIRD|FOURTH|UPPER|LOWER) (?:FLOOR|LEVEL)|LEVEL [A-Z]?\d{1,3}[A-Z]?)\b.{0,30}?\bPLAN\b");
     public static string? PageLevel(int page,string text)
     {
-        var index=SheetIndex.Read(page,text);
-        return index.Levels.Length>0 && !index.Levels.Contains(',')?index.Levels:null;
+        var found=text.Split(['\r','\n']).Select(Vertical.Normal)
+            .Where(x=>x.Length<=80 && !System.Text.RegularExpressions.Regex.IsMatch(x,@"\b(?:SEE|BELOW|ABOVE|REFER)\b"))
+            .SelectMany(x=>Storey.Matches(x).Select(m=>m.Groups["s"].Value)).Distinct().ToArray();
+        return found.Length==1?found[0]:null;
     }
 
     // A page naming exactly one storey lends that storey to its notes.

@@ -110,7 +110,7 @@ public partial class Main
         d.Run(() =>
         {
             var changed = t with { Height = Vertical.Dimension(height.Text), Sides = sides.SelectedIndex + 1, Openings = openings.ToArray() };
-            if(changed.Height!=t.Height) changed=changed with {HeightSource="Manual"};
+            if(changed.Height!=t.Height) changed=changed with {HeightSource="Manual",HeightStatus=t.Locked?HeightStatus.Confirmed:null};
             if (add) Commit(current.Add(changed), changed.Id, true);
             else Replace(changed);
         });

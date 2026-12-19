@@ -17,7 +17,7 @@ public partial class Main
         var status=d.Note("Image-only pages require manual entry.");
         var list=new ListBox{Height=150,SelectionMode=SelectionMode.Extended};
         d.Add(list);
-        var state=d.Note("Missing");
+        var state=d.Note(t.HeightStatus??"");
         var visit=new Button{Content="Go to selected page without saving"};
         d.Add(visit);
         int target=0;
@@ -53,12 +53,14 @@ public partial class Main
         d.Add(lockBox);
         var preview=d.Note("");
         string? source=t.HeightSource;
+        bool picked=false;
         Trace Read()
         {
             var a=box.Text.Split(',').Select(Vertical.Dimension).ToArray();
             Rules.Require(a.Max() is >0 and <=500 && (!t.Ceiling || a.Length==1),"Check the height.");
             bool locked=lockBox.IsChecked==true;
-            string? status=locked?HeightStatus.Confirmed:source==null?null:HeightStatus.All.Contains(state.Text)?state.Text:HeightStatus.Low;
+            // Locked is confirmed; a typed height has no evidence status; otherwise keep the status of the chosen notes, or the trace's own.
+            string? status=locked?HeightStatus.Confirmed:source==null?null:picked?(HeightStatus.All.Contains(state.Text) && state.Text!=HeightStatus.Missing?state.Text:HeightStatus.Low):t.HeightStatus==HeightStatus.Confirmed?null:t.HeightStatus;
             return t.Ceiling?t with {CeilingLevel=a[0],RisePer12=Dialog.Number(rise!),HeightSource=source??"Manual",Locked=locked,HeightStatus=status}:
                 t with {Height=a.Max(),Tops=a.Length==1?null:a,HeightSource=source??"Manual",Locked=locked,HeightStatus=status};
         }
@@ -76,6 +78,7 @@ public partial class Main
         list.SelectionChanged+=(_,_)=>{
             var notes=list.SelectedItems.Cast<HeightNote>().ToArray();
             state.Text=Vertical.Status(notes);
+            picked=notes.Length>0;
             box.Clear();
             if(notes.Length==0) return;
             decimal h;

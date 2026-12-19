@@ -39,24 +39,40 @@ public static class Vertical
     static readonly (string Pattern,string Surface)[] Labels=[
         ("U/S OF FIN CEILING|UNDERSIDE OF FIN(?:ISHED)? CEILING","Ceiling datum"),
         ("WALL HEIGHT|WALL HT|PARTITION HEIGHT|PARTITION HT","Wall"),
+        ("PONY WALL|KNEE WALL|HALF WALL","Pony wall"),
+        ("FOUNDATION WALL|FDN WALL","Foundation wall"),
         ("T/O WALL|TO WALL|TOP OF WALL","Top"),
         ("T/O PLATES?|TO PLATES?|TOP OF (?:WALL )?PLATES?|TOP PLATE|PLATE HEIGHT|PLATE HT|PLATE LINE|PLATE","Plate"),
-        ("ACT CLG|ACT|SUSP(?:ENDED)? (?:ACOUSTIC )?(?:CLG|CEILING)|ACOUSTIC (?:TILE )?(?:CLG|CEILING)|T-BAR(?: CLG| CEILING)?","Acoustic"),
+        ("ACT (?:CLG|CEILING)|ACT|SUSP(?:ENDED)? (?:ACOUSTIC(?:AL)? )?(?:CLG|CEILING)|ACOUSTIC(?:AL)? (?:TILE )?(?:CLG|CEILING)|T-BAR(?: CLG| CEILING)?","Acoustic"),
         ("BULKHEAD|B/H|DROPPED (?:CLG|CEILING)|DROP (?:CLG|CEILING)|SOFFIT","Bulkhead"),
-        ("CEILING HEIGHT|CEILING HT|CLG HEIGHT|CLG HT|FIN(?:ISHED)? (?:CLG|CEILING)|CLG|CEILING","Ceiling"),
-        ("U/S STRUCTURE|U/S STRUCT|U/S (?:OF )?(?:ROOF )?(?:JOISTS?|FRAMING|DECK|STRUCTURE|TRUSSES)|UNDERSIDE OF (?:ROOF )?(?:JOISTS?|FRAMING|DECK|STRUCTURE|TRUSSES|ROOF FRAMING)|BO (?:JOISTS?|STRUCTURE|DECK)|BOTTOM OF (?:JOISTS?|STRUCTURE|DECK)","Structure"),
-        ("FINISHED FLOOR|FIN FLOOR|FIN FLR|FFE|FFL|FF|TO SUB-?FLOOR|TOP OF SUB-?FLOOR|SUB-?FLOOR|TO SLAB|TOP OF SLAB","Floor"),
-        (@"LEVEL [A-Z]?\d{1,3}[A-Z]?|(?:GROUND|MAIN|FIRST|SECOND|THIRD|FOURTH|UPPER|LOWER|BASEMENT) (?:FLOOR|LEVEL)","Level"),
+        ("FLOOR[- ]TO[- ]CEILING(?: HEIGHT| HT)?|FLR[- ]TO[- ]CLG(?: HT)?|CEILING HEIGHT|CEILING HT|CLG HEIGHT|CLG HT|CLEAR HEIGHT|CLEAR HT|CLR HT|CLEAR|CH|FIN(?:ISHED)? (?:CLG|CEILING)|CLG|CEILING","Ceiling"),
+        ("U/S STRUCTURE|U/S STRUCT|U/S (?:OF )?(?:ROOF )?(?:JOISTS?|FRAMING|DECK|STRUCTURE|TRUSSES|BEAMS?|SLAB)|U/S (?:OF )?ROOF|UNDERSIDE OF (?:THE )?(?:ROOF )?(?:JOISTS?|FRAMING|DECK|STRUCTURE|TRUSSES|ROOF FRAMING|BEAMS?|SLAB)|BO (?:JOISTS?|STRUCTURE|DECK)|BOTTOM OF (?:JOISTS?|STRUCTURE|DECK)","Structure"),
+        ("FINISHED FLOOR|FIN FLOOR|FIN FLR|FFE|FFL|FF|FL|TO SUB-?FLOOR|TOP OF SUB-?FLOOR|SUB-?FLOOR|TO SLAB|TOP OF SLAB","Floor"),
+        (@"LEVEL [A-Z]?\d{1,3}[A-Z]?|(?:GROUND|MAIN|FIRST|SECOND|THIRD|FOURTH|UPPER|LOWER|BASEMENT) (?:FLOOR|LEVEL)|RL|EL","Level"),
         ("GWB","Board note")];
     static readonly Regex Label=new("^(?:"+string.Join("|",Labels.Select(x=>"(?:"+x.Pattern+")"))+")$",RegexOptions.NonBacktracking);
     static readonly string Number=@"(?:[+-]?\d{1,3}'(?:\s*-?\s*(?:\d{1,2}(?:\s+\d{1,2}/\d{1,2})?|\d{1,2}/\d{1,2})\s*""?)?|[+-]?\d+(?:\.\d+)?\s*(?:MM|M|FT)|[+-]?\d{1,4}\.\d{2,3})";
     static readonly string Labelled="(?<label>"+string.Join("|",Labels.Select(x=>x.Pattern))+")";
+    // Splits a pattern at its top-level alternatives.
+    static IEnumerable<string> Alternatives(string pattern)
+    {
+        int depth=0,start=0;
+        for(int i=0;i<pattern.Length;i++)
+        {
+            if(pattern[i]=='(') depth++;
+            else if(pattern[i]==')') depth--;
+            else if(pattern[i]=='|' && depth==0){yield return pattern[start..i];start=i+1;}
+        }
+        yield return pattern[start..];
+    }
+    // Value-first notes never use the bare TO WALL / TO PLATE / TO SLAB forms: "1'-6\" TO WALL" is a clearance.
+    static readonly string ValueLabelled="(?<label>"+string.Join("|",Labels.SelectMany(x=>Alternatives(x.Pattern)).Where(x=>!x.StartsWith("TO ")))+")";
     const string Tail=@"(?:\s+(?<tail>TYP(?:ICAL)?|UNO|U N O|UNLESS NOTED OTHERWISE|NOM|ABOVE FINISHED FLOOR|ABOVE FIN FLOOR))?";
-    const string Qualifier=@"(?:\s*\(?(?:SUB-?FLOOR|FLOOR|FIN(?:ISHED)? FLOOR|SLAB|[A-Z -]{1,20})\))?(?:\s+(?:SUB-?FLOOR|FIN(?:ISHED)? FLOOR|SLAB))?";
-    static readonly Regex LabelFirst=new("^"+Labelled+Qualifier+@"\s*(?:[@:=]\s*|\s+)(?:EL(?:EV)?\s*[:=]?\s*)?(?<value>"+Number+@")\s*(?<aff>AFF)?"+Tail+"$",RegexOptions.NonBacktracking);
+    const string Qualifier=@"(?:\s*\(?(?<qual>SUB-?FLOOR|FLOOR|FIN(?:ISHED)? FLOOR|SLAB|[A-Z -]{1,20})\))?(?:\s+(?:SUB-?FLOOR|FIN(?:ISHED)? FLOOR|SLAB))?";
+    static readonly Regex LabelFirst=new(@"^(?:(?:(?<room>[A-Z][A-Z0-9 &/#-]{1,30}?)\s+)?(?<size>"+Size+@")\s+)?"+Labelled+Qualifier+@"\s*(?:[@:=]\s*)?(?:(?<el>EL(?:EV)?)\s*[:=]?\s*)?(?<value>"+Number+@")\s*(?<aff>AFF)?"+Tail+"$",RegexOptions.NonBacktracking);
     const string Size=@"\d{1,3}'(?:\s*-?\s*\d{1,2}(?:\s+\d{1,2}/\d{1,2})?\s*"")?\s*X\s*\d{1,3}'(?:\s*-?\s*\d{1,2}(?:\s+\d{1,2}/\d{1,2})?\s*"")?";
-    static readonly Regex ValueFirst=new(@"^(?:(?<room>[A-Z][A-Z0-9 &/#-]{1,30}?)\s+)?(?:(?<size>"+Size+@")\s+)?(?<value>"+Number+@")\s*(?<aff>AFF\s*)?"+Labelled+Tail+"$",RegexOptions.NonBacktracking);
-    static readonly Regex Pitch=new(@"(?<!\d)(?<rise>\d{1,2}(?:\.\d{1,2})?|\d{1,2}\s+\d/\d)\s*(?::|/|IN)\s*12(?!\d)",RegexOptions.None,TimeSpan.FromMilliseconds(250));
+    static readonly Regex ValueFirst=new(@"^(?:(?<room>[A-Z][A-Z0-9 &/#-]{1,30}?)\s+)?(?:(?<size>"+Size+@")\s+)?(?<value>"+Number+@")\s*(?<aff>AFF\s*)?"+ValueLabelled+Tail+"$",RegexOptions.NonBacktracking);
+    static readonly Regex Pitch=new(@"(?<![\d/])(?<rise>\d{1,2}(?:\.\d{1,2})?|\d{1,2}\s+\d/\d)\s*(?::|/|IN)\s*12(?![\d/])",RegexOptions.None,TimeSpan.FromMilliseconds(250));
     static readonly Regex Degrees=new(@"(?<!\d)(?<deg>\d{1,2}(?:\.\d)?)\s*(?:°|DEG(?:REES?)?\b)",RegexOptions.None,TimeSpan.FromMilliseconds(250));
     static readonly Regex CeilingWords=new(@"\b(?:CLG|CEILING|VAULT|VAULTED|CATHEDRAL|SCISSOR)\b",RegexOptions.NonBacktracking);
     static readonly string[] Types=["REFLECTED CEILING PLAN","FOUNDATION PLAN","BASEMENT PLAN","ROOF PLAN","INTERIOR ELEVATION","BUILDING ELEVATION","BUILDING SECTION","WALL SECTION","ROOM FINISH SCHEDULE","GENERAL NOTES","DRAWING INDEX","FLOOR PLAN","DETAIL","REVISION"];
@@ -128,7 +144,12 @@ public static class Vertical
             if(line.Length==0) continue;
             Pt? at=positioned?piece.At:null;
             var note=Parse(page,line,sheet,piece.Text.Trim());
-            if(note!=null) yield return note with {At=at};
+            if(note!=null) {yield return note with {At=at};continue;}
+            // Several notes printed on one line ("BULKHEAD @6'9" BULKHEAD @6'10"") are read one by one.
+            var parts=Several.Split(line);
+            if(parts.Length<2) continue;
+            foreach(var part in parts)
+                if(Parse(page,part.Trim(),sheet,part.Trim()) is HeightNote one) yield return one with {At=at};
         }
     }
 
@@ -140,46 +161,63 @@ public static class Vertical
         {
             var label=m.Groups["label"].Value;
             var kind=SurfaceOf(label);
+            if(kind=="Ceiling" && m.Groups["qual"].Success && Regex.IsMatch(m.Groups["qual"].Value,@"\b(?:ACT|ACOUSTIC(?:AL)?|SUSP(?:ENDED)?|T-BAR|GRID|LAY-IN)\b")) kind="Acoustic";
             var v=Value(m.Groups["value"].Value,out var unit);
             if(v is not decimal height) return null;
-            if(unit!=null && kind is not ("Level" or "Floor" or "Structure" or "Top" or "Plate")) return null;
-            if(kind is "Wall" or "Ceiling" or "Bulkhead" or "Acoustic" or "Ceiling datum" or "Board note" && height is <=0 or >200) return null;
+            // An EL value is an elevation from the project datum, not a height above this floor.
+            bool elevation=m.Groups["el"].Success && kind is not ("Level" or "Floor");
+            if(elevation) unit="elevation";
+            if(unit!=null && !elevation && kind is not ("Level" or "Floor" or "Structure" or "Top" or "Plate")) return null;
+            if(!elevation && kind is "Wall" or "Ceiling" or "Bulkhead" or "Acoustic" or "Ceiling datum" or "Board note" or "Top" && height is <=0 or >200) return null;
             if(Math.Abs(height)>10000) return null;
+            if(label is "CLEAR" or "CH" && height<6.5m) return null;
+            if(kind is "Pony wall" or "Foundation wall" && height is <=0 or >20) return null;
             if(kind=="Level" && unit==null && !m.Groups["value"].Value.Contains('\'') && !Regex.IsMatch(m.Groups["value"].Value,"MM|M|FT")) return null;
             if(m.Groups["aff"].Success || m.Groups["tail"].Value.StartsWith("ABOVE"))
             {
                 if(kind is "Top" or "Structure" or "Floor") kind+=" AFF";
             }
             var room=m.Groups["room"].Success?m.Groups["room"].Value.Trim():null;
-            if(room!=null && Regex.IsMatch(room,@"\d'|X ")) return null;
+            if(room!=null && Regex.IsMatch(room,@"\d'|\d\s*X\s*\d")) return null;
+            // Code minimums and maximums are limits, not heights.
+            if(room is "MIN" or "MINIMUM" or "MAX" or "MAXIMUM" || room!=null && Regex.IsMatch(room,@"^(?:MIN|MINIMUM|MAX|MAXIMUM)\b")) return null;
+            if(room is "EXISTING" or "EXIST" or "EX" or "NEW" or "APPROX" or "APPROXIMATELY") room=null;
             string? level=kind=="Level"?label:null;
             bool general=m.Groups["tail"].Value is "TYP" or "TYPICAL" or "UNO" or "U N O" or "UNLESS NOTED OTHERWISE";
             return new(page,kind,height,raw,sheet){Room=room,Level=level,General=general,Unit=unit};
         }
-        if(Regex.IsMatch(line,@"\bOPEN TO (?:BELOW|ABOVE)\b") && line.Length<=40)
+        if(Regex.IsMatch(line,@"\bOPEN TO BELOW\b") && line.Length<=40)
             return new(page,"Open to below",0,raw,sheet);
+        if(Regex.IsMatch(line,@"^(?:[A-Z]+ VOID|(?:[A-Z]+ )?VOID (?:TO|OVER) [A-Z].*|(?:[A-Z]+ )?VOID BELOW)$") && line.Length<=40)
+            return new(page,"Open to below",0,raw,sheet);
+        if(Regex.IsMatch(line,@"\bOPEN TO ABOVE\b|^VOID ABOVE$") && line.Length<=40)
+            return new(page,"Open to above",0,raw,sheet);
         bool ceiling=CeilingWords.IsMatch(line);
+        // A roof word on the line makes it a roof slope; several ratios on one line are ambiguous.
+        bool roof=Regex.IsMatch(line,@"\b(?:ROOF|PITCH|TRUSS|TRUSSES)\b");
         var p=Pitch.Match(line);
+        if(p.Success && Pitch.Matches(line).Count>1) return null;
         if(p.Success && line.Length<=80)
         {
             var parts=p.Groups["rise"].Value.Split(' ');
             decimal rise=decimal.Parse(parts[0],CultureInfo.InvariantCulture);
             if(parts.Length==2){var q=parts[1].Split('/');rise+=decimal.Parse(q[0])/decimal.Parse(q[1]);}
-            if(rise is >0 and <=24 && (ceiling || Regex.IsMatch(line,@"\b(?:ROOF|PITCH)\b")))
-                return new(page,ceiling?"Slope":"Roof slope",0,raw,sheet){Rise=rise};
+            if(rise is >0 and <=24 && (ceiling || roof))
+                return new(page,roof?"Roof slope":"Slope",0,raw,sheet){Rise=rise};
         }
         var d=Degrees.Match(line);
-        if(d.Success && line.Length<=80 && (ceiling || Regex.IsMatch(line,@"\bROOF\b")))
+        if(d.Success && line.Length<=80 && (ceiling || roof))
         {
             var deg=double.Parse(d.Groups["deg"].Value,CultureInfo.InvariantCulture);
             if(deg is >0 and <=60)
-                return new(page,ceiling?"Slope":"Roof slope",0,raw,sheet){Rise=decimal.Round((decimal)(12*Math.Tan(deg*Math.PI/180)),4)};
+                return new(page,roof?"Roof slope":"Slope",0,raw,sheet){Rise=decimal.Round((decimal)(12*Math.Tan(deg*Math.PI/180)),4)};
         }
-        if(Regex.IsMatch(line,@"\b(?:VAULTED|CATHEDRAL|SLOPED|SCISSOR) (?:CLG|CEILING)\b") && line.Length<=60)
+        if(Regex.IsMatch(line,@"\b(?:VAULTED|CATHEDRAL|SLOPED|SLOPE|SLOPING|SCISSOR) (?:CLG|CEILING)\b") && line.Length<=60)
             return new(page,"Vault",0,raw,sheet);
         return null;
     }
 
+    static readonly Regex Several=new(@"(?<=[""'])\s+(?=(?:"+string.Join("|",Labels.SelectMany(x=>Alternatives(x.Pattern)).Where(x=>x.Length>2))+@")\b)",RegexOptions.None,TimeSpan.FromMilliseconds(250));
     static readonly Regex LabelOnly=new("^"+Labelled+Qualifier+@"\s*(?:EL(?:EV)?)?\s*[@:=]?$",RegexOptions.NonBacktracking);
     static readonly Regex ValueOnly=new(@"^(?:EL(?:EV)?\s*[:=]?\s*)?"+Number+@"\s*(?:AFF)?$",RegexOptions.NonBacktracking);
     // Pairs a label-only piece with the nearest value-only piece within three
@@ -190,7 +228,7 @@ public static class Vertical
         for(int i=0;i<pieces.Count;i++)
         {
             var s=Normal(pieces[i].Text);
-            if(LabelOnly.IsMatch(s)) labels.Add(i);
+            if(LabelOnly.Match(s) is {Success:true} lm && SurfaceOf(lm.Groups["label"].Value)!="Board note") labels.Add(i);
             else if(ValueOnly.IsMatch(s) && (s.Contains('\'') || Regex.IsMatch(s,@"\.\d{2,3}$|MM$|M$|FT$"))) values.Add(i);
         }
         var used=new HashSet<int>();
@@ -203,9 +241,17 @@ public static class Vertical
             if(size<=0) continue;
             double d=a.At.Distance(b.At);
             double halfWidths=(a.Text.Length+b.Text.Length)*size*.35;
-            if(d<=3*size+halfWidths && Math.Abs(a.At.Y-b.At.Y)<=3*size) candidates.Add((d,l,v));
+            // Values usually sit beside or below their label: a value above it scores a little further away.
+            double score=d+(b.At.Y<a.At.Y-.3*size?.5*size:0);
+            if(d<=3*size+halfWidths && Math.Abs(a.At.Y-b.At.Y)<=3*size) candidates.Add((score,l,v));
         }
-        foreach(var (_,l,v) in candidates.OrderBy(c=>c.D))
+        // A value about as close to two labels is ambiguous: neither label takes it.
+        var unclear=candidates.GroupBy(c=>c.V).Where(g=>g.Count()>1).Where(g=>
+        {
+            var o=g.Select(c=>c.D).OrderBy(x=>x).ToArray();
+            return o[1]-o[0]<=.05*o[0]+1e-9;
+        }).Select(g=>g.Key).ToHashSet();
+        foreach(var (_,l,v) in candidates.Where(c=>!unclear.Contains(c.V)).OrderBy(c=>c.D).ThenBy(c=>pieces[c.L].At.Y).ThenBy(c=>pieces[c.L].At.X))
         {
             if(used.Contains(l) || used.Contains(v)) continue;
             used.Add(l);used.Add(v);

@@ -22,7 +22,7 @@ static class HeightChecks
             ("LEVEL 2 (SUB-FLOOR) 24.866","Level",24.866m/.3048m),("LEVEL 02 EL. 110.560","Level",110.56m/.3048m),
             ("Level 2 sub-floor 24.87 m","Level",24.87m/.3048m),("MAIN FLOOR 100'-0\"","Level",100),("FIN. FLR. 0'-0\"","Floor",0),
             ("T.O. WALL 12'-0\" A.F.F.","Top AFF",12),("WALL HT: 16'-0\"","Wall",16),("PARTITION HEIGHT 14'-0\"","Wall",14),
-            ("T.O. SUBFLOOR 1'-2 7/8\"","Floor",1+2.875m/12),("FFL +0'-0\"","Floor",0)];
+            ("T.O. SUBFLOOR 1'-2 7/8\"","Floor",1+2.875m/12),("FFL +0'-0\"","Floor",0),("floor-to-ceiling height 8'-0\"","Ceiling",8),("FLR TO CLG 9'-0\"","Ceiling",9)];
         foreach(var (line,surface,feet) in forms)
         {
             var n=One(line);
@@ -195,5 +195,75 @@ static class HeightChecks
         reject("High rate without a height",()=>(hjob with {Extras=new JobCosts{HighRate=.5m}}).Calculate());
         reject("High rate with Level 4 rate pricing",()=>(priced with {Terms=new()}).Calculate());
         test("Threshold alone counts area without cost",(hjob with {Extras=new JobCosts{HighAbove=10}}).Calculate() is {HighArea:140,Direct:220});
+
+        // Review findings (0.2.3.1): each case below was wrong before the fix.
+        test("Elevation kept as datum, not a height",One("T.O. WALL EL. 112'-0\"") is {Surface:"Top",Unit:"elevation"} && One("CLG EL. 109'-0\"")?.Unit=="elevation");
+        test("Elevation never proposed",HeightResolver.Propose(wall,job.Traces,[At("T.O. WALL EL. 112'-0\"",50,50)],Storey) is {Status:HeightStatus.Missing} &&
+            HeightResolver.Propose(lid,job.Traces,[At("CLG EL. 109'-0\"",50,50)],Storey).Explanation.Contains("elevation"));
+        test("Paired elevation pieces stay an elevation",Vertical.Read(1,[P("T.O. WALL",100,100),P("EL. 112'-0\"",100,104)],"").Single().Unit=="elevation");
+        test("Clearance to wall is no height",One("2'-0\" TO WALL")==null && One("CL OF TOILET 1'-3\" TO WALL")==null && One("T/O WALL -2'-0\"")==null);
+        test("Plain top of wall is only a low inference",HeightResolver.Propose(wall,job.Traces,[At("T/O WALL 9'-1 1/8\"",50,50)],Storey) is {Status:HeightStatus.Low,Method:"Inferred"});
+        test("Top of wall above floor is direct",HeightResolver.Propose(wall,job.Traces,[At("T.O. WALL 12'-0\" A.F.F.",50,50)],Storey) is {Status:HeightStatus.Medium,Feet:12});
+        test("Unit-guessed top of wall not used",HeightResolver.Propose(wall,job.Traces,[At("T.O. WALL 10.00",50,50)],Storey).Status==HeightStatus.Missing);
+        test("Tiny wall height not used",HeightResolver.Propose(wall,job.Traces,[At("WALL HT 0'-6\"",50,50)],Storey).Status==HeightStatus.Missing);
+        foreach(var line in new[]{"CLG (ACT) 9'-0\"","CEILING HEIGHT (ACOUSTIC TILE) 8'-6\"","CLG (T-BAR) 8'-0\"","CLG (SUSPENDED) 8'-0\"","ACT CEILING 9'-0\"","ACOUSTICAL CLG 9'-0\""})
+            test("Acoustic: "+line,One(line)?.Surface=="Acoustic");
+        test("Room qualifier stays a drywall ceiling",One("CLG (BEDROOM) 9'-0\"")?.Surface=="Ceiling");
+        test("Roof pitch on a ceiling line is a roof slope",One("6/12 ROOF PITCH W/ FLAT CLG")?.Surface=="Roof slope" && One("FLAT CEILING BELOW 12/12 ROOF")?.Surface=="Roof slope");
+        test("Two ratios on one line are ambiguous",One("SCISSOR TRUSS ROOF 8/12 CLG 4/12")==null);
+        test("Date is not a slope",One("REFLECTED CEILING PLAN 3/12/26")==null);
+        var flat=HeightResolver.Propose(lid,job.Traces,[inRoom,At("6/12 ROOF PITCH W/ FLAT CLG",40,40)],Storey);
+        test("Roof pitch never slopes a ceiling",flat is {Feet:9,Rise:null});
+        test("Applied slope is explained",vaulted.Explanation.Contains("Slope 6/12"));
+        var stacked=Vertical.Read(1,[P("WALL HT",50,420,8),P("9'-0\"",50,410,8),P("CLG HT",50,400,8),P("10'-0\"",50,430,8)],"").OrderBy(n=>n.Surface).ToList();
+        test("Stacked tags pair with the value below",stacked.Count==2 && stacked[0] is {Surface:"Ceiling",Feet:9} && stacked[1] is {Surface:"Wall",Feet:10});
+        test("Board note label takes no height",Vertical.Read(1,[P("CLG HT",50,50),P("9'-0\"",50,54),P("GWB",50,57)],"").Single() is {Surface:"Ceiling",Feet:9});
+        test("Equidistant value is not guessed",!Vertical.Read(1,[P("WALL HT",30,50,8),P("9'-0\"",50,50,8),P("CLG HT",70,50,8)],"").Any(n=>n.Feet==9));
+        test("Code minimum is not a height",One("MIN. 7'-0\" CLG.")==null && One("MAX 12'-0\" CLG")==null);
+        test("Existing is not a room",One("EXISTING 8'-0\" CLG") is {Feet:8,Room:null});
+        test("Room names with X kept",One("BOX ROOM 9'-0\" CLG")?.Room=="BOX ROOM");
+        test("Open to above is a tall space",One("OPEN TO ABOVE")?.Surface=="Open to above" &&
+            HeightResolver.Propose(lid,job.Traces,[inRoom,At("OPEN TO ABOVE",40,40)],Storey).Explanation.Contains("double-height"));
+        var dropSide=CeilingTools.Drop(top with {CeilingLevel=9},0,1.5m);
+        var sjob=new Project{Name="Side",Drawing="a",Pages=1}.Calibrate(1,scale).Add(top with {CeilingLevel=9}).Add(dropSide);
+        test("Bulkhead side not proposed",HeightResolver.ProposeAll(sjob,[At("WALL HT 9'-0\"",50,50)],_=>null).All(x=>x.Trace!=dropSide.Id));
+        skipped.Clear();
+        var forced=HeightResolver.Apply(sjob,[new HeightProposal(dropSide.Id,HeightStatus.Medium,9,null,"Direct note",[],"")],skipped);
+        test("Bulkhead side never changed",forced.Traces.Single(t=>t.Id==dropSide.Id).Height==1.5m && skipped.Single().Contains("bulkhead"));
+        var vjob=new Project{Name="Vault",Drawing="a",Pages=1}.Calibrate(1,scale).Add(planes[0]).Add(planes[1]);
+        test("Vault planes not proposed",HeightResolver.ProposeAll(vjob,[At("CLG HT 9'-0\"",100,80)],_=>null).Count==0);
+        var big=new Trace(Guid.NewGuid(),3,false,[new(0,0),new(400,0),new(400,300),new(0,300),new(0,0)],8,1,[]);
+        var perimeter=HeightResolver.Propose(big,[big],[At("WALL HT 8'-0\" TYP",300,250,3),At("WALL HT 12'-0\"",60,60,3)],_=>null);
+        test("Wall run with typical and local notes is a conflict",perimeter.Status==HeightStatus.Conflict && perimeter.Explanation.Contains("several rooms"));
+        var inner=new Trace(Guid.NewGuid(),3,true,[new(20,20),new(100,20),new(100,100),new(20,100)],0,1,[]);
+        test("Note counts for the smallest room around it",HeightResolver.Propose(big,[big,inner],[At("WALL HT 12'-0\"",60,60,3)],_=>null).Status==HeightStatus.Missing);
+        test("Plan title sets the storey",Blueprint.PageLevel(1,"A2.2 UPPER FLOOR PLAN\nBEDROOM\nOPEN TO MAIN FLOOR BELOW")=="UPPER FLOOR" &&
+            Blueprint.PageLevel(1,"MAIN FLOOR PLAN\nSEE BASEMENT PLAN A1.2")=="MAIN FLOOR" && Blueprint.PageLevel(1,"BEDROOM 8'-0\" CLG")==null);
+        var office=wall with {ScannedRoom="OFFICE"};
+        var ojob=job with {Traces=[..job.Traces.Where(t=>t.Id!=wall.Id),office]};
+        var acoustic=HeightResolver.Propose(office,ojob.Traces,[At("ACT CLG 9'-0\"",50,50),One("OFFICE 9'-0\" CLG")! with {Page=2,Level="LEVEL 2"}],Storey);
+        test("Acoustic room never infers a wall height",acoustic.Status==HeightStatus.Missing && acoustic.Explanation.Contains("acoustic ceiling is noted"));
+        test("Typical note naming a room is not page-wide",HeightResolver.Propose(other,job.Traces,[At("BEDROOMS 9'-0\" CLG TYP",900,900)],Storey).Status==HeightStatus.Missing);
+        var hidden=HeightResolver.Propose(wall,job.Traces,[At("WALL HT 8'-0\" TYP",900,900),At("12'-0\" CLG",60,60)],Storey);
+        test("Typical wall note does not hide a room ceiling note",hidden.Status==HeightStatus.Conflict && hidden.Explanation.Contains("12 ft"));
+        var vault=new Project{Name="High vault",Drawing="a",Pages=1,Terms=new(Method:Pricing.Markup,LabourCost:1),Extras=new JobCosts{HighRate=.5m,HighAbove=10}}
+            .Calibrate(1,scale).Add(box).Add(CeilingTools.Vault(top,scale,0,6,6,9)[0]).Add(CeilingTools.Vault(top,scale,0,6,6,9)[1]);
+        var vg=CeilingTools.Gables(top with {CeilingLevel=9},scale,0,6,6);
+        var withGables=vault.Add(vg[0]).Add(vg[1]).Calculate();
+        test("Gable faces above the eave count as high work",withGables.HighArea==2*36 && vg.All(g=>g.CeilingLevel==9));
+        test("Sloped ceilings with a low eave reported as unchecked",withGables.HighUnchecked==2);
+        test("Ceiling without a level reported as unchecked",(priced with {Traces=[..priced.Traces,new Trace(Guid.NewGuid(),1,true,[new(0,300),new(100,300),new(100,400)],0,1,[])]}).Calculate() is {HighArea:140,HighUnchecked:1});
+        // Forms seen on development drawings (0.2.3.1 benchmark).
+        test("Room size then C.H. tag",One("BATH 7'10\"x4'4\" C.H.7'7\"") is {Surface:"Ceiling",Feet:7+7m/12,Room:"BATH"});
+        var row=Vertical.Read(1,"BULKHEAD @6'9\" BULKHEAD @6'10\"").ToList();
+        test("Two notes on one line",row.Count==2 && row[0].Feet==6.75m && row[1].Feet==6+10m/12);
+        test("Pony and foundation walls",One("PONY WALL @2'7\"")?.Surface=="Pony wall" && One("FOUNDATION WALL @4'0\"")?.Surface=="Foundation wall");
+        test("Short wall never sets a room wall",HeightResolver.Propose(wall,job.Traces,[At("PONY WALL @2'7\"",50,50)],Storey) is {Status:HeightStatus.Missing} p && p.Explanation.Contains("Short wall"));
+        test("Clear height in a section",One("8'-6\" CLEAR") is {Surface:"Ceiling",Feet:8.5m} && One("3'-0\" CLEAR")==null);
+        test("Reduced and floor levels",One("RL 22.000") is {Surface:"Level",Unit:"m assumed"} && One("FL 13.75")?.Surface=="Floor");
+        test("Voids are open to below",One("VOID")==null && One("VOID TO")==null && One("STAIRCASE VOID")?.Surface=="Open to below" && One("VOID TO LOBBY BELOW")?.Surface=="Open to below" && One("VOID ABOVE")?.Surface=="Open to above");
+        test("Slope ceiling is a vault",One("SLOPE CEILING")?.Surface=="Vault");
+        test("Underside of beams and roof",One("U/S BEAMS 15.55 m")?.Surface=="Structure" && One("U/S ROOF 21.425 m")?.Surface=="Structure");
+        test("Vault planes reset lock and status",CeilingTools.Vault(top with {Locked=true,HeightStatus=HeightStatus.Medium},scale,0,6,3,8).All(x=>!x.Locked && x.HeightStatus==null));
     }
 }

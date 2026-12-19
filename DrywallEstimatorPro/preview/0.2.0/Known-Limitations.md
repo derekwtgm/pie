@@ -1,3 +1,20 @@
+## 0.2.3.1 automatic heights
+
+- Auto heights reads vector text only. Scanned pages, outlined text and heights drawn only as graphics (section dimension strings with no words, elevation tags without a recognised label) are not read. Section and elevation dimension chains are not measured yet.
+- A note is tied to a trace only when the note sits inside that room's outline on the same page, carries the same room name on the same storey, or is a "typical" note on the same page. Notes on a different sheet are matched only by room name. Grid lines, callout bubbles and detail references are not followed.
+- "High confidence" means two or more different sheets agree. It does not prove the height is right for the whole room, for every face or for every revision. Always review before quoting.
+- Bare numbers with two or three decimals (for example 3.050) are treated as metres and flagged "m assumed". They, EL elevations, geodetic and level datums are shown as context only and never become wall or ceiling heights. The app does not yet subtract a floor elevation from an underside-of-deck or top-of-wall elevation to get a height.
+- A note joins the smallest traced outline around it. If only an outer perimeter is traced, every note inside it is compared, and disagreements become Conflicts.
+- Plan titles give a page its storey. Pages without a recognised plan title (for example sections and schedules) give none, so room-name notes there match only on their own page.
+- Plate, top of wall and structure notes can only give a Low confidence wall height, and only when they are plain feet-inch values of 40 ft or less. Bulkheads, acoustic ceilings, open-to-below and vault notes produce warnings, not heights.
+- The resolver never fills in a height that the drawings do not state. Traces with no evidence keep their current height and are marked Missing only if they have no recorded source.
+- Conflicts are not applied. Locked and sloped-profile traces are never changed by Auto heights.
+- The gable tool needs a rectangular vault outline with equal eaves. Hips, dormers, unequal eaves and clipped gables must be drawn by hand.
+- The 3D preview is a simple isometric sketch for checking. It does not show openings, layers or finishes, and you cannot edit in it.
+- The high-work allowance is off until you enter both a rate and a height. No rate is supplied. It is charged per sq ft of finished surface, not per board layer. It applies to the whole net face (after openings) of a wall whose highest point is above the height, and to the whole ceiling above it, not just the part above that height. A sloped ceiling's ridge is not stored, so sloped ceilings with the eave below the height, and ceilings with no level, are counted as "not checked" for you to add by hand.
+- Scan building refuses to save over pages that hold locked heights.
+- Recognition accuracy on real drawings is reported in Height-Recognition-Results.csv for a small corpus only. It is not a guarantee for other drawing sets.
+
 ## 0.2.3 height preview
 
 - Contractors select applicable notes and verify scope, revisions, datum and finish. No automatic building or room matching, callout resolution, scan OCR integration into Heights, complete RCP segmentation or guaranteed conflict detection. Page type is a keyword hint. Confidence describes selected text agreement only.

@@ -194,6 +194,7 @@ public record Project
         }
         Measure total = new(0, 0, 0, 0);
         decimal high = 0;
+        int unchecked_ = 0;
         HashSet<Guid> seen = new();
         HashSet<string> shapes = new();
         foreach (var t in Traces)
@@ -208,10 +209,16 @@ public record Project
             Rules.Require(shapes.Add($"{t.Page}|{t.Ceiling}|{shape}|" + string.Join("|", edges.Order(StringComparer.Ordinal))), "This exact trace is already on this page.");
             takeoff.Add(t, t.Ceiling ? q.Ceiling : q.Net / t.Sides, Terms, Catalogue);
             total += q;
-            if (Extras.HighAbove is decimal above && (t.Ceiling ? t.CeilingLevel > above : (t.Tops?.Max() ?? t.Height) > above))
-                high += t.Ceiling ? q.Ceiling : q.Net;
+            if (Extras.HighAbove is decimal above)
+            {
+                // Gable faces record the eave they stand on in CeilingLevel. A sloped ceiling's
+                // ridge is not stored, so one with its eave below the height is listed as unchecked.
+                if (t.Ceiling && (t.CeilingLevel == null || t.RisePer12 > 0 && t.CeilingLevel <= above)) unchecked_++;
+                else if (t.Ceiling ? t.CeilingLevel > above : (t.CeilingLevel ?? 0) + (t.Tops?.Max() ?? t.Height) > above)
+                    high += t.Ceiling ? q.Ceiling : q.Net;
+            }
         }
-        return Estimate.For(total, Terms, Profile, takeoff.Lines(Terms.Waste), Extras, high);
+        return Estimate.For(total, Terms, Profile, takeoff.Lines(Terms.Waste), Extras, high) with { HighUnchecked = unchecked_ };
     }
 }
 public record Estimate(Measure Area, decimal Sheets, decimal Purchase, decimal FinishSale, decimal? Labour, decimal? Boards,
@@ -224,6 +231,8 @@ public record Estimate(Measure Area, decimal Sheets, decimal Purchase, decimal F
     public static decimal Money(decimal x) => decimal.Round(x, 2, MidpointRounding.AwayFromZero);
     static decimal? Maybe(decimal? x) => x.HasValue ? Money(x.Value) : null;
     public decimal HighArea { get; init; }
+    // Ceilings the high work allowance could not judge: no recorded level, or sloped with the eave below the height.
+    public int HighUnchecked { get; init; }
     public static Estimate For(Measure area, Terms t, Profile p, OrderLine[]? materials = null, JobCosts? extras = null, decimal highArea = 0)
     {
         t.Validate();

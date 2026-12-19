@@ -39,7 +39,8 @@ public partial class Main
         panel.Children.Add(line);panel.Children.Add(stop);progress.Content=panel;
         if(heightNotes==null)
         {
-            progress.Show();IsEnabled=false;
+            if(busy) return;
+            busy=true;progress.Show();IsEnabled=false;
             try
             {
                 var result=await pdf.Heights(new Progress<int>(i=>line.Text=$"Page {i} of {pdf.Count}"),cancel.Token);
@@ -48,13 +49,15 @@ public partial class Main
             }
             catch(OperationCanceledException){Status.Text="Height reading cancelled. Nothing changed.";return;}
             catch(Exception ex){Error(ex);return;}
-            finally{IsEnabled=true;progress.Close();}
+            finally{busy=false;IsEnabled=true;progress.Close();}
         }
         var notes=heightNotes;
         var proposals=HeightResolver.ProposeAll(current,notes,p=>heightLevels.GetValueOrDefault(p));
         var numbers=current.Traces.GroupBy(t=>t.Page).SelectMany(g=>g.Select((t,i)=>(t.Id,N:i+1))).ToDictionary(x=>x.Id,x=>x.N);
         var d=new Dialog(this,"Automatic heights","Apply ticked",900);
-        d.Note("Each row is one measurement. Ticked rows are applied. High and medium confidence rows start ticked; low confidence rows start unticked. Conflicts and missing heights never change anything. Locked measurements are never changed.");
+        d.Note("Each row is one measurement. Ticked rows are applied. High and medium confidence rows start ticked; low confidence rows and heights entered earlier by hand start unticked. Conflicts and missing heights never change anything. Locked measurements are never changed.");
+        int kept=current.Traces.Count(t=>!t.Locked && HeightResolver.Protected(t)!=null);
+        if(kept>0) d.Note($"{kept} bulkhead sides, profiled faces and vault planes are not listed: edit them by hand.");
         var counts=proposals.GroupBy(p=>p.Status).ToDictionary(g=>g.Key,g=>g.Count());
         d.Note(string.Join("   •   ",HeightStatus.All.Select(s=>$"{s} {counts.GetValueOrDefault(s)}")));
         foreach(var (from,to,feet,pageNo) in Vertical.Intervals(notes).Take(6))
@@ -66,9 +69,12 @@ public partial class Main
             var t=current.Traces.First(x=>x.Id==p.Trace);
             string now=t.Ceiling?$"ceiling level {t.CeilingLevel?.ToString("0.###")??"?"} ft":t.Tops==null?$"{t.Height:0.###} ft":"variable profile";
             string proposed=p.Feet is decimal f?$"{f:0.###} ft":"no value";
-            var box=new CheckBox{IsEnabled=p.Applicable && !t.Locked,IsChecked=p.Applicable && !t.Locked && p.Status is HeightStatus.High or HeightStatus.Medium,Margin=new(0,3,0,3),
+            // A height entered by hand (including 0.2.3 confirmations, which carry no status) is never pre-ticked.
+            bool byHand=t.HeightSource!=null && t.HeightStatus==null;
+            bool usable=p.Applicable && !t.Locked && HeightResolver.Protected(t)==null;
+            var box=new CheckBox{IsEnabled=usable,IsChecked=usable && !byHand && p.Status is HeightStatus.High or HeightStatus.Medium,Margin=new(0,3,0,3),
                 Content=new TextBlock{TextWrapping=TextWrapping.Wrap,Width=800,Foreground=p.Status switch{HeightStatus.Conflict=>Brushes.Magenta,HeightStatus.Missing=>Brushes.Crimson,HeightStatus.Low=>Brushes.DarkGoldenrod,_=>Brushes.Teal},
-                Text=$"p{t.Page} #{numbers[t.Id]} {(t.Ceiling?"Ceiling":"Wall")} {t.ScannedRoom}  •  {p.Status}  •  now {now} → {proposed}{(p.Rise is decimal r && t.Ceiling?$" at {r:0.##}/12":"")}\n{p.Explanation}"+
+                Text=$"p{t.Page} #{numbers[t.Id]} {(t.Ceiling?"Ceiling":"Wall")} {t.ScannedRoom}  •  {p.Status}{(byHand?" • current height entered by hand":"")}  •  now {now} → {proposed}{(p.Rise is decimal r && t.Ceiling?$" at {r:0.##}/12":"")}\n{p.Explanation}"+
                     (p.Sources.Length==0?"":"\nSources: "+string.Join(" | ",p.Sources.Select(s=>s.ToString())))}};
             boxes.Add((box,p));list.Children.Add(box);
         }
@@ -79,9 +85,10 @@ public partial class Main
             try
             {
                 var chosen=boxes.Where(b=>b.Box.IsChecked==true).Select(b=>b.Proposal).ToList();
-                var after=HeightResolver.Apply(current,chosen).Calculate();
+                var skipped=new List<string>();
+                var after=HeightResolver.Apply(current,chosen,skipped).Calculate();
                 var before=current.Calculate();
-                compare.Text=$"Before {before.Area.Installed:N1} sf, {before.Sheets:N0} sheets   →   after {after.Area.Installed:N1} sf, {after.Sheets:N0} sheets ({chosen.Count} changes).";
+                compare.Text=$"Before {before.Area.Installed:N1} sf, {before.Sheets:N0} sheets   →   after {after.Area.Installed:N1} sf, {after.Sheets:N0} sheets ({chosen.Count-skipped.Count} changes{(skipped.Count>0?$", {skipped.Count} cannot be applied: "+string.Join(" ",skipped):"")}).";
             }
             catch(Exception ex){compare.Text=ex.Message;}
         }
@@ -143,7 +150,9 @@ public partial class Main
             for(int i=0;i+1<t.Points.Length;i++)
             {
                 var p=t.Points[i];var q=t.Points[i+1];
-                var corners=new[]{Project(p.X*f,p.Y*f,0),Project(q.X*f,q.Y*f,0),Project(q.X*f,q.Y*f,(double)t.At(i+1)),Project(p.X*f,p.Y*f,(double)t.At(i))};
+                // Gable faces stand on the eave recorded in CeilingLevel.
+                double z=(double)(t.CeilingLevel??0);
+                var corners=new[]{Project(p.X*f,p.Y*f,z),Project(q.X*f,q.Y*f,z),Project(q.X*f,q.Y*f,z+(double)t.At(i+1)),Project(p.X*f,p.Y*f,z+(double)t.At(i))};
                 faces.Add((corners.Select(k=>new Point(k.X,k.Y)).ToArray(),ink,corners.Average(k=>k.D)));
             }
         }

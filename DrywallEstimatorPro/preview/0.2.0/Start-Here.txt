@@ -11,7 +11,7 @@ Each measurement gets one row: the proposed height, the reason, every source not
   • Low confidence — inferred: a typical note (TYP, U.N.O.), a wall taken from the drywall ceiling, or a plate or structure level. Unticked by default.
   • Conflict — notes disagree. Nothing is changed. Both values and pages are listed.
   • Missing — no note applies. Nothing is changed. Enter the height yourself.
-Rows for acoustic or suspended ceilings are flagged and never set a wall height. Level markers show floor-to-floor distances for context only; they are never used as a board height. Before and after totals show at the bottom. Apply ticked changes everything ticked at once; Undo reverses it.
+Rows for acoustic or suspended ceilings are flagged and never set a wall height. Elevations (T.O. WALL EL. 112'-0"), unit-guessed values and values outside 3 to 60 ft are shown in the explanation but never proposed. Heights you entered by hand start unticked. Bulkhead sides, gable faces and vault planes are not changed by Auto heights. Level markers show floor-to-floor distances for context only; they are never used as a board height. Before and after totals show at the bottom. Apply ticked changes everything ticked at once; Undo reverses it.
 
 Heights now has a Lock box. A locked height shows green and is never changed by Auto heights or by the batch option.
 
@@ -19,7 +19,7 @@ Vault / soffit can add the two triangular gable faces above the eave (ticked by 
 
 Height labels on the drawing are coloured: green locked, teal high or medium, gold low, magenta conflict, red missing, orange no source. Bold labels are over 10 ft. 3D preview draws the current page in a simple rotating view to spot a wall at the wrong height.
 
-Labour, supplies & schedule has an optional high-work rate per sq ft above a height you choose. Both are blank by default and nothing is charged unless you fill them in (markup or margin pricing only).
+Labour, supplies & schedule has an optional high-work rate per sq ft of finished surface above a height you choose (gable faces count from their eave; ceilings with no level or a low eave are listed as not checked). Both are blank by default and nothing is charged unless you fill them in (markup or margin pricing only).
 
 0.2.3   /   Height and ceiling tools
 

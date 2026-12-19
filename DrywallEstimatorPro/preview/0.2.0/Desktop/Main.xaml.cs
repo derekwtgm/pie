@@ -38,7 +38,13 @@ public partial class Main : Window
     }
     bool Ask(string message) => MessageBox.Show(this, message, "Drywall Estimator Pro", MessageBoxButton.YesNo,
         MessageBoxImage.Question, MessageBoxResult.No) == MessageBoxResult.Yes;
-    void Error(Exception ex) => MessageBox.Show(this, ex.Message, "Please check", MessageBoxButton.OK, MessageBoxImage.Warning);
+    // The unattended smoke test must fail rather than wait on a message box.
+    internal bool Testing;
+    void Error(Exception ex)
+    {
+        if (Testing) System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(ex).Throw();
+        MessageBox.Show(this, ex.Message, "Please check", MessageBoxButton.OK, MessageBoxImage.Warning);
+    }
     void Guard(Action action) { try { action(); } catch (Exception ex) { Error(ex); } }
     async Task Run(string status, Func<Task> action)
     {
@@ -216,7 +222,7 @@ public partial class Main : Window
         if (job.Included)
             Stat(Costs, "Added costs", Cash(job.Additional(a.Installed, q.Materials.Sum(x => x.Area), q.HighArea)));
         if (job.HighAbove is decimal above)
-            Stat(Costs, $"  Area above {above:G29} ft", $"{q.HighArea:N1} sf");
+            Stat(Costs, $"  Area above {above:G29} ft", $"{q.HighArea:N1} sf"+(q.HighUnchecked>0?$" • {q.HighUnchecked} ceiling(s) not checked (no level, or sloped with the eave below)":""));
         foreach(var expense in job.Expenses) Stat(Costs,"  "+expense.Name,Cash(expense.Amount));
         foreach (var supply in job.Supplies)
             Stat(Costs, supply.Name, $"{supply.Quantity(a.Installed):N0} packages");
