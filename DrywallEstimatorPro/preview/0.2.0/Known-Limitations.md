@@ -1,19 +1,22 @@
 ## 0.2.3.1 automatic heights
 
-- Auto heights reads vector text only. Scanned pages, outlined text and heights drawn only as graphics (section dimension strings with no words, elevation tags without a recognised label) are not read. Section and elevation dimension chains are not measured yet.
+- Auto heights reads vector text only. Scanned pages and outlined text are not read. Heights printed without a recognised label are not read either, even when they are text: bare numbers on section and elevation dimension strings, and level or elevation tags whose label or unit is not recognised (LEVEL 1 85000, T/O SLAB 100.000, MAIN FLOOR LEVEL 49.50').
 - A note is tied to a trace only when the note sits inside that room's outline on the same page, carries the same room name on the same storey, or is a "typical" note on the same page. Notes on a different sheet are matched only by room name. Grid lines, callout bubbles and detail references are not followed.
 - "High confidence" means two or more different sheets agree. It does not prove the height is right for the whole room, for every face or for every revision. Always review before quoting.
-- Bare numbers with two or three decimals (for example 3.050) are treated as metres and flagged "m assumed". They, EL elevations, geodetic and level datums are shown as context only and never become wall or ceiling heights. The app does not yet subtract a floor elevation from an underside-of-deck or top-of-wall elevation to get a height.
+- Bare numbers with two or three decimals (for example 3.050) are treated as metres. On level, floor, plate, top-of-wall and structure notes they are flagged "m assumed" and shown as context only. On ceiling and wall notes they are not read at all. None of these, nor EL elevations, geodetic or level datums, ever become wall or ceiling heights. Auto heights does not subtract a floor elevation from a structure or top-of-wall elevation. In Height review you can select one top-of-wall note and one floor note to calculate the difference yourself.
 - A note joins the smallest traced outline around it. If only an outer perimeter is traced, every note inside it is compared, and disagreements become Conflicts.
 - Plan titles give a page its storey. Pages without a recognised plan title (for example sections and schedules) give none, so room-name notes there match only on their own page.
-- Plate, top of wall and structure notes can only give a Low confidence wall height, and only when they are plain feet-inch values of 40 ft or less. Bulkheads, acoustic ceilings, open-to-below and vault notes produce warnings, not heights.
+- Plate, top of wall (without AFF) and structure notes can only give a Low confidence wall height, and only for values from 3 to 40 ft written in feet-inches or with a printed unit. A top-of-wall note marked AFF is used directly. Bulkheads, acoustic ceilings, open-to-below and vault notes produce warnings, not heights.
 - The resolver never fills in a height that the drawings do not state. Traces with no evidence keep their current height and are marked Missing only if they have no recorded source.
 - Conflicts are not applied. Locked and sloped-profile traces are never changed by Auto heights.
 - The gable tool needs a rectangular vault outline with equal eaves. Hips, dormers, unequal eaves and clipped gables must be drawn by hand.
 - The 3D preview is a simple isometric sketch for checking. It does not show openings, layers or finishes, and you cannot edit in it.
 - The high-work allowance is off until you enter both a rate and a height. No rate is supplied. It is charged per sq ft of finished surface, not per board layer. It applies to the whole net face (after openings) of a wall whose highest point is above the height, and to the whole ceiling above it, not just the part above that height. A sloped ceiling's ridge is not stored, so sloped ceilings with the eave below the height, and ceilings with no level, are counted as "not checked" for you to add by hand.
 - Scan building refuses to save over pages that hold locked heights.
-- Recognition accuracy on real drawings is reported in Height-Recognition-Results.csv for a small corpus only. It is not a guarantee for other drawing sets.
+- On nine Canadian drawing files held back for testing, Auto heights found 44 of 564 printed height statements (7.8%): 10% of ceiling notes, 9% of level markers and 2% of wall, plate and structure notes. On the drawings used during development it found 44%. Expect most heights on a new drawing set to be Missing and entered by hand. See Blueprint-Validation-Report.pdf and Height-Recognition-Results.csv.
+- Ceiling tags that give a ceiling type and a metric height (ACT-1 2800, GWB-1 2800, SWC-1 3200) are not read. In the held-back test they made up 77 of the 81 ceiling heights printed with a value in one office set. The rest were dimension strings, which are not read either.
+- The storey line of a unit or room label (SECOND FLOOR, THIRD FLOOR) next to a door size (6'-8", 2'-6") or another value can be misread as a floor level. Level markers are never used as heights, so no quantity changes, but these readings clutter the evidence list.
+- Inch fractions printed as small raised text can be dropped (19'-1 1/2" read as 19'-1"). Check plate heights against the drawing.
 
 ## 0.2.3 height preview
 

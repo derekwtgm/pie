@@ -1,3 +1,25 @@
+# 0.2.3.1   /   Automatic heights: development progress
+
+**Version.** 0.2.3 was already published when this work began, and the roadmap reserves 0.2.4 for specification reading. This work is therefore numbered 0.2.3.1: a fuller version of the 0.2.3 height work, not a new milestone.
+
+**Starting point.** Commit 7f0baad (0.2.3), with 391 passing checks. The build now passes 564 checks on Linux and on the Windows runner. The worked example still gives 451 sq ft installed, 16 sheets and $383.35. A database saved by 0.2.3 opens with identical quantities. No change was made to the database layout: new fields are optional, and older projects read them as empty.
+
+**What was built.**
+
+- Auto heights reads the whole drawing set in the background. For each measured wall or ceiling it proposes a height, shows the notes it used and why, and gives a status: Confirmed, High, Medium, Low, Conflict or Missing. Nothing is applied until you keep the row ticked and press Apply. One Undo reverses the whole batch.
+- Conflicting or missing heights are recorded on the measurement and left for you. The software never fills in an assumed height.
+- Locked heights are never changed by Auto heights or Scan building.
+- Gable faces above an eave, a simple 3D preview, colour-coded height labels and height status in the review queue.
+- Level 4 finishing rate stays editable (default $0.85 per sq ft, unchanged). The optional high-work allowance above a chosen height is blank by default.
+
+**Independent code review.** A separate review of the first draft reported 32 findings. A re-check confirmed 31 of them, and two pairs described the same problem, leaving 29 distinct problems. All 29 were fixed. 19 of the fixes concern how notes are read, matched to rooms and costed. 17 of these have a check that was run against the draft code and fails there. Of the other two, the high-work allowance unit was fixed by relabelling a screen field, which no check covers, and ceilings with no level have a check on the released code only. The other 10 (screen behaviour, packaging, Scan building) were checked by reading the code only. One fix is partial: sloped ceilings under the allowance height are counted as "not checked" rather than measured.
+
+**Real drawings.** Two groups of public drawings were added: 29 PDF files from GitHub (153 pages), each page read by eye into an answer key, and 35 Canadian PDF files from municipal and tender sites (876 pages; 22 BC, 9 Alberta, 2 Manitoba, 1 Ontario, 1 unstated). Some files in each group are parts of the same project. Nine of the Canadian files were set aside before the software read them, and answer keys were made for those nine. Results, split rules and caveats are in Blueprint-Validation-Report.pdf. In short: on drawings used for tuning, the software finds 44% of printed height statements, and about 85% of what it reports agrees with the answer key. On the nine new Canadian files held back for testing it found only 44 of 564 statements (7.8%): 10% of ceiling notes, 9% of level markers and 2% of wall, plate and structure notes. The main gaps are level markers in metric or unusual forms (about 200 missed), bare dimension strings on elevations and sections (about 160), and metric ceiling tags such as ACT-1 2800 (77, all in one office set). 21 of its readings on one townhouse set were wrong: the storey line of a unit label (THIRD FLOOR) joined to a nearby door size or other value and read as a floor level. Level markers are never used as heights, so these change no quantity. These held-back results were not used to change the software. **Auto heights is a helper that must be checked, not a replacement for reading the drawings.**
+
+**Not measured.** Whether notes are matched to the right room on real drawings (only synthetic pages are tested). Field accuracy against finished jobs. The specified customer workstation (Windows results come from a GitHub runner). The answer keys were made by AI reviewers reading the drawings, not by an estimator.
+
+**Sources that need your decision.** Two public house-plan catalogues (CMHC and a BC catalogue) require accepting their terms before download. They were not used. Several Nanaimo files refused access (403), and some addresses redirected to hosts this session could not reach.
+
 # 0.2.3   /   Validation and development progress
 
 The verified starting point was 30229048232d3feef639493b76c7beaa8d85cb6d. The prior 275 checks passed. The new build passed 391 checks on Linux, including 116 additional checks. The synthetic suite reported 5.122 seconds and 387.9 MiB peak working set. See Windows-Validation-Results.txt for runner evidence.

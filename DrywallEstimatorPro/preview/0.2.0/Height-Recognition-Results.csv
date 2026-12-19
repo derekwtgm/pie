@@ -1,36 +1,122 @@
-file,split,pages,empty_or_failed_pages,wall_candidates,ceiling_candidates,other_candidates,elapsed_ms,peak_working_set_bytes
-571d0d8221.pdf,regression,4,0,0,0,0,172,68034560
-0a25051f35.pdf,reserved,3,0,0,0,0,57,81780736
-0f589155e7.pdf,development,4,0,0,0,0,53,81760256
-2f88beaebd.pdf,regression,6,0,0,0,0,106,84754432
-ae49dcfa06.pdf,development,3,0,0,0,0,87,103440384
-c4ec2cdf41.pdf,reserved,2,0,0,0,0,81,102768640
-aeb6cb1616.pdf,regression,4,0,0,0,0,1271,211443712
-c14119775e.pdf,development,2,0,0,0,0,163,213307392
-04643b7523.pdf,regression,4,4,0,0,0,673,212910080
-af4ea7ee1c.pdf,development,6,0,0,0,0,163,212910080
-bbac7d7c4f.pdf,reserved,46,0,0,0,0,1301,227405824
-104d8c96c8.pdf,regression,15,6,0,0,0,862,263602176
-a77575d566.pdf,development,6,0,0,0,0,102,263176192
-55d0003aeb.pdf,reserved,9,0,0,0,0,127,263176192
-c0e5115750.pdf,regression,3,0,0,0,0,163,263176192
-9fc9b03273.pdf,development,25,0,0,0,0,1327,304340992
-ba975ad15b.pdf,development,8,0,0,0,0,764,327962624
-cc748ecb79.pdf,regression,2,0,0,0,0,26,327499776
-258c068fd8.pdf,development,3,3,0,0,0,53,327499776
-98ac1da922.pdf,development,4,0,0,0,0,117,327499776
-6f97426827.pdf,reserved,5,0,0,0,0,3547,467750912
-b30a1d6da0.pdf,development,3,0,0,0,0,111,470364160
-f3090cb32e.pdf,development,53,0,0,0,0,377,485289984
-f502e1ee81.pdf,regression,6,0,0,0,0,49,484986880
-2d7ee492e7.pdf,reserved,2,0,0,0,0,30,484986880
-d25270520b.pdf,reserved,34,0,0,0,0,4656,759103488
-d841170a9c.pdf,development,2,0,0,0,4,67,758910976
-d2271f9168.pdf,development,2,0,0,0,0,193,758910976
-f5e6bd8466.pdf,regression,22,0,0,0,0,756,758910976
-3203b049cd.pdf,development,2,0,0,0,0,276,758910976
-2208060312.pdf,development,4,0,0,0,0,23,758910976
-800aa7edf4.pdf,regression,4,0,0,0,0,50,758910976
-0450c3e354.pdf,development,4,4,0,0,0,40,758910976
-b2a9dd836a.pdf,reserved,24,0,0,0,0,941,758910976
-42d9c850b2.pdf,reserved,12,0,0,0,0,220,758910976
+kind,corpus,split,group,embedded_text,key_statements,key_statements_with_value,found,recall_all_pct,recall_with_value_pct,unmatched_software_notes,matched_share_of_software_notes_pct,file,pages,pages_without_text,notes,surfaces,elapsed_ms,process_peak_working_set_bytes
+accuracy,github-key,development,all,all,572,518,250,43.7,48.3,43,85.3,,,,,,,
+accuracy,github-key,development,all,no,44,42,2,4.5,4.8,,,,,,,,,
+accuracy,github-key,development,all,yes,528,476,248,47.0,52.1,,,,,,,,,
+accuracy,github-key,development,ceiling,all,172,146,43,25.0,29.5,,,,,,,,,
+accuracy,github-key,development,ceiling,no,37,35,2,5.4,5.7,,,,,,,,,
+accuracy,github-key,development,ceiling,yes,135,111,41,30.4,36.9,,,,,,,,,
+accuracy,github-key,development,level,all,348,330,188,54.0,57.0,,,,,,,,,
+accuracy,github-key,development,level,no,7,7,0,0.0,0.0,,,,,,,,,
+accuracy,github-key,development,level,yes,341,323,188,55.1,58.2,,,,,,,,,
+accuracy,github-key,development,wall,all,52,42,19,36.5,45.2,,,,,,,,,
+accuracy,github-key,development,wall,yes,52,42,19,36.5,45.2,,,,,,,,,
+accuracy,github-key,reserved,all,all,69,67,13,18.8,19.4,0,100.0,,,,,,,
+accuracy,github-key,reserved,all,no,8,8,0,0.0,0.0,,,,,,,,,
+accuracy,github-key,reserved,all,yes,61,59,13,21.3,22.0,,,,,,,,,
+accuracy,github-key,reserved,ceiling,all,27,25,13,48.1,52.0,,,,,,,,,
+accuracy,github-key,reserved,ceiling,yes,27,25,13,48.1,52.0,,,,,,,,,
+accuracy,github-key,reserved,level,all,31,31,0,0.0,0.0,,,,,,,,,
+accuracy,github-key,reserved,level,no,8,8,0,0.0,0.0,,,,,,,,,
+accuracy,github-key,reserved,level,yes,23,23,0,0.0,0.0,,,,,,,,,
+accuracy,github-key,reserved,wall,all,11,11,0,0.0,0.0,,,,,,,,,
+accuracy,github-key,reserved,wall,yes,11,11,0,0.0,0.0,,,,,,,,,
+accuracy,new-municipal,reserved,all,all,564,545,44,7.8,8.1,71,38.3,,,,,,,
+accuracy,new-municipal,reserved,all,no,14,14,0,0.0,0.0,,,,,,,,,
+accuracy,new-municipal,reserved,all,partly/unknown,20,20,1,5.0,5.0,,,,,,,,,
+accuracy,new-municipal,reserved,all,yes,530,511,43,8.1,8.4,,,,,,,,,
+accuracy,new-municipal,reserved,ceiling,all,165,152,17,10.3,11.2,,,,,,,,,
+accuracy,new-municipal,reserved,ceiling,no,2,2,0,0.0,0.0,,,,,,,,,
+accuracy,new-municipal,reserved,ceiling,yes,163,150,17,10.4,11.3,,,,,,,,,
+accuracy,new-municipal,reserved,level,all,272,272,25,9.2,9.2,,,,,,,,,
+accuracy,new-municipal,reserved,level,no,7,7,0,0.0,0.0,,,,,,,,,
+accuracy,new-municipal,reserved,level,partly/unknown,4,4,1,25.0,25.0,,,,,,,,,
+accuracy,new-municipal,reserved,level,yes,261,261,24,9.2,9.2,,,,,,,,,
+accuracy,new-municipal,reserved,wall,all,127,121,2,1.6,1.7,,,,,,,,,
+accuracy,new-municipal,reserved,wall,no,5,5,0,0.0,0.0,,,,,,,,,
+accuracy,new-municipal,reserved,wall,partly/unknown,16,16,0,0.0,0.0,,,,,,,,,
+accuracy,new-municipal,reserved,wall,yes,106,100,2,1.9,2.0,,,,,,,,,
+processing,github-key,development,,,,,,,,,,kgt-house.pdf,22,0,35,Level=30; Roof slope=1; Structure=4,773,156217344
+processing,github-key,development,,,,,,,,,,kgt-adu1.pdf,19,0,35,Ceiling=6; Level=23; Structure=6,516,177991680
+processing,github-key,development,,,,,,,,,,kgt-adu2.pdf,19,0,33,Ceiling=6; Level=21; Structure=6,461,195952640
+processing,github-key,development,,,,,,,,,,sheet_01.pdf,1,0,0,,16,195444736
+processing,github-key,development,,,,,,,,,,sheet_02.pdf,1,0,20,Bulkhead=2; Ceiling=14; Pony wall=4,18,195444736
+processing,github-key,development,,,,,,,,,,sheet_03.pdf,1,0,2,Level=2,9,195444736
+processing,github-key,development,,,,,,,,,,sheet_04.pdf,1,0,0,,26,195444736
+processing,github-key,development,,,,,,,,,,sheet_05.pdf,1,0,0,,31,195444736
+processing,github-key,development,,,,,,,,,,sheet_06.pdf,1,0,0,,24,195444736
+processing,github-key,development,,,,,,,,,,sheet_07.pdf,1,0,0,,9,195444736
+processing,github-key,development,,,,,,,,,,sheet_08.pdf,1,0,13,Ceiling=9; Vault=4,27,195444736
+processing,github-key,development,,,,,,,,,,sheet_09.pdf,1,0,2,Open to above=2,71,214757376
+processing,github-key,development,,,,,,,,,,sheet_10.pdf,1,0,0,,27,214671360
+processing,github-key,development,,,,,,,,,,sheet_11.pdf,1,0,5,Floor=5,304,301420544
+processing,github-key,development,,,,,,,,,,sheet_12.pdf,1,0,3,Floor=3,274,306941952
+processing,github-key,development,,,,,,,,,,sheet_13.pdf,1,0,0,,40,306233344
+processing,github-key,development,,,,,,,,,,sheet_14.pdf,1,0,0,,15,306233344
+processing,github-key,development,,,,,,,,,,sheet_15.pdf,1,0,0,,42,306233344
+processing,github-key,development,,,,,,,,,,adu1-p13.pdf,1,0,9,Ceiling=6; Level=2; Structure=1,21,308744192
+processing,github-key,reserved,,,,,,,,,,bohe-sample.pdf,1,0,0,,1,307978240
+processing,github-key,development,,,,,,,,,,zh-0.pdf,1,0,0,,14,308432896
+processing,github-key,development,,,,,,,,,,zh-1.pdf,13,0,54,Level=52; Open to above=1; Open to below=1,341,326963200
+processing,github-key,development,,,,,,,,,,zh-2.pdf,8,0,35,Level=35,483,342478848
+processing,github-key,development,,,,,,,,,,zh-3.pdf,1,0,0,,9,341692416
+processing,github-key,development,,,,,,,,,,zh-4.pdf,7,0,0,,275,341692416
+processing,github-key,development,,,,,,,,,,zh-5.pdf,6,0,0,,186,341692416
+processing,github-key,development,,,,,,,,,,zh-6.pdf,8,0,45,Level=44; Open to below=1,1900,391311360
+processing,github-key,development,,,,,,,,,,zh1-p5.pdf,1,0,2,Level=2,14,390684672
+processing,github-key,reserved,,,,,,,,,,grading-slo-stanley.pdf,31,0,13,Ceiling=13,778,430522368
+processing,new-municipal,reserved,,,,,,,,,,n00.pdf,4,0,0,,285,100487168
+processing,new-municipal,reserved,,,,,,,,,,n01.pdf,4,0,6,Ceiling=3; Level=1; Plate=1; Vault=1,152,108539904
+processing,new-municipal,development,,,,,,,,,,n02.pdf,26,0,3,Level=3,124,112791552
+processing,new-municipal,development,,,,,,,,,,n03.pdf,17,0,9,Open to above=6; Open to below=1; Structure=2,612,150237184
+processing,new-municipal,development,,,,,,,,,,n04.pdf,21,0,55,Open to above=4; Structure=51,784,171433984
+processing,new-municipal,development,,,,,,,,,,n06.pdf,146,0,23,Floor=15; Open to below=8,7780,549199872
+processing,new-municipal,development,,,,,,,,,,n07.pdf,21,0,0,,304,548691968
+processing,new-municipal,development,,,,,,,,,,n08.pdf,99,15,19,Level=2; Structure=17,4381,640393216
+processing,new-municipal,reserved,,,,,,,,,,n11.pdf,35,0,0,,626,644386816
+processing,new-municipal,development,,,,,,,,,,n12.pdf,146,2,20,Floor=12; Open to above=1; Open to below=7,2269,707764224
+processing,new-municipal,reserved,,,,,,,,,,n13.pdf,3,0,0,,12,707403776
+processing,new-municipal,reserved,,,,,,,,,,n14.pdf,8,0,0,,438,707403776
+processing,new-municipal,development,,,,,,,,,,n15.pdf,4,0,19,Ceiling=12; Level=7,109,707403776
+processing,new-municipal,development,,,,,,,,,,n16.pdf,6,0,0,,111,707403776
+processing,new-municipal,development,,,,,,,,,,n20.pdf,9,0,11,Ceiling=1; Level=10,157,707403776
+processing,new-municipal,reserved,,,,,,,,,,n21.pdf,11,0,18,Ceiling=12; Level=6,167,707403776
+processing,new-municipal,development,,,,,,,,,,n22.pdf,3,0,3,Roof slope=3,36,707403776
+processing,new-municipal,development,,,,,,,,,,n23.pdf,13,0,9,Level=8; Open to above=1,375,707403776
+processing,new-municipal,development,,,,,,,,,,n24.pdf,13,0,8,Level=8,219,707403776
+processing,new-municipal,development,,,,,,,,,,n25.pdf,31,9,0,,729,707403776
+processing,new-municipal,development,,,,,,,,,,n28.pdf,6,0,4,Top=4,543,707403776
+processing,new-municipal,development,,,,,,,,,,n29.pdf,32,0,84,Level=84,2393,707403776
+processing,new-municipal,development,,,,,,,,,,n38.pdf,7,0,0,,32,707403776
+processing,new-municipal,reserved,,,,,,,,,,n40.pdf,36,0,57,Level=55; Structure=2,12325,1348231168
+processing,new-municipal,development,,,,,,,,,,n41.pdf,13,4,1,Ceiling=1,440,1347805184
+processing,new-municipal,development,,,,,,,,,,n44.pdf,9,0,48,Level=38; Structure=10,1182,1347805184
+processing,new-municipal,development,,,,,,,,,,n45.pdf,1,0,0,,49,1347805184
+processing,new-municipal,development,,,,,,,,,,n46.pdf,5,0,0,,98,1347805184
+processing,new-municipal,reserved,,,,,,,,,,n48.pdf,19,1,34,Level=33; Open to below=1,384,1347805184
+processing,new-municipal,development,,,,,,,,,,n49.pdf,7,0,0,,126,1347805184
+processing,new-municipal,reserved,,,,,,,,,,n50.pdf,7,0,0,,80,1347805184
+processing,new-municipal,development,,,,,,,,,,n51.pdf,9,2,0,,316,1347805184
+processing,new-municipal,development,,,,,,,,,,n56.pdf,29,14,0,,72,1347805184
+processing,new-municipal,development,,,,,,,,,,n57.pdf,47,9,44,Level=44,2523,1703657472
+processing,new-municipal,development,,,,,,,,,,n59.pdf,29,0,0,,35,1703198720
+unmatched-note-class,github-key,development,repeat of a value matched on the same page,,,,,,,15,,,,,,,,
+unmatched-note-class,github-key,development,RL site/landscape/survey level left out of key on purpose,,,,,,,23,,,,,,,,
+unmatched-note-class,github-key,development,in key under a different kind (RL 36.550 as structure),,,,,,,1,,,,,,,,
+unmatched-note-class,github-key,development,SLOPE CEILING listed in key as slope without value (kinds not paired),,,,,,,4,,,,,,,,
+unmatched-note-class,new-municipal,reserved,same value as a matched marker: level stack repeated on elevation views,,,,,,,24,,,,,,,,
+unmatched-note-class,new-municipal,reserved,same value as a matched marker: exterior grade tag on site plan,,,,,,,8,,,,,,,,
+unmatched-note-class,new-municipal,reserved,exterior site grade not listed in key,,,,,,,12,,,,,,,,
+unmatched-note-class,new-municipal,reserved,roof/parapet elevation recorded in key as unscored kind,,,,,,,5,,,,,,,,
+unmatched-note-class,new-municipal,reserved,misreading: unit-label storey line joined to door size/setback/paver value (n40),,,,,,,21,,,,,,,,
+unmatched-note-class,new-municipal,reserved,"misreading: raised fraction dropped (19'-1 1/2"" read as 19'-1"")",,,,,,,1,,,,,,,,
+missed-statement-cause-approx,new-municipal,reserved,unlabelled vertical dimension string on elevation or section,,162,,,,,,,,,,,,,
+missed-statement-cause-approx,new-municipal,reserved,metric or project-datum level/structure marker with no unit or unknown label,,104,,,,,,,,,,,,,
+missed-statement-cause-approx,new-municipal,reserved,"finish-code metric ceiling tag (ACT-1 2800 form), all in n11",,77,,,,,,,,,,,,,
+missed-statement-cause-approx,new-municipal,reserved,imperial or decimal-feet level marker in a form not read,,70,,,,,,,,,,,,,
+missed-statement-cause-approx,new-municipal,reserved,spot elevation on plan or section,,30,,,,,,,,,,,,,
+missed-statement-cause-approx,new-municipal,reserved,inch fraction printed as separate raised text,,19,,,,,,,,,,,,,
+missed-statement-cause-approx,new-municipal,reserved,"no printed value (VARIES, HIGH CEILING ABOVE)",,19,,,,,,,,,,,,,
+missed-statement-cause-approx,new-municipal,reserved,outlined (non-text) characters,,14,,,,,,,,,,,,,
+missed-statement-cause-approx,new-municipal,reserved,other metric note (n11),,14,,,,,,,,,,,,,
+missed-statement-cause-approx,new-municipal,reserved,slope or pitch mark,,6,,,,,,,,,,,,,
+missed-statement-cause-approx,new-municipal,reserved,other,,5,,,,,,,,,,,,,

@@ -7,7 +7,10 @@
 - Vault / soffit adds triangular gable faces above the eave.
 - Colour-coded height labels, height status in the review queue (conflicts and missing first), and a simple 3D preview of the current page.
 - Optional high work allowance per sq ft above a chosen height, blank by default.
-- Checks: 509 local checks, up from 391, including a database written by the 0.2.3 build that must open with identical quantities.
+- An independent code review of the first draft reported 32 findings; 31 were confirmed, two pairs were the same problem, leaving 29 distinct problems. All were addressed before release. 17 of the 19 reading, matching and costing fixes have a check that fails on the draft code; of the other two, the allowance unit was a screen label change with no check, and ceilings with no level have a check on the released code only; 10 screen, packaging and Scan building fixes were checked by reading the code only. One is partial: sloped ceilings below the allowance height are counted as "not checked" rather than measured. Fixes include: elevations (EL) and unit-guessed values are never proposed as heights, "1'-6\" TO WALL" clearances and code minimums are ignored, CLG (ACT) is acoustic, roof pitches never slope a ceiling, stacked tags pair correctly, bulkhead sides and vault planes are never overwritten, a note counts for the smallest room around it, acoustic rooms never give walls a ceiling height, hand-entered and 0.2.3 heights start unticked, Scan building will not overwrite locked heights, and gable faces count for the high work allowance from their eave.
+- More printed forms: C.H.7'7" room tags with sizes, several notes on one line, floor-to-ceiling height, 8'-6" CLEAR, pony and foundation walls, RL and FL levels, voids, SLOPE CEILING, U/S BEAMS.
+- Tested on real drawings: 29 GitHub PDF files with answer keys and 35 Canadian municipal and tender PDF files. On nine Canadian files held back for testing, Auto heights found 44 of 564 printed heights, levels and related notes (7.8%), against 44% on development drawings. See Blueprint-Validation-Report.pdf.
+- Checks: 564 local checks, up from 391, including a database written by the 0.2.3 build that must open with identical quantities.
 
 ## 0.2.3 development preview
 
