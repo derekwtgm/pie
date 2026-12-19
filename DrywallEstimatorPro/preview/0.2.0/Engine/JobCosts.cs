@@ -14,15 +14,18 @@ public record JobCosts(decimal? HangingRate = null, decimal Other = 0, int Crews
     // no rate or threshold is assumed. Area counts surfaces whose top or level exceeds HighAbove.
     public decimal? HighRate { get; init; }
     public decimal? HighAbove { get; init; }
-    public decimal? Additional(decimal finishArea, decimal boardArea, decimal highArea = 0)
+    // HighWork method. Null on jobs saved before 0.2.3.2: the whole surface method.
+    public string? HighMode { get; init; }
+    public decimal? HighFixed { get; init; }
+    public decimal? HighPercent { get; init; }
+    public decimal? Additional(decimal finishArea, decimal boardArea, decimal highArea = 0, decimal finishRate = 0)
     {
-        Rules.Rate(HighRate, "High work rate");
-        Rules.Require(HighRate is null || HighAbove is > 0 and <= 500, "Enter the height above which the high work rate applies.");
+        HighWork.Validate(this);
         Rules.Rate(HangingRate, "Hanging rate");
         Rules.Rate(Other, "Additional costs");
         Rules.Require(Crews is >= 1 and <= 100 && WaitDays is >= 0 and <= 365 &&
             HangingWeekly is null or > 0 and <= 10000000, "Check crew count, hanging production and wait days.");
-        decimal? cost = Other + Estimate.Money((HangingRate ?? 0) * boardArea) + Estimate.Money((HighRate ?? 0) * highArea);
+        decimal? cost = Other + Estimate.Money((HangingRate ?? 0) * boardArea) + HighWork.Cost(this, highArea, finishRate);
         foreach(var item in Expenses)
         {
             Rules.Require(!string.IsNullOrWhiteSpace(item.Name),"Name the expense.");
@@ -37,5 +40,5 @@ public record JobCosts(decimal? HangingRate = null, decimal Other = 0, int Crews
         }
         return cost;
     }
-    public bool Included => Expenses.Length>0 || HangingRate.HasValue || HighRate.HasValue || Supplies.Length > 0 || Other > 0;
+    public bool Included => Expenses.Length>0 || HangingRate.HasValue || HighRate.HasValue || HighFixed.HasValue || HighPercent.HasValue || Supplies.Length > 0 || Other > 0;
 }

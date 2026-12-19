@@ -189,6 +189,8 @@ public record Project
     public Profile Profile { get; init; } = new();
     // Documented contractor decisions for open readiness items (database version 2).
     public Acceptance[] Accepted { get; init; } = [];
+    // Reading corrections for this project only (P9). Never shared with other projects automatically.
+    public Correction[] Corrections { get; init; } = [];
     public Project Add(Trace t) => this with { Traces = [.. Traces, t] };
     public Project Calibrate(int page, Calibration scale) => this with { Scales = new(Scales) { [page] = scale }, Findings=Findings.Where(x=>x.Page!=page).ToArray(), Traces=Traces.Select(t=>t.Page==page?t with {Reviewed=false}:t).ToArray() };
     public Estimate Calculate()
@@ -201,6 +203,7 @@ public record Project
             _ = scale.Factor;
         }
         Terms.Validate();
+        foreach (var c in Corrections) Drywall.Corrections.Validate(c);
         var takeoff = new Takeoff();
         var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "Project default" };
         foreach (var board in Catalogue)
@@ -235,7 +238,9 @@ public record Project
                 // ridge is not stored, so one with its eave below the height is listed as unchecked.
                 if (t.Ceiling && (t.CeilingLevel == null || t.RisePer12 > 0 && t.CeilingLevel <= above)) unchecked_++;
                 else if (t.Ceiling ? t.CeilingLevel > above : (t.CeilingLevel ?? 0) + (t.Tops?.Max() ?? t.Height) > above)
-                    high += t.Ceiling ? q.Ceiling : q.Net;
+                    // A ceiling above the height is high over its whole area. A wall counts whole, or
+                    // only the part above the height with that method; never both.
+                    high += t.Ceiling ? q.Ceiling : HighWork.Mode(Extras) == HighWork.Above ? HighWork.WallAbove(t, Scales[t.Page], above) : q.Net;
             }
         }
         var split = SurfaceKind.Order.Where(surfaces.ContainsKey).Select(k => new SurfaceArea(k, surfaces[k])).ToArray();
@@ -272,7 +277,7 @@ public record Estimate(Measure Area, decimal Sheets, decimal Purchase, decimal F
         extras ??= new JobCosts();
         Rules.Require(!extras.Included || t.Method != Pricing.FinishRate, "Choose markup or margin pricing before including additional costs.");
         decimal boardArea = materials?.Sum(x => x.Area) ?? a;
-        var direct = labour + (t.Supply ? boards : 0m) + extras.Additional(a, boardArea, highArea);
+        var direct = labour + (t.Supply ? boards : 0m) + extras.Additional(a, boardArea, highArea, p.FinishRate);
         decimal priorWeeks = extras.WaitDays / 7m;
         if (extras.HangingRate.HasValue && extras.HangingWeekly is decimal weekly) priorWeeks += boardArea / weekly;
         var oh = Maybe(direct * t.Overhead / 100);

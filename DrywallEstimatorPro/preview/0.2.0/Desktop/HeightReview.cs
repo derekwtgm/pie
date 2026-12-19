@@ -29,7 +29,7 @@ public partial class Main
             {
                 var problems=new List<string>();
                 var result=await pdf.Heights(new Progress<int>(i=>status.Text=$"Page {i}/{pdf.Count}"),cancel.Token,HeightOcr(pdf,x=>status.Text=x,problems));
-                list.ItemsSource=result.Notes;
+                list.ItemsSource=Corrections.Apply(result.Notes,current.Corrections).Notes;
                 status.Text=$"{result.Notes.Count} candidates • {result.Ocr.Count} scanned pages read by OCR • {result.Skipped.Count} unreadable or empty pages"+
                     (problems.Count>0?" • OCR unavailable: "+problems[0]:"");
             }

@@ -54,7 +54,8 @@ public partial class Main
             catch(Exception ex){Error(ex);return;}
             finally{busy=false;IsEnabled=true;progress.Close();}
         }
-        var notes=heightNotes;
+        // The project's own correction rules are applied to every reading first.
+        var (notes,corrected)=Corrections.Apply(heightNotes,current.Corrections);
         var proposals=HeightResolver.ProposeAll(current,notes,p=>heightLevels.GetValueOrDefault(p));
         var numbers=current.Traces.GroupBy(t=>t.Page).SelectMany(g=>g.Select((t,i)=>(t.Id,N:i+1))).ToDictionary(x=>x.Id,x=>x.N);
         var d=new Dialog(this,"Automatic heights","Apply ticked",900);
@@ -65,6 +66,14 @@ public partial class Main
         d.Note(string.Join("   •   ",HeightStatus.All.Select(s=>$"{s} {counts.GetValueOrDefault(s)}")));
         foreach(var (from,to,feet,pageNo) in Vertical.Intervals(notes).Take(6))
             d.Note($"p{pageNo} • {from} to {to}: {feet:0.###} ft floor to floor. Context only: never applied as a board height.");
+        foreach(var rule in corrected) d.Note("Correction: "+rule);
+        var fixes=new StackPanel{Orientation=Orientation.Horizontal};
+        var correct=new Button{Content="Correct a reading…",Margin=new(0,0,8,0)};
+        var review=new Button{Content="Review corrections…"};
+        var raw=heightNotes;
+        correct.Click+=(_,_)=>Guard(()=>{AddCorrection(raw);d.Close();});
+        review.Click+=(_,_)=>Guard(()=>{ReviewCorrections(raw);d.Close();});
+        fixes.Children.Add(correct);fixes.Children.Add(review);d.Add(fixes);
         var list=new StackPanel();
         var boxes=new List<(CheckBox Box,HeightProposal Proposal)>();
         foreach(var p in proposals.OrderBy(p=>Array.IndexOf(HeightStatus.All,p.Status)).ThenBy(p=>current.Traces.First(t=>t.Id==p.Trace).Page))

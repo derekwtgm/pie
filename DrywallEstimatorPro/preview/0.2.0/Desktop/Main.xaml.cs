@@ -253,9 +253,9 @@ public partial class Main : Window
         Stat(Costs, t.Supply ? "Board expense" : "Board (excluded)", Cash(q.Boards));
         var job = current.Extras;
         if (job.Included)
-            Stat(Costs, "Added costs", Cash(job.Additional(a.Installed, q.Materials.Sum(x => x.Area), q.HighArea)));
+            Stat(Costs, "Added costs", Cash(job.Additional(a.Installed, q.Materials.Sum(x => x.Area), q.HighArea, current.Profile.FinishRate)));
         if (job.HighAbove is decimal above)
-            Stat(Costs, $"  Area above {above:G29} ft", $"{q.HighArea:N1} sf"+(q.HighUnchecked>0?$" • {q.HighUnchecked} ceiling(s) not checked (no level, or sloped with the eave below)":""));
+            Stat(Costs, $"  High work above {above:G29} ft • {HighWork.Mode(job)}", $"{q.HighArea:N1} sf"+(q.HighUnchecked>0?$" • {q.HighUnchecked} ceiling(s) not checked (no level, or sloped with the eave below)":""));
         foreach(var expense in job.Expenses) Stat(Costs,"  "+expense.Name,Cash(expense.Amount));
         foreach (var supply in job.Supplies)
             Stat(Costs, supply.Name, $"{supply.Quantity(a.Installed):N0} packages");

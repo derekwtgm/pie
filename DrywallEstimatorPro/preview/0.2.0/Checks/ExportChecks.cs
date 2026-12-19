@@ -210,6 +210,7 @@ static class ExportChecks
         again.Save(withDecision);
         var reread = new Store(db).Load(fullId);
         test("acceptances and surface types save and reopen", reread.Accepted.Single().Note == "Elevations only" && reread.Traces[0].Surface != null && reread.Calculate().Area == fq.Area);
+        test("upgraded 0.2.0 projects have no correction rules", full.Corrections.Length == 0 && up.Load(plainId).Corrections.Length == 0 && bare.Corrections.Length == 0);
         test("upgraded 0.2.0 traces carry no height evidence", full.Traces.All(t => t.HeightEvidence == null && t.Evidence().Length == 0));
         // P6 evidence: an applied automatic height records file, page, position, reading and status, and survives saving.
         var evTrace = full.Traces.First();

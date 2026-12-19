@@ -226,7 +226,7 @@ public static class HeightResolver
                 "Notes disagree: "+string.Join(", ",used.Select(x=>$"{x.Note.Feet:0.###} ft on p{x.Note.Page} ({x.Why})"))+". Confirm which applies."+notesText);
         // OCR readings never raise confidence: alone they are Low, and they do not count as an
         // independent confirmation of a note read from embedded text.
-        bool scanned=sources.All(x=>x.Method==OcrText.Method);
+        bool scanned=sources.All(x=>x.Method==OcrText.Method && x.Corrected==null);
         string status=direct.Count==0 || scanned?HeightStatus.Low:
             used.All(x=>x.Note.General)?HeightStatus.Low:
             Independent(sources.Where(x=>x.Method!=OcrText.Method))>1?HeightStatus.High:HeightStatus.Medium;

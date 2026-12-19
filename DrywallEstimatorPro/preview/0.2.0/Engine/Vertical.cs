@@ -17,10 +17,12 @@ public record HeightNote(int Page,string Surface,decimal Feet,string Line,string
     public string? Legend { get; init; }
     // How the text was read: null for text embedded in the PDF, OcrText.Method for a scanned page.
     public string? Method { get; init; }
+    // Set when a project correction rule changed this reading (Corrections).
+    public string? Corrected { get; init; }
     public bool HasValue => Feet!=0 || Surface is "Floor" or "Level" or "Floor AFF";
     public override string ToString()=>$"p{Page} {Sheet} • {Surface}"+
         (Rise is decimal r?$" {r:0.##}/12":HasValue?$" {Feet:0.###} ft":"")+
-        (Unit==null?"":" ("+Unit+")")+(Legend==null?"":" • "+Tag+" = "+Legend)+(Room==null?"":" • "+Room)+(General?" • typical":"")+(Method==null?"":" • read by "+Method)+$" • {Line}";
+        (Unit==null?"":" ("+Unit+")")+(Legend==null?"":" • "+Tag+" = "+Legend)+(Room==null?"":" • "+Room)+(General?" • typical":"")+(Method==null?"":" • read by "+Method)+(Corrected==null?"":" • "+Corrected)+$" • {Line}";
 }
 // One positioned line of drawing text. Size is the character height in page units.
 public record TextPiece(string Text,Pt At,double Size);

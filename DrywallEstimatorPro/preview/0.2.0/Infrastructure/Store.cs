@@ -103,7 +103,7 @@ public sealed class Store
         while (rd.Read())
         {
             var p = JsonSerializer.Deserialize<Project>(rd.GetString(1))!;
-            Rules.Require(p.Id.ToString() == rd.GetString(0) && p.Accepted.Length == 0 && p.Traces.All(t => t.Surface == null),
+            Rules.Require(p.Id.ToString() == rd.GetString(0) && p.Accepted.Length == 0 && p.Corrections.Length == 0 && p.Traces.All(t => t.Surface == null),
                 "A saved project could not be read for the upgrade.");
             p.Calculate();
         }

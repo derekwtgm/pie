@@ -195,6 +195,40 @@ static class HeightChecks
         reject("High rate without a height",()=>(hjob with {Extras=new JobCosts{HighRate=.5m}}).Calculate());
         reject("High rate with Level 4 rate pricing",()=>(priced with {Terms=new()}).Calculate());
         test("Threshold alone counts area without cost",(hjob with {Extras=new JobCosts{HighAbove=10}}).Calculate() is {HighArea:140,Direct:220});
+        // 0.2.3.2 high work methods (P8). One method per job; all amounts entered, none assumed.
+        JobCosts Mode(string m,decimal? rate=null,decimal? fixedAmount=null,decimal? percent=null,decimal above=10)=>
+            new(){HighMode=m,HighRate=rate,HighFixed=fixedAmount,HighPercent=percent,HighAbove=above};
+        test("P8 whole surface is the default method",HighWork.Mode(new JobCosts())==HighWork.Whole && (hjob with {Extras=Mode(HighWork.Whole,.5m)}).Calculate().Direct==290);
+        var above=hjob with {Extras=Mode(HighWork.Above,.5m)};
+        test("P8 area above the height: 10 ft run, 14 ft wall, above 10 ft = 40 sf",above.Calculate() is {HighArea:40,Direct:240});
+        var twoFaces=hjob with {Traces=[tall with {Sides=2},low],Extras=Mode(HighWork.Above,.5m)};
+        test("P8 area above counts both faces",twoFaces.Calculate().HighArea==80);
+        var hwGable=new Trace(Guid.NewGuid(),1,false,[new(0,0),new(100,0)],4,1,[]){CeilingLevel=8};
+        test("P8 gable face measured from its eave (8 + 4 ft, above 10 = 20 sf)",HighWork.WallAbove(hwGable,scale,10)==20);
+        var hwProfile=new Trace(Guid.NewGuid(),1,false,[new(0,0),new(100,0),new(200,0)],14,1,[]){Tops=[8,14,8]};
+        test("P8 sloped top cut at the height: two triangles of 13.33 sf",decimal.Round(HighWork.WallAbove(hwProfile,scale,10),4)==26.6667m);
+        test("P8 whole method still counts the full profiled face",hwProfile.Quantify(scale).Net==220);
+        var hwDoor=new Opening(3,7,1);
+        var hwWindow=new Opening(4,3,1){Sill=8};
+        var hwArch=new Opening(4,12,1){Shape=OpeningShape.RoundHead};
+        test("P8 opening below the height deducts nothing above",HighWork.WallAbove(tall with {Openings=[hwDoor]},scale,10)==40);
+        test("P8 hwWindow crossing the height deducts its upper 1 ft (4 sf)",HighWork.WallAbove(tall with {Openings=[hwWindow]},scale,10)==36);
+        test("P8 round head springing at the height deducts the half disc",Math.Abs(HighWork.WallAbove(tall with {Openings=[hwArch]},scale,10)-(40-2*2*(decimal)Math.PI/2))<.0001m);
+        test("P8 small opening under its deduction minimum not deducted",HighWork.WallAbove(tall with {Openings=[hwWindow with {DeductMinimum=20}]},scale,10)==40);
+        test("P8 ceiling above the height counts whole in the above method",(above with {Traces=[..above.Traces,new Trace(Guid.NewGuid(),1,true,[new(0,300),new(100,300),new(100,400)],0,1,[]){CeilingLevel=12}]}).Calculate().HighArea==40+50);
+        test("P8 fixed amount added once when any surface is high",(hjob with {Extras=Mode(HighWork.Fixed,fixedAmount:150)}).Calculate() is {HighArea:140,Direct:370});
+        test("P8 fixed amount not added when nothing is high",(hjob with {Extras=Mode(HighWork.Fixed,fixedAmount:150,above:20)}).Calculate() is {HighArea:0,Direct:220});
+        test("P8 percentage of the job's own finishing rate on the high area (140 x 0.85 x 10%)",(hjob with {Extras=Mode(HighWork.Percent,percent:10)}).Calculate().Direct==220+11.90m);
+        test("P8 percentage includes the entered hanging rate",(hjob with {Extras=Mode(HighWork.Percent,percent:10) with {HangingRate=.15m}}).Calculate().Direct==220+.15m*220+14.00m);
+        reject("P8 rate and fixed amount together refused (no duplicate premium)",()=>(hjob with {Extras=Mode(HighWork.Fixed,.5m,150)}).Calculate());
+        reject("P8 rate with the percentage method refused",()=>(hjob with {Extras=Mode(HighWork.Percent,.5m,percent:10)}).Calculate());
+        reject("P8 percentage with the whole method refused",()=>(hjob with {Extras=Mode(HighWork.Whole,.5m,percent:10)}).Calculate());
+        reject("P8 unknown method refused",()=>(hjob with {Extras=Mode("Double",.5m)}).Calculate());
+        reject("P8 fixed amount without a height refused",()=>(hjob with {Extras=new JobCosts{HighMode=HighWork.Fixed,HighFixed=150}}).Calculate());
+        reject("P8 percentage over 100 refused",()=>(hjob with {Extras=Mode(HighWork.Percent,percent:150)}).Calculate());
+        var savedMode=System.Text.Json.JsonSerializer.Deserialize<Project>(System.Text.Json.JsonSerializer.Serialize(above))!;
+        test("P8 method and amounts save and reload",savedMode.Extras is {HighMode:HighWork.Above,HighRate:.5m,HighAbove:10} && savedMode.Calculate().Direct==240);
+        test("P8 no default rate, amount or percentage",new JobCosts() is {HighRate:null,HighFixed:null,HighPercent:null,HighAbove:null,HighMode:null});
 
         // Review findings (0.2.3.1): each case below was wrong before the fix.
         test("Elevation kept as datum, not a height",One("T.O. WALL EL. 112'-0\"") is {Surface:"Top",Unit:"elevation"} && One("CLG EL. 109'-0\"")?.Unit=="elevation");
