@@ -1,0 +1,68 @@
+## 0.2.3.2 development preview • 19 December 2026
+
+- Fixed (5.1): two different slopes for one ceiling are a Conflict whatever order the drawing stores them in. Never applied.
+- Fixed (5.2): a note naming a room that appears more than once on its storey is marked Ambiguous, not guessed.
+- Fixed (5.3): exports check readiness first (conflicts, ambiguous rooms, missing or unconfirmed heights, duplicates, assembly references, unplaced openings, scale differences, unmeasured pages, unchecked high work). Items can be fixed, accepted with a note (the acceptance lapses if the measurement changes) or sent to an internal preliminary PDF marked NOT FOR CUSTOMER.
+- Fixed (5.4): finish area by surface type (walls, gable-end walls, bulkhead sides, flat, sloped, vaulted, cathedral ceilings, bulkhead undersides, soffits, other) always adds up exactly to the total.
+- Canadian drawings: metric level markers, metric ceiling tags read through the drawing set's own legend, units inferred only from the set's own evidence, differences between compatible elevations, dimensions printed between two level markers, raised and stacked fractions at full precision.
+- OCR in Auto heights: pages with no text are read by Windows OCR in tiles with positions. OCR readings are marked, never above Low, and never count as independent confirmation.
+- Evidence: applied heights record file, page, position, reading method, confidence and note text. The Review queue can open the page and ring the note.
+- High work: whole surface, area above the height (from each wall's geometry), fixed amount or percentage. One method per job; nothing is assumed.
+- Reading corrections per project: ignore a reading, correct a value, or set a finish tag's meaning, each with a reason. Never shared between projects.
+- The header now shows the real build version (0.2.3.1 showed 0.2.3).
+- Database version 2: the first open keeps an untouched copy, checks every project loads, and refuses to continue otherwise. A real 0.2.0 database is upgraded on every build and must keep 451 sq ft, 16 sheets and $383.35.
+- Fixed after validation: an elevation printed without a unit (Top Plate EL 230.59) on an imperial set was shown as metres. It now stays "unit unconfirmed" until the set settles it.
+- Checks: 825 local checks (564 in 0.2.3.1), also run on Windows. The fixes for 5.1 to 5.4, the database upgrade, the OCR rules, the high-work methods, the correction rules, evidence and the post-freeze unit fix were each re-broken on purpose, and at least one check failed every time. The new metric-tag, dimension-string and fraction reading was not re-broken this way.
+- Tested on 20 held-back projects (359 pages), scored with the recognizer frozen, against an AI-prepared answer key that has not been verified by an estimator:
+  - Auto heights found 15.6% of heights printed as ordinary text with a value (7.7% of every height in the key); 0.2.3.1 found 9.9%;
+  - precision fell from 55.1% to 32.3%;
+  - OCR forced on 32 real scanned or outlined pages read no usable height.
+  The recognition and precision targets were missed. Area error and cross-sheet were not measured on real drawings. The regression target was met. See Blueprint-Validation-Report.pdf.
+
+## 0.2.3.1 development preview • 19 December 2026
+
+- Auto heights: reads every page in the background (with progress and cancel), proposes a wall height or ceiling level for each measurement, shows the reason and every source note, and applies only the rows you keep ticked. One Undo reverses it.
+- Recognition reads many more printed forms: value-first notes (9'-0" CLG), room tags with sizes, CLG @, plate heights, underside of structure and joists, bulkheads, soffits, dropped and suspended ceilings, slopes in x:12, x/12, x IN 12 and degrees, vault and open-to-below notes, level markers with metric or imperial elevations, typical notes (TYP, U.N.O.), Unicode fractions and quote marks. Labels and values printed as separate pieces are joined by position. Overprinted duplicates are removed.
+- Notes are matched to measurements by position inside the room, by room name on the same storey, or as a typical note on the same page. Statuses: Confirmed, High, Medium, Low, Conflict, Missing. Conflicts and missing heights are recorded on the measurement and never filled in. Acoustic ceilings never set a wall height.
+- Lock a confirmed height in Heights. Locked heights are never changed automatically.
+- Vault / soffit adds triangular gable faces above the eave.
+- Colour-coded height labels, height status in the review queue (conflicts and missing first), and a simple 3D preview of the current page.
+- Optional high work allowance per sq ft above a chosen height, blank by default.
+- An independent code review of the first draft reported 32 findings; 31 were confirmed, two pairs were the same problem, leaving 29 distinct problems. All were addressed before release. 17 of the 19 reading, matching and costing fixes have a check that fails on the draft code; of the other two, the allowance unit was a screen label change with no check, and ceilings with no level have a check on the released code only; 10 screen, packaging and Scan building fixes were checked by reading the code only. One is partial: sloped ceilings below the allowance height are counted as "not checked" rather than measured. Fixes include: elevations (EL) and unit-guessed values are never proposed as heights, "1'-6\" TO WALL" clearances and code minimums are ignored, CLG (ACT) is acoustic, roof pitches never slope a ceiling, stacked tags pair correctly, bulkhead sides and vault planes are never overwritten, a note counts for the smallest room around it, acoustic rooms never give walls a ceiling height, hand-entered and 0.2.3 heights start unticked, Scan building will not overwrite locked heights, and gable faces count for the high work allowance from their eave.
+- More printed forms: C.H.7'7" room tags with sizes, several notes on one line, floor-to-ceiling height, 8'-6" CLEAR, pony and foundation walls, RL and FL levels, voids, SLOPE CEILING, U/S BEAMS.
+- Tested on real drawings: 29 GitHub PDF files with answer keys and 35 Canadian municipal and tender PDF files. On nine Canadian files held back for testing, Auto heights found 44 of 564 printed heights, levels and related notes (7.8%), against 44% on development drawings. See Blueprint-Validation-Report.pdf.
+- Checks: 564 local checks, up from 391, including a database written by the 0.2.3 build that must open with identical quantities.
+
+## 0.2.3 development preview
+
+Added contractor-selected height evidence, linear wall profiles, vertex labels, vault splitting and soffit sides. Updated opening clearance, layout and review. Added 116 checks and 35 field PDFs to the manifest. Read Known-Limitations.md before use.
+
+# Drywall Estimator Pro
+
+## 0.2.2 • 15 December 2026
+
+- Scan building now checks for recessed entries on all four walls and either end. Gold outlines identify reconstructed entries. Verify their doorways and returns.
+- Try the optional fine-line and 45-degree passes for thin walls and bay windows. Guide room handles nonrectangular sketches. Shift-click the button to keep shallow angles.
+- Select Curved wall to measure a circular face with three clicks. The wall length, deductions, material area and layout use arc length.
+- Check overlaps before accepting rooms. Review queue identifies overlapping ceilings, repeated straight runs, nearly closed paths and scanned wall/ceiling pairs that no longer align. PDF export warns if issues remain.
+- Added 74 local regression checks and two Oakville field cases. The development report explains the expanded B.C. bedroom reference.
+- Back up first. Older builds can treat a curve as a straight wall and lose its bend on save.
+
+## 0.2.1 • 15 December 2026
+
+- Added an opening inventory and drawing navigation for accepted scans. Shared walls can have two measured faces for one physical opening. Verify the listed spans before deducting them.
+- Read combined imperial size cells and retry rotated schedule rows. Show inferred sills and optional rows when the table provides supporting evidence.
+- Added swing and panel evidence, editable round heads, full-height returns and checks for unresolved partitions.
+- Added two marked regression drawings and one reserved evaluation. See Opening-Benchmark.csv for misses and extra proposals. Recognition still requires manual review.
+
+## 0.2.1-dev.1 • 15 December 2026
+
+Development snapshot on top of 0.2.0 Preview E. All automatic suggestions need review. Back up existing projects before opening this unsigned preview. New fields default to no added return, no pitch and no reviewed status. Older builds do not understand the new fields. Avoid saving a new project with an older build.
+
+- Connect schedule tags to wall gaps, detect possible swing arcs and project exterior window marks. Add return depths and deduction thresholds.
+- Reconcile some closet entries and measure shared angled walls by projection.
+- Index page types, scales, heights and board specifications. Add searchable evidence, assembly references and ceiling pitch.
+- Compare sheet options by cost, waste or installed cost. Export supply allowances. Compare finishing levels and crew operations separately from quote pricing.
+- Locate a trace from the review queue and control overlay visibility. Undo and redo saved edits in the open drawing.
+- Itemize additional trades and costs. Expand draft document choices.
+- Add a 42-file source inventory, 9 reserved cases, automatic area comparisons and field checks. See the validation report for coverage limits.

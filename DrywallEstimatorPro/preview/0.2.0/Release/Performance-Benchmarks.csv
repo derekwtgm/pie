@@ -1,0 +1,38 @@
+environment,workload,group,file,pages,elapsed_ms,process_peak_working_set_mb,note
+"Linux container (development sandbox, not the contractor PC)",Auto heights text reading (frozen 0.2.3.2 recognizer),independent-validation,s1-005.pdf,6,474,140.5,one process for all files; peak is cumulative
+"Linux container (development sandbox, not the contractor PC)",Auto heights text reading (frozen 0.2.3.2 recognizer),independent-validation,s1-016.pdf,12,504,164.6,one process for all files; peak is cumulative
+"Linux container (development sandbox, not the contractor PC)",Auto heights text reading (frozen 0.2.3.2 recognizer),independent-validation,s1-017.pdf,20,1007,218.9,one process for all files; peak is cumulative
+"Linux container (development sandbox, not the contractor PC)",Auto heights text reading (frozen 0.2.3.2 recognizer),independent-validation,s1-007.pdf,18,777,305.3,one process for all files; peak is cumulative
+"Linux container (development sandbox, not the contractor PC)",Auto heights text reading (frozen 0.2.3.2 recognizer),independent-validation,s1-009.pdf,5,97,306.7,one process for all files; peak is cumulative
+"Linux container (development sandbox, not the contractor PC)",Auto heights text reading (frozen 0.2.3.2 recognizer),independent-validation,s1-003.pdf,11,185,340.5,one process for all files; peak is cumulative
+"Linux container (development sandbox, not the contractor PC)",Auto heights text reading (frozen 0.2.3.2 recognizer),independent-validation,s1-024.pdf,28,141,352.0,one process for all files; peak is cumulative
+"Linux container (development sandbox, not the contractor PC)",Auto heights text reading (frozen 0.2.3.2 recognizer),independent-validation,s2-003.pdf,19,181,375.0,one process for all files; peak is cumulative
+"Linux container (development sandbox, not the contractor PC)",Auto heights text reading (frozen 0.2.3.2 recognizer),independent-validation,s2-030.pdf,22,1775,424.2,one process for all files; peak is cumulative
+"Linux container (development sandbox, not the contractor PC)",Auto heights text reading (frozen 0.2.3.2 recognizer),independent-validation,s2-006.pdf,21,209,433.6,one process for all files; peak is cumulative
+"Linux container (development sandbox, not the contractor PC)",Auto heights text reading (frozen 0.2.3.2 recognizer),independent-validation,s2-016.pdf,29,834,446.6,one process for all files; peak is cumulative
+"Linux container (development sandbox, not the contractor PC)",Auto heights text reading (frozen 0.2.3.2 recognizer),independent-validation,s2-018.pdf,43,1361,515.4,one process for all files; peak is cumulative
+"Linux container (development sandbox, not the contractor PC)",Auto heights text reading (frozen 0.2.3.2 recognizer),independent-validation,s2-009.pdf,9,1194,539.8,one process for all files; peak is cumulative
+"Linux container (development sandbox, not the contractor PC)",Auto heights text reading (frozen 0.2.3.2 recognizer),independent-validation,s3-010.pdf,15,180,539.8,one process for all files; peak is cumulative
+"Linux container (development sandbox, not the contractor PC)",Auto heights text reading (frozen 0.2.3.2 recognizer),independent-validation,s3-028.pdf,22,476,549.0,one process for all files; peak is cumulative
+"Linux container (development sandbox, not the contractor PC)",Auto heights text reading (frozen 0.2.3.2 recognizer),independent-validation,s3-031.pdf,15,594,558.7,one process for all files; peak is cumulative
+"Linux container (development sandbox, not the contractor PC)",Auto heights text reading (frozen 0.2.3.2 recognizer),independent-validation,s3-035.pdf,15,294,559.3,one process for all files; peak is cumulative
+"Linux container (development sandbox, not the contractor PC)",Auto heights text reading (frozen 0.2.3.2 recognizer),independent-validation,s4-018.pdf,20,1038,570.2,one process for all files; peak is cumulative
+"Linux container (development sandbox, not the contractor PC)",Auto heights text reading (frozen 0.2.3.2 recognizer),independent-validation,s4-001.pdf,16,349,584.3,one process for all files; peak is cumulative
+"Linux container (development sandbox, not the contractor PC)",Auto heights text reading (frozen 0.2.3.2 recognizer),independent-validation,s4-011.pdf,18,291,583.9,one process for all files; peak is cumulative
+"Linux container (development sandbox, not the contractor PC)",Auto heights text reading (frozen 0.2.3.2 recognizer),independent-validation,s4-009.pdf,13,308,583.9,one process for all files; peak is cumulative
+"Linux container (development sandbox, not the contractor PC)",Auto heights text reading (frozen 0.2.3.2 recognizer),development,n00.pdf,4,411,105.3,one process for all files; peak is cumulative
+"Linux container (development sandbox, not the contractor PC)",Auto heights text reading (frozen 0.2.3.2 recognizer),development,n01.pdf,4,200,134.3,one process for all files; peak is cumulative
+"Linux container (development sandbox, not the contractor PC)",Auto heights text reading (frozen 0.2.3.2 recognizer),development,n11.pdf,35,1181,177.6,one process for all files; peak is cumulative
+"Linux container (development sandbox, not the contractor PC)",Auto heights text reading (frozen 0.2.3.2 recognizer),development,n13.pdf,3,21,177.1,one process for all files; peak is cumulative
+"Linux container (development sandbox, not the contractor PC)",Auto heights text reading (frozen 0.2.3.2 recognizer),development,n14.pdf,8,557,231.0,one process for all files; peak is cumulative
+"Linux container (development sandbox, not the contractor PC)",Auto heights text reading (frozen 0.2.3.2 recognizer),development,n21.pdf,11,311,247.5,one process for all files; peak is cumulative
+"Linux container (development sandbox, not the contractor PC)",Auto heights text reading (frozen 0.2.3.2 recognizer),development,n40.pdf,36,13431,1060.7,one process for all files; peak is cumulative
+"Linux container (development sandbox, not the contractor PC)",Auto heights text reading (frozen 0.2.3.2 recognizer),development,n48.pdf,19,411,1060.4,one process for all files; peak is cumulative
+"Linux container (development sandbox, not the contractor PC)",Auto heights text reading (frozen 0.2.3.2 recognizer),development,n50.pdf,7,86,1060.4,one process for all files; peak is cumulative
+GitHub Actions windows-2025 runner (not the contractor PC),820 regression checks,all,synthetic fixtures,,4022,424.3,"commit 093f848, Windows validation job"
+GitHub Actions windows-2025 runner (not the contractor PC),"Windows OCR heights, 9000 x 1800 px synthetic sheet, tiled",smoke,synthetic sheet,1,,,passed; time not measured separately
+"Linux container (development sandbox, not the contractor PC)",825 regression checks,all,synthetic fixtures,,2343,515.6,"dotnet Checks, Release build, final 0.2.3.2 code"
+GitHub Actions windows-2025 runner (not the contractor PC),825 regression checks,all,synthetic fixtures,,4905,510.2,"commit 2ab8c3a, Windows validation job"
+GitHub Actions windows-2025 runner (not the contractor PC),"Windows OCR, every listed page rendered and read in tiles",independent-validation,s1-024.pdf (scanned pages 12-28),17,32466,,"commit 2ab8c3a; whole run including app start 56,279 ms"
+GitHub Actions windows-2025 runner (not the contractor PC),"Windows OCR, every listed page rendered and read in tiles",independent-validation,s3-035.pdf (pages 1-15),15,22716,,"commit 2ab8c3a; whole run including app start 56,279 ms"
+"Contractor PC: Windows 11, i7 13th gen, RTX 4060 Ti 8 GB, 16 GB",any,,,,,,NOT TESTED: no run on this hardware has been made

@@ -1,0 +1,14 @@
+example,quantity,unit,reference,actual,tolerance,result
+"High work H1: 10 ft wall, 14 ft high",whole face,sf,140,140,0,pass
+"High work H1: 10 ft wall, 14 ft high",area above 10 ft,sf,40,40,0,pass
+"High work H2: H1 with window 4x3 at 8 ft sill",whole face,sf,128,128,0,pass
+"High work H2: H1 with window 4x3 at 8 ft sill",area above 10 ft,sf,36,36,0,pass
+"High work H3: H1 with 4 ft round head springing at 10 ft",area above 10 ft,sf,33.7168,33.716815,0.0001,pass
+"High work H4: 20 ft profiled wall 8-14-8",whole face,sf,220,220,0,pass
+"High work H4: 20 ft profiled wall 8-14-8",area above 10 ft,sf,26.6667,26.666667,0.0001,pass
+"High work H5: 4 ft gable face on 8 ft eave",area above 10 ft,sf,20,20,0,pass
+"Worked example surface split",walls,sf,331,331,0,pass
+"Worked example surface split",flat ceilings,sf,120,120,0,pass
+"Worked example surface split",sum of types = installed,sf,451,451,0,pass
+"Metric datum T/O SLAB 100.000 to T/O WALL 103.050",difference,ft,10.0066,10.0066,0.0001,pass
+"Fraction T.O. PLATE 9'-1 1/8""",height,ft,9.09375,9.09375,0,pass

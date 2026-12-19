@@ -114,4 +114,4 @@ jobs:
           grep -F 'PASS  uninstall removed executable' Windows-Validation-Results.txt
           gh release create drywall-v0.2.3.2 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
             --title 'Drywall Estimator Pro 0.2.3.2' \
-            --notes 'Unsigned Windows x64 development snapshot. Back up projects before testing. Check the field guide, limitations and validation report. All measurements require review. Independent release targets remain unverified.' ./*
+            --notes 'Unsigned Windows x64 development preview. Back up your projects before testing. Read Known-Limitations.md and Blueprint-Validation-Report.pdf first. Every automatic result needs review. On 20 held-back projects, scored with the recognizer frozen against an AI-prepared answer key not verified by an estimator: automatic heights found 15.6% of printed heights (0.2.3.1: 9.9%), and 32.3% of its readings matched the key. OCR on 32 real scanned or outlined pages found no usable height. None of the release targets were met. Speed was not tested on the contractor PC.' ./*
