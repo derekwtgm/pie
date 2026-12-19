@@ -20,7 +20,10 @@ public partial class Main : Window
     public Main(Store db)
     {
         store = db; InitializeComponent(); Reset();
+        VersionLabel.Text = AppVersion + "   /   OFFLINE";
     }
+    // The version shown in the header comes from the build (Directory.Build.props), never typed twice.
+    internal static string AppVersion => typeof(Main).Assembly.GetName().Version is { } v ? $"{v.Major}.{v.Minor}.{v.Build}.{v.Revision}" : "?";
     void Reset()
     {
         ResetSnap();
@@ -310,6 +313,7 @@ public partial class Main : Window
         if (Testing) { Width = 1366; Height = 820; }
         await LoadProject(Documents.Sample(true), s => { using var f = App.SampleStream(); f.CopyTo(s); });
         Rules.Require(Plan.Source != null && Rows.Items.Count == 1 && current.Calculate().Area.Installed == 451, "First page smoke failed.");
+        Rules.Require(VersionLabel.Text.StartsWith("0.2.3.2 "), "Header shows the wrong version: " + VersionLabel.Text);
         await Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
         Shot("01-worked-example");
         var testImage = (BitmapSource)Plan.Source!;
@@ -456,6 +460,8 @@ public partial class Main : Window
         Draw();
         var preview=new Canvas();
         Rules.Require(DrawPreview(preview,current.Traces.Where(t=>t.Page==page && t.ArcThrough==null).ToList(),current.Scales[page],35,800,600)>0 && preview.Children.Count>0,"3D preview failed.");
-        Shot("03-3d-preview", preview, 800, 600);
+        var firstPage=new Canvas();
+        if(current.Scales.TryGetValue(1,out var firstScale) && DrawPreview(firstPage,current.Traces.Where(t=>t.Page==1 && t.ArcThrough==null).ToList(),firstScale,35,800,600)>0)
+            Shot("03-3d-preview", firstPage, 800, 600);
     }
 }

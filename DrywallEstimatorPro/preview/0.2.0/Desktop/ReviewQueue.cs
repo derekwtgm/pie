@@ -102,7 +102,7 @@ public partial class Main
         if(page!=source.Page) await Navigate(source.Page);
         if(page!=source.Page || source.At is not Pt at) return;
         sourceMark=(source.Page,at);
-        SetWidth(Math.Clamp(4*Viewport.ViewportWidth,150,12000));
+        SetWidth(Math.Clamp(2*Viewport.ViewportWidth,150,12000));
         Viewport.UpdateLayout();
         Viewport.ScrollToHorizontalOffset(at.X*zoom-Viewport.ViewportWidth/2);
         Viewport.ScrollToVerticalOffset(at.Y*zoom-Viewport.ViewportHeight/2);
