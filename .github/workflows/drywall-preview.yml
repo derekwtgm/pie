@@ -26,7 +26,8 @@ jobs:
           Remove-Item preview/DrywallEstimatorPro-0.2.1-UserManual.pdf -ErrorAction SilentlyContinue
           Remove-Item preview/DrywallEstimatorPro-0.2.2-UserManual.pdf -ErrorAction SilentlyContinue
           Remove-Item preview/DrywallEstimatorPro-0.2.3-UserManual.pdf -ErrorAction SilentlyContinue
-          tar.exe -a -cf DrywallEstimatorPro-0.2.3.1-Source.zip -C preview .
+          Remove-Item preview/DrywallEstimatorPro-0.2.3.1-UserManual.pdf -ErrorAction SilentlyContinue
+          tar.exe -a -cf DrywallEstimatorPro-0.2.3.2-Source.zip -C preview .
           if ($LASTEXITCODE -ne 0) { throw 'Source packaging failed.' }
           if (!(Test-Path "${env:ProgramFiles(x86)}\NSIS\makensis.exe")) {
             choco install nsis -y --no-progress
@@ -36,12 +37,21 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Windows validation failed.' }
           Set-Location $env:GITHUB_WORKSPACE
           $out = New-Item -ItemType Directory -Path distribution
-          Copy-Item DrywallEstimatorPro-0.2.3.1-Source.zip "$out/DrywallEstimatorPro-0.2.3.1-Source.zip"
-          Copy-Item preview/out/DrywallEstimatorPro-0.2.3.1-Setup.exe "$out/DrywallEstimatorPro-0.2.3.1-Setup.exe"
-          Copy-Item preview/out/DrywallEstimatorPro-0.2.3.1-Portable.zip "$out/DrywallEstimatorPro-0.2.3.1-Portable.zip"
+          Copy-Item DrywallEstimatorPro-0.2.3.2-Source.zip "$out/DrywallEstimatorPro-0.2.3.2-Source.zip"
+          Copy-Item preview/out/DrywallEstimatorPro-0.2.3.2-Setup.exe "$out/DrywallEstimatorPro-0.2.3.2-Setup.exe"
+          Copy-Item preview/out/DrywallEstimatorPro-0.2.3.2-Portable.zip "$out/DrywallEstimatorPro-0.2.3.2-Portable.zip"
           Copy-Item preview/out/Windows-tests.txt "$out/Windows-Validation-Results.txt"
           "Commit $env:GITHUB_SHA" | Add-Content "$out/Windows-Validation-Results.txt"
-          Copy-Item preview/DrywallEstimatorPro-0.2.3.1-UserManual.pdf,preview/Blueprint-Validation-Report.pdf,preview/*.csv,preview/Blueprint-Test-Manifest.json,preview/Development-Progress-Report.md,preview/Known-Limitations.md,preview/CHANGELOG.md -Destination $out
+          $release = 'DrywallEstimatorPro-0.2.3.2-UserManual.pdf','DrywallEstimatorPro-0.2.3.2-Progress-Report.pdf','Blueprint-Validation-Report.pdf',
+            'Blueprint-Test-Manifest.json','Height-Recognition-Results.csv','OCR-Validation-Results.csv','Cross-Sheet-Validation-Results.csv',
+            'Geometry-Validation-Results.csv','Complete-Takeoff-Validation.csv','Performance-Benchmarks.csv','Regression-Test-Results.txt',
+            'Known-Limitations.md','Development-Roadmap.md','CHANGELOG.md'
+          foreach ($f in $release) { if (Test-Path "preview/Release/$f") { Copy-Item "preview/Release/$f" $out } else { Write-Warning "Missing release file $f" } }
+          # Pictures saved by the smoke test, printed for the user manual (artifacts are not always retrievable).
+          Get-ChildItem "$env:TEMP\dep-shots" -File -ErrorAction SilentlyContinue | ForEach-Object {
+            $b64 = [Convert]::ToBase64String([IO.File]::ReadAllBytes($_.FullName))
+            for ($i = 0; $i -lt $b64.Length; $i += 3000) { "SHOT $($_.Name) $i " + $b64.Substring($i, [Math]::Min(3000, $b64.Length - $i)) }
+          }
           $hashes = Get-ChildItem $out -File | Sort-Object Name | ForEach-Object {
             (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower() + '  ' + $_.Name
           }
@@ -49,12 +59,12 @@ jobs:
       - uses: actions/upload-artifact@v5
         if: always()
         with:
-          name: drywall-0.2.3.1-windows
+          name: drywall-0.2.3.2-windows
           path: distribution/
           if-no-files-found: warn
   prerelease:
     needs: verify
-    if: github.event_name == 'push' && github.ref == 'refs/heads/drywall-estimator-pro' && github.event.head_commit.message == 'Publish Drywall Estimator Pro 0.2.3.1 snapshot'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/drywall-estimator-pro' && github.event.head_commit.message == 'Publish Drywall Estimator Pro 0.2.3.2 snapshot'
     runs-on: ubuntu-latest
     permissions:
       actions: read
@@ -62,7 +72,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v5
         with:
-          name: drywall-0.2.3.1-windows
+          name: drywall-0.2.3.2-windows
           path: distribution
       - name: Verify files and publish development assets
         env:
@@ -70,10 +80,14 @@ jobs:
         run: |
           cd distribution
           sha256sum --check SHA256SUMS.txt
-          test -s DrywallEstimatorPro-0.2.3.1-Setup.exe
-          test -s DrywallEstimatorPro-0.2.3.1-Portable.zip
+          test -s DrywallEstimatorPro-0.2.3.2-Setup.exe
+          test -s DrywallEstimatorPro-0.2.3.2-Portable.zip
+          for f in DrywallEstimatorPro-0.2.3.2-Source.zip DrywallEstimatorPro-0.2.3.2-UserManual.pdf DrywallEstimatorPro-0.2.3.2-Progress-Report.pdf \
+            Blueprint-Validation-Report.pdf Blueprint-Test-Manifest.json Height-Recognition-Results.csv OCR-Validation-Results.csv \
+            Cross-Sheet-Validation-Results.csv Geometry-Validation-Results.csv Complete-Takeoff-Validation.csv Performance-Benchmarks.csv \
+            Regression-Test-Results.txt Windows-Validation-Results.txt Known-Limitations.md Development-Roadmap.md CHANGELOG.md; do test -s "$f"; done
           grep -F 'PASS  installed app' Windows-Validation-Results.txt
           grep -F 'PASS  uninstall removed executable' Windows-Validation-Results.txt
-          gh release create drywall-v0.2.3.1 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
-            --title 'Drywall Estimator Pro 0.2.3.1' \
+          gh release create drywall-v0.2.3.2 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
+            --title 'Drywall Estimator Pro 0.2.3.2' \
             --notes 'Unsigned Windows x64 development snapshot. Back up projects before testing. Check the field guide, limitations and validation report. All measurements require review. Independent release targets remain unverified.' ./*

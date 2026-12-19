@@ -281,10 +281,37 @@ public partial class Main : Window
         var image = BitmapSource.Create(r.Width, r.Height, 96, 96, PixelFormats.Bgra32, null, r.Pixels, 4 * r.Width);
         image.Freeze(); return image;
     }
+    // Smoke-test pictures for the user manual: the real window (or one element) on white, saved
+    // to %TEMP%\dep-shots. A failure here never fails the smoke test; pictures are optional.
+    static string ShotFolder => Path.Combine(Path.GetTempPath(), "dep-shots");
+    void Shot(string name, FrameworkElement? element = null, double width = 0, double height = 0)
+    {
+        try
+        {
+            var e = element ?? (FrameworkElement)Content;
+            if (width > 0) { e.Measure(new Size(width, height)); e.Arrange(new Rect(0, 0, width, height)); }
+            e.UpdateLayout();
+            int w = (int)Math.Max(1, e.ActualWidth), h = (int)Math.Max(1, e.ActualHeight);
+            var visual = new DrawingVisual();
+            using (var dc = visual.RenderOpen()) dc.DrawRectangle(Brushes.White, null, new Rect(0, 0, w, h));
+            var bmp = new RenderTargetBitmap(w, h, 96, 96, PixelFormats.Pbgra32);
+            bmp.Render(visual);
+            bmp.Render(e);
+            var png = new PngBitmapEncoder();
+            png.Frames.Add(BitmapFrame.Create(bmp));
+            Directory.CreateDirectory(ShotFolder);
+            using var file = File.Create(Path.Combine(ShotFolder, name + ".png"));
+            png.Save(file);
+        }
+        catch (Exception) { }
+    }
     internal async Task Smoke(string home)
     {
+        if (Testing) { Width = 1366; Height = 820; }
         await LoadProject(Documents.Sample(true), s => { using var f = App.SampleStream(); f.CopyTo(s); });
         Rules.Require(Plan.Source != null && Rows.Items.Count == 1 && current.Calculate().Area.Installed == 451, "First page smoke failed.");
+        await Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+        Shot("01-worked-example");
         var testImage = (BitmapSource)Plan.Source!;
         var testPixels = new byte[testImage.PixelWidth * testImage.PixelHeight * 4];
         testImage.CopyPixels(testPixels, testImage.PixelWidth * 4, 0);
@@ -374,6 +401,13 @@ public partial class Main : Window
         try { Documents.Export(clash, Path.Combine(home, "blocked.pdf")); } catch (ArgumentException) { refused = true; }
         Rules.Require(refused && !File.Exists(Path.Combine(home, "blocked.pdf")), "A height conflict reached a customer estimate.");
         Documents.Export(clash, Path.Combine(home, "internal.pdf"), ExportPurpose.Internal);
+        try
+        {
+            Directory.CreateDirectory(ShotFolder);
+            File.Copy(Path.Combine(home, "estimate.pdf"), Path.Combine(ShotFolder, "estimate.pdf"), true);
+            File.Copy(Path.Combine(home, "internal.pdf"), Path.Combine(ShotFolder, "internal.pdf"), true);
+        }
+        catch (IOException) { }
         var cleared = Readiness.Accept(clash, Readiness.Open(clash).First(), "Smoke check", DateTimeOffset.Now);
         Commit(cleared);
         Rules.Require(store.Load(id).Accepted.Length == 1 && Readiness.Open(store.Load(id)).Length == Readiness.Open(clash).Length - 1, "Export acceptance not saved.");
@@ -410,6 +444,8 @@ public partial class Main : Window
         Rules.Require(sourceRef is {Page:var sp,At:Pt sa} && sp==page && sa==note.At,"Height evidence not recorded.");
         await ShowSource(sourceRef!);
         Rules.Require(sourceMark?.At==note.At && Overlay.Children.OfType<System.Windows.Shapes.Ellipse>().Any(),"Click-to-source navigation failed.");
+        await Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+        Shot("02-height-source");
         MoveHistory(false);
         Rules.Require(store.Load(id).Traces.Single(t=>t.Id==plane.Id).CeilingLevel==9,"Height undo failed.");
         MoveHistory(true);
@@ -420,5 +456,6 @@ public partial class Main : Window
         Draw();
         var preview=new Canvas();
         Rules.Require(DrawPreview(preview,current.Traces.Where(t=>t.Page==page && t.ArcThrough==null).ToList(),current.Scales[page],35,800,600)>0 && preview.Children.Count>0,"3D preview failed.");
+        Shot("03-3d-preview", preview, 800, 600);
     }
 }
