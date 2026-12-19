@@ -82,6 +82,9 @@ public sealed partial class Blueprint
             List<HeightNote> notes=[];
             List<int> skipped=[];
             Dictionary<int,string> levels=[];
+            int metric=0,imperial=0;
+            Dictionary<int,Dictionary<string,string>> legends=[];
+            Dictionary<int,(List<TextPiece>,string)> bare=[];
             for(int p=1;p<=Count;p++)
             {
                 token.ThrowIfCancellationRequested();
@@ -92,6 +95,13 @@ public sealed partial class Blueprint
                     else
                     {
                         notes.AddRange(PageHeights(p,lines,text));
+                        var (m,i)=Vertical.UnitEvidence(text);metric+=m;imperial+=i;
+                        if(Vertical.Legend(lines) is {Count:>0} legend) legends[p]=legend;
+                        var numbers=lines.Where(x=>x.Text.Length<=12 && System.Text.RegularExpressions.Regex.IsMatch(x.Text.Trim(),@"^[\d .']+$")).ToList();
+                        // Site plans carry ground grades, not floor spots. Sheets with their own level
+                        // markers are left out in Datums.Spots.
+                        if(numbers.Count>0 && !System.Text.RegularExpressions.Regex.IsMatch(text,@"SITE PLAN",System.Text.RegularExpressions.RegexOptions.IgnoreCase))
+                            bare[p]=(numbers,Vertical.SheetType(text));
                         if(PageLevel(p,text) is string level) levels[p]=level;
                     }
                 }
@@ -99,6 +109,14 @@ public sealed partial class Blueprint
                 progress?.Report(p);
                 Rules.Require(notes.Count<=20000,"Too many annotations. Split this PDF by building.");
             }
+            notes.AddRange(Datums.Spots(notes,bare));
+            // Numbers printed without a unit are settled only when the whole set is clearly metric or imperial.
+            var system=Vertical.System((metric,imperial));
+            // Tag meanings come from this drawing set only: the page's own legend first, then a code
+            // defined the same way everywhere in the set.
+            var set=legends.Values.SelectMany(x=>x).GroupBy(x=>x.Key).Where(g=>g.Select(x=>x.Value).Distinct().Count()==1)
+                .ToDictionary(g=>g.Key,g=>g.First().Value);
+            notes=notes.Select(n=>Vertical.Meaning(Vertical.Settle(n,system),legends.GetValueOrDefault(n.Page),set)).ToList();
             // A fixed order (page, position, text) so results never depend on PDF storage order.
             notes=notes.OrderBy(n=>n.Page).ThenBy(n=>n.At?.Y??double.MaxValue).ThenBy(n=>n.At?.X??double.MaxValue)
                 .ThenBy(n=>n.Line,StringComparer.Ordinal).ThenBy(n=>n.Surface,StringComparer.Ordinal).ThenBy(n=>n.Feet).ToList();
@@ -120,7 +138,10 @@ public sealed partial class Blueprint
     {
         string? level=PageLevel(page,text);
         // Overprinted duplicate text objects yield one note.
-        return Vertical.Read(page,lines,Vertical.SheetType(text)).Select(n=>n.Level==null && level!=null?n with {Level=level}:n)
+        var sheet=Vertical.SheetType(text);
+        var read=Vertical.Read(page,lines,sheet).ToList();
+        read.AddRange(Datums.Between(page,read,Vertical.JoinFractions(lines),sheet));
+        return read.Select(n=>n.Level==null && level!=null?n with {Level=level}:n)
             .DistinctBy(n=>(n.Surface,n.Feet,n.Rise,Vertical.Normal(n.Line),Math.Round(n.At?.X??0),Math.Round(n.At?.Y??0))).ToList();
     }
 }

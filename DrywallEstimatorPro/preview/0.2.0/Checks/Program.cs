@@ -20,7 +20,7 @@ var clock = Stopwatch.StartNew();
 int count = 0;
 void Test(string label, bool valid)
 {
-    if (!valid) throw new Exception("FAIL " + label);
+    if (!valid) { if (Environment.GetEnvironmentVariable("DEP_ALL")=="1") { Console.WriteLine("FAIL  " + label); return; } throw new Exception("FAIL " + label); }
     Console.WriteLine($"PASS  {label}"); count++;
 }
 void Eq(string label, decimal? actual, decimal expected) => Test($"{label} = {actual:G29}", actual == expected);
@@ -38,6 +38,7 @@ VerticalChecks.Run(Test,Reject);
 HeightChecks.Run(Test,Reject);
 await ReliabilityChecks.Run(Test,folder);
 await ExportChecks.Run(Test,Reject,folder);
+await MetricChecks.Run(Test,folder);
 GeometryChecks.Run(Test,Reject);
 var pageIndex=SheetIndex.Read(2,"LEVEL 02 FLOOR PLAN 1:50 1/4\" = 1'-0\"");
 Test("mixed scale references",pageIndex.Scales.Contains("1:50") && pageIndex.Scales.Contains("1/4"));
