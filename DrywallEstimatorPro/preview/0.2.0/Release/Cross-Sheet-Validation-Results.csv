@@ -1,45 +1,457 @@
-kind,test_group,version,file,repeated_values,found_on_every_page,found_on_some_pages,found_on_no_page,consistency_pct,note
-per-file,independent-validation (20 projects),0.2.3.1,s1-003.pdf,8,1,1,6,12.5,"Proxy, not the section 16 cross-sheet measure: the program does not output sheet-to-sheet links that can be scored. Answer key AI-prepared, not estimator-verified."
-per-file,independent-validation (20 projects),0.2.3.1,s1-005.pdf,12,0,4,8,0.0,"Proxy, not the section 16 cross-sheet measure: the program does not output sheet-to-sheet links that can be scored. Answer key AI-prepared, not estimator-verified."
-per-file,independent-validation (20 projects),0.2.3.1,s1-009.pdf,2,0,1,1,0.0,"Proxy, not the section 16 cross-sheet measure: the program does not output sheet-to-sheet links that can be scored. Answer key AI-prepared, not estimator-verified."
-per-file,independent-validation (20 projects),0.2.3.1,s1-016.pdf,5,1,0,4,20.0,"Proxy, not the section 16 cross-sheet measure: the program does not output sheet-to-sheet links that can be scored. Answer key AI-prepared, not estimator-verified."
-per-file,independent-validation (20 projects),0.2.3.1,s1-017.pdf,14,0,2,12,0.0,"Proxy, not the section 16 cross-sheet measure: the program does not output sheet-to-sheet links that can be scored. Answer key AI-prepared, not estimator-verified."
-per-file,independent-validation (20 projects),0.2.3.1,s2-003.pdf,4,0,0,4,0.0,"Proxy, not the section 16 cross-sheet measure: the program does not output sheet-to-sheet links that can be scored. Answer key AI-prepared, not estimator-verified."
-per-file,independent-validation (20 projects),0.2.3.1,s2-006.pdf,11,0,0,11,0.0,"Proxy, not the section 16 cross-sheet measure: the program does not output sheet-to-sheet links that can be scored. Answer key AI-prepared, not estimator-verified."
-per-file,independent-validation (20 projects),0.2.3.1,s2-009.pdf,10,0,0,10,0.0,"Proxy, not the section 16 cross-sheet measure: the program does not output sheet-to-sheet links that can be scored. Answer key AI-prepared, not estimator-verified."
-per-file,independent-validation (20 projects),0.2.3.1,s2-030.pdf,24,0,0,24,0.0,"Proxy, not the section 16 cross-sheet measure: the program does not output sheet-to-sheet links that can be scored. Answer key AI-prepared, not estimator-verified."
-per-file,independent-validation (20 projects),0.2.3.1,s3-010.pdf,15,0,0,15,0.0,"Proxy, not the section 16 cross-sheet measure: the program does not output sheet-to-sheet links that can be scored. Answer key AI-prepared, not estimator-verified."
-per-file,independent-validation (20 projects),0.2.3.1,s3-028.pdf,13,6,0,7,46.2,"Proxy, not the section 16 cross-sheet measure: the program does not output sheet-to-sheet links that can be scored. Answer key AI-prepared, not estimator-verified."
-per-file,independent-validation (20 projects),0.2.3.1,s4-001.pdf,2,0,0,2,0.0,"Proxy, not the section 16 cross-sheet measure: the program does not output sheet-to-sheet links that can be scored. Answer key AI-prepared, not estimator-verified."
-per-file,independent-validation (20 projects),0.2.3.1,s4-018.pdf,6,1,0,5,16.7,"Proxy, not the section 16 cross-sheet measure: the program does not output sheet-to-sheet links that can be scored. Answer key AI-prepared, not estimator-verified."
-total,independent-validation (20 projects),0.2.3.1,,126,9,8,109,7.1,"Proxy, not the section 16 cross-sheet measure: the program does not output sheet-to-sheet links that can be scored. Answer key AI-prepared, not estimator-verified."
-per-file,independent-validation (20 projects),0.2.3.2 frozen,s1-003.pdf,8,1,1,6,12.5,"Proxy, not the section 16 cross-sheet measure: the program does not output sheet-to-sheet links that can be scored. Answer key AI-prepared, not estimator-verified."
-per-file,independent-validation (20 projects),0.2.3.2 frozen,s1-005.pdf,12,0,4,8,0.0,"Proxy, not the section 16 cross-sheet measure: the program does not output sheet-to-sheet links that can be scored. Answer key AI-prepared, not estimator-verified."
-per-file,independent-validation (20 projects),0.2.3.2 frozen,s1-009.pdf,2,0,1,1,0.0,"Proxy, not the section 16 cross-sheet measure: the program does not output sheet-to-sheet links that can be scored. Answer key AI-prepared, not estimator-verified."
-per-file,independent-validation (20 projects),0.2.3.2 frozen,s1-016.pdf,5,1,0,4,20.0,"Proxy, not the section 16 cross-sheet measure: the program does not output sheet-to-sheet links that can be scored. Answer key AI-prepared, not estimator-verified."
-per-file,independent-validation (20 projects),0.2.3.2 frozen,s1-017.pdf,14,2,3,9,14.3,"Proxy, not the section 16 cross-sheet measure: the program does not output sheet-to-sheet links that can be scored. Answer key AI-prepared, not estimator-verified."
-per-file,independent-validation (20 projects),0.2.3.2 frozen,s2-003.pdf,4,4,0,0,100.0,"Proxy, not the section 16 cross-sheet measure: the program does not output sheet-to-sheet links that can be scored. Answer key AI-prepared, not estimator-verified."
-per-file,independent-validation (20 projects),0.2.3.2 frozen,s2-006.pdf,11,0,0,11,0.0,"Proxy, not the section 16 cross-sheet measure: the program does not output sheet-to-sheet links that can be scored. Answer key AI-prepared, not estimator-verified."
-per-file,independent-validation (20 projects),0.2.3.2 frozen,s2-009.pdf,10,0,0,10,0.0,"Proxy, not the section 16 cross-sheet measure: the program does not output sheet-to-sheet links that can be scored. Answer key AI-prepared, not estimator-verified."
-per-file,independent-validation (20 projects),0.2.3.2 frozen,s2-030.pdf,24,0,0,24,0.0,"Proxy, not the section 16 cross-sheet measure: the program does not output sheet-to-sheet links that can be scored. Answer key AI-prepared, not estimator-verified."
-per-file,independent-validation (20 projects),0.2.3.2 frozen,s3-010.pdf,15,0,0,15,0.0,"Proxy, not the section 16 cross-sheet measure: the program does not output sheet-to-sheet links that can be scored. Answer key AI-prepared, not estimator-verified."
-per-file,independent-validation (20 projects),0.2.3.2 frozen,s3-028.pdf,13,6,0,7,46.2,"Proxy, not the section 16 cross-sheet measure: the program does not output sheet-to-sheet links that can be scored. Answer key AI-prepared, not estimator-verified."
-per-file,independent-validation (20 projects),0.2.3.2 frozen,s4-001.pdf,2,1,0,1,50.0,"Proxy, not the section 16 cross-sheet measure: the program does not output sheet-to-sheet links that can be scored. Answer key AI-prepared, not estimator-verified."
-per-file,independent-validation (20 projects),0.2.3.2 frozen,s4-018.pdf,6,1,0,5,16.7,"Proxy, not the section 16 cross-sheet measure: the program does not output sheet-to-sheet links that can be scored. Answer key AI-prepared, not estimator-verified."
-total,independent-validation (20 projects),0.2.3.2 frozen,,126,16,9,101,12.7,"Proxy, not the section 16 cross-sheet measure: the program does not output sheet-to-sheet links that can be scored. Answer key AI-prepared, not estimator-verified."
-per-file,development (9 keyed files used for tuning),0.2.3.1,n00.pdf,1,0,0,1,0.0,"Proxy, not the section 16 cross-sheet measure: the program does not output sheet-to-sheet links that can be scored. Answer key AI-prepared, not estimator-verified."
-per-file,development (9 keyed files used for tuning),0.2.3.1,n11.pdf,15,0,0,15,0.0,"Proxy, not the section 16 cross-sheet measure: the program does not output sheet-to-sheet links that can be scored. Answer key AI-prepared, not estimator-verified."
-per-file,development (9 keyed files used for tuning),0.2.3.1,n13.pdf,1,0,0,1,0.0,"Proxy, not the section 16 cross-sheet measure: the program does not output sheet-to-sheet links that can be scored. Answer key AI-prepared, not estimator-verified."
-per-file,development (9 keyed files used for tuning),0.2.3.1,n14.pdf,7,0,0,7,0.0,"Proxy, not the section 16 cross-sheet measure: the program does not output sheet-to-sheet links that can be scored. Answer key AI-prepared, not estimator-verified."
-per-file,development (9 keyed files used for tuning),0.2.3.1,n21.pdf,6,2,1,3,33.3,"Proxy, not the section 16 cross-sheet measure: the program does not output sheet-to-sheet links that can be scored. Answer key AI-prepared, not estimator-verified."
-per-file,development (9 keyed files used for tuning),0.2.3.1,n40.pdf,13,0,5,8,0.0,"Proxy, not the section 16 cross-sheet measure: the program does not output sheet-to-sheet links that can be scored. Answer key AI-prepared, not estimator-verified."
-per-file,development (9 keyed files used for tuning),0.2.3.1,n48.pdf,11,0,2,9,0.0,"Proxy, not the section 16 cross-sheet measure: the program does not output sheet-to-sheet links that can be scored. Answer key AI-prepared, not estimator-verified."
-total,development (9 keyed files used for tuning),0.2.3.1,,54,2,8,44,3.7,"Proxy, not the section 16 cross-sheet measure: the program does not output sheet-to-sheet links that can be scored. Answer key AI-prepared, not estimator-verified."
-per-file,development (9 keyed files used for tuning),0.2.3.2 release,n00.pdf,1,0,1,0,0.0,"Proxy, not the section 16 cross-sheet measure: the program does not output sheet-to-sheet links that can be scored. Answer key AI-prepared, not estimator-verified."
-per-file,development (9 keyed files used for tuning),0.2.3.2 release,n11.pdf,15,4,1,10,26.7,"Proxy, not the section 16 cross-sheet measure: the program does not output sheet-to-sheet links that can be scored. Answer key AI-prepared, not estimator-verified."
-per-file,development (9 keyed files used for tuning),0.2.3.2 release,n13.pdf,1,1,0,0,100.0,"Proxy, not the section 16 cross-sheet measure: the program does not output sheet-to-sheet links that can be scored. Answer key AI-prepared, not estimator-verified."
-per-file,development (9 keyed files used for tuning),0.2.3.2 release,n14.pdf,7,3,1,3,42.9,"Proxy, not the section 16 cross-sheet measure: the program does not output sheet-to-sheet links that can be scored. Answer key AI-prepared, not estimator-verified."
-per-file,development (9 keyed files used for tuning),0.2.3.2 release,n21.pdf,6,2,1,3,33.3,"Proxy, not the section 16 cross-sheet measure: the program does not output sheet-to-sheet links that can be scored. Answer key AI-prepared, not estimator-verified."
-per-file,development (9 keyed files used for tuning),0.2.3.2 release,n40.pdf,13,0,8,5,0.0,"Proxy, not the section 16 cross-sheet measure: the program does not output sheet-to-sheet links that can be scored. Answer key AI-prepared, not estimator-verified."
-per-file,development (9 keyed files used for tuning),0.2.3.2 release,n48.pdf,11,2,1,8,18.2,"Proxy, not the section 16 cross-sheet measure: the program does not output sheet-to-sheet links that can be scored. Answer key AI-prepared, not estimator-verified."
-total,development (9 keyed files used for tuning),0.2.3.2 release,,54,12,13,29,22.2,"Proxy, not the section 16 cross-sheet measure: the program does not output sheet-to-sheet links that can be scored. Answer key AI-prepared, not estimator-verified."
+file,page,item,key,software,result
+a1-003.pdf,2,sheet number,A-1,A-1,match
+a1-003.pdf,4,sheet number,A-3,A-3,match
+a1-003.pdf,4,cross reference,5/A-10,,found
+a1-003.pdf,4,cross reference,A/A-10,,found
+a1-003.pdf,4,cross reference,B/A-11,,found
+a1-003.pdf,4,cross reference,C/A-11,,found
+a1-003.pdf,4,cross reference,D/A-12,,found
+a1-003.pdf,5,sheet number,A-4,A-4,match
+a1-003.pdf,5,cross reference,A/A-10,,found
+a1-003.pdf,5,cross reference,B/A-11,,found
+a1-003.pdf,5,cross reference,C/A-11,,found
+a1-003.pdf,5,cross reference,D/A-12,,found
+a1-003.pdf,8,sheet number,A-7,A-7,match
+a1-003.pdf,9,sheet number,A-8,A-8,match
+a1-003.pdf,10,sheet number,A-9,A-9,match
+a1-003.pdf,12,sheet number,A-11,A-11,match
+a1-003.pdf,12,cross reference,1/A-14,,missed
+a1-003.pdf,12,cross reference,3/A-13,,missed
+a1-003.pdf,16,sheet number,A-15,A-15,match
+a1-003.pdf,17,sheet number,A-16,A-16,match
+a1-003.pdf,18,sheet number,A-17,A-17,match
+a1-009.pdf,1,sheet number,(cover),A3.12,mismatch
+a1-009.pdf,4,sheet number,(survey),,mismatch
+a1-009.pdf,5,sheet number,A0.00,A0.00,match
+a1-009.pdf,6,sheet number,A0.02,A0.02,match
+a1-009.pdf,7,sheet number,A0.03,A0.03,match
+a1-009.pdf,12,sheet number,A0.11,A0.11,match
+a1-009.pdf,14,sheet number,A0.21,A0.21,match
+a1-009.pdf,15,sheet number,A1.01,A1.01,match
+a1-009.pdf,18,sheet number,A3.03,A3.03,match
+a1-009.pdf,19,sheet number,A3.04,A3.04,match
+a2-003.pdf,3,sheet number,(report p.3),,mismatch
+a2-003.pdf,11,sheet number,SD-1.01,,mismatch
+a2-003.pdf,20,sheet number,SD-2.03,,mismatch
+a2-003.pdf,27,sheet number,SD-2.52,,mismatch
+a2-003.pdf,31,sheet number,SD-3.03,,mismatch
+a2-003.pdf,52,sheet number,SD-2.01,SD-2.01,match
+a2-003.pdf,53,sheet number,(memo),,mismatch
+a2-003.pdf,54,sheet number,(tree plan),OS17,mismatch
+a2-003.pdf,58,sheet number,(arborist),,mismatch
+a2-003.pdf,59,sheet number,(arborist),,mismatch
+a2-010.pdf,1,sheet number,(letter),,mismatch
+a2-010.pdf,4,sheet number,(aerial),,mismatch
+a2-010.pdf,7,sheet number,(letter),,mismatch
+a2-010.pdf,8,sheet number,(permit),,mismatch
+a2-010.pdf,9,sheet number,(permit),,mismatch
+a2-010.pdf,10,sheet number,I1.1,,mismatch
+a2-010.pdf,11,sheet number,A0.1,,mismatch
+a2-010.pdf,12,sheet number,A4.1,,mismatch
+a2-010.pdf,14,sheet number,A1.1,,mismatch
+a2-010.pdf,14,cross reference,A-A/A5.1,,missed
+a2-010.pdf,14,cross reference,B-B/A5.1,,missed
+a2-010.pdf,16,sheet number,(map),,mismatch
+a3-008.pdf,1,sheet number,(report p.1),R3,mismatch
+a3-008.pdf,3,sheet number,(report p.3),,mismatch
+a3-008.pdf,13,sheet number,(report p.13),,mismatch
+a3-008.pdf,21,sheet number,A08,,mismatch
+a3-008.pdf,22,sheet number,A09,,mismatch
+a3-008.pdf,24,sheet number,A11,M04,mismatch
+a3-008.pdf,26,sheet number,A206,,mismatch
+a3-008.pdf,37,sheet number,L5,L5,match
+a3-008.pdf,39,sheet number,L7,L7,match
+a3-008.pdf,43,sheet number,(school impact),,mismatch
+a4-007.pdf,1,sheet number,(cover),ID-02,mismatch
+a4-007.pdf,2,sheet number,A000,A000,match
+a4-007.pdf,5,sheet number,A100,A100,match
+a4-007.pdf,5,cross reference,1/A300,,found
+a4-007.pdf,5,cross reference,4/A300,,found
+a4-007.pdf,7,sheet number,A300,A300,match
+a4-007.pdf,9,sheet number,E01,,mismatch
+a4-007.pdf,10,sheet number,E100,,mismatch
+a4-007.pdf,11,sheet number,E101,,mismatch
+a4-007.pdf,12,sheet number,E200,,mismatch
+a4-007.pdf,15,sheet number,M100,,mismatch
+a4-007.pdf,17,sheet number,SEC200,,mismatch
+a5-009.pdf,1,sheet number,A0.00,A4.02,mismatch
+a5-009.pdf,2,sheet number,A1.01,A1.01,match
+a5-009.pdf,3,sheet number,A1.90,A1.90,match
+a5-009.pdf,5,sheet number,A0.11,A0.11,match
+a5-009.pdf,6,sheet number,A2.00,A2.00,match
+a5-009.pdf,6,cross reference,1/A4.02,,found
+a5-009.pdf,6,cross reference,2/A4.02,,found
+a5-009.pdf,6,cross reference,3/A4.02,,found
+a5-009.pdf,6,cross reference,1/A2.31,,found
+a5-009.pdf,6,cross reference,2/A2.41,,missed
+a5-009.pdf,8,sheet number,A2.02,A2.02,match
+a5-009.pdf,8,cross reference,1/A4.00,,found
+a5-009.pdf,8,cross reference,2/A4.00,,found
+a5-009.pdf,8,cross reference,1/A4.01,,found
+a5-009.pdf,8,cross reference,1/A4.02,,found
+a5-009.pdf,8,cross reference,2/A4.02,,found
+a5-009.pdf,8,cross reference,3/A4.02,,found
+a5-009.pdf,11,sheet number,A3.00,A3.00,match
+a5-009.pdf,12,sheet number,A3.01,A3.01,match
+a5-009.pdf,12,cross reference,3/A3.00,,found
+a5-009.pdf,12,cross reference,2/A3.00,,found
+a5-009.pdf,12,cross reference,4/A3.00,,found
+a5-009.pdf,12,cross reference,1/A3.00,,found
+a5-009.pdf,12,cross reference,3/A3.01,,found
+a5-009.pdf,13,sheet number,A4.00,A4.00,match
+a5-009.pdf,13,cross reference,1/A4.01,,found
+a5-009.pdf,13,cross reference,2/A4.01,,found
+a5-009.pdf,13,cross reference,3/A4.01,,found
+a5-009.pdf,13,cross reference,1/A4.02,,found
+a5-009.pdf,13,cross reference,2/A4.02,,found
+a5-009.pdf,13,cross reference,3/A4.02,,found
+a5-009.pdf,13,cross reference,1/A4.10,,found
+a5-009.pdf,13,cross reference,2/A4.10,,found
+a5-009.pdf,13,cross reference,2/A4.11,,found
+a5-009.pdf,13,cross reference,3/A4.11,,found
+a5-009.pdf,13,cross reference,2/A2.41,,found
+a5-009.pdf,15,sheet number,A4.02,A4.02,match
+a5-009.pdf,15,cross reference,1/A4.00,,found
+a5-009.pdf,15,cross reference,2/A4.00,,found
+a5-009.pdf,15,cross reference,3/A4.00,,found
+a5-009.pdf,15,cross reference,1/A4.15,,found
+a5-009.pdf,15,cross reference,2/A4.15,,found
+a5-009.pdf,15,cross reference,2/A4.16,,found
+a5-009.pdf,15,cross reference,2/A4.17,,found
+a6-005.pdf,3,sheet number,(report p.3),,mismatch
+a6-005.pdf,5,sheet number,(report p.5),,mismatch
+a6-005.pdf,9,sheet number,(report p.9),,mismatch
+a6-005.pdf,10,sheet number,(report p.10),,mismatch
+a6-005.pdf,11,sheet number,(report p.11),,mismatch
+a6-005.pdf,12,sheet number,(report p.12),,mismatch
+a6-005.pdf,29,sheet number,A 5.3,,mismatch
+a6-005.pdf,32,sheet number,A 6.1,,mismatch
+a6-005.pdf,35,sheet number,L1,,mismatch
+a6-005.pdf,41,sheet number,(arborist),T1,mismatch
+a3-002.pdf,1,sheet number,A101,A101,match
+a3-002.pdf,2,sheet number,A301,A301,match
+a3-002.pdf,3,sheet number,A302,A302,match
+a3-002.pdf,4,sheet number,A502,A502,match
+a6-011.pdf,1,sheet number,A3-R1,A3,mismatch
+a6-011.pdf,1,cross reference,4/A3,,found
+a6-011.pdf,1,cross reference,5/A3,,found
+a1-004.pdf,3,sheet number,Staff report p.3,,mismatch
+a1-004.pdf,3,cross reference,Figure 2,,missed
+a1-004.pdf,3,cross reference,Figure 3,,missed
+a1-004.pdf,4,sheet number,Staff report p.4,,mismatch
+a1-004.pdf,10,sheet number,Staff report p.10,,mismatch
+a1-004.pdf,11,sheet number,Staff report p.11,,mismatch
+a1-004.pdf,17,sheet number,A01,A01,match
+a1-004.pdf,18,sheet number,A02,A02,match
+a1-004.pdf,18,cross reference,3/A02,,missed
+a1-004.pdf,18,cross reference,4/A02,,missed
+a1-004.pdf,18,cross reference,5/A02,,missed
+a1-004.pdf,18,cross reference,6/A02,,missed
+a1-004.pdf,18,cross reference,7/A02,,missed
+a1-004.pdf,18,cross reference,8/A02,,missed
+a1-004.pdf,18,cross reference,1/A12,,missed
+a1-004.pdf,18,cross reference,See sheet A04,,found
+a1-004.pdf,24,sheet number,A08,A08,match
+a1-004.pdf,24,cross reference,2/A16,,missed
+a1-004.pdf,24,cross reference,1/A16,,missed
+a1-004.pdf,26,sheet number,A10,A10,match
+a1-004.pdf,27,sheet number,A11,A11,match
+a1-004.pdf,27,cross reference,1/A16,,missed
+a1-004.pdf,27,cross reference,2/A16,,missed
+a1-004.pdf,27,cross reference,1/A17,,missed
+a1-004.pdf,27,cross reference,1/A18,,missed
+a1-004.pdf,27,cross reference,2/A18,,missed
+a1-004.pdf,32,sheet number,A16,A16,match
+a1-004.pdf,32,cross reference,1 Building Section 2,,missed
+a1-004.pdf,32,cross reference,2 Building Section 3,,missed
+a1-013.pdf,20,sheet number,Conservation plan p.3,,mismatch
+a1-013.pdf,33,sheet number,Conservation plan p.16,,mismatch
+a1-013.pdf,35,sheet number,Conservation plan p.18,,mismatch
+a1-013.pdf,45,sheet number,Conservation plan p.28,,mismatch
+a1-013.pdf,46,sheet number,Conservation plan p.29,,mismatch
+a1-013.pdf,47,sheet number,Conservation plan p.30,,mismatch
+a1-013.pdf,49,sheet number,Conservation plan p.32,,mismatch
+a1-013.pdf,56,sheet number,Conservation plan p.39,,mismatch
+a1-013.pdf,67,sheet number,A204,,mismatch
+a1-013.pdf,68,sheet number,A301,,mismatch
+a2-004.pdf,1,sheet number,Page 1,,mismatch
+a2-004.pdf,12,sheet number,Page 12,,mismatch
+a2-004.pdf,14,sheet number,DEV14262,,mismatch
+a2-004.pdf,21,sheet number,A.3,W1,mismatch
+a2-004.pdf,21,cross reference,A/A-5,,missed
+a2-004.pdf,21,cross reference,B/A-5,,missed
+a2-004.pdf,26,sheet number,Page 26,,mismatch
+a2-004.pdf,29,sheet number,Page 29,,mismatch
+a2-004.pdf,30,sheet number,Page 30,,mismatch
+a2-004.pdf,43,sheet number,Page 43,,mismatch
+a2-004.pdf,46,sheet number,A.1,A-6,mismatch
+a2-004.pdf,54,sheet number,Page 54,,mismatch
+a2-013.pdf,3,sheet number,Page 3,,mismatch
+a2-013.pdf,11,sheet number,Page 11,,mismatch
+a2-013.pdf,12,sheet number,Appendix I,,mismatch
+a2-013.pdf,13,sheet number,Development Data Sheet,,mismatch
+a2-013.pdf,21,sheet number,A-205,A-205,match
+a2-013.pdf,27,sheet number,A-225,A-225,match
+a2-013.pdf,32,sheet number,A-304,A-304,match
+a2-013.pdf,34,sheet number,A-306,A-306,match
+a2-013.pdf,40,sheet number,L-1A,,mismatch
+a2-013.pdf,50,sheet number,DVP p.3,,mismatch
+a3-011.pdf,6,sheet number,4,L1.0,mismatch
+a3-011.pdf,19,sheet number,17,,mismatch
+a3-011.pdf,22,sheet number,20,,mismatch
+a3-011.pdf,29,sheet number,27,A-321,mismatch
+a3-011.pdf,40,sheet number,38,,mismatch
+a3-011.pdf,42,sheet number,40,,mismatch
+a3-011.pdf,43,sheet number,41,,mismatch
+a3-011.pdf,44,sheet number,42,L0.0,mismatch
+a3-011.pdf,62,sheet number,60,,mismatch
+a4-010.pdf,2,sheet number,Page 2,,mismatch
+a4-010.pdf,4,sheet number,Page 4,C-8,mismatch
+a4-010.pdf,7,sheet number,Page 7,,mismatch
+a4-010.pdf,8,sheet number,Page 8,,mismatch
+a4-010.pdf,10,sheet number,Development Data Sheet,,mismatch
+a4-010.pdf,15,sheet number,DP201,NS1,mismatch
+a4-010.pdf,15,cross reference,1/DP401,,found
+a4-010.pdf,15,cross reference,2/DP401,,found
+a4-010.pdf,18,sheet number,DP302,DP302,match
+a4-010.pdf,18,cross reference,2/DP401,,found
+a4-010.pdf,18,cross reference,3/DP701,,found
+a4-010.pdf,21,sheet number,Appendix IV,,mismatch
+a4-010.pdf,23,sheet number,DVP p.2,,mismatch
+a4-010.pdf,24,sheet number,DP101a,DP101A,match
+a5-013.pdf,12,sheet number,Appendix A,,mismatch
+a5-013.pdf,15,sheet number,Page 4,,mismatch
+a5-013.pdf,22,sheet number,17,P6,mismatch
+a5-013.pdf,23,sheet number,21,,mismatch
+a5-013.pdf,27,sheet number,30,,mismatch
+a5-013.pdf,34,sheet number,51,Q 0,mismatch
+a5-013.pdf,43,sheet number,Appendix C,M51,mismatch
+a5-013.pdf,46,sheet number,T-1,T-1,match
+a5-013.pdf,48,sheet number,Appendix E,,mismatch
+a5-013.pdf,55,sheet number,ADP minutes p.7,,mismatch
+a6-012.pdf,2,sheet number,Page 2,,mismatch
+a6-012.pdf,9,sheet number,Page 9,,mismatch
+a6-012.pdf,14,sheet number,A-002,,mismatch
+a6-012.pdf,18,sheet number,A-099,,mismatch
+a6-012.pdf,27,sheet number,A-303,,mismatch
+a6-012.pdf,27,cross reference,1/A-303,,missed
+a6-012.pdf,27,cross reference,2/A-303,,missed
+a6-012.pdf,35,sheet number,A-502,,mismatch
+a6-012.pdf,43,sheet number,Appendix D,,mismatch
+a6-012.pdf,47,sheet number,Appendix E,,mismatch
+a6-012.pdf,49,sheet number,Appendix F,,mismatch
+a6-012.pdf,53,sheet number,Appendix F p.2,,mismatch
+a1-005.pdf,23,sheet number,A1.0,A1.0,match
+a1-005.pdf,24,sheet number,A1.1,A1.1,match
+a1-005.pdf,32,sheet number,A3.2,A3.2,match
+a1-005.pdf,33,sheet number,A4.0,A4.0,match
+a1-014.pdf,84,sheet number,A-11,A-11,match
+a2-006.pdf,4,sheet number,A1.1,A1.1,match
+a2-006.pdf,4,cross reference,1/A1.4,,found
+a2-006.pdf,4,cross reference,2/A1.4,,found
+a2-006.pdf,5,sheet number,A1.2,A1.2,match
+a2-006.pdf,12,sheet number,A1.9,A1.9,match
+a2-006.pdf,13,sheet number,A1.10,A1.10,match
+a2-006.pdf,13,cross reference,1/A1.4,,found
+a2-006.pdf,13,cross reference,1/A1.5,,found
+a2-006.pdf,14,sheet number,A2.1,A2.1,match
+a2-006.pdf,14,cross reference,1/A2.6,,found
+a2-006.pdf,14,cross reference,1/A2.7,,found
+a2-006.pdf,18,sheet number,A2.5,A2.5,match
+a2-006.pdf,22,sheet number,A2.9,A2.9,match
+a2-006.pdf,22,cross reference,1/A1.5,,found
+a2-006.pdf,22,cross reference,A2.13,,found
+a2-006.pdf,24,sheet number,A2.11,A2.11,match
+a2-006.pdf,29,sheet number,A2.16,A2.16,match
+a2-006.pdf,32,sheet number,A3.1,A3.1,match
+a3-001.pdf,1,sheet number,A000,A000,match
+a3-001.pdf,2,sheet number,A001,A001,match
+a3-001.pdf,4,sheet number,A101,A101,match
+a3-001.pdf,4,cross reference,1/A301,,missed
+a3-001.pdf,4,cross reference,2/A301,,missed
+a3-001.pdf,4,cross reference,3/A301,,missed
+a3-001.pdf,4,cross reference,2/A302,,missed
+a3-001.pdf,6,sheet number,A202,A202,match
+a3-001.pdf,6,cross reference,A/A302,,found
+a3-001.pdf,6,cross reference,B/A401,,found
+a3-001.pdf,6,cross reference,C/A401,,found
+a3-001.pdf,7,sheet number,A211,A211,match
+a3-001.pdf,8,sheet number,A212,A212,match
+a3-001.pdf,9,sheet number,A301,A301,match
+a3-001.pdf,10,sheet number,A302,A302,match
+a3-001.pdf,10,cross reference,A/A302,,missed
+a3-001.pdf,11,sheet number,A401,A401,match
+a3-001.pdf,11,cross reference,B/A401,,missed
+a3-001.pdf,11,cross reference,C/A401,,missed
+a3-001.pdf,12,sheet number,A501,A501,match
+a4-004.pdf,1,sheet number,A000,A000,match
+a4-004.pdf,1,cross reference,1/A000,,found
+a4-004.pdf,1,cross reference,2/A000,,found
+a4-004.pdf,2,sheet number,A101,A101,match
+a4-004.pdf,4,sheet number,A201,A201,match
+a4-004.pdf,4,cross reference,1/A401,,found
+a4-004.pdf,4,cross reference,2/A401,,found
+a4-004.pdf,4,cross reference,3/A401,,found
+a4-004.pdf,4,cross reference,5/A401,,found
+a4-004.pdf,4,cross reference,6/A401,,found
+a4-004.pdf,5,sheet number,A301,A301,match
+a4-004.pdf,5,cross reference,1/A401,,found
+a4-004.pdf,5,cross reference,2/A401,,found
+a4-004.pdf,6,sheet number,A401,A401,match
+a4-004.pdf,6,cross reference,5/A201,,found
+a4-004.pdf,6,cross reference,6/A201,,found
+a4-004.pdf,6,cross reference,3/A201,,found
+a4-004.pdf,6,cross reference,1/A201,,found
+a4-004.pdf,6,cross reference,2/A201,,found
+a4-004.pdf,6,cross reference,1/A902,,found
+a4-004.pdf,6,cross reference,3/A902,,found
+a4-004.pdf,7,sheet number,A902,A902,match
+a4-004.pdf,7,cross reference,1/A401,,found
+a4-004.pdf,7,cross reference,2/A401,,found
+a4-004.pdf,7,cross reference,3/A401,,found
+a4-004.pdf,7,cross reference,4/A902,,found
+a4-004.pdf,8,sheet number,M-1,,mismatch
+a4-004.pdf,9,sheet number,E-1,,mismatch
+a4-004.pdf,12,sheet number,E-4,,mismatch
+a4-004.pdf,14,sheet number,E-6,,mismatch
+a4-011.pdf,17,sheet number,23,M6,mismatch
+a4-011.pdf,18,sheet number,24,M11,mismatch
+a4-011.pdf,19,sheet number,25,M5,mismatch
+a4-011.pdf,20,sheet number,26,M14,mismatch
+a4-011.pdf,30,sheet number,14,B16,mismatch
+a6-014.pdf,11,sheet number,A 0.2,,mismatch
+a6-014.pdf,16,sheet number,A 1.1,,mismatch
+a6-014.pdf,16,cross reference,A-4.2,,missed
+a6-014.pdf,16,cross reference,A-4.4,,missed
+a6-014.pdf,20,sheet number,A3.2,,mismatch
+a6-014.pdf,20,cross reference,1/A3.2,,missed
+a6-014.pdf,20,cross reference,2/A3.2,,missed
+a6-014.pdf,21,sheet number,A3.3,,mismatch
+a6-014.pdf,21,cross reference,A/A-401,,missed
+a6-014.pdf,22,sheet number,A3.4,,mismatch
+a6-014.pdf,22,cross reference,1/A3.4,,missed
+a6-014.pdf,24,sheet number,"A 4,2",,mismatch
+a6-014.pdf,30,sheet number,A 6.3,,mismatch
+a6-014.pdf,31,sheet number,A 6.4,,mismatch
+a1-008.pdf,2,sheet number,--.-,,mismatch
+a1-008.pdf,8,sheet number,A0.04,,mismatch
+a1-008.pdf,9,sheet number,A0.05,A0.05,match
+a1-008.pdf,9,cross reference,A0.20,,found
+a1-008.pdf,9,cross reference,A0.05,,missed
+a1-008.pdf,10,sheet number,A0.06,,mismatch
+a1-008.pdf,12,sheet number,A0.11,W1,mismatch
+a1-008.pdf,14,sheet number,A0.21,,mismatch
+a1-008.pdf,15,sheet number,A1.01,,mismatch
+a1-008.pdf,15,cross reference,A0.06,,found
+a1-008.pdf,15,cross reference,A0.05,,found
+a1-008.pdf,16,sheet number,A3.01,PT-1,mismatch
+a1-008.pdf,16,cross reference,A0.20,,missed
+a1-008.pdf,16,cross reference,A0.22,,missed
+a1-008.pdf,16,cross reference,A0.06,,found
+a1-008.pdf,16,cross reference,A0.05,,found
+a1-015.pdf,1,sheet number,BP0,BP0,match
+a1-015.pdf,2,sheet number,BP1,BP1,match
+a1-015.pdf,3,sheet number,BP2,BP2,match
+a1-015.pdf,5,sheet number,BP4,BP4,match
+a1-015.pdf,6,sheet number,BP5,BP5,match
+a1-015.pdf,6,cross reference,BP9,,missed
+a1-015.pdf,6,cross reference,BP15,,missed
+a1-015.pdf,6,cross reference,BP19,,missed
+a1-015.pdf,10,sheet number,BP9,BP9,match
+a1-015.pdf,10,cross reference,BP19,,missed
+a1-015.pdf,11,sheet number,BP10,BP10,match
+a1-015.pdf,11,cross reference,BP19,,missed
+a1-015.pdf,14,sheet number,BP13,BP13,match
+a1-015.pdf,14,cross reference,BP5,,found
+a1-015.pdf,14,cross reference,BP15,,missed
+a1-015.pdf,14,cross reference,BP19,,missed
+a1-015.pdf,18,sheet number,BP17,BP17,match
+a1-015.pdf,18,cross reference,BP9,,missed
+a1-015.pdf,18,cross reference,BP18,,missed
+a1-015.pdf,18,cross reference,BP15,,missed
+a1-015.pdf,19,sheet number,BP18,BP18,match
+a2-008.pdf,5,sheet number,DEV09899,,mismatch
+a3-005.pdf,20,sheet number,SD-1.14,,mismatch
+a3-005.pdf,22,sheet number,SD-1.21,,mismatch
+a3-005.pdf,27,sheet number,SD-2.10,,mismatch
+a3-005.pdf,27,cross reference,SD-6.01,,missed
+a3-005.pdf,27,cross reference,SD-6.02,,missed
+a3-005.pdf,27,cross reference,SD-6.03,,missed
+a3-005.pdf,27,cross reference,SD-6.04,,missed
+a3-005.pdf,45,sheet number,SD-5.10,,mismatch
+a3-005.pdf,48,sheet number,SD-6.02,,mismatch
+a3-005.pdf,48,cross reference,SD-6.01,,missed
+a3-005.pdf,48,cross reference,SD-6.03,,missed
+a3-005.pdf,48,cross reference,SD-6.04,,missed
+a3-005.pdf,50,sheet number,SD-6.04,,mismatch
+a3-005.pdf,50,cross reference,SD-6.01,,missed
+a3-005.pdf,51,sheet number,SD-6.10,,mismatch
+a3-005.pdf,51,cross reference,SD-6.10,,missed
+a3-005.pdf,59,sheet number,L-1.11,,mismatch
+a4-005.pdf,2,sheet number,A002,A002,match
+a4-005.pdf,7,sheet number,A600,A600,match
+a4-005.pdf,7,cross reference,A601,,found
+a4-005.pdf,7,cross reference,A602,,found
+a4-005.pdf,13,sheet number,A800,A800,match
+a4-005.pdf,13,cross reference,A600,,found
+a4-005.pdf,13,cross reference,A601,,found
+a4-005.pdf,13,cross reference,A602,,missed
+a4-005.pdf,14,sheet number,A801,D207,mismatch
+a4-005.pdf,14,cross reference,A601,,found
+a4-005.pdf,22,sheet number,M-05,,mismatch
+a4-005.pdf,24,sheet number,E200,,mismatch
+a4-005.pdf,25,sheet number,E300,,mismatch
+a4-005.pdf,28,sheet number,S100,,mismatch
+a4-005.pdf,30,sheet number,S102,,mismatch
+a5-001.pdf,1,sheet number,A000,A000,match
+a5-001.pdf,5,sheet number,S102,S102,match
+a5-001.pdf,6,sheet number,S103,S102,mismatch
+a5-001.pdf,7,sheet number,A001,A001,match
+a5-001.pdf,8,sheet number,A100,A100,match
+a5-001.pdf,9,sheet number,A300,A300,match
+a5-001.pdf,11,sheet number,M001,M001,match
+a5-001.pdf,12,sheet number,M100,M100,match
+a5-001.pdf,13,sheet number,E001,E001,match
+a5-001.pdf,14,sheet number,E100,E100,match
+a6-003.pdf,11,sheet number,A11,A11,match
+a6-003.pdf,26,sheet number,T-2,T-2,match
+a6-003.pdf,48,sheet number,A70,A70,match
+a6-003.pdf,52,sheet number,L2,L2,match
+a6-003.pdf,58,sheet number,T-2,T-2,match
+a6-017.pdf,15,sheet number,A 001,,mismatch
+a6-017.pdf,20,sheet number,A 105,,mismatch
+a6-017.pdf,22,sheet number,A 206,,mismatch
+a6-017.pdf,22,cross reference,A 400,,missed
+a6-017.pdf,22,cross reference,A 401,,missed
+a6-017.pdf,22,cross reference,A 402,,missed
+a6-017.pdf,22,cross reference,A 403,,missed
+a6-017.pdf,22,cross reference,A 404,,missed
+a6-017.pdf,22,cross reference,A 405,,missed
+a6-017.pdf,25,sheet number,A 301,,mismatch
+a6-017.pdf,26,sheet number,A 302,,mismatch
+a6-017.pdf,36,sheet number,A 611,,mismatch
+a6-017.pdf,49,sheet number,A P105,,mismatch
+a6-017.pdf,49,cross reference,A 400,,missed
+a6-017.pdf,49,cross reference,A 401,,missed
+a6-017.pdf,49,cross reference,A 402,,missed
+a6-017.pdf,49,cross reference,A 403,,missed
+a6-017.pdf,49,cross reference,A 404,,missed
+a6-017.pdf,49,cross reference,A 405,,missed
+a6-017.pdf,51,sheet number,L1,,mismatch
+a6-007.pdf,1,sheet number,A1,A1,match
+a6-007.pdf,1,cross reference,1/A4,,found
+a6-007.pdf,1,cross reference,2/A4,,found
+a6-007.pdf,1,cross reference,3/A4,,found
+a6-007.pdf,1,cross reference,4/A4,,found
+a6-007.pdf,1,cross reference,3/A2,,found
+a6-008.pdf,1,sheet number,A2,A2,match
+a6-008.pdf,1,cross reference,6/A2,,found
+a6-009.pdf,1,sheet number,A3,A3,match
+a6-009.pdf,1,cross reference,4/A4,,found
+a6-009.pdf,1,cross reference,5/A4,,found
+a6-010.pdf,1,sheet number,A1-R1,W1,mismatch
+a6-010.pdf,1,cross reference,1/A3,,found
+a6-010.pdf,1,cross reference,2/A3,,found
+a6-010.pdf,1,cross reference,3/A3,,found
+a6-010.pdf,1,cross reference,4/A3,,found
+a6-010.pdf,1,cross reference,3/A2,,found

@@ -19,7 +19,7 @@ public partial class Main
 
     Dialog PerformanceResults(IReadOnlyList<Performance.Row> rows, string csv)
     {
-        var show = new Dialog(this, "Performance results", "Close", 760);
+        var show = new Dialog(this, "Performance results", "Close", 760, cancel: false);
         show.Note($"Saved to {csv}");
         show.Add(new ListBox { Height = 380, ItemsSource = rows.Select(r => $"{r.Test} • {(r.Pages > 0 ? $"{r.Pages} pages" : $"{r.Items} measurements")} • {r.Workers} thread(s) • {r.Seconds:0.00} s • {r.PerSecond:0.0}/s • peak {r.PeakBytes / 1048576.0:0} MiB").ToArray() });
         return show;

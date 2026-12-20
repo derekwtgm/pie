@@ -1,0 +1,192 @@
+version,split,file,page,reading,value_ft,from_surface,to_surface,result,key_group,key_text
+0.2.3.3,validation,a1-004.pdf,28,"14' - 4 3/4"" (Floor: Upper Floor 60.05' to Plate: Mid. Top plate 74.45')",14.3958,Floor,Plate,page not keyed,,
+0.2.3.3,validation,a1-004.pdf,28,"10' - 4 3/4"" (Floor: Main Floor 49.66' to Floor: Upper Floor 60.05')",10.3958,Floor,Floor,page not keyed,,
+0.2.3.3,validation,a1-004.pdf,28,"10' - 1 7/8"" (Floor: Lower Floor 39.50' to Floor: Main Floor 49.66')",10.1562,Floor,Floor,page not keyed,,
+0.2.3.3,validation,a1-004.pdf,29,"14' - 4 3/4"" (Floor: Upper Floor 60.05' to Plate: Mid. Top plate 74.45')",14.3958,Floor,Plate,page not keyed,,
+0.2.3.3,validation,a1-004.pdf,29,"10' - 4 3/4"" (Floor: Main Floor 49.66' to Floor: Upper Floor 60.05')",10.3958,Floor,Floor,page not keyed,,
+0.2.3.3,validation,a1-004.pdf,29,"10' - 1 7/8"" (Floor: Lower Floor 39.50' to Floor: Main Floor 49.66')",10.1562,Floor,Floor,page not keyed,,
+0.2.3.3,validation,a1-004.pdf,34,"10' - 4 3/4"" (Floor: Main Floor 49.66' to Floor: Upper Floor 60.05')",10.3958,Floor,Floor,page not keyed,,
+0.2.3.3,validation,a1-004.pdf,34,"10' - 1 7/8"" (Floor: Lower Floor 39.50' to Floor: Main Floor 49.66')",10.1562,Floor,Floor,page not keyed,,
+0.2.3.3,validation,a1-009.pdf,17,"11' - 0"" (Floor: LOWER LEVEL to Floor: MAIN LEVEL)",11,Floor,Floor,page not keyed,,
+0.2.3.3,validation,a1-015.pdf,12,"8' - 0 1/4"" (Floor: 2 EXT - UPPER FLOOR to Ceiling: UPPER CEILING)",8.0208,Floor,Ceiling,page not keyed,,
+0.2.3.3,validation,a1-015.pdf,12,"8' - 2 3/4"" (Floor: 1 EXT - MAIN FLOOR to Ceiling: MAIN CEILING)",8.2292,Floor,Ceiling,page not keyed,,
+0.2.3.3,validation,a1-015.pdf,12,"8' - 0 1/4"" (Floor: 2 EXT - UPPER FLOOR to Ceiling: UPPER CEILING)",8.0208,Floor,Ceiling,page not keyed,,
+0.2.3.3,validation,a1-015.pdf,12,"8' - 2 3/4"" (Floor: 1 EXT - MAIN FLOOR to Ceiling: MAIN CEILING)",8.2292,Floor,Ceiling,page not keyed,,
+0.2.3.3,validation,a2-006.pdf,7,"10' - 0"" (Floor: UNIT A05-MAIN FLOOR to Floor: UNIT A05-UPPER FLOOR)",10,Floor,Floor,page not keyed,,
+0.2.3.3,validation,a2-006.pdf,16,"10' - 0"" (Floor: MAIN FLOOR - UNITA01 to Floor: UPPER FLOOR - UNITA01)",10,Floor,Floor,page not keyed,,
+0.2.3.3,validation,a2-006.pdf,16,"10' - 0"" (Floor: UNIT A05-MAIN FLOOR to Floor: UNIT A05-UPPER FLOOR)",10,Floor,Floor,page not keyed,,
+0.2.3.3,validation,a2-006.pdf,16,"9' - 0"" (Floor: LOWER FLOOR - UNITA01 to Floor: MAIN FLOOR - UNITA01)",9,Floor,Floor,page not keyed,,
+0.2.3.3,validation,a2-006.pdf,17,"10' - 0"" (Floor: MAIN FLOOR - UNITA01 to Floor: UPPER FLOOR - UNITA01)",10,Floor,Floor,page not keyed,,
+0.2.3.3,validation,a2-006.pdf,17,"9' - 0"" (Floor: LOWER FLOOR - UNITA01 to Floor: MAIN FLOOR - UNITA01)",9,Floor,Floor,page not keyed,,
+0.2.3.3,validation,a2-006.pdf,17,"10' - 0"" (Floor: UNIT A05-MAIN FLOOR to Floor: UNIT A05-UPPER FLOOR)",10,Floor,Floor,page not keyed,,
+0.2.3.3,validation,a2-006.pdf,19,"10' - 0"" (Floor: MAIN FLOOR - UNITA01 to Floor: UPPER FLOOR - UNITA01)",10,Floor,Floor,page not keyed,,
+0.2.3.3,validation,a2-006.pdf,19,"10' - 0"" (Floor: UNIT A05-MAIN FLOOR to Floor: UNIT A05-UPPER FLOOR)",10,Floor,Floor,page not keyed,,
+0.2.3.3,validation,a2-006.pdf,19,"9' - 0"" (Floor: LOWER FLOOR - UNITA01 to Floor: MAIN FLOOR - UNITA01)",9,Floor,Floor,page not keyed,,
+0.2.3.3,validation,a2-006.pdf,19,"9' - 0"" (Floor: FLOOR to Floor: UNIT A05-MAIN FLOOR)",9,Floor,Floor,page not keyed,,
+0.2.3.3,validation,a2-006.pdf,20,"10' - 0"" (Floor: UNIT A05-MAIN FLOOR to Floor: UNIT A05-UPPER FLOOR)",10,Floor,Floor,page not keyed,,
+0.2.3.3,validation,a2-006.pdf,20,"9' - 0"" (Floor: FLOOR to Floor: UNIT A05-MAIN FLOOR)",9,Floor,Floor,page not keyed,,
+0.2.3.3,validation,a2-006.pdf,25,"10' - 0"" (Floor: MAIN FLOOR - UNITB02 to Floor: UPPER FLOOR - UNITB02)",10,Floor,Floor,page not keyed,,
+0.2.3.3,validation,a2-006.pdf,25,"9' - 0"" (Floor: LOWER FLOOR - UNITB02 to Floor: MAIN FLOOR - UNITB02)",9,Floor,Floor,page not keyed,,
+0.2.3.3,validation,a2-006.pdf,26,"10' - 0"" (Floor: MAIN FLOOR - UNITB02 to Floor: UPPER FLOOR - UNITB02)",10,Floor,Floor,page not keyed,,
+0.2.3.3,validation,a2-006.pdf,26,"10' - 0"" (Floor: MAIN FLOOR - UNITB02 to Floor: UPPER FLOOR - UNITB02)",10,Floor,Floor,page not keyed,,
+0.2.3.3,validation,a2-006.pdf,26,"10' - 0"" (Floor: MAIN FLOOR - UNITB02 to Floor: UPPER FLOOR - UNITB02)",10,Floor,Floor,page not keyed,,
+0.2.3.3,validation,a2-006.pdf,26,"9' - 0"" (Floor: LOWER FLOOR - UNITB02 to Floor: MAIN FLOOR - UNITB02)",9,Floor,Floor,page not keyed,,
+0.2.3.3,validation,a2-006.pdf,26,"9' - 0"" (Floor: LOWER FLOOR - UNITB02 to Floor: MAIN FLOOR - UNITB02)",9,Floor,Floor,page not keyed,,
+0.2.3.3,validation,a2-006.pdf,26,"9' - 0"" (Floor: LOWER FLOOR - UNITB01 to Floor: MAIN FLOOR - UNITB02)",9,Floor,Floor,page not keyed,,
+0.2.3.3,,a2-013.pdf,38,10'-1 (Floor: THIRD FLOOR to Plate: TOP OF PLATE),10.0833,Floor,Plate,page not keyed,,
+0.2.3.3,,a2-013.pdf,38,10'-1 (Floor: SECOND FLOOR to Floor: THIRD FLOOR),10.0833,Floor,Floor,page not keyed,,
+0.2.3.3,,a2-013.pdf,38,9'-1 (Floor: MAIN FLOOR to Floor: SECOND FLOOR),9.0833,Floor,Floor,page not keyed,,
+0.2.3.3,,a2-013.pdf,38,10'-1 (Floor: THIRD FLOOR to Plate: TOP OF PLATE),10.0833,Floor,Plate,page not keyed,,
+0.2.3.3,,a2-013.pdf,38,10'-1 (Floor: SECOND FLOOR to Floor: THIRD FLOOR),10.0833,Floor,Floor,page not keyed,,
+0.2.3.3,,a2-013.pdf,38,9'-1 (Floor: MAIN FLOOR to Floor: SECOND FLOOR),9.0833,Floor,Floor,page not keyed,,
+0.2.3.3,,a3-011.pdf,36,"10' - 2"" (Floor: LEVEL 5 to Floor: LEVEL 6)",10.1667,Floor,Floor,page not keyed,,
+0.2.3.3,,a3-011.pdf,36,"10' - 2"" (Floor: LEVEL 4 to Floor: LEVEL 5)",10.1667,Floor,Floor,page not keyed,,
+0.2.3.3,,a3-011.pdf,36,"10' - 2"" (Floor: LEVEL 3 to Floor: LEVEL 4)",10.1667,Floor,Floor,page not keyed,,
+0.2.3.3,,a3-011.pdf,36,"10' - 2"" (Floor: LEVEL 2 to Floor: LEVEL 3)",10.1667,Floor,Floor,page not keyed,,
+0.2.3.3,,a3-011.pdf,36,"10' - 2"" (Floor: LEVEL 1 to Floor: LEVEL 2)",10.1667,Floor,Floor,page not keyed,,
+0.2.3.3,,a3-011.pdf,36,"13' - 7"" (Floor: LEVEL P1 to Floor: LEVEL 1)",13.5833,Floor,Floor,page not keyed,,
+0.2.3.3,,a3-011.pdf,37,"10' - 2"" (Floor: LEVEL 5 to Floor: LEVEL 6)",10.1667,Floor,Floor,page not keyed,,
+0.2.3.3,,a3-011.pdf,37,"10' - 2"" (Floor: LEVEL 4 to Floor: LEVEL 5)",10.1667,Floor,Floor,page not keyed,,
+0.2.3.3,,a3-011.pdf,37,"10' - 2"" (Floor: LEVEL 3 to Floor: LEVEL 4)",10.1667,Floor,Floor,page not keyed,,
+0.2.3.3,,a3-011.pdf,37,"10' - 2"" (Floor: LEVEL 2 to Floor: LEVEL 3)",10.1667,Floor,Floor,page not keyed,,
+0.2.3.3,,a3-011.pdf,37,"10' - 2"" (Floor: LEVEL 1 to Floor: LEVEL 2)",10.1667,Floor,Floor,page not keyed,,
+0.2.3.3,,a3-011.pdf,37,"13' - 7"" (Floor: LEVEL P1 to Floor: LEVEL 1)",13.5833,Floor,Floor,page not keyed,,
+0.2.3.3,validation,a5-009.pdf,14,4700 (Floor: Level 2 to Floor: Level 3),15.4199,Floor,Floor,page not keyed,,
+0.2.3.3,validation,a5-009.pdf,14,4700 (Floor: Level 1 West to Floor: Level 2),15.4199,Floor,Floor,page not keyed,,
+0.2.3.3,validation,a5-009.pdf,14,4700 (Floor: Level 2 to Floor: Level 3),15.4199,Floor,Floor,page not keyed,,
+0.2.3.3,validation,a5-009.pdf,14,4700 (Floor: Level 1 West to Floor: Level 2),15.4199,Floor,Floor,page not keyed,,
+0.2.3.3,validation,a5-009.pdf,14,4700 (Floor: Level 2 to Floor: Level 3),15.4199,Floor,Floor,page not keyed,,
+0.2.3.3,validation,a5-009.pdf,14,4700 (Floor: Level 1 West to Floor: Level 2),15.4199,Floor,Floor,page not keyed,,
+0.2.3.3,validation,a1-009.pdf,18,"14' - 8"" (Floor: MAIN LEVEL to Floor: UPPER LEVEL)",14.6667,Floor,Floor,no key statement,,
+0.2.3.3,validation,a5-009.pdf,11,4700 (Floor: Level 2 to Floor: Level 3),15.419948,Floor,Floor,matches a key statement,level,4700
+0.2.3.3,validation,a5-009.pdf,11,6790 (Floor: Level 1 East to Floor: Level 2),22.276903,Floor,Floor,matches a key statement,level,6790
+0.2.3.3,validation,a5-009.pdf,11,3960 (Floor: Level 0 East to Floor: Level 1 East),12.992126,Floor,Floor,matches a key statement,level,3960
+0.2.3.3,validation,a5-009.pdf,11,4700 (Floor: Level 2 to Floor: Level 3),15.419948,Floor,Floor,matches a key statement,level,4700
+0.2.3.3,validation,a5-009.pdf,11,3960 (Floor: Level 0 East to Floor: Level 1 East),12.992126,Floor,Floor,matches a key statement,level,3960
+0.2.3.3,validation,a5-009.pdf,11,4700 (Floor: Level 1 West to Floor: Level 2),15.419948,Floor,Floor,matches a key statement,level,4700
+0.2.3.3,validation,a5-009.pdf,11,6790 (Floor: Level 1 East to Floor: Level 2),22.276903,Floor,Floor,matches a key statement,level,6790
+0.2.3.3,validation,a5-009.pdf,11,4700 (Floor: Level 0 West to Floor: Level 1 West),15.419948,Floor,Floor,matches a key statement,level,4700
+0.2.3.3,validation,a5-009.pdf,11,4700 (Floor: Level 2 to Floor: Level 3),15.4199,Floor,Floor,no key statement,,
+0.2.3.3,validation,a5-009.pdf,11,4700 (Floor: Level 1 West to Floor: Level 2),15.4199,Floor,Floor,no key statement,,
+0.2.3.3,validation,a5-009.pdf,11,4700 (Floor: Level 0 West to Floor: Level 1 West),15.4199,Floor,Floor,no key statement,,
+0.2.3.3,validation,a5-009.pdf,11,4700 (Floor: Level 2 to Floor: Level 3),15.4199,Floor,Floor,no key statement,,
+0.2.3.3,validation,a5-009.pdf,12,4700 (Floor: Level 2 to Floor: Level 3),15.419948,Floor,Floor,matches a key statement,level,4700
+0.2.3.3,validation,a5-009.pdf,12,6790 (Floor: Level 1 East to Floor: Level 2),22.276903,Floor,Floor,matches a key statement,level,6790
+0.2.3.3,validation,a5-009.pdf,12,3960 (Floor: Level 0 East to Floor: Level 1 East),12.992126,Floor,Floor,matches a key statement,level,3960
+0.2.3.3,validation,a5-009.pdf,12,4700 (Floor: Level 2 to Floor: Level 3),15.419948,Floor,Floor,matches a key statement,level,4700
+0.2.3.3,validation,a5-009.pdf,12,4700 (Floor: Level 1 West to Floor: Level 2),15.419948,Floor,Floor,matches a key statement,level,4700
+0.2.3.3,validation,a5-009.pdf,12,4700 (Floor: Level 2 to Floor: Level 3),15.419948,Floor,Floor,matches a key statement,level,4700
+0.2.3.3,validation,a5-009.pdf,12,4700 (Floor: Level 2 to Floor: Level 3),15.419948,Floor,Floor,matches a key statement,level,4700
+0.2.3.3,validation,a5-009.pdf,12,6790 (Floor: Level 1 East to Floor: Level 2),22.276903,Floor,Floor,matches a key statement,level,6790
+0.2.3.3,validation,a5-009.pdf,12,3960 (Floor: Level 0 East to Floor: Level 1 East),12.992126,Floor,Floor,matches a key statement,level,3960
+0.2.3.3,validation,a5-009.pdf,12,4700 (Floor: Level 2 to Floor: Level 3),15.4199,Floor,Floor,no key statement,,
+0.2.3.3,validation,a5-009.pdf,12,4700 (Floor: Level 2 to Floor: Level 3),15.4199,Floor,Floor,no key statement,,
+0.2.3.3,validation,a5-009.pdf,12,4700 (Floor: Level 2 to Floor: Level 3),15.4199,Floor,Floor,no key statement,,
+0.2.3.3,validation,a5-009.pdf,12,4700 (Floor: Level 1 West to Floor: Level 2),15.4199,Floor,Floor,no key statement,,
+0.2.3.3,validation,a5-009.pdf,12,4700 (Floor: Level 0 West to Floor: Level 1 West),15.4199,Floor,Floor,no key statement,,
+0.2.3.3,validation,a5-009.pdf,13,4700 (Floor: Level 2 to Floor: Level 3),15.419948,Floor,Floor,matches a key statement,level,4700
+0.2.3.3,validation,a5-009.pdf,13,4700 (Floor: Level 1 West to Floor: Level 2),15.419948,Floor,Floor,matches a key statement,level,4700
+0.2.3.3,validation,a5-009.pdf,13,4700 (Floor: Level 2 to Floor: Level 3),15.419948,Floor,Floor,matches a key statement,level,4700
+0.2.3.3,validation,a5-009.pdf,13,4700 (Floor: Level 1 West to Floor: Level 2),15.419948,Floor,Floor,matches a key statement,level,4700
+0.2.3.3,validation,a5-009.pdf,13,4700 (Floor: Level 0 West to Floor: Level 1 West),15.4199,Floor,Floor,no key statement,,
+0.2.3.3,validation,a5-009.pdf,13,4700 (Floor: Level 2 to Floor: Level 3),15.4199,Floor,Floor,no key statement,,
+0.2.3.3,validation,a5-009.pdf,13,4700 (Floor: Level 1 West to Floor: Level 2),15.4199,Floor,Floor,no key statement,,
+0.2.3.3,validation,a5-009.pdf,15,4700 (Floor: Level 2 to Floor: Level 3),15.419948,Floor,Floor,matches a key statement,level,4700
+0.2.3.3,validation,a5-009.pdf,15,6790 (Floor: Level 1 East to Floor: Level 2),22.276903,Floor,Floor,matches a key statement,level,6790
+0.2.3.3,validation,a5-009.pdf,15,3960 (Floor: Level 0 East to Floor: Level 1 East),12.992126,Floor,Floor,matches a key statement,level,3960
+0.2.3.3,validation,a5-009.pdf,15,6790 (Floor: Level 1 East to Floor: Level 2),22.276903,Floor,Floor,matches a key statement,level,6790
+0.2.3.3,validation,a5-009.pdf,15,3960 (Floor: Level 0 East to Floor: Level 1 East),12.992126,Floor,Floor,matches a key statement,level,3960
+0.2.3.3,validation,a5-009.pdf,15,4700 (Floor: Level 2 to Floor: Level 3),15.419948,Floor,Floor,matches a key statement,level,4700
+0.2.3.3,validation,a5-009.pdf,15,6790 (Floor: Level 1 East to Floor: Level 2),22.276903,Floor,Floor,matches a key statement,level,6790
+0.2.3.3,validation,a5-009.pdf,15,3960 (Floor: Level 0 East to Floor: Level 1 East),12.992126,Floor,Floor,matches a key statement,level,3960
+0.2.3.3,validation,a5-009.pdf,15,4700 (Floor: Level 2 to Floor: Level 3),15.4199,Floor,Floor,no key statement,,
+0.2.3.3,validation,a3-002.pdf,2,"10' - 0"" (Floor: LEVEL 3 to Floor: LEVEL 4)",10,Floor,Floor,matches a key statement,level,"10' - 0"""
+0.2.3.3,validation,a3-002.pdf,2,"10' - 0"" (Floor: LEVEL 3 to Floor: LEVEL 4)",10,Floor,Floor,matches a key statement,level,"10' - 0"""
+0.2.3.3,validation,a3-002.pdf,2,"9' - 0"" (Floor: LEVEL 4 to Plate: TOP PLATE)",9,Floor,Plate,matches a key statement,wall,"9' - 0"""
+0.2.3.3,validation,a3-002.pdf,2,"10' - 0"" (Floor: LEVEL 2 to Floor: LEVEL 3)",10,Floor,Floor,matches a key statement,level,"10' - 0"""
+0.2.3.3,validation,a3-002.pdf,2,"10' - 0"" (Floor: LEVEL 2 to Floor: LEVEL 3)",10,Floor,Floor,matches a key statement,level,"10' - 0"""
+0.2.3.3,validation,a3-002.pdf,2,"9' - 0"" (Floor: LEVEL 4 to Plate: TOP PLATE)",9,Floor,Plate,matches a key statement,wall,"9' - 0"""
+0.2.3.3,validation,a3-002.pdf,2,"10' - 0"" (Floor: LEVEL 3 to Floor: LEVEL 4)",10,Floor,Floor,matches a key statement,level,"10' - 0"""
+0.2.3.3,validation,a3-002.pdf,2,"10' - 0"" (Floor: LEVEL 2 to Floor: LEVEL 3)",10,Floor,Floor,matches a key statement,level,"10' - 0"""
+0.2.3.3,validation,a3-002.pdf,2,"9' - 0"" (Floor: LEVEL 4 to Plate: TOP PLATE)",9,Floor,Plate,matches a key statement,wall,"9' - 0"""
+0.2.3.3,validation,a3-002.pdf,3,"10' - 0"" (Floor: LEVEL 3 to Floor: LEVEL 4)",10,Floor,Floor,matches a key statement,level,"10' - 0"""
+0.2.3.3,validation,a3-002.pdf,3,"10' - 0"" (Floor: LEVEL 2 to Floor: LEVEL 3)",10,Floor,Floor,matches a key statement,level,"10' - 0"""
+0.2.3.3,validation,a3-002.pdf,3,"9' - 0"" (Floor: LEVEL 4 to Plate: TOP PLATE)",9,Floor,Plate,matches a key statement,wall,"9' - 0"""
+0.2.3.3,validation,a3-002.pdf,3,"10' - 0"" (Floor: LEVEL 3 to Floor: LEVEL 4)",10,Floor,Floor,matches a key statement,level,"10' - 0"""
+0.2.3.3,validation,a3-002.pdf,3,"10' - 0"" (Floor: LEVEL 2 to Floor: LEVEL 3)",10,Floor,Floor,matches a key statement,level,"10' - 0"""
+0.2.3.3,validation,a3-002.pdf,3,"9' - 0"" (Floor: LEVEL 4 to Plate: TOP PLATE)",9,Floor,Plate,matches a key statement,wall,"9' - 0"""
+0.2.3.3,validation,a1-004.pdf,18,"6' - 10 1/2"" (Floor: Upper Floor 60.05' to Plate: Upper Top Plate 75.89')",6.875,Floor,Plate,no key statement,,
+0.2.3.3,validation,a1-004.pdf,32,"10' - 1 7/8"" (Floor: Lower Floor 39.50' to Floor: Main Floor 49.66')",10.15625,Floor,Floor,matches a key statement,level,"10' - 1 7/8"" (Lower Floor to Main Floor)"
+0.2.3.3,validation,a1-004.pdf,32,"10' - 0 7/8"" (Floor: Upper Floor 60.05' to Plate: Lower Top Plate 70.13')",10.0729167,Floor,Plate,matches a key statement,wall,"10' - 0 7/8"" (Upper Floor to Lower Top Plate)"
+0.2.3.3,validation,a1-004.pdf,32,"10' - 0 7/8"" (Floor: Upper Floor 60.05' to Plate: Lower Top Plate 70.13')",10.0729,Floor,Plate,no key statement,,
+0.2.3.3,validation,a2-006.pdf,18,"10' - 0"" (Floor: MAIN FLOOR - UNITA01 to Floor: UPPER FLOOR - UNITA01)",10,Floor,Floor,matches a key statement,level,"10'-0"" (3.05m) main to upper, A01"
+0.2.3.3,validation,a2-006.pdf,18,"9' - 0"" (Floor: LOWER FLOOR - UNITA01 to Floor: MAIN FLOOR - UNITA01)",9,Floor,Floor,matches a key statement,level,"9'-0"" (2.74m) lower to main, A01"
+0.2.3.3,validation,a2-006.pdf,18,"10' - 0"" (Floor: UNIT A05-MAIN FLOOR to Floor: UNIT A05-UPPER FLOOR)",10,Floor,Floor,matches a key statement,level,"10'-0"" (3.05m) main to upper, A05"
+0.2.3.3,validation,a2-006.pdf,24,"10' - 0"" (Floor: MAIN FLOOR - UNITB02 to Floor: UPPER FLOOR - UNITB02)",10,Floor,Floor,matches a key statement,level,"10'-0"" (3.05m) main to upper (B01 and B02)"
+0.2.3.3,validation,a2-006.pdf,24,"9' - 0"" (Floor: LOWER FLOOR - UNITB02 to Floor: MAIN FLOOR - UNITB02)",9,Floor,Floor,matches a key statement,level,"9'-0"" (2.74m) lower to main (B01 and B02)"
+0.2.3.3,validation,a3-001.pdf,9,"10' - 0"" (Floor: T.O. LEVEL 3 to Floor: T.O. LEVEL 4)",10,Floor,Floor,matches a key statement,level,"10'-0"" (Level 2 to Level 3)"
+0.2.3.3,validation,a3-001.pdf,9,"10' - 0"" (Floor: T.O. LEVEL 3 to Floor: T.O. LEVEL 4)",10,Floor,Floor,matches a key statement,level,"10'-0"" (Level 3 to Level 4)"
+0.2.3.3,validation,a3-001.pdf,9,"9' - 0"" (Floor: T.O. LEVEL 4 to Plate: T.O. PLATE)",9,Floor,Plate,matches a key statement,wall,"9'-0"" (Level 4 to T.O. Plate)"
+0.2.3.3,validation,a3-001.pdf,9,"9' - 0"" (Floor: T.O. LEVEL 4 to Plate: T.O. PLATE)",9.0,Floor,Plate,no key statement,,
+0.2.3.3,validation,a3-001.pdf,9,"10' - 0"" (Floor: T.O. LEVEL 2 to Floor: T.O. LEVEL 3)",10.0,Floor,Floor,no key statement,,
+0.2.3.3,validation,a3-001.pdf,9,"10' - 0"" (Floor: T.O. LEVEL 2 to Floor: T.O. LEVEL 3)",10.0,Floor,Floor,no key statement,,
+0.2.3.3,validation,a3-001.pdf,9,"9' - 0"" (Floor: T.O. LEVEL 4 to Plate: T.O. PLATE)",9.0,Floor,Plate,no key statement,,
+0.2.3.3,validation,a3-001.pdf,9,"10' - 0"" (Floor: T.O. LEVEL 3 to Floor: T.O. LEVEL 4)",10.0,Floor,Floor,no key statement,,
+0.2.3.3,validation,a3-001.pdf,9,"10' - 0"" (Floor: T.O. LEVEL 2 to Floor: T.O. LEVEL 3)",10.0,Floor,Floor,no key statement,,
+0.2.3.3,validation,a3-001.pdf,10,"10' - 0"" (Floor: T.O. LEVEL 3 to Floor: T.O. LEVEL 4)",10,Floor,Floor,matches a key statement,level,"10'-0"" (Level 2 to 3 and Level 3 to 4)"
+0.2.3.3,validation,a3-001.pdf,10,"9' - 0"" (Floor: T.O. LEVEL 4 to Plate: T.O. PLATE)",9,Floor,Plate,matches a key statement,wall,"9'-0"" (Level 4 to T.O. Plate)"
+0.2.3.3,validation,a3-001.pdf,10,"10' - 0"" (Floor: T.O. LEVEL 2 to Floor: T.O. LEVEL 3)",10.0,Floor,Floor,no key statement,,
+0.2.3.3,validation,a3-001.pdf,10,"9' - 0"" (Floor: T.O. LEVEL 4 to Plate: T.O. PLATE)",9.0,Floor,Plate,no key statement,,
+0.2.3.3,validation,a3-001.pdf,10,"9' - 0"" (Floor: T.O. LEVEL 4 to Plate: T.O. PLATE)",9.0,Floor,Plate,no key statement,,
+0.2.3.3,validation,a3-001.pdf,10,"10' - 0"" (Floor: T.O. LEVEL 3 to Floor: T.O. LEVEL 4)",10.0,Floor,Floor,no key statement,,
+0.2.3.3,validation,a3-001.pdf,10,"10' - 0"" (Floor: T.O. LEVEL 2 to Floor: T.O. LEVEL 3)",10.0,Floor,Floor,no key statement,,
+0.2.3.3,validation,a3-001.pdf,11,"10' - 0"" (Floor: T.O. LEVEL 3 to Floor: T.O. LEVEL 4)",10,Floor,Floor,matches a key statement,level,"10'-0"" (Level 2 to 3, Level 3 to 4)"
+0.2.3.3,validation,a3-001.pdf,11,"9' - 0"" (Floor: T.O. LEVEL 4 to Plate: T.O. PLATE)",9,Floor,Plate,matches a key statement,wall,"9'-0"" (Level 4 to T.O. Plate)"
+0.2.3.3,validation,a3-001.pdf,11,"10' - 0"" (Floor: T.O. LEVEL 2 to Floor: T.O. LEVEL 3)",10.0,Floor,Floor,no key statement,,
+0.2.3.3,validation,a3-001.pdf,11,"9' - 0"" (Floor: T.O. LEVEL 4 to Plate: T.O. PLATE)",9.0,Floor,Plate,no key statement,,
+0.2.3.3,validation,a3-001.pdf,11,"9' - 0"" (Floor: T.O. LEVEL 4 to Plate: T.O. PLATE)",9.0,Floor,Plate,no key statement,,
+0.2.3.3,validation,a3-001.pdf,11,"10' - 0"" (Floor: T.O. LEVEL 3 to Floor: T.O. LEVEL 4)",10.0,Floor,Floor,no key statement,,
+0.2.3.3,validation,a3-001.pdf,11,"10' - 0"" (Floor: T.O. LEVEL 2 to Floor: T.O. LEVEL 3)",10.0,Floor,Floor,no key statement,,
+0.2.3.3,validation,a1-015.pdf,10,"8' - 0 1/4"" (Floor: 2 EXT - UPPER FLOOR to Ceiling: UPPER CEILING)",8.02083,Floor,Ceiling,matches a key statement,ceiling,"8' - 0 1/4"" vertical dim (North elevation - Ex/Demo)"
+0.2.3.3,validation,a1-015.pdf,10,"8' - 2 3/4"" (Floor: 1 EXT - MAIN FLOOR to Ceiling: MAIN CEILING)",8.22917,Floor,Ceiling,matches a key statement,ceiling,"8' - 2 3/4"" vertical dim (North elevation - Ex/Demo)"
+0.2.3.3,validation,a1-015.pdf,10,"8' - 0 1/4"" (Floor: 2 EXT - UPPER FLOOR to Ceiling: UPPER CEILING)",8.02083,Floor,Ceiling,matches a key statement,ceiling,"8' - 0 1/4"" vertical dim (North elevation - Proposed)"
+0.2.3.3,validation,a1-015.pdf,10,"8' - 2 3/4"" (Floor: 1 EXT - MAIN FLOOR to Ceiling: MAIN CEILING)",8.22917,Floor,Ceiling,matches a key statement,ceiling,"8' - 2 3/4"" vertical dim (North elevation - Proposed)"
+0.2.3.3,validation,a1-015.pdf,10,"8' - 0 1/4"" (Floor: 2 EXT - UPPER FLOOR to Ceiling: UPPER CEILING)",8.02083,Floor,Ceiling,matches a key statement,ceiling,"8' - 0 1/4"" vertical dim (South elevation - Ex/Demo)"
+0.2.3.3,validation,a1-015.pdf,10,"8' - 2 3/4"" (Floor: 1 EXT - MAIN FLOOR to Ceiling: MAIN CEILING)",8.22917,Floor,Ceiling,matches a key statement,ceiling,"8' - 2 3/4"" vertical dim (South elevation - Ex/Demo)"
+0.2.3.3,validation,a1-015.pdf,10,"8' - 0 1/4"" (Floor: 2 EXT - UPPER FLOOR to Ceiling: UPPER CEILING)",8.02083,Floor,Ceiling,matches a key statement,ceiling,"8' - 0 1/4"" vertical dim (South elevation - Proposed)"
+0.2.3.3,validation,a1-015.pdf,10,"8' - 2 3/4"" (Floor: 1 EXT - MAIN FLOOR to Ceiling: MAIN CEILING)",8.22917,Floor,Ceiling,matches a key statement,ceiling,"8' - 2 3/4"" vertical dim (South elevation - Proposed)"
+0.2.3.3,validation,a1-015.pdf,11,"8' - 0 1/4"" (Floor: 2 EXT - UPPER FLOOR to Ceiling: UPPER CEILING)",8.02083,Floor,Ceiling,matches a key statement,ceiling,"8' - 0 1/4"" vertical dim (East elevation - Ex/Demo)"
+0.2.3.3,validation,a1-015.pdf,11,"8' - 0 1/4"" (Floor: 2 EXT - UPPER FLOOR to Ceiling: UPPER CEILING)",8.02083,Floor,Ceiling,matches a key statement,ceiling,"8' - 0 1/4"" vertical dim (East elevation - Proposed)"
+0.2.3.3,validation,a1-015.pdf,11,"8' - 2 3/4"" (Floor: 1 EXT - MAIN FLOOR to Ceiling: MAIN CEILING)",8.22917,Floor,Ceiling,matches a key statement,ceiling,"8' - 2 3/4"" vertical dim (East elevation - Proposed)"
+0.2.3.3,validation,a1-015.pdf,14,"8' - 0 1/4"" (Floor: 2 EXT - UPPER FLOOR to Ceiling: UPPER CEILING)",8.02083,Floor,Ceiling,matches a key statement,ceiling,"8' - 0 1/4"" vertical dim (Section 1)"
+0.2.3.3,validation,a1-015.pdf,14,"8' - 2 3/4"" (Floor: 1 EXT - MAIN FLOOR to Ceiling: MAIN CEILING)",8.22917,Floor,Ceiling,matches a key statement,ceiling,"8' - 2 3/4"" vertical dim (Section 1)"
+0.2.3.3,validation,a1-015.pdf,14,"8' - 2 3/4"" (Floor: 1 EXT - MAIN FLOOR to Ceiling: MAIN CEILING)",8.22917,Floor,Ceiling,matches a key statement,ceiling,"8' - 2 3/4"" interior vertical dim (Section 2)"
+0.2.3.3,validation,a1-015.pdf,14,"8' - 0 1/4"" (Floor: 2 EXT - UPPER FLOOR to Ceiling: UPPER CEILING)",8.02083,Floor,Ceiling,matches a key statement,ceiling,"8' - 0 1/4"" interior vertical dim (Section 2)"
+0.2.3.3,validation,a1-015.pdf,14,"8' - 0 1/4"" (Floor: 2 EXT - UPPER FLOOR to Ceiling: UPPER CEILING)",8.02083,Floor,Ceiling,matches a key statement,ceiling,"8' - 0 1/4"" vertical dim (Section 2, right string)"
+0.2.3.3,validation,a1-015.pdf,14,"8' - 2 3/4"" (Floor: 1 EXT - MAIN FLOOR to Ceiling: MAIN CEILING)",8.22917,Floor,Ceiling,matches a key statement,ceiling,"8' - 2 3/4"" vertical dim (Section 2, right string)"
+0.2.3.3,validation,a1-015.pdf,14,"8' - 0 1/4"" (Floor: 2 EXT - UPPER FLOOR to Ceiling: UPPER CEILING)",8.02083,Floor,Ceiling,matches a key statement,ceiling,"8' - 0 1/4"" vertical dim (Section 3, right string)"
+0.2.3.3,validation,a1-015.pdf,14,"8' - 2 3/4"" (Floor: 1 EXT - MAIN FLOOR to Ceiling: CEILING FRAMED DOWN)",8.22917,Floor,Ceiling,matches a key statement,ceiling,"8' - 2 3/4"" vertical dim (Section 3, right string)"
+0.2.3.3,validation,a1-015.pdf,14,"8' - 0 1/4"" (Floor: 2 EXT - UPPER FLOOR to Ceiling: UPPER CEILING)",8.02083,Floor,Ceiling,matches a key statement,ceiling,"8' - 0 1/4"" interior vertical dim (Section 3)"
+0.2.3.3,validation,a1-015.pdf,14,"8' - 2 3/4"" (Floor: 1 EXT - MAIN FLOOR to Ceiling: MAIN CEILING)",8.22917,Floor,Ceiling,matches a key statement,ceiling,"8' - 2 3/4"" interior vertical dim (Section 3)"
+0.2.3.3-regression,validation,s4-001.pdf,15,3505 (Floor: Level 1 to Floor: Level 2),11.4993,Floor,Floor,matches a key statement,level,3505 (Level 1 to Level 2)
+0.2.3.3-regression,validation,s1-005.pdf,4,"11'-8"" (Floor: MAIN LEVEL to Floor: UPPER LEVEL)",11.6667,Floor,Floor,matches a key statement,level,"11'-8"" (main to upper)"
+0.2.3.3-regression,validation,s1-005.pdf,5,"10'-4"" (Floor: BASEMENT LEVEL to Floor: MAIN LEVEL)",10.3333,Floor,Floor,matches a key statement,level,"10'-4"""
+0.2.3.3-regression,validation,s1-005.pdf,5,"11'-8"" (Floor: MAIN LEVEL to Floor: UPPER LEVEL)",11.6667,Floor,Floor,matches a key statement,level,"11'-8"""
+0.2.3.3-regression,validation,s1-003.pdf,8,"3' - (Floor: Existing Upper Floor to Plate: Top Plate Provided, with HBF)",3.0,Floor,Plate,no key statement,,
+0.2.3.3-regression,validation,s1-003.pdf,9,8' - (Floor: Existing Main Floor to Ceiling: Main Floor Ceiling),8,Floor,Ceiling,matches a key statement,ceiling,"8'-0"""
+0.2.3.3-regression,validation,s2-030.pdf,12,"10'-1"" (Floor: 1ST FLOOR to Floor: 2ND FLOOR)",10.08333,Floor,Floor,matches a key statement,level,"10'-1"""
+0.2.3.3-regression,validation,s2-030.pdf,12,"10'-1"" (Floor: 1ST FLOOR to Floor: 2ND FLOOR)",10.08333,Floor,Floor,matches a key statement,level,"10'-1"""
+0.2.3.3-regression,validation,s2-030.pdf,12,"10'-1"" (Floor: 1ST FLOOR to Floor: 2ND FLOOR)",10.08333,Floor,Floor,matches a key statement,level,"10'-1"""
+0.2.3.3-regression,validation,s2-030.pdf,13,"10'-1"" (Floor: 1ST FLOOR to Floor: 2ND FLOOR)",10.08333,Floor,Floor,matches a key statement,level,"10'-1"""
+0.2.3.3-regression,validation,s2-030.pdf,13,"10'-1"" (Floor: 1ST FLOOR to Floor: 2ND FLOOR)",10.08333,Floor,Floor,matches a key statement,level,"10'-1"""
+0.2.3.3-regression,validation,s2-030.pdf,13,"10'-1"" (Floor: 1ST FLOOR to Floor: 2ND FLOOR)",10.08333,Floor,Floor,matches a key statement,level,"10'-1"""
+0.2.3.3-regression,validation,s2-030.pdf,14,"10'-1"" (Floor: 1ST FLOOR to Floor: 2ND FLOOR)",10.08333,Floor,Floor,matches a key statement,level,"10'-1"""
+0.2.3.3-regression,validation,s2-030.pdf,14,"10'-1"" (Floor: 1ST FLOOR to Floor: 2ND FLOOR)",10.08333,Floor,Floor,matches a key statement,level,"10'-1"""
+0.2.3.3-regression,validation,s2-030.pdf,15,"10'-1"" (Floor: 1ST FLOOR to Floor: 2ND FLOOR)",10.08333,Floor,Floor,matches a key statement,level,"10'-1"""
+0.2.3.3-regression,validation,s2-030.pdf,15,"10'-1"" (Floor: 1ST FLOOR to Floor: 2ND FLOOR)",10.08333,Floor,Floor,matches a key statement,level,"10'-1"""
+0.2.3.3-regression,validation,s2-030.pdf,15,"10'-1"" (Floor: 1ST FLOOR to Floor: 2ND FLOOR)",10.08333,Floor,Floor,matches a key statement,level,"10'-1"""
+0.2.3.3-regression,validation,s2-030.pdf,18,"10'-1"" (Floor: 1ST FLOOR to Floor: 2ND FLOOR)",10.08333,Floor,Floor,matches a key statement,level,"10'-1"""
+0.2.3.3-regression,validation,s2-030.pdf,18,"10'-1"" (Floor: 1ST FLOOR to Floor: 2ND FLOOR)",10.08333,Floor,Floor,matches a key statement,level,"10'-1"""
+0.2.3.3-regression,validation,s2-030.pdf,18,"10'-1"" (Floor: 1ST FLOOR to Floor: 2ND FLOOR)",10.08333,Floor,Floor,matches a key statement,level,"10'-1"""
+0.2.3.3-regression,validation,s3-028.pdf,4,"21' - 8 1/2"" (Floor: T.O. B100 1ST FLOOR SLAB to Floor: T.O. B100 2ND FLOOR SLAB)",21.7083,Floor,Floor,no key statement,,
+0.2.3.3-regression,validation,s3-028.pdf,5,"21' - 8 1/2"" (Floor: T.O. B100 1ST FLOOR SLAB to Floor: T.O. B100 2ND FLOOR SLAB)",21.7083,Floor,Floor,no key statement,,

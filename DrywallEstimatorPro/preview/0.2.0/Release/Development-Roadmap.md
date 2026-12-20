@@ -10,11 +10,12 @@ This roadmap lists work that 0.2.3.3 did not finish or could not verify, in the 
 
 ## 2. Recognition gaps (largest first)
 
-- Wall and plate heights are still rarely found. Most are printed only as dimension strings on wall sections with no end words the reader recognises, or as plate notes on elevations next to other values.
+- Wall and plate heights are still rarely found (8.6% on the validation set, all from dimension lines). Most are printed only as dimension strings on wall sections with no end words the reader recognises, or as plate notes on elevations next to other values.
+- Ceiling tags written with a tolerance ("CH: 12'-0"+/-") are not read; one validation set prints 31 ceiling heights this way. Ceiling recall was 12.6%.
 - Ceiling heights on reflected ceiling plans and room tags in apartment, office and hotel sets: many are printed as bare numbers inside a ceiling tag symbol (2700, 9'-0") with the meaning given by a legend or by the symbol itself.
 - Dimension lines: the end words are matched by position. On busy sections the wrong label can be paired with a dimension (one validation set paired a 6'-10 1/2" dimension with two levels 15.84 ft apart). A check that the labels' own elevations agree with the dimension, where both are printed, would catch this.
 - Repeated level markers and spot elevations still lengthen the evidence list. The section 9 filter removed none of the readings on the validation set, so its rules need real examples of unrelated readings to be useful.
-- Cross-sheet references: sheet numbers were found on fewer than half the development pages, and references are shown as evidence only. Carrying a height from a section to the plan rooms it cuts through is the largest remaining recognition project.
+- Cross-sheet references: sheet numbers were read on 40.7% of the keyed validation pages and 58.6% of printed references were found, and references are shown as evidence only. Carrying a height from a section to the plan rooms it cuts through is the largest remaining recognition project.
 
 ## 3. Scanned drawings and OCR
 
@@ -24,7 +25,7 @@ This roadmap lists work that 0.2.3.3 did not finish or could not verify, in the 
 
 ## 4. Room and wall reconstruction
 
-- Scan building and Find room were measured on real floor plans for the first time (Complete-Takeoff-Validation.csv). Rooms the automatic scan misses still need a click inside the room or a hand trace; irregular and open-plan rooms usually need Guide room.
+- Scan building and Find room were measured on 54 real rooms for the first time (Complete-Takeoff-Validation.csv). Scan building found 33 with a median area error of 2.8%, but it merges neighbouring spaces (one 149 sq ft room came out at 1,353 sq ft). Find room stops at ink inside the room (median error 52%). Stopping Find room at furniture and hatching, and splitting merged spaces at door openings, are the next room-detection tasks. Rooms the automatic scan misses still need a click inside the room or a hand trace; irregular and open-plan rooms usually need Guide room.
 - The 3D model is built from measurements, not from the drawing. Detecting walls and openings from linework, so the model can be checked against the plan, is not started.
 
 ## 5. Speed on the contractor PC

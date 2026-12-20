@@ -1,173 +1,161 @@
-# 0.2.3.2 / Blueprint validation report
+# 0.2.3.3 / Blueprint validation report
 
-This report shows how well 0.2.3.2 reads heights printed on real drawings it has never seen, and compares it with 0.2.3.1 on the same pages. It also lists what was not measured.
+This report shows how well 0.2.3.3 reads real drawings it has never seen, compared with 0.2.3.2 on the same pages. It also lists what was not measured.
 
-Every number comes from a run that can be repeated. The files behind the report:
-- Height-Recognition-Results.csv: the counts.
-- Blueprint-Test-Manifest.json: every drawing set with its public source, SHA-256, test group and redistribution note.
-- Cross-Sheet-Validation-Results.csv and OCR-Validation-Results.csv: the cross-sheet and OCR figures.
+Every number comes from a run that can be repeated. The files behind it:
+- Height-Recognition-Results.csv and Recognition-Comparison-0232-vs-0233.csv: the height counts.
+- Dimension-Recognition-Results.csv: every dimension-line reading.
+- Cross-Sheet-Validation-Results.csv, OCR-Validation-Results.csv and Complete-Takeoff-Validation.csv: references, OCR and room takeoffs.
+- Geometry-Validation-Results.csv: geometry and 3D checks.
+- Blueprint-Test-Manifest.json: every drawing set with its public source, SHA-256 and test group.
 
 **Summary.**
-- On 20 held-back drawing sets (359 pages):
-  - 0.2.3.2 found 15.6% of the heights printed as text with a value; 0.2.3.1 found 9.9%.
-  - About a third of what 0.2.3.2 reports matched the answer key, against about half for 0.2.3.1.
-- The recognition and precision targets were missed. Area error and cross-sheet were not measured on real drawings. The regression target was met (825 of 825 checks).
-- Treat these figures as approximate: the answer key was prepared and checked by AI and has not been verified by an estimator.
+- On 32 held-back projects (40 drawing sets, 337 keyed pages):
+  - 0.2.3.3 found 29.2% of the heights printed as text with a value; 0.2.3.2 found 20.8% on the same pages.
+  - 62.0% of what 0.2.3.3 reports matched the answer key (0.2.3.2: 62.4%).
+- Ceiling heights: 12.6% found (0.2.3.2: 2.8%). Wall heights: 8.6% found (0.2.3.2: 1.6%).
+- Scanned pages read with OCR: 11.1% of heights found, all by the new correction suggestions.
+- On 54 real rooms, Scan building found 33. Its median area error was 2.8%; 20 rooms were within 5%.
+- Geometry and regression targets were met. Every recognition, OCR, area and material target was missed.
+- **All references are Level C:** prepared and checked by AI. No contractor-verified (A) or professionally verified (B) references exist. No synthetic (D) items are in these scores. Treat every figure as approximate.
 
 ## What was tested
 
-**Drawing sets.** 56 public drawing files from 55 projects (1,303 pages) were collected for 0.2.3.2, Canadian first:
-- mostly British Columbia municipal and tender packages (40 of 55 projects);
-- 2 from Manitoba, and 1 each from Alberta, Saskatchewan, Prince Edward Island and Quebec;
-- 9 US sets, used to fill categories (3 of them in the validation group).
-
-They cover single-family houses, basement developments, vaulted custom homes, townhouses, apartments, mixed-use, offices, retail and restaurants, industrial buildings, and schools and other institutional buildings.
-
-The drawings belong to their owners and are not stored in the public repository. The manifest gives each file's public address and SHA-256 so it can be fetched and checked.
-
-**Test groups, fixed before any run.** The split rule is recorded in the manifest. Before the recognizer read any new file, projects were split by category:
-- 21 projects (377 pages, 38% of projects) went to an independent validation group;
-- the rest went to development.
-
-All files of one project stay in the same group.
-
-Nine earlier held-back files from 0.2.3.1 had been looked at during 0.2.3.2 work. They were moved to development and replaced by new validation projects.
-
-**Freeze.** The recognizer was frozen before the validation group was read, at commit 1fdd654, with the SHA-256 of each built program file recorded. The validation run used exactly that build. 0.2.3.1 was then run on the same files for comparison.
-
-**After scoring, one project was moved out.** Scoring showed a real defect on one project (s1-007): a bare elevation such as "Top Plate EL 230.59" on an imperial set was shown as metres (756.5 ft). The defect was fixed after scoring, so that project no longer counts as independent. It moved to development and is reported separately.
-
-The independent result below uses the remaining 20 projects (359 pages, 36% of projects). No other change was made after scoring. No test selection, scoring rule or confidence threshold was changed to improve a figure.
+- **New collection:** 75 public projects (88 PDF files, 3,611 pages), downloaded from Canadian municipal and tender postings.
+  - Origins (projects): BC 61, AB 6, SK/MB 4, other Canada 4. No US sets.
+  - The drawings remain their designers' copyright. They were used for local testing only and are not in the repository or the release. The manifest gives each source URL and SHA-256, so the exact file can be fetched and checked.
+  - One file was dropped as an exact duplicate of another (same URL and SHA-256).
+- **Split:** fixed at 03:29 UTC on 20 December 2026, before any recognizer run on these files.
+  - Within each building type, projects are ordered by the SHA-256 of the project name, and the first 35% (rounded up) go to validation. All files of a project stay on the same side.
+  - Result: 32 validation projects (43%), 40 files, 1,334 pages. The milestone asked for at least 30%.
+- **Building types (validation / development projects):**
+  - single-family 4/5, vaulted custom home 3/3, basement development 2/3, townhouse 3/5, apartment 4/6;
+  - commercial office 3/4, retail/restaurant 2/3, school/institutional 3/3, hotel 2/3, industrial 3/4, mixed-use 3/4.
+  - Two types are one project short of the target: vaulted (6 of 7) and basement (5 of 6).
+- **Regression benchmark:** the 20 held-back projects of the 0.2.3.2 collection (377 pages, 1,746 key statements).
+- **Recognizer freeze:** the recognizer's 55 source files were hashed at 04:03 UTC, before the validation runs at 04:08 UTC. The hashes still match after all scoring (refs/frozen-0233.sha in the work area). Nothing was tuned on the validation pages after the freeze.
 
 ## How the answer key was made, and its limits
 
-- Four AI readers went through every page of the 21 validation projects. They worked blind to the software's output, reading rendered page images and the PDF text.
-- They wrote down every printed wall height, ceiling height, level marker, floor elevation, slope, bulkhead and related note, with its value in feet.
-- A second, independent AI pass re-read each batch, hunting for misses, wrong values and legend samples. Its 30 corrections were applied: 26 automatically and 4 by hand.
-- The key has 1,979 statements on 377 pages.
-
-**This key is AI-prepared, not estimator-verified.** It can contain mistakes. Some differences between key and software are conventions rather than errors:
-- the key sometimes records a level as 0 relative to the ground floor where the drawing also prints a geodetic value;
-- the key lists a note once even when the drawing prints it four times.
-
-The report therefore shows precision two ways.
+- Up to 10 pages per validation file were chosen before scoring (all pages of files with 4 pages or fewer): 337 pages in all.
+- Four AI readers worked blind. They had the page images and embedded text but never saw the app's output. They recorded every printed height, level, slope and section dimension, and noted whether each is in the embedded text or only in the picture.
+- A separate AI checker went over each reader's pages and issued 38 corrections. All were applied and logged:
+  - 36 by the merge tool;
+  - 2 by hand where the tool could not match them;
+  - 3 more were redone by hand because the tool had applied them to the wrong item;
+  - 1 duplicate was removed by hand.
+- Result: 1,365 statements, of which 1,212 are ceiling, wall or level heights that count in the scores.
+- **This is a Level C reference.** It has not been checked by an estimator or a design professional. Some statements will be wrong, and some heights on the pages will be missing from it.
+- Hotel pages (20 keyed) carry no heights in the key. Basement pages (20 keyed) carry one. Mixed-use heights were all in pictures, not text. Those types say little about text recognition.
 
 ## How results are counted
 
-- **Found:** the software produced a reading of the same kind, on the same page, with the same value as a key statement. Values must agree within 0.01 ft, or within 0.05% for large elevations. Each reading can match only one statement.
-- **Recall:** found ÷ key statements.
-- **Precision:** found ÷ all software readings on keyed pages.
-- **F1:** combines the two.
+- A key statement is **found** when the app reports a height note on the same page with the same value (within 0.05 ft) and a compatible surface.
+- **Precision** is the share of the app's readings on keyed pages that match a key statement. Readings that the key lists as not a height (for example a window size) count against precision.
+- The main figure is "in embedded text and with a value". Heights that exist only in the picture need OCR and are counted separately.
+- Scoring rules and pages are the same as in 0.2.3.2. No drawing was removed and no rule was changed after the results were seen.
 
-The main figures use key statements that are in the PDF's text layer and carry a value. Statements drawn as outlines, scanned, or without a value (such as "height to suit") are shown separately in the CSV.
+## Results: 32 held-back projects (heights in embedded text, with a value)
 
-These rules are the same as for 0.2.3.1, with one addition: the "with a value" scope. Both versions are scored by the same rules.
-
-## Results: 20 independent projects (359 pages)
-
-| Category | Key | 0.2.3.1 found | 0.2.3.2 found | 0.2.3.1 recall | 0.2.3.2 recall | Target |
+| Surface | Key | 0.2.3.2 found | 0.2.3.3 found | 0.2.3.3 recall | 0.2.3.3 precision | F1 |
 |---|---|---|---|---|---|---|
-| Ceiling heights | 171 | 54 | 54 | 31.6% | 31.6% | 85% |
-| Wall, plate, structure | 113 | 0 | 1 | 0.0% | 0.9% | 80% |
-| Levels and elevations | 477 | 21 | 64 | 4.4% | 13.4% | 85% |
-| Overall | 761 | 75 | 119 | 9.9% | 15.6% | 80% |
-| Every key statement (incl. outlined, scanned, no value) | 1,546 | 75 | 119 | 4.9% | 7.7% | |
+| Ceiling | 215 | 6 | 27 | 12.6% | 96.4% | 22.2 |
+| Wall | 128 | 2 | 11 | 8.6% | 47.8% | 14.6 |
+| Level | 469 | 161 | 199 | 42.4% | 60.1% | 49.8 |
+| **Overall** | **812** | **169 (20.8%)** | **237 (29.2%)** | **29.2%** | **62.0%** | **39.7** |
 
-| Precision | 0.2.3.1 | 0.2.3.2 | Target |
-|---|---|---|---|
-| Readings matched / all readings | 75 / 136 = 55.1% | 119 / 368 = 32.3% | 95% |
-| Same, with repeats of a matched value set aside | 61.0% | 42.0% | |
-| Ceiling readings only | 84.4% | 84.4% | |
-| F1 overall | 16.7% | 21.1% | |
+- Counting every key statement, including heights only in pictures: 0.2.3.2 found 13.9% and 0.2.3.3 found 19.6%.
+- **Lost:** 0.2.3.3 lost none of the statements 0.2.3.2 found.
+- **Ceilings:** 21 of the 27 ceiling finds are on one vaulted home (a1-015).
+  - The most common miss is tags written with a tolerance, such as "CH: 12'-0"+/-". These are not read. One set (a1-003) prints 31 ceiling heights this way.
+- **Walls:** most wall heights are printed as plain section dimensions with no words at either end, so they are not read.
 
-Most of the 0.2.3.2 gain is level markers and floor elevations (metric markers, legends, compatible elevations). Ceiling recall did not change on this set. The new metric ceiling-tag reading needs a legend in the same set, and these projects had few.
+**By building type** (0.2.3.2 → 0.2.3.3 recall):
+- apartment 13.0% → 32.2%; school 35.6% → 45.2%; vaulted 7.6% → 17.9%; townhouse 0% → 13.9%;
+- single-family 35.6% → 35.6%; industrial 20.3% → 20.3%; office 12.5% → 12.5%; retail 0% → 0%.
 
-Wall heights stay almost unread: on these drawings they are mostly bare dimension strings on sections.
+**Dimension lines (new in 0.2.3.3):**
+- 169 readings on the validation files (0.2.3.2: none). 111 of them are on keyed pages:
+  - 79 match a key statement: 49 levels, 21 ceilings, 9 walls;
+  - 32 do not (71.2% precision).
+- The end words are matched by position, and on busy sections the wrong words can be picked. One example on a1-004: 6'-10 1/2" was paired between floor 60.05' and plate 75.89'.
 
-Precision fell because 0.2.3.2 reads more level markers and site spot elevations, and repeats of each. These readings are evidence only. A level marker or elevation never becomes a wall or ceiling height by itself.
+**False-positive filter (§9):** the same run with the filter switched off gave exactly the same readings, on both the validation and the regression sets. The filter removed nothing, so precision is the same before and after filtering. Readings are still labelled Applicable (63), Contextual (750) or Duplicate (24) in the review list.
 
-**By building type (0.2.3.2, found / key):**
-- basement development 35/101;
-- single-family 40/179;
-- school and institutional 9/119;
-- townhouse 16/122;
-- retail and restaurant 15/40;
-- vaulted custom home 4/14;
-- apartment 0/44;
-- commercial office 0/104;
-- mixed-use 0/37;
-- industrial 0/1.
+## Regression benchmark (20 projects of 0.2.3.2)
 
-The zero rows are sets whose heights are printed as bare spot values (54', 10'-3" T.O.S.) or level tags in forms the recognizer does not read.
+- 0.2.3.3 keeps all 171 statements 0.2.3.2 found and adds 19, all from dimension lines.
+- Overall found: 9.8% → 10.9% of all key statements. Precision 29.0% → 31.0%.
+- Ceiling 59 → 60; wall 4 → 4; level 108 → 126.
+- Regression target (100% retained): met.
 
-**Including the moved project (21 projects, as first reserved):**
-- 0.2.3.2 frozen: 168 of 960 (17.5%), precision 28.5%;
-- 0.2.3.1: 80 of 960 (8.3%), precision 23.4%.
+## Cross-sheet references
 
-On s1-007 alone, the fixed release build finds 52 of 199 (26.1%), against 49 for the frozen build. That project is now development data, so this is not an independent result.
+These figures come from the validation pages, compared against the sheet numbers and references in the key:
+- **Sheet numbers read:** 112 of the 275 keyed pages that print one (40.7%).
+- **References found:** 106 of the 181 references printed on keyed pages (58.6%).
+- **References that lead somewhere:** of 325 references the app found, 145 (44.6%) point to a sheet that exists in the same set. The rest point to sheets that are not in the posted file, or to sheet numbers the app could not read.
 
-## Results on development drawings (used for tuning)
+## OCR (32 scanned pages, 72 scorable heights)
 
-On the 9 keyed development sets used while building 0.2.3.2:
-- 0.2.3.2 found 171 of 511 (33.5%), precision 48.6%;
-- 0.2.3.1 found 43 (8.4%).
+| Engine | Found | Recall | Not in key | Precision | Bundled |
+|---|---|---|---|---|---|
+| Windows OCR, raw text | 0 | 0% | – | – | part of Windows |
+| Windows OCR + correction suggestions | 8 | 11.1% | 7 | 53.3% | part of Windows |
+| Tesseract 5.3.4 | 2 | 2.8% | 8 | 20.0% | no |
+| RapidOCR (PaddleOCR models, ONNX Runtime) | 5 | 6.9% | 2 | 71.4% | no |
 
-These pages were studied while the code was written. The gap between 33.5% and the independent 15.6% shows how much of the improvement does not carry over to new drawings.
+- All 8 Windows finds come from "missing foot mark" suggestions on level tags (EL 100-0" → EL 100'-0").
+- Suggestions keep the raw text and are never applied by themselves: the user confirms each one. A check proves this, and it was itself shown to fail when the rule was broken.
+- OpenCV is not an OCR engine. Pre-processing with it was not tested.
+- No other engine was bundled. Windows OCR remains the app's engine.
+- Target 75% recall: not met.
 
-## Cross-sheet
+## Room takeoffs on real drawings (§17)
 
-The section 16 cross-sheet target (90%) needs the software to report which sheet's note applies to which room on another sheet. The program does not output those links in a form that can be scored, so the target is **not measured**.
+- **The test:** 54 rooms on 20 floor plans from the new collection.
+  - 30 residential rooms (townhouse, single-family, vaulted, basement) and 24 multifamily or commercial rooms (apartment, retail, hotel, office, school).
+  - Each room was measured twice, independently, by AI from the printed dimensions. The reference is the mean of the two.
+  - The two measurements agree within 5% (area and perimeter) for 51 rooms. The other 3 are kept in the scores.
+- **No professionally verified takeoffs were available**, so none of the 5 asked for are included. These are Level C references.
 
-As a stand-in, Cross-Sheet-Validation-Results.csv counts values printed on two or more pages of one project and checks whether the software found them on every page:
-- 0.2.3.2: 16 of 126 (12.7%);
-- 0.2.3.1: 9 of 126 (7.1%).
+| Rooms | Scan building (before correction) | After correction (Scan, else Find room) |
+|---|---|---|
+| All 54 | 33 found; median area error 2.8%; 20 within 5% | 45 with a result; median 8.8%; 20 within 5% |
+| 51 where the two references agree | 31 found; median 2.8%; 19 within 5% | 42; median 8.3%; 19 within 5% |
 
-## OCR
+- "After correction" is what a user gets by clicking Find room inside a room that Scan building missed. Find room was 52% off at the median and never within 5%: it stops at furniture, hatching and other ink inside the room.
+- Where Scan building merges spaces, the error is large. One 149 sq ft room came out at 1,353 sq ft. Summed over the rooms it found, scanned area is 154% above the reference.
+- **Board material:** only 5 rooms have a printed ceiling height, so material can be compared on only 4 rooms. None was within 5% (errors 11.3%, −7.0%, 346.6%, 257.6%). The two large errors are merged spaces.
+- Targets (area error ≤ 5%, material error ≤ 5%): not met.
 
-- **Synthetic sheet:** real Windows OCR, followed by the same note reader Auto heights uses, read a ceiling note (CLG HT 9'-0") as a 9 ft ceiling at the right position on a 9,000-pixel-wide test sheet on the Windows build machine. 27 Linux checks cover OCR output parsing, cleaning, tiling, the Low cap and the rule that OCR never counts as independent confirmation.
-- **Real pages:** two held-back sets were downloaded on the Windows build machine during the test (checked by SHA-256, not stored) and read with Windows OCR on every listed page:
-  - s1-024, a scanned Winnipeg set for two infill houses with basement suites, pages 12 to 28;
-  - s3-035, a retail package with outlined text, pages 1 to 15.
-- OCR returned 6,036 lines from 32 pages in 55 seconds. The key has 100 heights and 3 roof slopes with a value on those pages. **The recognizer produced no height or slope from the OCR text** (0 of 103).
-- The text shows why:
-  - feet and inch marks were lost or swapped (EL. 124-0' for EL. 124'-0", @ 0-0' A.F.F.);
-  - slashes became letters (TIO ROOF, IJ/S OF TRUSS);
-  - labels and values came back as separate lines.
-- **Routing:** in normal use only 4 of these 32 pages would even be sent to OCR. The scanned house pages carry a text layer from the scanner, and Auto heights only uses OCR on pages with no text at all.
-- The OCR code was not changed after this measurement, so that these drawings stay independent. OCR-Validation-Results.csv lists every page.
+## Geometry and 3D
 
-## Geometry, area and the worked example
-
-- Geometry-Validation-Results.csv (13 rows) and Complete-Takeoff-Validation.csv (8 rows) are produced by the program from fixed synthetic cases and pass. They include:
-  - the worked example (451 sq ft installed, 16 sheets, $383.35);
-  - a real 0.2.0 project database that must upgrade and reopen with the same quantities.
-- **Area error on real drawings (target ≤5%) was not measured.** That needs hand takeoffs of real projects by an estimator, which were not available.
-
-## Regression and Windows
-
-- 825 local checks pass on Linux (564 in 0.2.3.1). Regression-Test-Results.txt has the list.
-- The 0.2.3.2 fixes listed in the progress report were each broken on purpose, and at least one check failed every time. The new metric-tag, dimension-string and fraction reading was not tested this way.
-- The same checks, a smoke test of the desktop app, installer and uninstaller, and real Windows OCR ran on a GitHub Windows Server build machine (Windows-Validation-Results.txt).
-- Nothing was run on a Windows 11 PC with the contractor's hardware.
+- 20 geometry rows (Geometry-Validation-Results.csv) all agree with hand calculations within 0.1%:
+  - rectangles, L, T and U rooms;
+  - sloped and vaulted ceilings;
+  - walls with doors and windows;
+  - a curved wall.
+- The 3D model of the worked example draws 451 sq ft, the same as the estimate.
+- Target (geometry ≤ 0.1%): met on the test shapes. These are constructed shapes, not rooms traced off real drawings.
 
 ## Target summary
 
 | Target | Result |
 |---|---|
-| Wall recall ≥ 80% | 0.9%. Not met |
-| Ceiling recall ≥ 85% | 31.6%. Not met |
-| Elevation recall ≥ 85% | 13.4%. Not met |
-| Overall recall ≥ 80% | 15.6%. Not met |
-| Precision ≥ 95% | 32.3% (42.0% with repeats set aside). Not met |
-| Cross-sheet ≥ 90% | Not measured (stand-in 12.7%) |
-| Area error ≤ 5% | Not measured on real drawings |
-| Regression 100% | 825 of 825 local checks pass |
-| Contradictory slopes applied: 0 | Enforced by regression checks; not measured on real drawings |
+| Wall height recall ≥ 80% | 8.6%. Not met |
+| Ceiling height recall ≥ 85% | 12.6%. Not met |
+| OCR height recall ≥ 75% | 11.1%. Not met |
+| F1 ≥ 85% | 39.7. Not met |
+| Area error ≤ 5% | median 2.8% where found, but only 20 of 54 rooms within 5%. Not met |
+| Material error ≤ 5% | 0 of 4 rooms. Not met |
+| Geometry ≤ 0.1% | 20 of 20 test shapes. Met |
+| Regression 100% | 1,227 of 1,227 checks; 0 benchmark statements lost. Met |
 
 ## What this means for you
 
-Auto heights saves typing where a drawing prints clear text notes. On most new drawing sets it will still leave most heights Missing, especially:
-- wall heights;
-- offices, apartments and other sets that print heights as bare dimensions.
+Auto heights finds more than 0.2.3.2 did, mostly level markers and dimension lines. It still leaves most ceiling and wall heights Missing on new drawing sets.
 
-Check every proposed height against the drawing before quoting. Use the readiness check before any customer export.
+Scan building measures rooms well when it finds them on its own. Check every room it finds against the plan: merged rooms are the big errors. Do not rely on Find room for an accurate area.
+
+Check every proposed height and every room against the drawing before quoting. Use the readiness check before any customer export.

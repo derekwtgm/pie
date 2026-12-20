@@ -46,7 +46,7 @@ Every reading gets exactly one class before it can be used:
 - **Ambiguous**: a value whose unit (metres or feet) the drawing set does not settle.
 - **Rejected**: a value no room could have (under 3 ft or over 60 ft for a room height).
 
-Unrelated and rejected readings are left out of Auto heights. On the 40 validation files the frozen build classed 837 readings: 750 Contextual, 63 Applicable and 24 Duplicate. None was classed Unrelated, Ambiguous or Rejected, so on this set the filter removed nothing and precision is the same with and without it. VALIDATION_FILTER
+Unrelated and rejected readings are left out of Auto heights. On the 40 validation files the frozen build classed 837 readings: 750 Contextual, 63 Applicable and 24 Duplicate. None was classed Unrelated, Ambiguous or Rejected, so on this set the filter removed nothing and precision is the same with and without it. The filter is tested on constructed readings (a check fails when unrelated and rejected readings are kept), but on real drawings site grades and spot elevations are classed Contextual rather than Unrelated, so they stay in the evidence list.
 
 ## 4. Cross-sheet references (section 10)
 
@@ -66,7 +66,23 @@ The 3D model is built from the saved measurements, not from the picture. Each wa
 
 ## 8. Validation results
 
-VALIDATION_RESULTS
+Scored with the recognizer frozen, against a Level C answer key (AI-prepared, AI-checked; not estimator-verified) of 1,212 height statements on 337 pages of the 32 validation projects. Full detail in Blueprint-Validation-Report.pdf.
+
+| Measure | 0.2.3.2 | 0.2.3.3 | Target |
+|---|---|---|---|
+| Heights in the text with a value, found | 20.8% | 29.2% | – |
+| Ceiling recall | 2.8% | 12.6% | 85% |
+| Wall recall | 1.6% | 8.6% | 80% |
+| Level recall | 34.3% | 42.4% | – |
+| Precision | 62.4% | 62.0% | – |
+| F1 | 31.2 | 39.7 | 85 |
+| OCR recall, 32 scanned pages | 0% | 11.1% | 75% |
+| Dimension-line readings | 0 | 169 (71.2% of those on keyed pages matched) | – |
+| Sheet numbers read | – | 40.7% of keyed pages | – |
+| Printed references found | – | 58.6% | – |
+| Regression benchmark statements lost | – | 0 of 171 | 0 |
+
+Stage 4 (dimension lines) accounts for all of the regression gain and for all of the new ceiling (21) and wall (9) finds on the validation set. The largest remaining miss is ceiling tags written with a tolerance ("CH: 12'-0"+/-") and wall heights printed as plain section dimensions with no words at either end.
 
 ## 9. Machine learning
 

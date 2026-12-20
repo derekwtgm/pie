@@ -16,7 +16,7 @@
 - Run Performance Test: times synthetic 10, 25, 50, 100 and 250 page sets on your computer and saves a CSV.
 - Faster scans: pages are read in parallel and extracted text is cached for the session. Results are the same with any number of workers.
 - Source: one complete source tree (DrywallEstimatorPro/source), checked on every Windows build against the older reconstruction. README no longer says 0.2.2.
-CHANGELOG_RESULTS
+- Measured (Blueprint-Validation-Report.pdf; Level C answer key, not estimator-verified): on 32 held-back projects, heights in the text with a value found 29.2% (0.2.3.2: 20.8%); ceilings 12.6%, walls 8.6%; 62.0% of readings matched. OCR with correction suggestions found 11.1% on 32 scanned pages (0.2.3.2: 0%). Scan building found 33 of 54 real rooms, median area error 2.8%. The regression benchmark lost nothing. The wall, ceiling, OCR, F1, area and material targets were missed. Speed was not measured on your own PC.
 
 ## 0.2.3.2 development preview • 19 December 2026
 

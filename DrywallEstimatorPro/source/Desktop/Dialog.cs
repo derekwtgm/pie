@@ -10,7 +10,7 @@ sealed class Dialog : Window
     readonly StackPanel fields = new();
     readonly TextBlock error = new() { Foreground = Brushes.Firebrick, TextWrapping = TextWrapping.Wrap, Margin = new(4) };
     readonly Button confirm;
-    public Dialog(Window owner, string title, string label = "Save", int width = 480)
+    public Dialog(Window owner, string title, string label = "Save", int width = 480, bool cancel = true)
     {
         Title = title; Owner = owner; WindowStartupLocation = WindowStartupLocation.CenterOwner;
         Width = width; MaxHeight = Math.Min(SystemParameters.WorkArea.Height - 30, 850);
@@ -22,8 +22,8 @@ sealed class Dialog : Window
         DockPanel.SetDock(header, Dock.Top); pane.Children.Add(header);
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new(0, 10, 0, 0) };
         DockPanel.SetDock(buttons, Dock.Bottom); pane.Children.Add(buttons);
-        buttons.Children.Add(new Button { Content = "Cancel", IsCancel = true });
-        confirm = new() { Content = label, IsDefault = true, Style = (Style)FindResource("Primary") };
+        if (cancel) buttons.Children.Add(new Button { Content = "Cancel", IsCancel = true });
+        confirm = new() { Content = label, IsDefault = true, IsCancel = !cancel, Style = (Style)FindResource("Primary") };
         buttons.Children.Add(confirm);
         DockPanel.SetDock(error, Dock.Bottom); pane.Children.Add(error);
         pane.Children.Add(new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = fields });

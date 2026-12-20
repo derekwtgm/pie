@@ -221,7 +221,20 @@ The app never fills a height it cannot support from the drawings. Missing and Co
 
 ## 14. Limits you must know
 
-LIMITS_0233
+These are the main limits. Known-Limitations.md lists them all.
+
+- **Heights.** On 32 drawing sets it had never seen, Auto heights found about 3 in 10 of the heights printed as text, including:
+  - about 1 in 8 ceiling heights;
+  - about 1 in 12 wall heights.
+  Most ceiling and wall heights must still be entered by hand. These figures come from an answer key prepared and checked by AI, not by an estimator.
+- **Tolerance tags.** Ceiling tags written with a tolerance (CH: 12'-0"+/-) are not read. Nor are wall heights printed as plain section dimensions.
+- **Dimension lines.** On busy sections a dimension can be paired with the wrong level words. Check each dimension-line reading against the section.
+- **Scanned sheets.** OCR found about 1 in 9 heights, and only level markers. Correction suggestions are never applied until you confirm them.
+- **Scan building.** It can merge a room with its neighbours, so check every scanned room against the plan.
+- **Find room.** It stops at furniture and hatching inside a room. Trace such rooms by hand or use Guide room.
+- **3D model.** It shows your measurements, not the drawing.
+- **Speed.** Speed was not measured on your own PC. Use Run Performance Test (section 18).
+- **Check before quoting.** Check every proposed height and room against the drawing, and run the readiness check before a customer export.
 
 ## 15. Review dashboard
 

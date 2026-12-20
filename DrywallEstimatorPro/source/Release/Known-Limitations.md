@@ -1,6 +1,49 @@
 # Known limitations — Drywall Estimator Pro
 
-Read this before using automatic heights on a real job. Newest version first; earlier limits still apply unless the 0.2.3.2 section says otherwise.
+Read this before using automatic heights on a real job. Newest version first; earlier limits still apply unless a later section says otherwise.
+
+## 0.2.3.3
+
+**How well it works on drawings it has never seen.** The test used 32 Canadian projects (40 drawing sets, 337 keyed pages) held back from development, scored with the recognizer frozen. The answer key and the room takeoffs were prepared by AI readers and checked by a second AI pass (Level C). No estimator or design professional has verified them, so treat the percentages as approximate. Full detail is in Blueprint-Validation-Report.pdf.
+
+- Heights printed as text with a value: Auto heights found 237 of 812 (29.2%). 0.2.3.2 found 20.8% on the same pages.
+  - Ceilings: 27 of 215 (12.6%). 21 of the 27 are on one vaulted home.
+  - Walls: 11 of 128 (8.6%).
+  - Level markers: 199 of 469 (42.4%).
+- 62.0% of its readings on those pages matched the key. The rest are mostly repeated level markers and spot elevations, shown as evidence.
+- Most ceiling and wall heights on a new drawing set will still be Missing and must be entered by hand.
+- On the 20 projects of the 0.2.3.2 test, 0.2.3.3 keeps every height 0.2.3.2 found and adds 19.
+- Missed targets: wall 80%, ceiling 85%, OCR 75%, F1 85%, area error 5%, material error 5%. Met: geometry 0.1% on test shapes, and regression.
+
+**Reading**
+- Ceiling tags written with a tolerance, such as CH: 12'-0"+/-, are not read.
+- Wall heights printed as plain section dimensions, with no level or plate words at either end, are not read.
+- Dimension lines pair a dimension with the words at its ends by position. On busy sections the wrong words can be picked. One validation set paired 6'-10 1/2" with two levels 15.84 ft apart. Check every dimension-line reading against the section.
+- The reading classes did not remove anything on the validation drawings. Site grades and spot elevations are classed Contextual, so they stay in the evidence list.
+- Sheet numbers were read on about 4 in 10 pages, and about 6 in 10 printed references were found. References are shown as evidence only. A height on a section is not carried to the rooms on the plan.
+
+**Scanned drawings (OCR)**
+- On 32 real scanned pages, Windows OCR found 8 of 72 heights (11.1%), all through the new correction suggestions, and all level markers. Expect to enter most heights from scanned sheets by hand.
+- Correction suggestions are never applied by themselves. Each keeps the raw OCR text, and you confirm it in Heights › Scan embedded text across sheets. Confirmed OCR heights are saved as Low confidence.
+- Only Windows OCR is used. Tesseract and RapidOCR were benchmarked but are not part of the app. No machine-learning model is part of the app.
+
+**Rooms and takeoffs**
+- On 54 real rooms, Scan building found 33. The median area error of those it found was 2.8%, and 20 were within 5%.
+- Scan building can merge a room with its neighbours: one 149 sq ft room came out at 1,353 sq ft. Check every scanned room against the plan.
+- Find room stops at furniture, hatching and other ink inside the room. On the rooms Scan building missed, it was 52% off at the median. Trace those rooms by hand or use Guide room.
+- No new wall or room detection was added in 0.2.3.3.
+
+**3D model and dashboard**
+- The 3D model is drawn from your measurements, not from the drawing. Openings without a position, and returns, are listed as "deducted but not drawn".
+- Where a sloped ceiling has no shared ridge, the slope direction is inferred from its longest edge, and the panel says so.
+- The dashboard's correction preview uses your own rate and crew settings, and saves nothing until you apply the correction.
+
+**Speed and testing**
+- Performance was measured in a Linux container and on a GitHub Windows build machine only. It was not measured on your Windows 11 PC (i7 13th gen, RTX 4060 Ti, 16 GB). Use Run Performance Test on the toolbar to measure it.
+- PDF text extraction still reads one page at a time inside the PDF library. It is about 60% of scan time.
+- Windows UI testing is a smoke run with screenshots. Mouse and keyboard editing is not driven automatically.
+- One of 23 deliberate faults was not caught by the checks: it sits behind a guard that no input reaches.
+- Unsigned development preview. Back up your projects before opening them.
 
 ## 0.2.3.2
 

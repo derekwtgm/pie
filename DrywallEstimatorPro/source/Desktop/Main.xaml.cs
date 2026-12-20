@@ -521,7 +521,7 @@ public partial class Main : Window
         var aim=scene.Faces.Select(f=>(Face:f,At:model.ScreenOf(f))).FirstOrDefault(x=>x.At is Point at && model.Pick(at)?.Trace==x.Face.Trace);
         Rules.Require(aim.Face!=null,"3D click selection found no face under its own centre.");
         model.Select(model.Pick(aim.At!.Value));
-        Rules.Require(model.Selection?.Trace==aim.Face.Trace,"3D selection failed.");
+        Rules.Require(model.Selection?.Trace==aim.Face!.Trace,"3D selection failed.");
         model.IsolateTrace();
         Rules.Require(model.Visible==scene.Faces.Count(f=>f.Trace==aim.Face.Trace) && model.Visible<=shown,"3D isolation failed.");
         model.ShowAll();

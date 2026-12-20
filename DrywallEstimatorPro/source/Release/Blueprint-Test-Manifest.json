@@ -2304,7 +2304,14 @@
    "reason": "Exact duplicate of a3-004: same URL (PLR_7925-0117-00.pdf) and the same sha256, 2f723a2259a7a3a0c5ff8d0445c411c3a040269ca0cd30abfd64d44f614dc4ab (39901245 bytes, 170 pages). a3-004 is kept, with category changed to mixed-use and a unified project string."
   }
  ],
- "answer_key_0233": "PENDING",
+ "answer_key_0233": {
+  "reference_level": "C (AI-checked): blind AI readers on page images and embedded text, then an independent AI checker. Its 38 corrections were applied: 36 by the merge tool, 2 by hand; 3 that the tool had applied to the wrong item were redone by hand, and 1 duplicate was removed by hand (all logged). Not contractor- or professionally verified; no Level A or B references exist for this collection, and no Level D (synthetic) items are scored.",
+  "pages": 337,
+  "statements": 1365,
+  "scored_statements_ceiling_wall_level": 1212,
+  "files": 40,
+  "page_sampling": "Up to 10 pages per validation file (all pages of files with 4 or fewer), chosen before scoring."
+ },
  "split_method_0232": "Fixed before any recognizer run on the new files. Per category, projects ordered by sha256(\"0232|\"+project); the first ceil(30%) of projects (at least 1 when a category has 2 or more) are independent-validation; all files of a project stay together; a category with one project goes to development only.",
  "summary_0232": {
   "files": 56,

@@ -18,7 +18,8 @@ Drywall Estimator Pro 0.2.3.3 - regression test results
    3D model of the worked example reconciles with 451 sq ft within 0.1% PASS
 
 3. Saved jobs (database)
-   No change to the saved format in 0.2.3.3: the database stays at version 3 (introduced in 0.2.3.2).
+   0.2.3.3 changes what is saved (approval details and history), so it raises the database from
+   version 2 to version 3 through a versioned migration, keeping an untouched copy first.
    A 0.2.0 database (version 1, 3 projects) opens and upgrades to version 3 with every project,
    trace, drawing checksum and total intact; a 0.2.3.2 database (version 2) upgrades to 3 with its
    acceptances, corrections and surface types intact. About 30 checks cover database upgrades and saving.
