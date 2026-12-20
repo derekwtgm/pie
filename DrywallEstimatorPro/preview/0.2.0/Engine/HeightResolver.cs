@@ -262,8 +262,12 @@ public static class HeightResolver
             (scanned?" Read by OCR from a scanned page: check every digit against the drawing.":"")+notesText);
     }
 
-    public static List<HeightProposal> ProposeAll(Project job,IReadOnlyList<HeightNote> notes,Func<int,string?> level)=>
-        job.Traces.Where(t=>(t.ArcThrough==null||!t.Ceiling) && (t.Locked || Protected(t)==null)).Select(t=>Propose(t,job.Traces,notes,level)).ToList();
+    // OCR correction candidates are never proposed: the contractor picks them by hand in Height review.
+    public static List<HeightProposal> ProposeAll(Project job,IReadOnlyList<HeightNote> notes,Func<int,string?> level)
+    {
+        var usable=notes.Where(n=>n.Method!=OcrText.Suggested).ToList();
+        return job.Traces.Where(t=>(t.ArcThrough==null||!t.Ceiling) && (t.Locked || Protected(t)==null)).Select(t=>Propose(t,job.Traces,usable,level)).ToList();
+    }
 
     // Records unresolved results without changing any height: a conflict marks
     // any unlocked trace; missing marks only traces that have no height source yet.

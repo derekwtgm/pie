@@ -533,5 +533,22 @@ public partial class Main : Window
         await ShowTrace(aim.Face);
         Rules.Require(page==aim.Face.Page && SelectedTrace?.Id==aim.Face.Trace,"3D to drawing navigation failed.");
         modelWindow.Close();
+        // 0.2.3.3 review dashboard and correction cost preview on the smoke project.
+        var board=ReviewBoard.Items(current);
+        Rules.Require(board.Length==current.Traces.Count(t=>current.Scales.ContainsKey(t.Page)) && ReviewBoard.Counts(board).Sum(c=>c.Count)==board.Length,"Dashboard counts failed.");
+        var someWall=current.Traces.First(t=>!t.Ceiling && current.Scales.ContainsKey(t.Page));
+        var beforeCost=current.Calculate();
+        var cost=ReviewBoard.Preview(current,ReviewBoard.WithHeight(someWall,someWall.Height+1));
+        Rules.Require(cost.Area>0 && current.Calculate().Area.Installed==beforeCost.Area.Installed,"Correction preview failed or changed the project.");
+        var dash=ShowDashboard();
+        await Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+        Shot("05-review-dashboard",(FrameworkElement)dash.Content);
+        dash.Close();
+        var tree=Hierarchy.Build(current);
+        Rules.Require(tree.Area==current.Calculate().Area.Installed && tree.All().Select(n=>n.Id).Distinct().Count()==tree.All().Count(),"Hierarchy failed.");
+        var treeWindow=ShowHierarchy();
+        await Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+        Shot("06-hierarchy",(FrameworkElement)treeWindow.Content);
+        treeWindow.Close();
     }
 }

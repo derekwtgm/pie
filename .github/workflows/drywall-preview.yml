@@ -35,6 +35,10 @@ jobs:
           }
           ./preview/Packaging/Build.ps1 -VerifyInstall
           if ($LASTEXITCODE -ne 0) { throw 'Windows validation failed.' }
+          # Run Performance Test on this build machine: synthetic 10-250 page plan sets (not the user's PC).
+          $env:DEP_PERF_SOURCE = 'GitHub Actions windows-2025 runner (CI), not the user PC'
+          dotnet preview/Checks/bin/Release/net10.0/Checks.dll --performance "$env:RUNNER_TEMP\perf.csv"
+          if ($LASTEXITCODE -ne 0) { Write-Warning 'Performance test failed.' } else { Get-Content "$env:RUNNER_TEMP\perf.csv" | ForEach-Object { "PERF`t$_" } }
           # OCR measurement on two public held-back drawing sets (downloaded here, checked by SHA-256, never committed).
           # Results are printed for scoring against the answer key; a download or OCR failure is reported, not hidden.
           $jobs = @()

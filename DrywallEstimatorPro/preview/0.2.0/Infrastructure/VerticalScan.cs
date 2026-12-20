@@ -5,7 +5,19 @@ public sealed partial class Blueprint
 {
     // Positioned text lines in page units (1,000 across). PDFium reports line
     // breaks as generated characters. Long gaps also split a line.
+    // Extracted text is cached per page for the life of the open drawing (0.2.3.3 §20): a second scan,
+    // search or review of the same page reads the cache instead of PDFium. Callers get their own list.
+    readonly System.Collections.Concurrent.ConcurrentDictionary<int,(TextPiece[] Lines,string Text)> textCache=new();
+    public int CachedPages => textCache.Count;
+    public static bool UseCache { get; set; } = true;
     public (List<TextPiece> Lines,string Text) Pieces(int number)
+    {
+        if(UseCache && textCache.TryGetValue(number,out var hit)) return (new List<TextPiece>(hit.Lines),hit.Text);
+        var read=ReadPieces(number);
+        if(UseCache) textCache[number]=(read.Lines.ToArray(),read.Text);
+        return read;
+    }
+    (List<TextPiece> Lines,string Text) ReadPieces(int number)
     {
         lock(Gate)
         {
@@ -83,48 +95,68 @@ public sealed partial class Blueprint
     public List<Readings.Classified> Classified { get; private set; } = [];
     // Page quality from the last Heights pass, by page.
     public Dictionary<int,PageQuality.Result> Quality { get; } = [];
+    // Threads used to analyse pages; 1 reproduces the single-threaded order of work.
+    public static int Workers { get; set; } = Environment.ProcessorCount;
+    // Time spent in each stage of the last scans of this drawing, summed over pages and threads (diagnostics, §6).
+    readonly System.Collections.Concurrent.ConcurrentDictionary<string,long> stages=new();
+    void Stage(string name,long ticks)=>stages.AddOrUpdate(name,ticks,(_,v)=>v+ticks);
+    public IReadOnlyDictionary<string,double> StageSeconds=>stages.OrderBy(x=>x.Key).ToDictionary(x=>x.Key,x=>(double)x.Value/System.Diagnostics.Stopwatch.Frequency);
+    sealed record PageWork(PageQuality.Result? Quality,bool Skip,HeightCollector.PageRead? Page,List<HeightNote>? Dimensions);
     public async Task<(List<HeightNote> Notes,List<int> Skipped,Dictionary<int,string> Levels,List<int> Ocr)> Heights(IProgress<int>? progress,CancellationToken token,
         Func<int,CancellationToken,Task<List<TextPiece>>>? ocr=null)
     {
         var scan=new HeightCollector();
-        List<int> skipped=await Task.Run(() =>
+        // Pages are analysed on several threads (0.2.3.3 §20). PDFium itself is used by one thread at a
+        // time (each extraction takes the drawing lock); parsing, page quality and dimension lines run in
+        // parallel. Results are merged in page order, so the output is the same for any thread count.
+        var work=new PageWork?[Count+1];
+        int done=0;
+        await Task.Run(() => Parallel.For(1,Count+1,new ParallelOptions{CancellationToken=token,MaxDegreeOfParallelism=Math.Max(1,Workers)},p=>
         {
-            List<int> none=[];
-            for(int p=1;p<=Count;p++)
+            try
             {
-                token.ThrowIfCancellationRequested();
-                try
-                {
-                    var (lines,text)=Pieces(p);
-                    // Page quality: little or no text is checked against the page's linework; a
-                    // corrupted text layer is kept as read and the page is passed to OCR as well.
-                    int chars=text.Count(c=>!char.IsWhiteSpace(c));
-                    var quality=PageQuality.Classify(text,chars<40?Strokes(p).Strokes.Count:0,chars<1500?ImageCoverage(p):0);
-                    Quality[p]=quality;
-                    if(string.IsNullOrWhiteSpace(text)) none.Add(p);
-                    else
-                    {
-                        if(quality.NeedsOcr) none.Add(p);
-                        scan.Add(p,lines,text,null);
-                        if(DimensionPage(text)) scan.AddDimensions(p,DimensionNotes(p,lines,text));
-                    }
-                }
-                catch(ArgumentException){none.Add(p);}
-                progress?.Report(p);
+                long t0=System.Diagnostics.Stopwatch.GetTimestamp();
+                var (lines,text)=Pieces(p);
+                long t1=System.Diagnostics.Stopwatch.GetTimestamp();
+                // Page quality: little or no text is checked against the page's linework; a
+                // corrupted text layer is kept as read and the page is passed to OCR as well.
+                int chars=text.Count(c=>!char.IsWhiteSpace(c));
+                var quality=PageQuality.Classify(text,chars<40?Strokes(p).Strokes.Count:0,chars<1500?ImageCoverage(p):0);
+                long t2=System.Diagnostics.Stopwatch.GetTimestamp();
+                var page=string.IsNullOrWhiteSpace(text)?null:HeightCollector.Read(p,lines,text,null);
+                long t3=System.Diagnostics.Stopwatch.GetTimestamp();
+                var dims=page!=null && DimensionPage(text)?DimensionNotes(p,lines,text):null;
+                long t4=System.Diagnostics.Stopwatch.GetTimestamp();
+                Stage("1 text extraction",t1-t0);Stage("2 page quality",t2-t1);Stage("3 height notes",t3-t2);Stage("4 dimension lines",t4-t3);
+                work[p]=new(quality,string.IsNullOrWhiteSpace(text) || quality.NeedsOcr,page,dims);
             }
-            return none;
-        },token);
+            catch(ArgumentException){work[p]=new(null,true,null,null);}
+            progress?.Report(Interlocked.Increment(ref done));
+        }),token);
+        List<int> skipped=[];
+        for(int p=1;p<=Count;p++)
+        {
+            var w=work[p]!;
+            if(w.Quality is {} q) Quality[p]=q;
+            if(w.Skip) skipped.Add(p);
+            if(w.Page!=null) scan.Merge(w.Page);
+            if(w.Dimensions!=null) scan.AddDimensions(p,w.Dimensions);
+        }
         List<int> read=[];
         if(ocr!=null)
             foreach(int p in skipped.ToList())
             {
                 token.ThrowIfCancellationRequested();
+                long o0=System.Diagnostics.Stopwatch.GetTimestamp();
                 var pieces=await ocr(p,token);
+                Stage("5 OCR",System.Diagnostics.Stopwatch.GetTimestamp()-o0);
                 if(pieces.Count==0) continue;
                 scan.Add(p,pieces,string.Join("\n",pieces.Select(x=>x.Text)),OcrText.Method);
                 skipped.Remove(p);read.Add(p);
             }
+        long f0=System.Diagnostics.Stopwatch.GetTimestamp();
         var (notes,levels)=await Task.Run(scan.Finish,token);
+        Stage("6 association and filtering",System.Diagnostics.Stopwatch.GetTimestamp()-f0);
         Classified=scan.Classified;
         return (notes,skipped,levels,read);
     }
@@ -187,19 +219,41 @@ public sealed class HeightCollector
     public static bool KeepAll { get; set; }
     int metric,imperial;
 
-    public void Add(int p,List<TextPiece> lines,string text,string? method)
+    public void Add(int p,List<TextPiece> lines,string text,string? method)=>Merge(Read(p,lines,text,method));
+
+    // Everything read from one page. Read is pure, so pages can be read in parallel; Merge adds them in order.
+    public sealed record PageRead(int Page,List<HeightNote> Notes,int Metric,int Imperial,Dictionary<string,string>? Legend,
+        (List<TextPiece>,string)? Bare,string? Level,bool Site);
+    public static PageRead Read(int p,List<TextPiece> lines,string text,string? method)
     {
-        var found=Blueprint.PageHeights(p,lines,text);
-        notes.AddRange(method==null?found:found.Select(n=>n with {Method=method}));
-        var (m,i)=Vertical.UnitEvidence(text);metric+=m;imperial+=i;
-        if(Vertical.Legend(lines) is {Count:>0} legend) legends[p]=legend;
+        var found=Blueprint.PageHeights(p,lines,text).ToList();
+        if(method==OcrText.Method)
+        {
+            // Readings that appear only after an OCR correction candidate: added for the contractor to pick,
+            // marked as unconfirmed suggestions with the raw OCR text kept.
+            var (fixedLines,changed)=OcrText.Corrected(lines);
+            if(changed.Count>0)
+                foreach(var n in Blueprint.PageHeights(p,fixedLines,string.Join("\n",fixedLines.Select(x=>x.Text))))
+                    if(changed.TryGetValue(n.Line,out var from) && !found.Any(x=>x.Feet==n.Feet && x.Surface==n.Surface && x.At is Pt a && n.At is Pt b && a.Distance(b)<3))
+                        found.Add(n with {Method=OcrText.Suggested,Line=$"{n.Line} [OCR read \"{from.Raw}\"; {from.Why}]"});
+        }
+        var (m,i)=Vertical.UnitEvidence(text);
+        var legend=Vertical.Legend(lines) is {Count:>0} l?l:null;
         var numbers=lines.Where(x=>x.Text.Length<=12 && System.Text.RegularExpressions.Regex.IsMatch(x.Text.Trim(),@"^[\d .']+$")).ToList();
         // Site plans carry ground grades, not floor spots. Sheets with their own level
         // markers are left out in Datums.Spots.
-        if(numbers.Count>0 && !System.Text.RegularExpressions.Regex.IsMatch(text,@"SITE PLAN",System.Text.RegularExpressions.RegexOptions.IgnoreCase))
-            bare[p]=(numbers,Vertical.SheetType(text));
-        if(Blueprint.PageLevel(p,text) is string level) levels[p]=level;
-        if(Readings.SitePage(lines)) site.Add(p);
+        (List<TextPiece>,string)? bareNumbers=numbers.Count>0 && !System.Text.RegularExpressions.Regex.IsMatch(text,@"SITE PLAN",System.Text.RegularExpressions.RegexOptions.IgnoreCase)
+            ?(numbers,Vertical.SheetType(text)):null;
+        return new(p,method==null?found:found.Select(n=>n.Method==OcrText.Suggested?n:n with {Method=method}).ToList(),m,i,legend,bareNumbers,Blueprint.PageLevel(p,text),Readings.SitePage(lines));
+    }
+    public void Merge(PageRead r)
+    {
+        notes.AddRange(r.Notes);
+        metric+=r.Metric;imperial+=r.Imperial;
+        if(r.Legend!=null) legends[r.Page]=r.Legend;
+        if(r.Bare is {} b) bare[r.Page]=b;
+        if(r.Level!=null) levels[r.Page]=r.Level;
+        if(r.Site) site.Add(r.Page);
         Rules.Require(notes.Count<=20000,"Too many annotations. Split this PDF by building.");
     }
 

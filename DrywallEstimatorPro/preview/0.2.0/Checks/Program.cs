@@ -10,6 +10,15 @@ if(args is ["--dims-debug",var dbgFile,var dbgPage]) {await DimensionChecks.Debu
 if(args is ["--quality",..var qFiles]) {await QualityChecks.Dump(qFiles);return;}
 if(args is ["--refs",..var rFiles]) {await ReferenceChecks.Dump(rFiles);return;}
 if(args is ["--dims",..var dimFiles]) {await DimensionChecks.Dump(dimFiles);return;}
+if (Environment.GetEnvironmentVariable("DEP_WORKERS") is string dw) Blueprint.Workers = int.Parse(dw);
+if(args is ["--performance",var perfOut,..var perfSizes])
+{
+    var sizes=perfSizes.Length>0?perfSizes.Select(int.Parse).ToArray():Performance.Sizes;
+    var perfRows=await Performance.Run(sizes,new Progress<string>(m=>Console.Error.WriteLine(m)),default,Path.Combine(Path.GetTempPath(),"dep-performance"));
+    File.WriteAllText(perfOut,Performance.Csv(perfRows,Environment.GetEnvironmentVariable("DEP_PERF_SOURCE")??"command line"));
+    foreach(var r in perfRows) Console.WriteLine($"{r.Test} • {r.Pages} pages • {r.Items} items • {r.Workers} threads • {r.Seconds:0.000} s");
+    return;
+}
 if(args is ["--height-dump",..var dumpFiles]) {await HeightField.Dump(dumpFiles);return;}
 if(args is ["--heights",var planDir,var heightManifest]) {await HeightField.Score(planDir,heightManifest);return;}
 if(args is ["--irregular",var drawings]) {await IrregularPlans.Check(drawings);return;}
@@ -54,6 +63,10 @@ ReadingChecks.Run(Test);
 ReferenceChecks.Run(Test);
 GeometryChecks.Run(Test,Reject);
 SceneChecks.Run(Test);
+ReviewChecks.Run(Test);
+HierarchyChecks.Run(Test,folder);
+OcrCandidateChecks.Run(Test);
+await PerformanceChecks.Run(Test,folder);
 var pageIndex=SheetIndex.Read(2,"LEVEL 02 FLOOR PLAN 1:50 1/4\" = 1'-0\"");
 Test("mixed scale references",pageIndex.Scales.Contains("1:50") && pageIndex.Scales.Contains("1/4"));
 Test("floor index",pageIndex.Levels=="LEVEL 02" && pageIndex.Types=="FLOOR PLAN");

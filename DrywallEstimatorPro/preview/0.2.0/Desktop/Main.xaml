@@ -61,7 +61,9 @@
        <Button Content="Search text" Click="SearchPlans"/>
        <Button Content="Heights" Click="HeightReview"/>
       <Button Content="Auto heights" Click="AutoHeights" ToolTip="Read height notes on every page and propose heights for review"/>
-      <Button Content="3D preview" Click="RoomPreview"/>
+      <Button Content="3D model" Click="RoomPreview"/>
+       <Button Content="Performance test" Click="PerformanceTest" ToolTip="Run Performance Test: time synthetic 10–250 page plan sets on this computer"/>
+       <Button Content="Dashboard" Click="Dashboard" ToolTip="Review counts, filters and the cost effect of a correction"/>
        <Button Content="Vault / soffit" Click="CeilingShape"/>
        <Button Content="Scan building" Click="ScanBuilding"/>
        <Button Content="Review queue" Click="ReviewQueue"/>

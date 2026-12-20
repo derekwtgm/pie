@@ -16,7 +16,10 @@ sealed class Sans : IFontResolver
 }
 public static class Documents
 {
-    static Documents() => GlobalFontSettings.FontResolver = new Sans();
+    static Documents() => Fonts();
+    static readonly object FontGate = new();
+    // Registers the bundled fonts once, whichever PDF writer runs first.
+    internal static void Fonts() { lock (FontGate) GlobalFontSettings.FontResolver ??= new Sans(); }
     static readonly XSolidBrush Ink = new(XColor.FromArgb(20, 44, 63)), Green = new(XColor.FromArgb(0, 111, 99)),
         Grey = new(XColor.FromArgb(69, 93, 111)), Pale = new(XColor.FromArgb(235, 245, 244));
     static void Label(XGraphics g, string text, double x, double y, double size, XBrush colour, bool bold = false, double max = 1000, bool right = false)

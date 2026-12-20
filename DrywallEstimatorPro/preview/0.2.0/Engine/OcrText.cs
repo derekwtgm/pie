@@ -11,6 +11,33 @@ public record OcrLine(string Text,double X,double Y,double Width,double Height);
 public static class OcrText
 {
     public const string Method="OCR";
+    // A reading that only appears after an OCR correction candidate (TIO→T/O, 9-O→9'-0" ...). It is listed for
+    // the contractor to pick, never proposed automatically; the raw OCR text is kept in its line.
+    public const string Suggested="OCR correction candidate (unconfirmed)";
+
+    // The page's OCR lines with every candidate correction applied, and for each corrected line what it was read as.
+    public static (List<TextPiece> Lines,Dictionary<string,(string Raw,string Why)> Changed) Corrected(IReadOnlyList<TextPiece> lines)
+    {
+        var changed=new Dictionary<string,(string,string)>();
+        var output=new List<TextPiece>();
+        foreach(var piece in lines)
+        {
+            var why=new List<string>();
+            string label=OcrCandidates.Labels(piece.Text).Last();
+            if(label!=piece.Text) why.Add("datum label");
+            var tokens=label.Split(' ').Select(t=>
+            {
+                var c=OcrCandidates.For(t).FirstOrDefault();
+                if(c==null) return t;
+                why.Add(c.Why);
+                return c.Suggested;
+            });
+            string text=string.Join(' ',tokens);
+            if(text!=piece.Text){changed.TryAdd(text,(piece.Text,string.Join(", ",why.Distinct())));output.Add(piece with {Text=text});}
+            else output.Add(piece);
+        }
+        return (output,changed);
+    }
 
     // Tab-separated "left top width height text" lines, numbers in invariant culture.
     // Malformed lines are ignored rather than guessed.

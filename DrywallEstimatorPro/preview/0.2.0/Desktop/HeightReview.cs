@@ -73,7 +73,8 @@ public partial class Main
             try
             {
                 var changed=Read();
-                preview.Text=$"New surface {changed.Quantify(scale).Installed:N2} sf • "+(changed.Height>10 || changed.CeilingLevel>10 || changed.RisePer12>0?"Check access and labour allowance.":"No surcharge added.");
+                preview.Text=$"New surface {changed.Quantify(scale).Installed:N2} sf • "+(changed.Height>10 || changed.CeilingLevel>10 || changed.RisePer12>0?"Check access and labour allowance.":"No surcharge added.")+
+                    "\nEffect of this measurement on the estimate: "+ReviewBoard.Preview(current,changed);
             }
             catch(Exception ex){preview.Text=ex.Message;}
         }

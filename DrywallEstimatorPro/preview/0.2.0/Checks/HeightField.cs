@@ -13,8 +13,27 @@ static class HeightField
         {
             using var doc=await Blueprint.Open(o=>{using var s=File.OpenRead(f);s.CopyTo(o);});
             var timer=Stopwatch.StartNew();
+            // DEP_OCR_DIR: lines read by an outside OCR engine ("left top width height text" per page, first
+            // line "#width N"). As in the Windows OCR measurement, every page with engine output is read from
+            // the OCR text alone (forced), through the same reader, and nothing else is read.
+            if(Environment.GetEnvironmentVariable("DEP_OCR_DIR") is string ocrDir)
+            {
+                var forced=new HeightCollector();
+                foreach(var tsv in Directory.GetFiles(ocrDir,Path.GetFileName(f)+".p*.tsv").Order())
+                {
+                    int pg=int.Parse(Path.GetFileNameWithoutExtension(tsv).Split(".p")[^1]);
+                    var all=File.ReadAllText(tsv);
+                    var pieces=OcrText.Pieces(OcrText.Parse(all),int.Parse(all.Split('\n')[0].Split('\t')[1]));
+                    if(pieces.Count>0) forced.Add(pg,pieces,string.Join("\n",pieces.Select(x=>x.Text)),OcrText.Method);
+                }
+                var (ocrNotes,_)=forced.Finish();
+                Console.WriteLine($"== {Path.GetFileName(f)} pages={doc.Count} notes={ocrNotes.Count} skipped=0 ms=0 peak=0");
+                foreach(var n in ocrNotes) Console.WriteLine($"{Path.GetFileName(f)}\t{n.Page}\t{n.Surface}\t{(n.Rise is decimal q?q+"/12":n.Feet.ToString("0.####"))}\t{n.Unit}\t{n.Level}\t{n.Room}\t{(n.General?"typ":"")}\t{n.At?.X:0}\t{n.At?.Y:0}\t{n.Line}");
+                continue;
+            }
             var r=await doc.Heights(null,default);
             Console.WriteLine($"== {Path.GetFileName(f)} pages={doc.Count} notes={r.Notes.Count} skipped={r.Skipped.Count} ms={timer.ElapsedMilliseconds} peak={System.Diagnostics.Process.GetCurrentProcess().PeakWorkingSet64}");
+            foreach(var st in doc.StageSeconds) Console.Error.WriteLine($"STAGE\t{Path.GetFileName(f)}\t{st.Key}\t{st.Value:0.000}");
             foreach(var c in doc.Classified) Console.Error.WriteLine($"CLS\t{Path.GetFileName(f)}\t{c.Note.Page}\t{c.Class}\t{c.Note.Surface}\t{c.Note.Feet:0.###}\t{c.Why}\t{c.Note.Line}");
             foreach(var n in r.Notes) Console.WriteLine($"{Path.GetFileName(f)}\t{n.Page}\t{n.Surface}\t{(n.Rise is decimal q?q+"/12":n.Feet.ToString("0.####"))}\t{n.Unit}\t{n.Level}\t{n.Room}\t{(n.General?"typ":"")}\t{n.At?.X:0}\t{n.At?.Y:0}\t{n.Line}");
         }
