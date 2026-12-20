@@ -203,13 +203,30 @@ public static class Dimensions
 
         // 6 End labels: datum words level with each end, to either side within 160 units, nearest first.
         var words = texts.Select(t => (T: t, K: EndKind(t.Text))).Where(x => x.K != null).ToList();
-        string? Label(double x, double y) => words
+        List<string> Labels(double x, double y) => words
             .Where(w => Math.Abs(w.T.At.Y - y) <= Math.Max(1.5 * w.T.Size, 1.2) && Math.Abs(w.T.At.X - x) <= 160)
-            .OrderBy(w => Math.Abs(w.T.At.X - x)).Select(w => w.K + ": " + w.T.Text).FirstOrDefault();
+            .OrderBy(w => Math.Abs(w.T.At.X - x)).Select(w => w.K + ": " + w.T.Text).Take(3).ToList();
         for (int i = 0; i < found.Count; i++)
         {
             var f = found[i];
-            string? top = Label(f.X, f.Top), bottom = Label(f.X, f.Bottom);
+            List<string> tops = Labels(f.X, f.Top), bottoms = Labels(f.X, f.Bottom);
+            string? top = tops.FirstOrDefault(), bottom = bottoms.FirstOrDefault();
+            string? mismatch = null;
+            // 6b Where the end labels print their own elevations, those must differ by the dimension's
+            // value. The nearest pair that agrees is used; if the nearest labels disagree and no nearby
+            // pair agrees, the dimension is left unlabelled.
+            if (Elevation(top) is decimal t0 && Elevation(bottom) is decimal b0 && !Agrees(t0 - b0, f.Feet))
+            {
+                var pair = (from tl in tops from bl in bottoms
+                            where Elevation(tl) is decimal t && Elevation(bl) is decimal b && Agrees(t - b, f.Feet)
+                            select (tl, bl)).FirstOrDefault();
+                if (pair.tl != null) (top, bottom) = (pair.tl, pair.bl);
+                else
+                {
+                    mismatch = $"its end labels' elevations differ by {t0 - b0:0.##} ft, not {f.Text}: the labels were not used";
+                    top = bottom = null;
+                }
+            }
             // 7 Kind.
             string kind = (bottom?.Split(':')[0], top?.Split(':')[0]) switch
             {
@@ -219,7 +236,7 @@ public static class Dimensions
                 ("Floor", "Structure") => DimensionKind.FloorToStructure,
                 _ => DimensionKind.Unlabelled
             };
-            found[i] = f with { TopLabel = top, BottomLabel = bottom, Kind = kind };
+            found[i] = f with { TopLabel = top, BottomLabel = bottom, Kind = kind, Note = mismatch ?? f.Note };
         }
 
         // Chains: on one dimension line the parts must add up to an overall dimension drawn beside
@@ -228,6 +245,19 @@ public static class Dimensions
             found.Count(f => f.Scale == "Consistent"), found.Count(f => f.Scale == "Inconsistent"), found.Count(f => f.Kind != DimensionKind.Unlabelled));
         return (found, diag);
     }
+
+    // The elevation printed in an end label ("Floor: Upper Floor 60.05'"), in feet; null when the label
+    // prints none or its unit (metres or feet) is not settled.
+    static decimal? Elevation(string? label)
+    {
+        if (label == null) return null;
+        var text = label[(label.IndexOf(':') + 1)..];
+        var n = Vertical.Read(0, text).FirstOrDefault(x => x.HasValue && x.Rise == null);
+        if (n == null || n.Unit is Vertical.MetresOrFeet or Vertical.ElevationUnconfirmed) return null;
+        return n.Feet;
+    }
+    // Within an inch, or 1% of the dimension.
+    static bool Agrees(decimal difference, decimal feet) => Math.Abs(difference - feet) <= Math.Max(1m / 12, feet / 100);
 
     // First index whose value is at least x, in an ascending array.
     static int Lower(double[] xs, double x)

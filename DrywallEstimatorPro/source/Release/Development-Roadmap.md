@@ -2,6 +2,22 @@
 
 This roadmap lists work that 0.2.3.3 did not finish or could not verify, in the order it matters to a working estimator. Nothing here is promised by a date. Figures are from Blueprint-Validation-Report.pdf.
 
+## Since 0.2.3.3 (development branch, unreleased)
+
+Some of the items below have been worked on. The details are in CHANGELOG.md and Known-Limitations.md under 0.2.3.4.
+- Tolerance tags (+/-) are now read.
+- Dimension labels whose elevations disagree are now dropped.
+- Metric sets that print door sizes in feet are no longer read as imperial.
+- Scan building now keeps thin double-line walls, and Find room now looks past furniture and dimension strings.
+
+None of this has been measured on a fresh validation set. The next release still needs one, collected and split before anyone looks at it.
+The largest gaps that remain:
+- wall heights;
+- bare ceiling-tag numbers;
+- carrying section heights to plan rooms;
+- spot elevations on site plans;
+- a size check for Find room. It needs the drawing scale passed in.
+
 ## 1. Get real accuracy evidence from estimators (highest priority)
 
 - Every 0.2.3.3 accuracy figure is Level C: answer keys and room takeoffs prepared by AI readers and checked by a second, independent AI pass. No Level A (contractor-verified) or Level B (professionally verified) reference exists yet. The brief's "5 professionally verified takeoffs" could not be met: none of the public drawing sets came with a published takeoff.

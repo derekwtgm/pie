@@ -62,6 +62,19 @@ public static class DimensionChecks
         test("Section: one ceiling height note of 8 ft read by dimension line (Plate and Floor to floor for the other kinds)", notes.Count == 1 && notes[0] is { Surface: "Ceiling", Feet: 8, Method: Dimensions.Method, At: not null });
         test("Section: the note keeps what both ends are", notes[0].Line.Contains("FLOOR") && notes[0].Line.Contains("U/S CLG"));
 
+        // 0.2.3.4: end labels that print elevations must differ by the dimension (8'-0" here).
+        var single = Line(100, 300, 204).ToList();
+        VerticalDimension One(params PlacedText[] labels) => Dimensions.Find(3, single, [Turned("8'-0\"", 98, 252), .. labels]).Found.Single();
+        var agree = One(Flat("MAIN FLOOR 100'-0\"", 240, 300), Flat("T/O PLATE 108'-0\"", 240, 204));
+        test("Labels 100'-0\" and 108'-0\" agree with 8'-0\": floor to plate", agree.Kind == DimensionKind.FloorToPlate && agree.TopLabel!.Contains("108"));
+        var wrong = One(Flat("MAIN FLOOR 100'-0\"", 240, 300), Flat("T/O PLATE 115'-10\"", 240, 204));
+        test("Labels 15'-10\" apart are not used for an 8'-0\" dimension", wrong.Kind == DimensionKind.Unlabelled && wrong.TopLabel == null && wrong.Note!.Contains("15.83 ft"));
+        test("A dimension with disagreeing labels gives no height note", !Dimensions.Notes(3, "S", [wrong]).Any());
+        var further = One(Flat("MAIN FLOOR 100'-0\"", 240, 300), Flat("T/O PLATE 115'-10\"", 200, 204), Flat("T/O PLATE 108'-0\"", 240, 204));
+        test("The nearest label disagrees, the next one agrees: the agreeing pair is used", further.Kind == DimensionKind.FloorToPlate && further.TopLabel!.Contains("108"));
+        var bare = One(Flat("MAIN FLOOR", 240, 300), Flat("T/O PLATE 115'-10\"", 240, 204));
+        test("Only one label prints an elevation: labels kept as before", bare.Kind == DimensionKind.FloorToPlate);
+
         // An overall dimension beside the chain must equal the parts.
         var withOverall = strokes.Concat(Line(110, 300, 192)).ToList();
         var (all, _) = Dimensions.Find(3, withOverall, [.. texts, Turned("9'-0\"", 108, 246)]);

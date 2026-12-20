@@ -36,6 +36,11 @@ static class MetricChecks
         var dual = Vertical.UnitEvidence(string.Join(" ", Enumerable.Repeat("SCALE 1:100 3 600 2400mm", 10)));
         test("7.1 metric drawing evidence counted", Vertical.System(dual) == "metric");
         test("7.1 imperial drawing evidence counted", Vertical.System(Vertical.UnitEvidence(string.Join(" ", Enumerable.Repeat("12'-6\" 1/4\" = 1'-0\"", 12)))) == "imperial");
+        // Found on a development drawing: a metric set printing door sizes in feet and inches ("3'0\"x6'8\"")
+        // was settled as imperial, so "LEVEL 2 13.81" (metres) was shown as 13.81 ft.
+        var doors = string.Join(" ", Enumerable.Repeat("SCALE 1:100 2400mm 3'0\"x6'8\" 2'-8\"x6'-8\" 3'0\" X 7'0\"", 12));
+        test("7.1 door sizes in feet do not make a metric set imperial", Vertical.UnitEvidence(doors) is { Metric: 24, Imperial: 0 } && Vertical.System(Vertical.UnitEvidence(doors)) == "metric");
+        test("7.1 feet-and-inch dimensions still count beside door sizes", Vertical.UnitEvidence("3'0\"x6'8\" 12'-6\" 9'-0\"") is { Imperial: 2 });
         test("7.1 mixed drawing settles nothing", Vertical.System(Vertical.UnitEvidence(string.Join(" ", Enumerable.Repeat("12'-6\" [3810] 1:100", 12)))) == null);
         var el = One("EL: 85.00")!;
         test("7.1 two-decimal level settled as metres on a metric set", Vertical.Settle(el, "metric") is { Unit: Vertical.MetresMetric } m && Near(m.Feet, 85 / .3048m));

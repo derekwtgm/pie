@@ -64,8 +64,24 @@ public static class BuildingScan
         Lines(h,w,w,1,2);
         // Low bits hold measured strokes. Bits 16 and 32 mark inferred spans.
         var strokes=(byte[])mask.Clone();
+        bool Paired(int x,int size,int origin,int stride,byte bits)
+        {
+            int near=Math.Max(3,(int)Math.Ceiling(foot*.2)), far=(int)(foot*.9);
+            for(int k=near;k<=far;k++)
+            {
+                if(x-k>=0 && (strokes[origin+(x-k)*stride]&bits)!=0) return true;
+                if(x+k<size && (strokes[origin+(x+k)*stride]&bits)!=0) return true;
+            }
+            return false;
+        }
+        // Strokes thinner than three pixels are dropped unless they are one
+        // face of a double-line wall: a run of thin stroke at least two feet
+        // long with a parallel stroke a wall thickness away along most of it.
+        // Single thin lines (fixtures, furniture, dimensions) are still dropped.
+        var thin=new byte[w*h];
         void Filter(int size,int rows,int stride,int step,byte bits)
         {
+            Array.Clear(thin);
             for(int row=0;row<rows;row++)
             {
                 int n=row*step;
@@ -75,7 +91,21 @@ public static class BuildingScan
                     int lo=x,hi=x;
                     while(lo>0 && (strokes[row*step+(lo-1)*stride]&bits)!=0 && x-lo<2) lo--;
                     while(hi<size-1 && (strokes[row*step+(hi+1)*stride]&bits)!=0 && hi-x<2) hi++;
-                    if(hi-lo<(fineLines ? 1 : 2)) mask[n]&=(byte)~bits;
+                    if(hi-lo>=(fineLines ? 1 : 2)) continue;
+                    if(hi-lo<1) { mask[n]&=(byte)~bits; continue; }
+                    thin[n]=(byte)(Paired(x,size,row*step,stride,bits) ? 1 : 2);
+                }
+            }
+            for(int x=0;x<size;x++)
+            {
+                int row=0;
+                while(row<rows)
+                {
+                    if(thin[row*step+x*stride]==0) { row++; continue; }
+                    int from=row, paired=0;
+                    while(row<rows && thin[row*step+x*stride]!=0) { if(thin[row*step+x*stride]==1) paired++; row++; }
+                    if(row-from>=foot*2 && paired>=(row-from)*.8) continue;
+                    for(int j=from;j<row;j++) mask[j*step+x*stride]&=(byte)~bits;
                 }
             }
         }

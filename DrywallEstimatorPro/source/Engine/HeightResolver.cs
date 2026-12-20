@@ -256,10 +256,14 @@ public static class HeightResolver
         string status=direct.Count==0 || scanned?HeightStatus.Low:
             used.All(x=>x.Note.General)?HeightStatus.Low:
             Independent(sources.Where(x=>x.Method!=OcrText.Method))>1?HeightStatus.High:HeightStatus.Medium;
+        // A value printed with a tolerance (+/-) is approximate on the drawing itself: never High.
+        bool approximate=sources.All(x=>x.Approximate);
+        if(approximate && status==HeightStatus.High) status=HeightStatus.Medium;
         string method=direct.Count==0?"Inferred":used.All(x=>x.Note.General)?"Typical note":"Direct note";
         if(scanned) method+=" (OCR)";
         return new(t.Id,status,values[0],rise,method,sources,string.Join("; ",used.Select(x=>x.Why).Distinct())+"."+
-            (scanned?" Read by OCR from a scanned page: check every digit against the drawing.":"")+notesText);
+            (scanned?" Read by OCR from a scanned page: check every digit against the drawing.":"")+
+            (approximate?" The drawing gives this height as approximate (+/-): measure it on site before ordering.":"")+notesText);
     }
 
     // OCR correction candidates are never proposed: the contractor picks them by hand in Height review.

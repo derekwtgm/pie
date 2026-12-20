@@ -17,6 +17,8 @@ public record HeightNote(int Page,string Surface,decimal Feet,string Line,string
     public string? Legend { get; init; }
     // How the text was read: null for text embedded in the PDF, OcrText.Method for a scanned page.
     public string? Method { get; init; }
+    // Printed with a tolerance (+/-, ±): the drawing gives the value as approximate.
+    public bool Approximate { get; init; }
     // Set when a project correction rule changed this reading (Corrections).
     public string? Corrected { get; init; }
     public bool HasValue => Feet!=0 || Surface is "Floor" or "Level" or "Floor AFF";
@@ -44,7 +46,10 @@ public static class Vertical
     static readonly Regex ImperialSign=new(@"\d'\s*-\s*\d|\d""\s*=\s*1'|\d'\s*-?\s*0""",RegexOptions.NonBacktracking);
     // Counts of metric and imperial dimension signs in page text: scale ratios, "mm" and grouped digits
     // against feet-and-inch dimensions and imperial scales.
-    public static (int Metric,int Imperial) UnitEvidence(string text)=>(MetricSign.Count(text),ImperialSign.Count(text));
+    // Door and window sizes ("3'0\"x6'8\"") are product sizes, printed in feet and inches even on metric sets,
+    // so they are not counted as evidence of the drawing's dimension system.
+    static readonly Regex ProductSize=new(@"\d{1,2}'\s*-?\s*\d{1,2}""?\s*[xX\u00D7]\s*\d{1,2}'\s*-?\s*\d{1,2}""?",RegexOptions.NonBacktracking);
+    public static (int Metric,int Imperial) UnitEvidence(string text)=>(MetricSign.Count(text),ImperialSign.Count(ProductSize.Replace(text," ")));
     // Units are inferred only with evidence: a drawing set whose dimensions are clearly one system
     // (at least 20 signs and four times as many as the other) settles numbers printed without a unit.
     public static string? System((int Metric,int Imperial) e)=>
@@ -114,11 +119,16 @@ public static class Vertical
     }
     // Value-first notes never use the bare TO WALL / TO PLATE / TO SLAB forms: "1'-6\" TO WALL" is a clearance.
     static readonly string ValueLabelled="(?<label>"+string.Join("|",Labels.SelectMany(x=>Alternatives(x.Pattern)).Where(x=>!x.StartsWith("TO ")))+")";
+    static readonly Regex Storey=new(@"^(?:T/O |TO |TOP OF )?(?<s>(?:MAIN|UPPER|LOWER|BASEMENT|GROUND|FIRST|SECOND|THIRD|FOURTH|MEZZANINE)(?: FLOOR| LEVEL)?|LEVEL [A-Z]?\d{1,3}[A-Z]?)$",RegexOptions.NonBacktracking);
+    // A tolerance after a value ("CH: 12'-0\"+/-") marks it as approximate; the value is read as printed.
+    const string Tolerance=@"(?:\s*(?<tol>\+\s*/\s*-|±|\+-))?";
     const string Tail=@"(?:\s+(?<tail>TYP(?:ICAL)?|UNO|U N O|UNLESS NOTED OTHERWISE|NOM|ABOVE FINISHED FLOOR|ABOVE FIN FLOOR))?";
     const string Qualifier=@"(?:\s*-\s*\d{1,2}[A-Z]?)?(?:\s*\(?(?<qual>SUB-?FLOOR|FLOOR|FIN(?:ISHED)? FLOOR|SLAB|[A-Z -]{1,20})\))?(?:\s+(?:SUB-?FLOOR|FIN(?:ISHED)? FLOOR|SLAB))?";
-    static readonly Regex LabelFirst=new(@"^(?:(?:(?<room>[A-Z][A-Z0-9 &/#-]{1,30}?)\s+)?(?<size>"+Size+@")\s+)?"+Labelled+Qualifier+@"\s*(?:[@:=]\s*)?(?:(?<el>EL(?:EV)?)\s*[:=]?\s*)?(?<value>"+Number+@")\s*(?<aff>AFF)?"+Tail+"$",RegexOptions.NonBacktracking);
+    static readonly Regex LabelFirst=new(@"^(?:(?:(?<room>[A-Z][A-Z0-9 &/#-]{1,30}?)\s+)?(?<size>"+Size+@")\s+)?"+Labelled+Qualifier+@"\s*(?:(?:[@:=]|AT\b)\s*)?(?:(?<el>EL(?:EV)?)\s*[:=]?\s*)?(?<value>"+Number+@")"+Tolerance+@"\s*(?<aff>AFF|FF)?"+Tolerance+Tail+"$",RegexOptions.NonBacktracking);
+    // Words before the label without a room size (a storey name or a room name); tried only when LabelFirst fails.
+    static readonly Regex LabelPrefixed=new(@"^(?:(?<prefix>[A-Z][A-Z0-9 &/#-]{0,30}?)\s+)?"+Labelled+Qualifier+@"\s*(?:(?:[@:=]|AT\b)\s*)?(?:(?<el>EL(?:EV)?)\s*[:=]?\s*)?(?<value>"+Number+@")"+Tolerance+@"\s*(?<aff>AFF|FF)?"+Tolerance+Tail+"$",RegexOptions.NonBacktracking);
     const string Size=@"\d{1,3}'(?:\s*-?\s*\d{1,2}(?:\s+\d{1,2}/\d{1,2})?\s*"")?\s*X\s*\d{1,3}'(?:\s*-?\s*\d{1,2}(?:\s+\d{1,2}/\d{1,2})?\s*"")?";
-    static readonly Regex ValueFirst=new(@"^(?:(?<room>[A-Z][A-Z0-9 &/#-]{1,30}?)\s+)?(?:(?<size>"+Size+@")\s+)?(?<value>"+Number+@")\s*(?<aff>AFF\s*)?"+ValueLabelled+Tail+"$",RegexOptions.NonBacktracking);
+    static readonly Regex ValueFirst=new(@"^(?:(?<room>[A-Z][A-Z0-9 &/#-]{1,30}?)\s+)?(?:(?<size>"+Size+@")\s+)?(?<value>"+Number+@")"+Tolerance+@"\s*(?<aff>AFF\s*)?"+ValueLabelled+Tail+"$",RegexOptions.NonBacktracking);
     static readonly Regex Pitch=new(@"(?<![\d/])(?<rise>\d{1,2}(?:\.\d{1,2})?|\d{1,2}\s+\d/\d)\s*(?::|/|IN)\s*12(?![\d/])",RegexOptions.None,TimeSpan.FromMilliseconds(250));
     static readonly Regex Degrees=new(@"(?<!\d)(?<deg>\d{1,2}(?:\.\d)?)\s*(?:°|DEG(?:REES?)?\b)",RegexOptions.None,TimeSpan.FromMilliseconds(250));
     static readonly Regex CeilingWords=new(@"\b(?:CLG|CEILING|VAULT|VAULTED|CATHEDRAL|SCISSOR)\b",RegexOptions.NonBacktracking);
@@ -214,6 +224,19 @@ public static class Vertical
     static HeightNote? Parse(int page,string line,string sheet,string raw)
     {
         var m=LabelFirst.Match(line);
+        string? storey=null,prefixRoom=null;
+        if(!m.Success) m=LabelPrefixed.Match(line);
+        if(m.Success && m.Groups["prefix"].Success)
+        {
+            // Words before a label without a room size: a storey name before a ceiling, plate or wall
+            // note is its level ("MAIN CEILING 983'-5\"", "T.O. MAIN TOP PLATE"); other words are a room
+            // name, accepted only before a ceiling note ("P2 CH: 8'-4\"").
+            var prefix=m.Groups["prefix"].Value.Trim();
+            var k=SurfaceOf(m.Groups["label"].Value);
+            if(Storey.IsMatch(prefix) && k is "Ceiling" or "Bulkhead" or "Acoustic" or "Plate" or "Top" or "Wall") storey=Storey.Match(prefix).Groups["s"].Value;
+            else if(k is "Ceiling" or "Bulkhead" or "Acoustic" && !Regex.IsMatch(prefix,@"\b(?:MIN|MINIMUM|MAX|MAXIMUM|NOT|NO|SEE|REFER|TYP|ALL)\b")) prefixRoom=prefix;
+            else m=Match.Empty;
+        }
         if(!m.Success) m=ValueFirst.Match(line);
         if(m.Success)
         {
@@ -228,7 +251,9 @@ public static class Vertical
             bool mm=unit==MillimetresInferred;
             if(mm && kind is "Wall" or "Ceiling" or "Bulkhead" or "Acoustic" or "Ceiling datum" or "Board note" or "Pony wall" && height*304.8m is <1500 or >15000) return null;
             if(unit!=null && !mm && !elevation && kind is not ("Level" or "Floor" or "Structure" or "Top" or "Plate")) return null;
-            if(!elevation && (unit==null || mm && kind!="Top") && kind is "Wall" or "Ceiling" or "Bulkhead" or "Acoustic" or "Ceiling datum" or "Board note" or "Top" && height is <=0 or >200) return null;
+            // "MAIN CEILING 983'-5\"" on an elevation or section is the ceiling's elevation, a datum like U/S OF FIN CEILING.
+            if(!elevation && unit==null && kind=="Ceiling" && height>200 && storey!=null && Regex.IsMatch(label,@"^(?:CEILING|CLG|FIN(?:ISHED)? (?:CLG|CEILING))$") && Regex.IsMatch(m.Groups["value"].Value,"'")) kind="Ceiling datum";
+            else if(!elevation && (unit==null || mm && kind!="Top") && kind is "Wall" or "Ceiling" or "Bulkhead" or "Acoustic" or "Ceiling datum" or "Board note" or "Top" && height is <=0 or >200) return null;
             if(Math.Abs(height)>10000) return null;
             if(label is "CLEAR" or "CH" && height<6.5m) return null;
             if(kind is "Pony wall" or "Foundation wall" && height is <=0 or >20) return null;
@@ -237,15 +262,15 @@ public static class Vertical
             {
                 if(kind is "Top" or "Structure" or "Floor") kind+=" AFF";
             }
-            var room=m.Groups["room"].Success?m.Groups["room"].Value.Trim():null;
+            var room=m.Groups["room"].Success?m.Groups["room"].Value.Trim():prefixRoom;
             if(room!=null && Regex.IsMatch(room,@"\d'|\d\s*X\s*\d")) return null;
             // Code minimums and maximums are limits, not heights.
             if(room is "MIN" or "MINIMUM" or "MAX" or "MAXIMUM" || room!=null && Regex.IsMatch(room,@"^(?:MIN|MINIMUM|MAX|MAXIMUM)\b")) return null;
             if(room is "EXISTING" or "EXIST" or "EX" or "NEW" or "APPROX" or "APPROXIMATELY") room=null;
-            string? level=kind=="Level"?label:null;
+            string? level=kind=="Level"?label:storey;
             bool general=m.Groups["tail"].Value is "TYP" or "TYPICAL" or "UNO" or "U N O" or "UNLESS NOTED OTHERWISE";
             var tag=TagCode.Match(line) is {Success:true} t && unit==MillimetresInferred?t.Groups["code"].Value:null;
-            return new(page,kind,height,raw,sheet){Room=room,Level=level,General=general,Unit=unit,Tag=tag};
+            return new(page,kind,height,raw,sheet){Room=room,Level=level,General=general,Unit=unit,Tag=tag,Approximate=m.Groups["tol"].Success};
         }
         // Any other finish tag with a millimetre height: its meaning can only come from the legend.
         if(Regex.Match(line,@"^(?<code>[A-Z]{2,5}-\d{1,2}[A-Z]?)\s*@?\s*(?<v>\d{4})$") is {Success:true} finish && int.Parse(finish.Groups["v"].Value) is >=1500 and <=15000)

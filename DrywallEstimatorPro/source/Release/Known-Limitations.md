@@ -2,6 +2,16 @@
 
 Read this before using automatic heights on a real job. Newest version first; earlier limits still apply unless a later section says otherwise.
 
+## 0.2.3.4 development (unreleased)
+
+- The new height-reading rules were made while looking at the 0.2.3.3 validation drawings. On those drawings, readings with a value went from 29.2% to 37.2% of printed heights found (ceilings 12.6% to 39.5%). On 48 other development projects they changed nothing. Treat the gain as specific to the drawings it was made on until a fresh validation set shows otherwise.
+- A new answer key on 287 pages of those 48 projects (keyed by AI readers with an independent second pass; Level C, not checked by an estimator) shows how weak recognition is on drawings it was not tuned to. Before the door-size fix, 10.7% of printed heights with a value were found and 9.2% of readings matched the key. After it: 20.1% and 17.2%. All of that gain is on two metric sets, the drawings that exposed the problem, so it is also development data.
+- Most remaining unmatched readings are bare spot elevations on one site plan (EL. 44.0'). The key counts a few of these as real floor levels, so they are not filtered out.
+- An approximate (+/-) height is capped at Medium. A split line can still be misread: one acoustic ceiling note printed over two lines was read as an ordinary ceiling.
+- Find room now returns an outline in many places where it used to refuse, and some of those outlines are badly wrong. On 54 reference rooms: on faint, low-resolution plans, two hotel rooms came out 13 to 15 times too large, and a classroom and a mechanical room came out 2.4 to 4 times too large. Find room cannot judge size because it is not given the drawing scale. Always check the area shown in the review before accepting. Across the 54 rooms, the median error fell from 52% to 7%.
+- Scan building now treats tub rims, toilet-stall partitions and counter lines drawn as double lines as walls, and they can cut rooms short (a rear bath -52%, a women's washroom -66%). One office it found before is now merged with its neighbour, and one mechanical room is now missed.
+- Room detection was measured on the same 54 rooms it was tuned on. There is no held-out set, and the desktop app was built but not run on Windows with these changes.
+
 ## 0.2.3.3
 
 **How well it works on drawings it has never seen.** The test used 32 Canadian projects (40 drawing sets, 337 keyed pages) held back from development, scored with the recognizer frozen. The answer key and the room takeoffs were prepared by AI readers and checked by a second AI pass (Level C). No estimator or design professional has verified them, so treat the percentages as approximate. Full detail is in Blueprint-Validation-Report.pdf.

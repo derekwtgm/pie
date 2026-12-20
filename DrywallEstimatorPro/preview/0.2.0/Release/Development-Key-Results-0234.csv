@@ -1,0 +1,31 @@
+build,subset,surface,key_statements,found,unmatched_readings,recall_pct,precision_pct,f1
+0.2.3.3,all key statements,ceiling,121,1,0,0.8,100.0,1.6
+0.2.3.3,all key statements,wall,81,3,16,3.7,15.8,6.0
+0.2.3.3,all key statements,level,379,20,220,5.3,8.3,6.5
+0.2.3.3,all key statements,other,0,0,1,,0.0,
+0.2.3.3,all key statements,overall,581,24,237,4.1,9.2,5.7
+0.2.3.3,key statements in embedded text,ceiling,46,1,0,2.2,100.0,4.3
+0.2.3.3,key statements in embedded text,wall,38,3,16,7.9,15.8,10.5
+0.2.3.3,key statements in embedded text,level,152,20,220,13.2,8.3,10.2
+0.2.3.3,key statements in embedded text,other,0,0,1,,0.0,
+0.2.3.3,key statements in embedded text,overall,236,24,237,10.2,9.2,9.7
+0.2.3.3,in embedded text and with a value,ceiling,42,1,0,2.4,100.0,4.7
+0.2.3.3,in embedded text and with a value,wall,35,3,16,8.6,15.8,11.1
+0.2.3.3,in embedded text and with a value,level,147,20,220,13.6,8.3,10.3
+0.2.3.3,in embedded text and with a value,other,0,0,1,,0.0,
+0.2.3.3,in embedded text and with a value,overall,224,24,237,10.7,9.2,9.9
+0.2.3.4dev,all key statements,ceiling,121,1,0,0.8,100.0,1.6
+0.2.3.4dev,all key statements,wall,81,8,11,9.9,42.1,16.0
+0.2.3.4dev,all key statements,level,379,36,204,9.5,15.0,11.6
+0.2.3.4dev,all key statements,other,0,0,1,,0.0,
+0.2.3.4dev,all key statements,overall,581,45,216,7.7,17.2,10.7
+0.2.3.4dev,key statements in embedded text,ceiling,46,1,0,2.2,100.0,4.3
+0.2.3.4dev,key statements in embedded text,wall,38,8,11,21.1,42.1,28.1
+0.2.3.4dev,key statements in embedded text,level,152,36,204,23.7,15.0,18.4
+0.2.3.4dev,key statements in embedded text,other,0,0,1,,0.0,
+0.2.3.4dev,key statements in embedded text,overall,236,45,216,19.1,17.2,18.1
+0.2.3.4dev,in embedded text and with a value,ceiling,42,1,0,2.4,100.0,4.7
+0.2.3.4dev,in embedded text and with a value,wall,35,8,11,22.9,42.1,29.6
+0.2.3.4dev,in embedded text and with a value,level,147,36,204,24.5,15.0,18.6
+0.2.3.4dev,in embedded text and with a value,other,0,0,1,,0.0,
+0.2.3.4dev,in embedded text and with a value,overall,224,45,216,20.1,17.2,18.6
