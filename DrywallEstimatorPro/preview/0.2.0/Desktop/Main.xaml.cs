@@ -509,5 +509,29 @@ public partial class Main : Window
         var firstPage=new Canvas();
         if(current.Scales.TryGetValue(1,out var firstScale) && DrawPreview(firstPage,current.Traces.Where(t=>t.Page==1 && t.ArcThrough==null).ToList(),firstScale,35,800,600)>0)
             Shot("03-3d-preview", firstPage, 800, 600);
+        // 0.2.3.3 real 3D model: build, pick by click position, isolate, orbit, zoom, pan, then jump to the drawing.
+        var scene=SceneBuilder.Build(current,page);
+        Rules.Require(scene.Faces.Length>0 && scene.WorstDifference<=.001,$"3D model does not reconcile ({scene.WorstDifference:P3}).");
+        var model=ModelFor(scene);
+        var modelWindow=new Window{Owner=this,Width=1150,Height=760,Content=model,Title="3D model (smoke test)"};
+        modelWindow.Show();
+        await Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+        int shown=model.Visible;
+        var aim=scene.Faces.Select(f=>(Face:f,At:model.ScreenOf(f))).FirstOrDefault(x=>x.At is Point at && model.Pick(at)?.Trace==x.Face.Trace);
+        Rules.Require(aim.Face!=null,"3D click selection found no face under its own centre.");
+        model.Select(model.Pick(aim.At!.Value));
+        Rules.Require(model.Selection?.Trace==aim.Face.Trace,"3D selection failed.");
+        model.IsolateTrace();
+        Rules.Require(model.Visible==scene.Faces.Count(f=>f.Trace==aim.Face.Trace) && model.Visible<=shown,"3D isolation failed.");
+        model.ShowAll();
+        Rules.Require(model.Visible==shown,"3D show all failed.");
+        double yaw=model.Yaw,dist=model.Distance;
+        model.Rotate(30,10); model.Zoom(.8); model.Pan(20,10);
+        Rules.Require(model.Yaw!=yaw && Math.Abs(model.Distance-dist*.8)<1e-9,"3D rotate or zoom failed.");
+        await Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+        Shot("04-3d-model",model);
+        await ShowTrace(aim.Face);
+        Rules.Require(page==aim.Face.Page && SelectedTrace?.Id==aim.Face.Trace,"3D to drawing navigation failed.");
+        modelWindow.Close();
     }
 }

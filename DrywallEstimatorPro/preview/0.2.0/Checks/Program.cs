@@ -53,6 +53,7 @@ QualityChecks.Run(Test);
 ReadingChecks.Run(Test);
 ReferenceChecks.Run(Test);
 GeometryChecks.Run(Test,Reject);
+SceneChecks.Run(Test);
 var pageIndex=SheetIndex.Read(2,"LEVEL 02 FLOOR PLAN 1:50 1/4\" = 1'-0\"");
 Test("mixed scale references",pageIndex.Scales.Contains("1:50") && pageIndex.Scales.Contains("1/4"));
 Test("floor index",pageIndex.Levels=="LEVEL 02" && pageIndex.Types=="FLOOR PLAN");

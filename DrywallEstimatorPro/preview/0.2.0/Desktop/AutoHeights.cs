@@ -122,25 +122,6 @@ public partial class Main
 
     // Simple isometric view of the current page: walls rise from the floor using
     // their profiles, ceilings sit at their recorded level. For spotting wrong geometry only.
-    void RoomPreview(object sender,RoutedEventArgs args)=>Guard(()=>
-    {
-        if(!current.Scales.TryGetValue(page,out var scale)) throw new ArgumentException("Calibrate this page first.");
-        var traces=current.Traces.Where(t=>t.Page==page && t.ArcThrough==null).ToList();
-        Rules.Require(traces.Count>0,"Trace walls or ceilings on this page first.");
-        var window=new Window{Owner=this,Title="3D preview • page "+page,Width=900,Height=700,WindowStartupLocation=WindowStartupLocation.CenterOwner};
-        var dock=new DockPanel();
-        var angle=new Slider{Minimum=0,Maximum=360,Value=35,Margin=new(10)};
-        DockPanel.SetDock(angle,Dock.Bottom);dock.Children.Add(angle);
-        var legend=new TextBlock{Margin=new(10,4,10,0),TextWrapping=TextWrapping.Wrap,Text="Walls use their recorded heights and profiles. Ceilings are drawn flat at their recorded level (slopes are not drawn). Orange: no height source. Magenta: conflict. Green: locked."};
-        DockPanel.SetDock(legend,Dock.Top);dock.Children.Add(legend);
-        var canvas=new Canvas{Background=Brushes.White,ClipToBounds=true};
-        dock.Children.Add(canvas);window.Content=dock;
-        void Render()=>DrawPreview(canvas,traces,scale,angle.Value,Math.Max(canvas.ActualWidth,400),Math.Max(canvas.ActualHeight,300));
-        angle.ValueChanged+=(_,_)=>Render();
-        canvas.SizeChanged+=(_,_)=>Render();
-        window.Show();
-    });
-
     internal static int DrawPreview(Canvas canvas,IReadOnlyList<Trace> traces,Calibration scale,double degrees,double width,double height)
     {
         canvas.Children.Clear();
