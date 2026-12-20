@@ -49,12 +49,12 @@ public partial class Main
         var filters = new WrapPanel(); head.Children.Add(filters);
         var state = new ComboBox { Width = 170, Margin = new(0, 0, 6, 0) };
         var pageBox = new ComboBox { Width = 90, Margin = new(0, 0, 6, 0) };
-        var surface = new ComboBox { Width = 230, Margin = new(0, 0, 6, 0) };
-        var text = new TextBox { Width = 200, Margin = new(0, 0, 6, 0), ToolTip = "Search room, source or state" };
+        var surface = new ComboBox { Width = 200, Margin = new(0, 0, 6, 0) };
+        var text = new TextBox { Width = 150, Margin = new(0, 0, 6, 0), ToolTip = "Search room, source or state" };
         var open = new CheckBox { Content = "Open items only", VerticalAlignment = VerticalAlignment.Center };
         foreach (var c in new FrameworkElement[] { new TextBlock { Text = "State ", VerticalAlignment = VerticalAlignment.Center }, state, new TextBlock { Text = "Page ", VerticalAlignment = VerticalAlignment.Center }, pageBox,
             new TextBlock { Text = "Surface ", VerticalAlignment = VerticalAlignment.Center }, surface, new TextBlock { Text = "Search ", VerticalAlignment = VerticalAlignment.Center }, text, open }) filters.Children.Add(c);
-        var side = new StackPanel { Width = 360, Margin = new(10, 0, 0, 0) }; DockPanel.SetDock(side, Dock.Right); root.Children.Add(side);
+        var side = new StackPanel { Width = 320, Margin = new(10, 0, 0, 0) }; DockPanel.SetDock(side, Dock.Right); root.Children.Add(side);
         var list = new ListBox { FontSize = 12 }; root.Children.Add(list);
         var detail = new TextBlock { TextWrapping = TextWrapping.Wrap };
         side.Children.Add(detail);

@@ -533,6 +533,21 @@ public partial class Main : Window
         await ShowTrace(aim.Face);
         Rules.Require(page==aim.Face.Page && SelectedTrace?.Id==aim.Face.Trace,"3D to drawing navigation failed.");
         modelWindow.Close();
+        // A vaulted room for the manual: two planes rising to the ridge, gables on the 12 ft eave, walls with a door.
+        var demoScale=new Calibration(new(0,0),new(100,0),10);
+        var lid=new Trace(Guid.NewGuid(),1,true,[new(100,100),new(220,100),new(220,300),new(100,300)],0,1,[]);
+        var demo=CeilingTools.VaultWithGables(lid,demoScale,0,6,3,12,true).ToList();
+        demo.Add(new Trace(Guid.NewGuid(),1,false,[new(100,100),new(220,100),new(220,300),new(100,300),new(100,100)],12,1,[new Opening(3,7,1){Segment=2,Offset=4}]));
+        var demoScene=SceneBuilder.Build(demo,demoScale);
+        Rules.Require(demoScene.WorstDifference<1e-6,"3D vault demo does not reconcile.");
+        var demoView=new ModelView(demoScene,id=>demo.First(t=>t.Id==id).Ceiling?Colors.SteelBlue:Colors.Teal);
+        var demoWindow=new Window{Owner=this,Width=1150,Height=760,Content=demoView,Title="3D vault (smoke test)"};
+        demoWindow.Show();
+        await Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+        demoView.Select(demoScene.Faces.First(f=>f.Kind==SurfaceKind.Vaulted));
+        await Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+        Shot("07-3d-vault",demoView);
+        demoWindow.Close();
         // 0.2.3.3 review dashboard and correction cost preview on the smoke project.
         var board=ReviewBoard.Items(current);
         Rules.Require(board.Length==current.Traces.Count(t=>current.Scales.ContainsKey(t.Page)) && ReviewBoard.Counts(board).Sum(c=>c.Count)==board.Length,"Dashboard counts failed.");
