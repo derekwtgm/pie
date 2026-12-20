@@ -11,6 +11,7 @@ if(args is ["--quality",..var qFiles]) {await QualityChecks.Dump(qFiles);return;
 if(args is ["--refs",..var rFiles]) {await ReferenceChecks.Dump(rFiles);return;}
 if(args is ["--dims",..var dimFiles]) {await DimensionChecks.Dump(dimFiles);return;}
 if (Environment.GetEnvironmentVariable("DEP_WORKERS") is string dw) Blueprint.Workers = int.Parse(dw);
+if(args is ["--takeoff",var takeoffRef,var takeoffOut]) { await TakeoffField.Run(takeoffRef,takeoffOut); return; }
 if(args is ["--performance",var perfOut,..var perfSizes])
 {
     var sizes=perfSizes.Length>0?perfSizes.Select(int.Parse).ToArray():Performance.Sizes;
@@ -66,6 +67,7 @@ SceneChecks.Run(Test);
 ReviewChecks.Run(Test);
 HierarchyChecks.Run(Test,folder);
 OcrCandidateChecks.Run(Test);
+TableChecks.Run(Test);
 await PerformanceChecks.Run(Test,folder);
 var pageIndex=SheetIndex.Read(2,"LEVEL 02 FLOOR PLAN 1:50 1/4\" = 1'-0\"");
 Test("mixed scale references",pageIndex.Scales.Contains("1:50") && pageIndex.Scales.Contains("1/4"));
