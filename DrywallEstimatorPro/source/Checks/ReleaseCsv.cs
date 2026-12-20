@@ -2,7 +2,9 @@ using System.Globalization;
 using System.Text;
 using Drywall;
 
-// Writes the 0.2.3.2 geometry and complete-takeoff validation tables from the engine itself.
+// Writes the geometry validation table and the engine takeoff checks (worked example and upgraded
+// databases) from the engine itself. The real-drawing takeoff table (Complete-Takeoff-Validation.csv)
+// comes from Checks --takeoff against measured reference rooms.
 // Every reference value is worked out by hand in the comment beside it; "actual" is what the
 // engine returns now. A row fails if they differ by more than the stated tolerance.
 static class ReleaseCsv
@@ -44,6 +46,28 @@ static class ReleaseCsv
         // 9'-1 1/8" = 9.09375 ft exactly.
         rows.Add(("Fraction T.O. PLATE 9'-1 1/8\"", "height", "ft", 9.09375m, Vertical.Read(1, "T.O. PLATE 9'-1 1/8\"").Single().Feet, 0));
 
+        // 3D model reconciliation (0.2.3.3): area drawn from the model's own faces, plus deducted parts that
+        // cannot be drawn, against the estimate. Tolerance 0.1% of the reference.
+        var sample = Documents.Sample(true);
+        decimal drawn3d = (decimal)sample.Traces.Select(t => t.Page).Distinct().Select(pg => SceneBuilder.Build(sample, pg)).Sum(sc => sc.Rendered + (double)sc.NotDrawn);
+        rows.Add(("3D model of the worked example", "drawn + undrawn area", "sf", 451, Math.Round(drawn3d, 4), .451m));
+        // 12 x 10 room, 8 ft walls: 2 x (12 + 10) x 8 = 352.
+        Pt[] box = [new(0, 0), new(120, 0), new(120, 100), new(0, 100), new(0, 0)];
+        var room = SceneBuilder.Build([new Trace(Guid.NewGuid(), 1, false, box, 8, 1, [])], scale);
+        rows.Add(("3D model: 12 x 10 ft room, 8 ft walls", "drawn wall area", "sf", 352, Math.Round((decimal)room.Rendered, 4), .352m));
+        rows.Add(("3D model: 12 x 10 ft room, 8 ft walls", "triangle mesh area", "sf", 352, Math.Round((decimal)room.Faces.Sum(fc => Mesh.Area(Mesh.Triangles(fc))), 4), .352m));
+        // Door 3 x 7 and window 4 x 3 cut from a 10 x 8 wall: 80 - 21 - 12 = 47.
+        var cutWall = SceneBuilder.Build([new Trace(Guid.NewGuid(), 1, false, [new(0, 0), new(100, 0)], 8, 1,
+            [new Opening(3, 7, 1) { Segment = 0, Offset = 2 }, new Opening(4, 3, 1) { Segment = 0, Offset = 6, Sill = 3 }])], scale);
+        rows.Add(("3D model: 10 x 8 ft wall with door 3x7 and window 4x3", "drawn area", "sf", 47, Math.Round((decimal)cutWall.Rendered, 4), .047m));
+        rows.Add(("3D model: 10 x 8 ft wall with door 3x7 and window 4x3", "triangle mesh area", "sf", 47, Math.Round((decimal)Mesh.Area(Mesh.Triangles(cutWall.Faces[0])), 4), .047m));
+        // Ceiling 12 x 10 sloped 6/12: plan 120 x sqrt(1 + 0.25) = 134.1641 (estimate's own sloped area).
+        var slopedTrace = new Trace(Guid.NewGuid(), 1, true, [new(0, 0), new(120, 0), new(120, 100), new(0, 100)], 0, 1, []) { CeilingLevel = 8, RisePer12 = 6 };
+        var sloped = SceneBuilder.Build([slopedTrace], scale);
+        rows.Add(("3D model: 12 x 10 ft ceiling sloped 6/12", "drawn plane area", "sf", 134.1641m, Math.Round((decimal)sloped.Rendered, 4), .1342m));
+        // Curved wall: half circle of radius 10 ft, 8 ft high: pi x 10 x 8 = 251.3274.
+        var arcWall = SceneBuilder.Build([new Trace(Guid.NewGuid(), 1, false, [new(0, 100), new(200, 100)], 8, 1, []) { ArcThrough = new(100, 0) }], scale);
+        rows.Add(("3D model: half-circle curved wall, radius 10 ft, 8 ft high", "drawn area", "sf", 251.3274m, Math.Round((decimal)arcWall.Rendered, 4), .2513m));
         var geo = new StringBuilder("example,quantity,unit,reference,actual,tolerance,result\n");
         foreach (var r in rows)
             geo.AppendLine($"{Q(r.Example)},{r.Quantity},{r.Unit},{F(r.Reference)},{F(r.Actual)},{F(r.Tolerance)},{(Math.Abs(r.Actual - r.Reference) <= r.Tolerance ? "pass" : "FAIL")}");
@@ -68,7 +92,7 @@ static class ReleaseCsv
         var full = store.Load(Guid.Parse("11111111-1111-1111-1111-111111111111")).Calculate();
         Row("0.2.0 database: richer project", "upgraded from version 1", "installed sq ft", 563.5m, full.Area.Installed);
         Row("0.2.0 database: richer project", "upgraded from version 1", "preliminary sheets", 20, full.Sheets);
-        File.WriteAllText(Path.Combine(folder, "Complete-Takeoff-Validation.csv"), take.ToString());
+        File.WriteAllText(Path.Combine(folder, "Engine-Takeoff-Checks.csv"), take.ToString());
         Directory.Delete(dir, true);
         Console.WriteLine($"wrote {rows.Count} geometry rows and takeoff rows to {folder}");
         await Task.CompletedTask;

@@ -1,0 +1,9 @@
+project,source,quantity,reference,actual,result
+"Worked example","built-in sample",installed sq ft,451,451,pass
+"Worked example","built-in sample",preliminary sheets,16,16,pass
+"Worked example","built-in sample",price before tax CAD,383.35,383.35,pass
+"0.2.0 database: worked example copy","upgraded from version 1",installed sq ft,451,451,pass
+"0.2.0 database: worked example copy","upgraded from version 1",preliminary sheets,16,16,pass
+"0.2.0 database: worked example copy","upgraded from version 1",price before tax CAD,383.35,383.35,pass
+"0.2.0 database: richer project","upgraded from version 1",installed sq ft,563.5,563.5,pass
+"0.2.0 database: richer project","upgraded from version 1",preliminary sheets,20,20,pass

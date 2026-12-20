@@ -304,7 +304,8 @@ public partial class Main : Window
             var e = element ?? (FrameworkElement)Content;
             if (width > 0) { e.Measure(new Size(width, height)); e.Arrange(new Rect(0, 0, width, height)); }
             e.UpdateLayout();
-            int w = (int)Math.Max(1, e.ActualWidth), h = (int)Math.Max(1, e.ActualHeight);
+            // The element is drawn at its margin offset, so the picture includes the margins.
+            int w = (int)Math.Max(1, e.ActualWidth + e.Margin.Left + e.Margin.Right), h = (int)Math.Max(1, e.ActualHeight + e.Margin.Top + e.Margin.Bottom);
             var visual = new DrawingVisual();
             using (var dc = visual.RenderOpen()) dc.DrawRectangle(Brushes.White, null, new Rect(0, 0, w, h));
             var bmp = new RenderTargetBitmap(w, h, 96, 96, PixelFormats.Pbgra32);

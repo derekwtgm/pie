@@ -1,36 +1,334 @@
-kind,environment,test_group,file,page,page_kind_in_key,has_text_layer,sent_to_ocr_by_auto_heights,key_statements,key_statements_with_value,ocr_lines,ocr_ms,heights_read_from_ocr,matched_key,note
-synthetic,"GitHub Windows Server build machine (CI), Windows OCR",check,synthetic 9000 x 1800 px sheet,1,,no,yes,1,1,2,,1,1,"PASS: CLG HT 9'-0"" read as 9 ft ceiling at the right position (Windows-Validation-Results.txt)"
-synthetic,"Linux checks (OCR output parsing and rules, no OCR engine)",check,,,,,,,,,,,,"27 OCR checks pass (parsing, cleaning, tiles, Low cap, independence); listed in Regression-Test-Results.txt"
-real scan,"GitHub Windows Server build machine (CI), Windows OCR, forced on every listed page",independent-validation,s1-024.pdf,12,scanned,yes,no,0,0,260,2836,0,0,
-real scan,"GitHub Windows Server build machine (CI), Windows OCR, forced on every listed page",independent-validation,s1-024.pdf,13,scanned,yes,no,0,0,228,2042,0,0,
-real scan,"GitHub Windows Server build machine (CI), Windows OCR, forced on every listed page",independent-validation,s1-024.pdf,14,scanned,yes,no,0,0,232,1998,0,0,
-real scan,"GitHub Windows Server build machine (CI), Windows OCR, forced on every listed page",independent-validation,s1-024.pdf,15,scanned,yes,no,0,0,205,1885,0,0,
-real scan,"GitHub Windows Server build machine (CI), Windows OCR, forced on every listed page",independent-validation,s1-024.pdf,16,scanned,yes,no,13,13,192,1872,0,0,
-real scan,"GitHub Windows Server build machine (CI), Windows OCR, forced on every listed page",independent-validation,s1-024.pdf,17,scanned,yes,no,10,10,148,1782,0,0,
-real scan,"GitHub Windows Server build machine (CI), Windows OCR, forced on every listed page",independent-validation,s1-024.pdf,18,scanned,yes,no,10,10,162,1759,0,0,
-real scan,"GitHub Windows Server build machine (CI), Windows OCR, forced on every listed page",independent-validation,s1-024.pdf,19,scanned,yes,no,0,0,271,2142,0,0,
-real scan,"GitHub Windows Server build machine (CI), Windows OCR, forced on every listed page",independent-validation,s1-024.pdf,20,scanned,yes,no,0,0,221,1944,0,0,
-real scan,"GitHub Windows Server build machine (CI), Windows OCR, forced on every listed page",independent-validation,s1-024.pdf,21,scanned,yes,no,0,0,231,1965,0,0,
-real scan,"GitHub Windows Server build machine (CI), Windows OCR, forced on every listed page",independent-validation,s1-024.pdf,22,scanned,yes,no,0,0,204,1857,0,0,
-real scan,"GitHub Windows Server build machine (CI), Windows OCR, forced on every listed page",independent-validation,s1-024.pdf,23,scanned,yes,no,12,12,212,1846,0,0,
-real scan,"GitHub Windows Server build machine (CI), Windows OCR, forced on every listed page",independent-validation,s1-024.pdf,24,scanned,yes,no,10,10,159,1708,0,0,
-real scan,"GitHub Windows Server build machine (CI), Windows OCR, forced on every listed page",independent-validation,s1-024.pdf,25,scanned,yes,no,10,10,155,1709,0,0,
-real scan,"GitHub Windows Server build machine (CI), Windows OCR, forced on every listed page",independent-validation,s1-024.pdf,26,scanned,yes,no,0,0,39,1396,0,0,
-real scan,"GitHub Windows Server build machine (CI), Windows OCR, forced on every listed page",independent-validation,s1-024.pdf,27,scanned,yes,no,0,0,8,1027,0,0,
-real scan,"GitHub Windows Server build machine (CI), Windows OCR, forced on every listed page",independent-validation,s1-024.pdf,28,scanned,yes,no,0,0,193,2698,0,0,
-real outlined text,"GitHub Windows Server build machine (CI), Windows OCR, forced on every listed page",independent-validation,s3-035.pdf,1,outlined-text,yes,no,2,2,576,2074,0,0,
-real outlined text,"GitHub Windows Server build machine (CI), Windows OCR, forced on every listed page",independent-validation,s3-035.pdf,2,outlined-text,yes,no,0,0,86,1260,0,0,
-real outlined text,"GitHub Windows Server build machine (CI), Windows OCR, forced on every listed page",independent-validation,s3-035.pdf,3,outlined-text,yes,no,1,1,156,1748,0,0,
-real outlined text,"GitHub Windows Server build machine (CI), Windows OCR, forced on every listed page",independent-validation,s3-035.pdf,4,outlined-text,yes,no,2,2,124,1323,0,0,
-real outlined text,"GitHub Windows Server build machine (CI), Windows OCR, forced on every listed page",independent-validation,s3-035.pdf,5,outlined-text,yes,no,11,6,316,1681,0,0,
-real outlined text,"GitHub Windows Server build machine (CI), Windows OCR, forced on every listed page",independent-validation,s3-035.pdf,6,outlined-text,yes,no,0,0,213,1565,0,0,
-real outlined text,"GitHub Windows Server build machine (CI), Windows OCR, forced on every listed page",independent-validation,s3-035.pdf,7,outlined-text,yes,no,4,3,100,1269,0,0,
-real outlined text,"GitHub Windows Server build machine (CI), Windows OCR, forced on every listed page",independent-validation,s3-035.pdf,8,outlined-text,yes,no,0,0,47,1069,0,0,
-real outlined text,"GitHub Windows Server build machine (CI), Windows OCR, forced on every listed page",independent-validation,s3-035.pdf,9,outlined-text,yes,no,2,2,107,1273,0,0,
-real outlined text,"GitHub Windows Server build machine (CI), Windows OCR, forced on every listed page",independent-validation,s3-035.pdf,10,outlined-text,yes,no,18,17,117,1200,0,0,
-real outlined text,"GitHub Windows Server build machine (CI), Windows OCR, forced on every listed page",independent-validation,s3-035.pdf,11,outlined-text,yes,no,5,5,75,1144,0,0,
-real outlined text,"GitHub Windows Server build machine (CI), Windows OCR, forced on every listed page",independent-validation,s3-035.pdf,12,outlined-text,no,yes,0,0,370,2068,0,0,
-real outlined text,"GitHub Windows Server build machine (CI), Windows OCR, forced on every listed page",independent-validation,s3-035.pdf,13,outlined-text,no,yes,0,0,343,2572,0,0,
-real outlined text,"GitHub Windows Server build machine (CI), Windows OCR, forced on every listed page",independent-validation,s3-035.pdf,14,outlined-text,no,yes,0,0,79,1100,0,0,
-real outlined text,"GitHub Windows Server build machine (CI), Windows OCR, forced on every listed page",independent-validation,s3-035.pdf,15,outlined-text,no,yes,0,0,207,1370,0,0,
-total,GitHub Windows Server build machine (CI),independent-validation,s1-024.pdf pages 12-28; s3-035.pdf pages 1-15,,,,,110,103,6036,55182,0,0,"No height was read from OCR text on these real pages. Typical OCR errors: EL. 124-0' for EL. 124'-0"", TIO ROOF for T/O ROOF, IJ/S OF TRUSS, @ 0-0' A.F.F. Answer key AI-prepared, not estimator-verified."
+engine,split,file,page,group,surface,key_text,value_ft,key_in_embedded_text,result,software_line,scorable
+"Windows OCR, raw readings",validation,s1-024.pdf,16,wall,structure,"U/S OF TRUSS EL. 119'-2""",119.1667,partly,missed,,1
+"Windows OCR, raw readings",validation,s1-024.pdf,16,level,level-datum,"T/O SECOND FLOOR EL. 110'-2""",110.1667,partly,missed,,1
+"Windows OCR, raw readings",validation,s1-024.pdf,16,level,level-datum,"T/O MAIN FLOOR EL. 100'-0""",100,partly,missed,,1
+"Windows OCR, raw readings",validation,s1-024.pdf,16,level,level-datum,"T/O BASEMENT FLOOR EL. 90'-6""",90.5,partly,missed,,1
+"Windows OCR, raw readings",validation,s1-024.pdf,16,wall,structure,9' (T/O second floor to U/S of truss),9,partly,missed,,1
+"Windows OCR, raw readings",validation,s1-024.pdf,16,level,level-datum,"10'-2"" (T/O main floor to T/O second floor)",10.1667,partly,missed,,1
+"Windows OCR, raw readings",validation,s1-024.pdf,16,ceiling,slope,2:12 (main roof),,partly,missed,,1
+"Windows OCR, raw readings",validation,s1-024.pdf,16,ceiling,slope,3:12 (lower roof),,partly,missed,,1
+"Windows OCR, raw readings",validation,s1-024.pdf,17,wall,structure,"U/S OF TRUSS EL. 119'-2""",119.1667,partly,missed,,1
+"Windows OCR, raw readings",validation,s1-024.pdf,17,level,level-datum,"T/O SECOND FLOOR EL. 110'-2""",110.1667,partly,missed,,1
+"Windows OCR, raw readings",validation,s1-024.pdf,17,level,level-datum,"T/O MAIN FLOOR EL. 100'-0""",100,partly,missed,,1
+"Windows OCR, raw readings",validation,s1-024.pdf,17,level,level-datum,"T/O BASEMENT FLOOR EL. 90'-6""",90.5,partly,missed,,1
+"Windows OCR, raw readings",validation,s1-024.pdf,17,wall,structure,9',9,partly,missed,,1
+"Windows OCR, raw readings",validation,s1-024.pdf,17,level,level-datum,"10'-2""",10.1667,partly,missed,,1
+"Windows OCR, raw readings",validation,s1-024.pdf,18,wall,structure,"U/S OF TRUSS EL. 119'-2""",119.1667,partly,missed,,1
+"Windows OCR, raw readings",validation,s1-024.pdf,18,level,level-datum,"T/O SECOND FLOOR EL. 110'-2""",110.1667,partly,missed,,1
+"Windows OCR, raw readings",validation,s1-024.pdf,18,level,level-datum,"T/O MAIN FLOOR EL. 100'-0""",100,partly,missed,,1
+"Windows OCR, raw readings",validation,s1-024.pdf,18,level,level-datum,"T/O BASEMENT FLOOR EL. 90'-6""",90.5,partly,missed,,1
+"Windows OCR, raw readings",validation,s1-024.pdf,18,wall,structure,9',9,partly,missed,,1
+"Windows OCR, raw readings",validation,s1-024.pdf,18,level,level-datum,"10'-2""",10.1667,partly,missed,,1
+"Windows OCR, raw readings",validation,s1-024.pdf,23,wall,structure,"U/S OF TRUSS EL. 119'-2""",119.1667,partly,missed,,1
+"Windows OCR, raw readings",validation,s1-024.pdf,23,level,level-datum,"T/O SECOND FLOOR EL. 110'-2""",110.1667,partly,missed,,1
+"Windows OCR, raw readings",validation,s1-024.pdf,23,level,level-datum,"T/O MAIN FLOOR EL. 100'-0""",100,partly,missed,,1
+"Windows OCR, raw readings",validation,s1-024.pdf,23,level,level-datum,"T/O BASEMENT FLOOR EL. 90'-6""",90.5,partly,missed,,1
+"Windows OCR, raw readings",validation,s1-024.pdf,23,wall,structure,9',9,partly,missed,,1
+"Windows OCR, raw readings",validation,s1-024.pdf,23,level,level-datum,"10'-2""",10.1667,partly,missed,,1
+"Windows OCR, raw readings",validation,s1-024.pdf,23,ceiling,slope,7:12,,partly,missed,,1
+"Windows OCR, raw readings",validation,s1-024.pdf,24,wall,structure,"U/S OF TRUSS EL. 119'-2""",119.1667,partly,missed,,1
+"Windows OCR, raw readings",validation,s1-024.pdf,24,level,level-datum,"T/O SECOND FLOOR EL. 110'-2""",110.1667,partly,missed,,1
+"Windows OCR, raw readings",validation,s1-024.pdf,24,level,level-datum,"T/O MAIN FLOOR EL. 100'-0""",100,partly,missed,,1
+"Windows OCR, raw readings",validation,s1-024.pdf,24,level,level-datum,"T/O BASEMENT FLOOR EL. 90'-6""",90.5,partly,missed,,1
+"Windows OCR, raw readings",validation,s1-024.pdf,24,wall,structure,9',9,partly,missed,,1
+"Windows OCR, raw readings",validation,s1-024.pdf,24,level,level-datum,"10'-2""",10.1667,partly,missed,,1
+"Windows OCR, raw readings",validation,s1-024.pdf,25,wall,structure,"U/S OF TRUSS EL. 119'-2""",119.1667,partly,missed,,1
+"Windows OCR, raw readings",validation,s1-024.pdf,25,level,level-datum,"T/O SECOND FLOOR EL. 110'-2""",110.1667,partly,missed,,1
+"Windows OCR, raw readings",validation,s1-024.pdf,25,level,level-datum,"T/O MAIN FLOOR EL. 100'-0""",100,partly,missed,,1
+"Windows OCR, raw readings",validation,s1-024.pdf,25,level,level-datum,"T/O BASEMENT FLOOR EL. 90'-6""",90.5,partly,missed,,1
+"Windows OCR, raw readings",validation,s1-024.pdf,25,wall,structure,9',9,partly,missed,,1
+"Windows OCR, raw readings",validation,s1-024.pdf,25,level,level-datum,"10'-2""",10.1667,partly,missed,,1
+"Windows OCR, raw readings",validation,s3-035.pdf,1,ceiling,ceiling,"0'-0"" CEILING HEIGHT / CEILING FINISH CODE (legend sample)",0,no,missed,,1
+"Windows OCR, raw readings",validation,s3-035.pdf,3,level,floor,"BACK OF HOUSE 14"" HIGHER THAN FRONT BUILDING",1.1667,no,missed,,1
+"Windows OCR, raw readings",validation,s3-035.pdf,4,level,level-datum,"TOP/SLAB ELEV. +0'-0""",0,no,missed,,1
+"Windows OCR, raw readings",validation,s3-035.pdf,5,wall,wall,NEW FULL HEIGHT STUD WALLS (legend),,no,missed,,0
+"Windows OCR, raw readings",validation,s3-035.pdf,5,wall,wall,NEW PARTIAL HEIGHT WALLS (legend),,no,missed,,0
+"Windows OCR, raw readings",validation,s3-035.pdf,5,wall,wall,"1/2"" GYPSUM BOARD FROM 36"" ABOVE FLOOR SLAB TO 6"" ABOVE CEILING, TYP.",3,no,missed,,1
+"Windows OCR, raw readings",validation,s3-035.pdf,5,wall,wall,"6"" MIN. (board above ceiling)",0.5,no,missed,,1
+"Windows OCR, raw readings",validation,s3-035.pdf,5,wall,wall,"1/2"" PURPLE BOARD TO 36"" ABOVE FLOOR SLAB",3,no,missed,,1
+"Windows OCR, raw readings",validation,s3-035.pdf,5,wall,wall,"24"" (dimension in partition detail)",2,no,missed,,1
+"Windows OCR, raw readings",validation,s3-035.pdf,5,wall,wall,"1/2"" CEMENT BOARD TO 12"" ABOVE FLOOR SLAB",1,no,missed,,1
+"Windows OCR, raw readings",validation,s3-035.pdf,5,wall,wall,"1/2"" GYPSUM BOARD TO 6"" ABOVE CEILING (partition D)",0.5,no,missed,,1
+"Windows OCR, raw readings",validation,s3-035.pdf,5,ceiling,ceiling,"PURPLE BOARD ON CEILING, TYP. (partition C)",,no,missed,,0
+"Windows OCR, raw readings",validation,s3-035.pdf,5,level,floor,NEW 2X FRAMING FOR NEW FLOOR. FLOOR TO BE LEVEL WITH EXISTING FRONT OF HOUSE,,no,missed,,0
+"Windows OCR, raw readings",validation,s3-035.pdf,5,level,floor,SALVAGED BEAMS TO BE RE-USED TO SPAN LOWERED FLOOR,,no,missed,,0
+"Windows OCR, raw readings",validation,s3-035.pdf,7,ceiling,acoustic-ceiling,"NEW LAY-IN CEILING @ 0'-0"" A.F.F.",0,no,missed,,1
+"Windows OCR, raw readings",validation,s3-035.pdf,7,ceiling,acoustic-ceiling,"NEW LAY-IN CEILING @ 0'-0"" A.F.F.",0,no,missed,,1
+"Windows OCR, raw readings",validation,s3-035.pdf,7,ceiling,acoustic-ceiling,"NEW LAY-IN CEILING @ 0'-0"" A.F.F.",0,no,missed,,1
+"Windows OCR, raw readings",validation,s3-035.pdf,7,ceiling,bulkhead,SOFFIT LINE BETWEEN LOWER AND HIGHER CEILINGS (keynote 9),,no,missed,,0
+"Windows OCR, raw readings",validation,s3-035.pdf,9,level,level-datum,"TOP/SLAB ELEV. +0'-0""",0,no,missed,,1
+"Windows OCR, raw readings",validation,s3-035.pdf,10,level,level-datum,"TOP/SLAB ELEV. +0'-0""",0,no,missed,,1
+"Windows OCR, raw readings",validation,s3-035.pdf,10,level,level-datum,"TOP/SLAB ELEV. -7'-4""",-7.3333,no,missed,,1
+"Windows OCR, raw readings",validation,s3-035.pdf,10,level,level-datum,"TOP/FLOOR ELEV. +1'-2""",1.1667,no,missed,,1
+"Windows OCR, raw readings",validation,s3-035.pdf,10,level,floor,"1'-2"" (floor step)",1.1667,no,missed,,1
+"Windows OCR, raw readings",validation,s3-035.pdf,10,wall,structure,"11'-3 1/2"" FLOOR TO JOIST",11.2917,no,missed,,1
+"Windows OCR, raw readings",validation,s3-035.pdf,10,wall,structure,"EXISTING JOIST @ 11'-3 1/2"" A.F.F.",11.2917,no,missed,,1
+"Windows OCR, raw readings",validation,s3-035.pdf,10,wall,structure,"EXISTING JOIST @ 12'-3 1/2"" A.F.F.",12.2917,no,missed,,1
+"Windows OCR, raw readings",validation,s3-035.pdf,10,wall,structure,"12'-3 1/2"" FLOOR TO JOIST",12.2917,no,missed,,1
+"Windows OCR, raw readings",validation,s3-035.pdf,10,wall,structure,"10'-1"" FLOOR TO BEAM (x2)",10.0833,no,missed,,1
+"Windows OCR, raw readings",validation,s3-035.pdf,10,wall,structure,"10'-11 1/2"" FLOOR TO BEAM",10.9583,no,missed,,1
+"Windows OCR, raw readings",validation,s3-035.pdf,10,wall,structure,"8'-0 1/2"" FLOOR TO JOIST",8.0417,no,missed,,1
+"Windows OCR, raw readings",validation,s3-035.pdf,10,ceiling,ceiling,"7'-7"" FLOOR TO CEILING",7.5833,no,missed,,1
+"Windows OCR, raw readings",validation,s3-035.pdf,10,ceiling,ceiling,"5 1/2"" (joist to ceiling)",0.4583,no,missed,,1
+"Windows OCR, raw readings",validation,s3-035.pdf,10,wall,structure,"8'-7 1/2"" (floor to 14"" beam)",8.625,no,missed,,1
+"Windows OCR, raw readings",validation,s3-035.pdf,10,wall,structure,"1'-2"" (beam depth)",1.1667,no,missed,,1
+"Windows OCR, raw readings",validation,s3-035.pdf,10,ceiling,ceiling,"8'-5"" FLOOR TO CEILING",8.4167,no,missed,,1
+"Windows OCR, raw readings",validation,s3-035.pdf,10,wall,structure,"10"" / 2"" (floor framing depths, Section 1); 3"" / 10"" (roof/joist depths, Section 2)",,no,missed,,0
+"Windows OCR, raw readings",validation,s3-035.pdf,11,level,level-datum,"TOP/SLAB ELEV. +0'-0""",0,no,missed,,1
+"Windows OCR, raw readings",validation,s3-035.pdf,11,ceiling,ceiling,"8'-5"" FLOOR TO CEILING",8.4167,no,missed,,1
+"Windows OCR, raw readings",validation,s3-035.pdf,11,ceiling,ceiling,"7'-7"" FLOOR TO CEILING",7.5833,no,missed,,1
+"Windows OCR, raw readings",validation,s3-035.pdf,11,wall,structure,"12'-3 1/2"" (floor to joist, flat roof)",12.2917,no,missed,,1
+Windows OCR + correction candidates,validation,s1-024.pdf,16,wall,structure,"U/S OF TRUSS EL. 119'-2""",119.1667,partly,missed,,1
+Windows OCR + correction candidates,validation,s1-024.pdf,16,level,level-datum,"T/O SECOND FLOOR EL. 110'-2""",110.1667,partly,missed,,1
+Windows OCR + correction candidates,validation,s1-024.pdf,16,level,level-datum,"T/O MAIN FLOOR EL. 100'-0""",100,partly,found,"EL 100'-0"" [OCR read ""EL 100-0""""; missing foot mark]",1
+Windows OCR + correction candidates,validation,s1-024.pdf,16,level,level-datum,"T/O BASEMENT FLOOR EL. 90'-6""",90.5,partly,found,"EL. 90'-6"" [OCR read ""EL. 90-6""""; missing foot mark]",1
+Windows OCR + correction candidates,validation,s1-024.pdf,16,wall,structure,9' (T/O second floor to U/S of truss),9,partly,missed,,1
+Windows OCR + correction candidates,validation,s1-024.pdf,16,level,level-datum,"10'-2"" (T/O main floor to T/O second floor)",10.1667,partly,missed,,1
+Windows OCR + correction candidates,validation,s1-024.pdf,16,ceiling,slope,2:12 (main roof),,partly,missed,,1
+Windows OCR + correction candidates,validation,s1-024.pdf,16,ceiling,slope,3:12 (lower roof),,partly,missed,,1
+Windows OCR + correction candidates,validation,s1-024.pdf,16,extra,Level,"EL. 124'-0"" [OCR read ""EL. 124-0'""; missing foot mark]",124.0,yes,unmatched note,,
+Windows OCR + correction candidates,validation,s1-024.pdf,16,extra,Level,"EL. 123'-0"" [OCR read ""EL. 123-0""""; missing foot mark]",123.0,yes,unmatched note,,
+Windows OCR + correction candidates,validation,s1-024.pdf,16,extra,Level,"EL. 115'-2"" [OCR read ""EL. 115-2'""; missing foot mark]",115.1667,yes,unmatched note,,
+Windows OCR + correction candidates,validation,s1-024.pdf,16,extra,Level,"EL 115'-2"" [OCR read ""EL 115-2""""; missing foot mark]",115.1667,yes,unmatched note,,
+Windows OCR + correction candidates,validation,s1-024.pdf,17,wall,structure,"U/S OF TRUSS EL. 119'-2""",119.1667,partly,missed,,1
+Windows OCR + correction candidates,validation,s1-024.pdf,17,level,level-datum,"T/O SECOND FLOOR EL. 110'-2""",110.1667,partly,found,"EL 110'-2"" [OCR read ""EL 110-2'""; missing foot mark]",1
+Windows OCR + correction candidates,validation,s1-024.pdf,17,level,level-datum,"T/O MAIN FLOOR EL. 100'-0""",100,partly,missed,,1
+Windows OCR + correction candidates,validation,s1-024.pdf,17,level,level-datum,"T/O BASEMENT FLOOR EL. 90'-6""",90.5,partly,missed,,1
+Windows OCR + correction candidates,validation,s1-024.pdf,17,wall,structure,9',9,partly,missed,,1
+Windows OCR + correction candidates,validation,s1-024.pdf,17,level,level-datum,"10'-2""",10.1667,partly,missed,,1
+Windows OCR + correction candidates,validation,s1-024.pdf,18,wall,structure,"U/S OF TRUSS EL. 119'-2""",119.1667,partly,missed,,1
+Windows OCR + correction candidates,validation,s1-024.pdf,18,level,level-datum,"T/O SECOND FLOOR EL. 110'-2""",110.1667,partly,missed,,1
+Windows OCR + correction candidates,validation,s1-024.pdf,18,level,level-datum,"T/O MAIN FLOOR EL. 100'-0""",100,partly,missed,,1
+Windows OCR + correction candidates,validation,s1-024.pdf,18,level,level-datum,"T/O BASEMENT FLOOR EL. 90'-6""",90.5,partly,missed,,1
+Windows OCR + correction candidates,validation,s1-024.pdf,18,wall,structure,9',9,partly,missed,,1
+Windows OCR + correction candidates,validation,s1-024.pdf,18,level,level-datum,"10'-2""",10.1667,partly,missed,,1
+Windows OCR + correction candidates,validation,s1-024.pdf,18,extra,Level,"EL. 115'-2"" [OCR read ""EL. 115-2""""; missing foot mark]",115.1667,yes,unmatched note,,
+Windows OCR + correction candidates,validation,s1-024.pdf,23,wall,structure,"U/S OF TRUSS EL. 119'-2""",119.1667,partly,missed,,1
+Windows OCR + correction candidates,validation,s1-024.pdf,23,level,level-datum,"T/O SECOND FLOOR EL. 110'-2""",110.1667,partly,found,"EL. 110'-2"" [OCR read ""EL. 110-2""""; missing foot mark]",1
+Windows OCR + correction candidates,validation,s1-024.pdf,23,level,level-datum,"T/O MAIN FLOOR EL. 100'-0""",100,partly,found,"EL. 100'-0"" [OCR read ""EL. 100-0""""; missing foot mark]",1
+Windows OCR + correction candidates,validation,s1-024.pdf,23,level,level-datum,"T/O BASEMENT FLOOR EL. 90'-6""",90.5,partly,found,"EL. 90'-6"" [OCR read ""EL. 90-6'""; missing foot mark]",1
+Windows OCR + correction candidates,validation,s1-024.pdf,23,wall,structure,9',9,partly,missed,,1
+Windows OCR + correction candidates,validation,s1-024.pdf,23,level,level-datum,"10'-2""",10.1667,partly,missed,,1
+Windows OCR + correction candidates,validation,s1-024.pdf,23,ceiling,slope,7:12,,partly,missed,,1
+Windows OCR + correction candidates,validation,s1-024.pdf,23,extra,Level,"EL 119'-2"" [OCR read ""EL 119-2'""; missing foot mark]",119.1667,yes,unmatched note,,
+Windows OCR + correction candidates,validation,s1-024.pdf,24,wall,structure,"U/S OF TRUSS EL. 119'-2""",119.1667,partly,missed,,1
+Windows OCR + correction candidates,validation,s1-024.pdf,24,level,level-datum,"T/O SECOND FLOOR EL. 110'-2""",110.1667,partly,found,"EL. 110'-2"" [OCR read ""EL. 110-2""; missing foot mark]",1
+Windows OCR + correction candidates,validation,s1-024.pdf,24,level,level-datum,"T/O MAIN FLOOR EL. 100'-0""",100,partly,missed,,1
+Windows OCR + correction candidates,validation,s1-024.pdf,24,level,level-datum,"T/O BASEMENT FLOOR EL. 90'-6""",90.5,partly,missed,,1
+Windows OCR + correction candidates,validation,s1-024.pdf,24,wall,structure,9',9,partly,missed,,1
+Windows OCR + correction candidates,validation,s1-024.pdf,24,level,level-datum,"10'-2""",10.1667,partly,missed,,1
+Windows OCR + correction candidates,validation,s1-024.pdf,25,wall,structure,"U/S OF TRUSS EL. 119'-2""",119.1667,partly,missed,,1
+Windows OCR + correction candidates,validation,s1-024.pdf,25,level,level-datum,"T/O SECOND FLOOR EL. 110'-2""",110.1667,partly,missed,,1
+Windows OCR + correction candidates,validation,s1-024.pdf,25,level,level-datum,"T/O MAIN FLOOR EL. 100'-0""",100,partly,found,"EL 100'-0"" [OCR read ""EL 100-0""""; missing foot mark]",1
+Windows OCR + correction candidates,validation,s1-024.pdf,25,level,level-datum,"T/O BASEMENT FLOOR EL. 90'-6""",90.5,partly,missed,,1
+Windows OCR + correction candidates,validation,s1-024.pdf,25,wall,structure,9',9,partly,missed,,1
+Windows OCR + correction candidates,validation,s1-024.pdf,25,level,level-datum,"10'-2""",10.1667,partly,missed,,1
+Windows OCR + correction candidates,validation,s1-024.pdf,25,extra,Level,"EL. 115'-2"" [OCR read ""EL. 115-2""""; missing foot mark]",115.1667,yes,unmatched note,,
+Windows OCR + correction candidates,validation,s3-035.pdf,1,ceiling,ceiling,"0'-0"" CEILING HEIGHT / CEILING FINISH CODE (legend sample)",0,no,missed,,1
+Windows OCR + correction candidates,validation,s3-035.pdf,3,level,floor,"BACK OF HOUSE 14"" HIGHER THAN FRONT BUILDING",1.1667,no,missed,,1
+Windows OCR + correction candidates,validation,s3-035.pdf,4,level,level-datum,"TOP/SLAB ELEV. +0'-0""",0,no,missed,,1
+Windows OCR + correction candidates,validation,s3-035.pdf,5,wall,wall,NEW FULL HEIGHT STUD WALLS (legend),,no,missed,,0
+Windows OCR + correction candidates,validation,s3-035.pdf,5,wall,wall,NEW PARTIAL HEIGHT WALLS (legend),,no,missed,,0
+Windows OCR + correction candidates,validation,s3-035.pdf,5,wall,wall,"1/2"" GYPSUM BOARD FROM 36"" ABOVE FLOOR SLAB TO 6"" ABOVE CEILING, TYP.",3,no,missed,,1
+Windows OCR + correction candidates,validation,s3-035.pdf,5,wall,wall,"6"" MIN. (board above ceiling)",0.5,no,missed,,1
+Windows OCR + correction candidates,validation,s3-035.pdf,5,wall,wall,"1/2"" PURPLE BOARD TO 36"" ABOVE FLOOR SLAB",3,no,missed,,1
+Windows OCR + correction candidates,validation,s3-035.pdf,5,wall,wall,"24"" (dimension in partition detail)",2,no,missed,,1
+Windows OCR + correction candidates,validation,s3-035.pdf,5,wall,wall,"1/2"" CEMENT BOARD TO 12"" ABOVE FLOOR SLAB",1,no,missed,,1
+Windows OCR + correction candidates,validation,s3-035.pdf,5,wall,wall,"1/2"" GYPSUM BOARD TO 6"" ABOVE CEILING (partition D)",0.5,no,missed,,1
+Windows OCR + correction candidates,validation,s3-035.pdf,5,ceiling,ceiling,"PURPLE BOARD ON CEILING, TYP. (partition C)",,no,missed,,0
+Windows OCR + correction candidates,validation,s3-035.pdf,5,level,floor,NEW 2X FRAMING FOR NEW FLOOR. FLOOR TO BE LEVEL WITH EXISTING FRONT OF HOUSE,,no,missed,,0
+Windows OCR + correction candidates,validation,s3-035.pdf,5,level,floor,SALVAGED BEAMS TO BE RE-USED TO SPAN LOWERED FLOOR,,no,missed,,0
+Windows OCR + correction candidates,validation,s3-035.pdf,7,ceiling,acoustic-ceiling,"NEW LAY-IN CEILING @ 0'-0"" A.F.F.",0,no,missed,,1
+Windows OCR + correction candidates,validation,s3-035.pdf,7,ceiling,acoustic-ceiling,"NEW LAY-IN CEILING @ 0'-0"" A.F.F.",0,no,missed,,1
+Windows OCR + correction candidates,validation,s3-035.pdf,7,ceiling,acoustic-ceiling,"NEW LAY-IN CEILING @ 0'-0"" A.F.F.",0,no,missed,,1
+Windows OCR + correction candidates,validation,s3-035.pdf,7,ceiling,bulkhead,SOFFIT LINE BETWEEN LOWER AND HIGHER CEILINGS (keynote 9),,no,missed,,0
+Windows OCR + correction candidates,validation,s3-035.pdf,9,level,level-datum,"TOP/SLAB ELEV. +0'-0""",0,no,missed,,1
+Windows OCR + correction candidates,validation,s3-035.pdf,10,level,level-datum,"TOP/SLAB ELEV. +0'-0""",0,no,missed,,1
+Windows OCR + correction candidates,validation,s3-035.pdf,10,level,level-datum,"TOP/SLAB ELEV. -7'-4""",-7.3333,no,missed,,1
+Windows OCR + correction candidates,validation,s3-035.pdf,10,level,level-datum,"TOP/FLOOR ELEV. +1'-2""",1.1667,no,missed,,1
+Windows OCR + correction candidates,validation,s3-035.pdf,10,level,floor,"1'-2"" (floor step)",1.1667,no,missed,,1
+Windows OCR + correction candidates,validation,s3-035.pdf,10,wall,structure,"11'-3 1/2"" FLOOR TO JOIST",11.2917,no,missed,,1
+Windows OCR + correction candidates,validation,s3-035.pdf,10,wall,structure,"EXISTING JOIST @ 11'-3 1/2"" A.F.F.",11.2917,no,missed,,1
+Windows OCR + correction candidates,validation,s3-035.pdf,10,wall,structure,"EXISTING JOIST @ 12'-3 1/2"" A.F.F.",12.2917,no,missed,,1
+Windows OCR + correction candidates,validation,s3-035.pdf,10,wall,structure,"12'-3 1/2"" FLOOR TO JOIST",12.2917,no,missed,,1
+Windows OCR + correction candidates,validation,s3-035.pdf,10,wall,structure,"10'-1"" FLOOR TO BEAM (x2)",10.0833,no,missed,,1
+Windows OCR + correction candidates,validation,s3-035.pdf,10,wall,structure,"10'-11 1/2"" FLOOR TO BEAM",10.9583,no,missed,,1
+Windows OCR + correction candidates,validation,s3-035.pdf,10,wall,structure,"8'-0 1/2"" FLOOR TO JOIST",8.0417,no,missed,,1
+Windows OCR + correction candidates,validation,s3-035.pdf,10,ceiling,ceiling,"7'-7"" FLOOR TO CEILING",7.5833,no,missed,,1
+Windows OCR + correction candidates,validation,s3-035.pdf,10,ceiling,ceiling,"5 1/2"" (joist to ceiling)",0.4583,no,missed,,1
+Windows OCR + correction candidates,validation,s3-035.pdf,10,wall,structure,"8'-7 1/2"" (floor to 14"" beam)",8.625,no,missed,,1
+Windows OCR + correction candidates,validation,s3-035.pdf,10,wall,structure,"1'-2"" (beam depth)",1.1667,no,missed,,1
+Windows OCR + correction candidates,validation,s3-035.pdf,10,ceiling,ceiling,"8'-5"" FLOOR TO CEILING",8.4167,no,missed,,1
+Windows OCR + correction candidates,validation,s3-035.pdf,10,wall,structure,"10"" / 2"" (floor framing depths, Section 1); 3"" / 10"" (roof/joist depths, Section 2)",,no,missed,,0
+Windows OCR + correction candidates,validation,s3-035.pdf,11,level,level-datum,"TOP/SLAB ELEV. +0'-0""",0,no,missed,,1
+Windows OCR + correction candidates,validation,s3-035.pdf,11,ceiling,ceiling,"8'-5"" FLOOR TO CEILING",8.4167,no,missed,,1
+Windows OCR + correction candidates,validation,s3-035.pdf,11,ceiling,ceiling,"7'-7"" FLOOR TO CEILING",7.5833,no,missed,,1
+Windows OCR + correction candidates,validation,s3-035.pdf,11,wall,structure,"12'-3 1/2"" (floor to joist, flat roof)",12.2917,no,missed,,1
+Tesseract 5.3.4,validation,s1-024.pdf,16,wall,structure,"U/S OF TRUSS EL. 119'-2""",119.1667,partly,missed,,1
+Tesseract 5.3.4,validation,s1-024.pdf,16,level,level-datum,"T/O SECOND FLOOR EL. 110'-2""",110.1667,partly,missed,,1
+Tesseract 5.3.4,validation,s1-024.pdf,16,level,level-datum,"T/O MAIN FLOOR EL. 100'-0""",100,partly,missed,,1
+Tesseract 5.3.4,validation,s1-024.pdf,16,level,level-datum,"T/O BASEMENT FLOOR EL. 90'-6""",90.5,partly,missed,,1
+Tesseract 5.3.4,validation,s1-024.pdf,16,wall,structure,9' (T/O second floor to U/S of truss),9,partly,missed,,1
+Tesseract 5.3.4,validation,s1-024.pdf,16,level,level-datum,"10'-2"" (T/O main floor to T/O second floor)",10.1667,partly,missed,,1
+Tesseract 5.3.4,validation,s1-024.pdf,16,ceiling,slope,2:12 (main roof),,partly,missed,,1
+Tesseract 5.3.4,validation,s1-024.pdf,16,ceiling,slope,3:12 (lower roof),,partly,missed,,1
+Tesseract 5.3.4,validation,s1-024.pdf,16,extra,Level,"EL. 119'-2""",119.1667,yes,unmatched note,,
+Tesseract 5.3.4,validation,s1-024.pdf,17,wall,structure,"U/S OF TRUSS EL. 119'-2""",119.1667,partly,missed,,1
+Tesseract 5.3.4,validation,s1-024.pdf,17,level,level-datum,"T/O SECOND FLOOR EL. 110'-2""",110.1667,partly,missed,,1
+Tesseract 5.3.4,validation,s1-024.pdf,17,level,level-datum,"T/O MAIN FLOOR EL. 100'-0""",100,partly,missed,,1
+Tesseract 5.3.4,validation,s1-024.pdf,17,level,level-datum,"T/O BASEMENT FLOOR EL. 90'-6""",90.5,partly,missed,,1
+Tesseract 5.3.4,validation,s1-024.pdf,17,wall,structure,9',9,partly,missed,,1
+Tesseract 5.3.4,validation,s1-024.pdf,17,level,level-datum,"10'-2""",10.1667,partly,missed,,1
+Tesseract 5.3.4,validation,s1-024.pdf,17,extra,Level,EL. 124'-0,124.0,yes,unmatched note,,
+Tesseract 5.3.4,validation,s1-024.pdf,18,wall,structure,"U/S OF TRUSS EL. 119'-2""",119.1667,partly,missed,,1
+Tesseract 5.3.4,validation,s1-024.pdf,18,level,level-datum,"T/O SECOND FLOOR EL. 110'-2""",110.1667,partly,missed,,1
+Tesseract 5.3.4,validation,s1-024.pdf,18,level,level-datum,"T/O MAIN FLOOR EL. 100'-0""",100,partly,missed,,1
+Tesseract 5.3.4,validation,s1-024.pdf,18,level,level-datum,"T/O BASEMENT FLOOR EL. 90'-6""",90.5,partly,missed,,1
+Tesseract 5.3.4,validation,s1-024.pdf,18,wall,structure,9',9,partly,missed,,1
+Tesseract 5.3.4,validation,s1-024.pdf,18,level,level-datum,"10'-2""",10.1667,partly,missed,,1
+Tesseract 5.3.4,validation,s1-024.pdf,18,extra,Level,"EL. 124'-0""",124.0,yes,unmatched note,,
+Tesseract 5.3.4,validation,s1-024.pdf,18,extra,Level,"EL. 119'2""",119.1667,yes,unmatched note,,
+Tesseract 5.3.4,validation,s1-024.pdf,23,wall,structure,"U/S OF TRUSS EL. 119'-2""",119.1667,partly,missed,,1
+Tesseract 5.3.4,validation,s1-024.pdf,23,level,level-datum,"T/O SECOND FLOOR EL. 110'-2""",110.1667,partly,missed,,1
+Tesseract 5.3.4,validation,s1-024.pdf,23,level,level-datum,"T/O MAIN FLOOR EL. 100'-0""",100,partly,found,EL. 100'-0,1
+Tesseract 5.3.4,validation,s1-024.pdf,23,level,level-datum,"T/O BASEMENT FLOOR EL. 90'-6""",90.5,partly,missed,,1
+Tesseract 5.3.4,validation,s1-024.pdf,23,wall,structure,9',9,partly,missed,,1
+Tesseract 5.3.4,validation,s1-024.pdf,23,level,level-datum,"10'-2""",10.1667,partly,missed,,1
+Tesseract 5.3.4,validation,s1-024.pdf,23,ceiling,slope,7:12,,partly,missed,,1
+Tesseract 5.3.4,validation,s1-024.pdf,23,extra,Level,EL. 119'-2,119.1667,yes,unmatched note,,
+Tesseract 5.3.4,validation,s1-024.pdf,23,extra,Level,"EL. 119'-2""",119.1667,yes,unmatched note,,
+Tesseract 5.3.4,validation,s1-024.pdf,23,extra,Level,EL. 100'-0,100.0,yes,unmatched note,,
+Tesseract 5.3.4,validation,s1-024.pdf,24,wall,structure,"U/S OF TRUSS EL. 119'-2""",119.1667,partly,missed,,1
+Tesseract 5.3.4,validation,s1-024.pdf,24,level,level-datum,"T/O SECOND FLOOR EL. 110'-2""",110.1667,partly,found,"EL. 110'-2""",1
+Tesseract 5.3.4,validation,s1-024.pdf,24,level,level-datum,"T/O MAIN FLOOR EL. 100'-0""",100,partly,missed,,1
+Tesseract 5.3.4,validation,s1-024.pdf,24,level,level-datum,"T/O BASEMENT FLOOR EL. 90'-6""",90.5,partly,missed,,1
+Tesseract 5.3.4,validation,s1-024.pdf,24,wall,structure,9',9,partly,missed,,1
+Tesseract 5.3.4,validation,s1-024.pdf,24,level,level-datum,"10'-2""",10.1667,partly,missed,,1
+Tesseract 5.3.4,validation,s1-024.pdf,24,extra,Level,"EL. 119'-2""",119.1667,yes,unmatched note,,
+Tesseract 5.3.4,validation,s1-024.pdf,25,wall,structure,"U/S OF TRUSS EL. 119'-2""",119.1667,partly,missed,,1
+Tesseract 5.3.4,validation,s1-024.pdf,25,level,level-datum,"T/O SECOND FLOOR EL. 110'-2""",110.1667,partly,missed,,1
+Tesseract 5.3.4,validation,s1-024.pdf,25,level,level-datum,"T/O MAIN FLOOR EL. 100'-0""",100,partly,missed,,1
+Tesseract 5.3.4,validation,s1-024.pdf,25,level,level-datum,"T/O BASEMENT FLOOR EL. 90'-6""",90.5,partly,missed,,1
+Tesseract 5.3.4,validation,s1-024.pdf,25,wall,structure,9',9,partly,missed,,1
+Tesseract 5.3.4,validation,s1-024.pdf,25,level,level-datum,"10'-2""",10.1667,partly,missed,,1
+Tesseract 5.3.4,validation,s3-035.pdf,1,ceiling,ceiling,"0'-0"" CEILING HEIGHT / CEILING FINISH CODE (legend sample)",0,no,missed,,1
+Tesseract 5.3.4,validation,s3-035.pdf,3,level,floor,"BACK OF HOUSE 14"" HIGHER THAN FRONT BUILDING",1.1667,no,missed,,1
+Tesseract 5.3.4,validation,s3-035.pdf,4,level,level-datum,"TOP/SLAB ELEV. +0'-0""",0,no,missed,,1
+Tesseract 5.3.4,validation,s3-035.pdf,5,wall,wall,NEW FULL HEIGHT STUD WALLS (legend),,no,missed,,0
+Tesseract 5.3.4,validation,s3-035.pdf,5,wall,wall,NEW PARTIAL HEIGHT WALLS (legend),,no,missed,,0
+Tesseract 5.3.4,validation,s3-035.pdf,5,wall,wall,"1/2"" GYPSUM BOARD FROM 36"" ABOVE FLOOR SLAB TO 6"" ABOVE CEILING, TYP.",3,no,missed,,1
+Tesseract 5.3.4,validation,s3-035.pdf,5,wall,wall,"6"" MIN. (board above ceiling)",0.5,no,missed,,1
+Tesseract 5.3.4,validation,s3-035.pdf,5,wall,wall,"1/2"" PURPLE BOARD TO 36"" ABOVE FLOOR SLAB",3,no,missed,,1
+Tesseract 5.3.4,validation,s3-035.pdf,5,wall,wall,"24"" (dimension in partition detail)",2,no,missed,,1
+Tesseract 5.3.4,validation,s3-035.pdf,5,wall,wall,"1/2"" CEMENT BOARD TO 12"" ABOVE FLOOR SLAB",1,no,missed,,1
+Tesseract 5.3.4,validation,s3-035.pdf,5,wall,wall,"1/2"" GYPSUM BOARD TO 6"" ABOVE CEILING (partition D)",0.5,no,missed,,1
+Tesseract 5.3.4,validation,s3-035.pdf,5,ceiling,ceiling,"PURPLE BOARD ON CEILING, TYP. (partition C)",,no,missed,,0
+Tesseract 5.3.4,validation,s3-035.pdf,5,level,floor,NEW 2X FRAMING FOR NEW FLOOR. FLOOR TO BE LEVEL WITH EXISTING FRONT OF HOUSE,,no,missed,,0
+Tesseract 5.3.4,validation,s3-035.pdf,5,level,floor,SALVAGED BEAMS TO BE RE-USED TO SPAN LOWERED FLOOR,,no,missed,,0
+Tesseract 5.3.4,validation,s3-035.pdf,7,ceiling,acoustic-ceiling,"NEW LAY-IN CEILING @ 0'-0"" A.F.F.",0,no,missed,,1
+Tesseract 5.3.4,validation,s3-035.pdf,7,ceiling,acoustic-ceiling,"NEW LAY-IN CEILING @ 0'-0"" A.F.F.",0,no,missed,,1
+Tesseract 5.3.4,validation,s3-035.pdf,7,ceiling,acoustic-ceiling,"NEW LAY-IN CEILING @ 0'-0"" A.F.F.",0,no,missed,,1
+Tesseract 5.3.4,validation,s3-035.pdf,7,ceiling,bulkhead,SOFFIT LINE BETWEEN LOWER AND HIGHER CEILINGS (keynote 9),,no,missed,,0
+Tesseract 5.3.4,validation,s3-035.pdf,9,level,level-datum,"TOP/SLAB ELEV. +0'-0""",0,no,missed,,1
+Tesseract 5.3.4,validation,s3-035.pdf,10,level,level-datum,"TOP/SLAB ELEV. +0'-0""",0,no,missed,,1
+Tesseract 5.3.4,validation,s3-035.pdf,10,level,level-datum,"TOP/SLAB ELEV. -7'-4""",-7.3333,no,missed,,1
+Tesseract 5.3.4,validation,s3-035.pdf,10,level,level-datum,"TOP/FLOOR ELEV. +1'-2""",1.1667,no,missed,,1
+Tesseract 5.3.4,validation,s3-035.pdf,10,level,floor,"1'-2"" (floor step)",1.1667,no,missed,,1
+Tesseract 5.3.4,validation,s3-035.pdf,10,wall,structure,"11'-3 1/2"" FLOOR TO JOIST",11.2917,no,missed,,1
+Tesseract 5.3.4,validation,s3-035.pdf,10,wall,structure,"EXISTING JOIST @ 11'-3 1/2"" A.F.F.",11.2917,no,missed,,1
+Tesseract 5.3.4,validation,s3-035.pdf,10,wall,structure,"EXISTING JOIST @ 12'-3 1/2"" A.F.F.",12.2917,no,missed,,1
+Tesseract 5.3.4,validation,s3-035.pdf,10,wall,structure,"12'-3 1/2"" FLOOR TO JOIST",12.2917,no,missed,,1
+Tesseract 5.3.4,validation,s3-035.pdf,10,wall,structure,"10'-1"" FLOOR TO BEAM (x2)",10.0833,no,missed,,1
+Tesseract 5.3.4,validation,s3-035.pdf,10,wall,structure,"10'-11 1/2"" FLOOR TO BEAM",10.9583,no,missed,,1
+Tesseract 5.3.4,validation,s3-035.pdf,10,wall,structure,"8'-0 1/2"" FLOOR TO JOIST",8.0417,no,missed,,1
+Tesseract 5.3.4,validation,s3-035.pdf,10,ceiling,ceiling,"7'-7"" FLOOR TO CEILING",7.5833,no,missed,,1
+Tesseract 5.3.4,validation,s3-035.pdf,10,ceiling,ceiling,"5 1/2"" (joist to ceiling)",0.4583,no,missed,,1
+Tesseract 5.3.4,validation,s3-035.pdf,10,wall,structure,"8'-7 1/2"" (floor to 14"" beam)",8.625,no,missed,,1
+Tesseract 5.3.4,validation,s3-035.pdf,10,wall,structure,"1'-2"" (beam depth)",1.1667,no,missed,,1
+Tesseract 5.3.4,validation,s3-035.pdf,10,ceiling,ceiling,"8'-5"" FLOOR TO CEILING",8.4167,no,missed,,1
+Tesseract 5.3.4,validation,s3-035.pdf,10,wall,structure,"10"" / 2"" (floor framing depths, Section 1); 3"" / 10"" (roof/joist depths, Section 2)",,no,missed,,0
+Tesseract 5.3.4,validation,s3-035.pdf,11,level,level-datum,"TOP/SLAB ELEV. +0'-0""",0,no,missed,,1
+Tesseract 5.3.4,validation,s3-035.pdf,11,ceiling,ceiling,"8'-5"" FLOOR TO CEILING",8.4167,no,missed,,1
+Tesseract 5.3.4,validation,s3-035.pdf,11,ceiling,ceiling,"7'-7"" FLOOR TO CEILING",7.5833,no,missed,,1
+Tesseract 5.3.4,validation,s3-035.pdf,11,wall,structure,"12'-3 1/2"" (floor to joist, flat roof)",12.2917,no,missed,,1
+"RapidOCR 1.2.3 (PaddleOCR models, ONNX)",validation,s1-024.pdf,16,wall,structure,"U/S OF TRUSS EL. 119'-2""",119.1667,partly,missed,,1
+"RapidOCR 1.2.3 (PaddleOCR models, ONNX)",validation,s1-024.pdf,16,level,level-datum,"T/O SECOND FLOOR EL. 110'-2""",110.1667,partly,missed,,1
+"RapidOCR 1.2.3 (PaddleOCR models, ONNX)",validation,s1-024.pdf,16,level,level-datum,"T/O MAIN FLOOR EL. 100'-0""",100,partly,missed,,1
+"RapidOCR 1.2.3 (PaddleOCR models, ONNX)",validation,s1-024.pdf,16,level,level-datum,"T/O BASEMENT FLOOR EL. 90'-6""",90.5,partly,found,"EL.90'-6""",1
+"RapidOCR 1.2.3 (PaddleOCR models, ONNX)",validation,s1-024.pdf,16,wall,structure,9' (T/O second floor to U/S of truss),9,partly,missed,,1
+"RapidOCR 1.2.3 (PaddleOCR models, ONNX)",validation,s1-024.pdf,16,level,level-datum,"10'-2"" (T/O main floor to T/O second floor)",10.1667,partly,missed,,1
+"RapidOCR 1.2.3 (PaddleOCR models, ONNX)",validation,s1-024.pdf,16,ceiling,slope,2:12 (main roof),,partly,missed,,1
+"RapidOCR 1.2.3 (PaddleOCR models, ONNX)",validation,s1-024.pdf,16,ceiling,slope,3:12 (lower roof),,partly,missed,,1
+"RapidOCR 1.2.3 (PaddleOCR models, ONNX)",validation,s1-024.pdf,16,extra,Level,"EL. 119'-2""",119.1667,yes,unmatched note,,
+"RapidOCR 1.2.3 (PaddleOCR models, ONNX)",validation,s1-024.pdf,17,wall,structure,"U/S OF TRUSS EL. 119'-2""",119.1667,partly,missed,,1
+"RapidOCR 1.2.3 (PaddleOCR models, ONNX)",validation,s1-024.pdf,17,level,level-datum,"T/O SECOND FLOOR EL. 110'-2""",110.1667,partly,missed,,1
+"RapidOCR 1.2.3 (PaddleOCR models, ONNX)",validation,s1-024.pdf,17,level,level-datum,"T/O MAIN FLOOR EL. 100'-0""",100,partly,missed,,1
+"RapidOCR 1.2.3 (PaddleOCR models, ONNX)",validation,s1-024.pdf,17,level,level-datum,"T/O BASEMENT FLOOR EL. 90'-6""",90.5,partly,found,"EL.90'-6""",1
+"RapidOCR 1.2.3 (PaddleOCR models, ONNX)",validation,s1-024.pdf,17,wall,structure,9',9,partly,missed,,1
+"RapidOCR 1.2.3 (PaddleOCR models, ONNX)",validation,s1-024.pdf,17,level,level-datum,"10'-2""",10.1667,partly,missed,,1
+"RapidOCR 1.2.3 (PaddleOCR models, ONNX)",validation,s1-024.pdf,18,wall,structure,"U/S OF TRUSS EL. 119'-2""",119.1667,partly,missed,,1
+"RapidOCR 1.2.3 (PaddleOCR models, ONNX)",validation,s1-024.pdf,18,level,level-datum,"T/O SECOND FLOOR EL. 110'-2""",110.1667,partly,missed,,1
+"RapidOCR 1.2.3 (PaddleOCR models, ONNX)",validation,s1-024.pdf,18,level,level-datum,"T/O MAIN FLOOR EL. 100'-0""",100,partly,missed,,1
+"RapidOCR 1.2.3 (PaddleOCR models, ONNX)",validation,s1-024.pdf,18,level,level-datum,"T/O BASEMENT FLOOR EL. 90'-6""",90.5,partly,missed,,1
+"RapidOCR 1.2.3 (PaddleOCR models, ONNX)",validation,s1-024.pdf,18,wall,structure,9',9,partly,missed,,1
+"RapidOCR 1.2.3 (PaddleOCR models, ONNX)",validation,s1-024.pdf,18,level,level-datum,"10'-2""",10.1667,partly,missed,,1
+"RapidOCR 1.2.3 (PaddleOCR models, ONNX)",validation,s1-024.pdf,23,wall,structure,"U/S OF TRUSS EL. 119'-2""",119.1667,partly,missed,,1
+"RapidOCR 1.2.3 (PaddleOCR models, ONNX)",validation,s1-024.pdf,23,level,level-datum,"T/O SECOND FLOOR EL. 110'-2""",110.1667,partly,missed,,1
+"RapidOCR 1.2.3 (PaddleOCR models, ONNX)",validation,s1-024.pdf,23,level,level-datum,"T/O MAIN FLOOR EL. 100'-0""",100,partly,missed,,1
+"RapidOCR 1.2.3 (PaddleOCR models, ONNX)",validation,s1-024.pdf,23,level,level-datum,"T/O BASEMENT FLOOR EL. 90'-6""",90.5,partly,missed,,1
+"RapidOCR 1.2.3 (PaddleOCR models, ONNX)",validation,s1-024.pdf,23,wall,structure,9',9,partly,missed,,1
+"RapidOCR 1.2.3 (PaddleOCR models, ONNX)",validation,s1-024.pdf,23,level,level-datum,"10'-2""",10.1667,partly,missed,,1
+"RapidOCR 1.2.3 (PaddleOCR models, ONNX)",validation,s1-024.pdf,23,ceiling,slope,7:12,,partly,missed,,1
+"RapidOCR 1.2.3 (PaddleOCR models, ONNX)",validation,s1-024.pdf,24,wall,structure,"U/S OF TRUSS EL. 119'-2""",119.1667,partly,missed,,1
+"RapidOCR 1.2.3 (PaddleOCR models, ONNX)",validation,s1-024.pdf,24,level,level-datum,"T/O SECOND FLOOR EL. 110'-2""",110.1667,partly,found,"EL.110'-2""",1
+"RapidOCR 1.2.3 (PaddleOCR models, ONNX)",validation,s1-024.pdf,24,level,level-datum,"T/O MAIN FLOOR EL. 100'-0""",100,partly,missed,,1
+"RapidOCR 1.2.3 (PaddleOCR models, ONNX)",validation,s1-024.pdf,24,level,level-datum,"T/O BASEMENT FLOOR EL. 90'-6""",90.5,partly,missed,,1
+"RapidOCR 1.2.3 (PaddleOCR models, ONNX)",validation,s1-024.pdf,24,wall,structure,9',9,partly,missed,,1
+"RapidOCR 1.2.3 (PaddleOCR models, ONNX)",validation,s1-024.pdf,24,level,level-datum,"10'-2""",10.1667,partly,missed,,1
+"RapidOCR 1.2.3 (PaddleOCR models, ONNX)",validation,s1-024.pdf,25,wall,structure,"U/S OF TRUSS EL. 119'-2""",119.1667,partly,missed,,1
+"RapidOCR 1.2.3 (PaddleOCR models, ONNX)",validation,s1-024.pdf,25,level,level-datum,"T/O SECOND FLOOR EL. 110'-2""",110.1667,partly,missed,,1
+"RapidOCR 1.2.3 (PaddleOCR models, ONNX)",validation,s1-024.pdf,25,level,level-datum,"T/O MAIN FLOOR EL. 100'-0""",100,partly,missed,,1
+"RapidOCR 1.2.3 (PaddleOCR models, ONNX)",validation,s1-024.pdf,25,level,level-datum,"T/O BASEMENT FLOOR EL. 90'-6""",90.5,partly,missed,,1
+"RapidOCR 1.2.3 (PaddleOCR models, ONNX)",validation,s1-024.pdf,25,wall,structure,9',9,partly,missed,,1
+"RapidOCR 1.2.3 (PaddleOCR models, ONNX)",validation,s1-024.pdf,25,level,level-datum,"10'-2""",10.1667,partly,missed,,1
+"RapidOCR 1.2.3 (PaddleOCR models, ONNX)",validation,s3-035.pdf,1,ceiling,ceiling,"0'-0"" CEILING HEIGHT / CEILING FINISH CODE (legend sample)",0,no,missed,,1
+"RapidOCR 1.2.3 (PaddleOCR models, ONNX)",validation,s3-035.pdf,3,level,floor,"BACK OF HOUSE 14"" HIGHER THAN FRONT BUILDING",1.1667,no,missed,,1
+"RapidOCR 1.2.3 (PaddleOCR models, ONNX)",validation,s3-035.pdf,4,level,level-datum,"TOP/SLAB ELEV. +0'-0""",0,no,missed,,1
+"RapidOCR 1.2.3 (PaddleOCR models, ONNX)",validation,s3-035.pdf,5,wall,wall,NEW FULL HEIGHT STUD WALLS (legend),,no,missed,,0
+"RapidOCR 1.2.3 (PaddleOCR models, ONNX)",validation,s3-035.pdf,5,wall,wall,NEW PARTIAL HEIGHT WALLS (legend),,no,missed,,0
+"RapidOCR 1.2.3 (PaddleOCR models, ONNX)",validation,s3-035.pdf,5,wall,wall,"1/2"" GYPSUM BOARD FROM 36"" ABOVE FLOOR SLAB TO 6"" ABOVE CEILING, TYP.",3,no,missed,,1
+"RapidOCR 1.2.3 (PaddleOCR models, ONNX)",validation,s3-035.pdf,5,wall,wall,"6"" MIN. (board above ceiling)",0.5,no,missed,,1
+"RapidOCR 1.2.3 (PaddleOCR models, ONNX)",validation,s3-035.pdf,5,wall,wall,"1/2"" PURPLE BOARD TO 36"" ABOVE FLOOR SLAB",3,no,missed,,1
+"RapidOCR 1.2.3 (PaddleOCR models, ONNX)",validation,s3-035.pdf,5,wall,wall,"24"" (dimension in partition detail)",2,no,missed,,1
+"RapidOCR 1.2.3 (PaddleOCR models, ONNX)",validation,s3-035.pdf,5,wall,wall,"1/2"" CEMENT BOARD TO 12"" ABOVE FLOOR SLAB",1,no,missed,,1
+"RapidOCR 1.2.3 (PaddleOCR models, ONNX)",validation,s3-035.pdf,5,wall,wall,"1/2"" GYPSUM BOARD TO 6"" ABOVE CEILING (partition D)",0.5,no,missed,,1
+"RapidOCR 1.2.3 (PaddleOCR models, ONNX)",validation,s3-035.pdf,5,ceiling,ceiling,"PURPLE BOARD ON CEILING, TYP. (partition C)",,no,missed,,0
+"RapidOCR 1.2.3 (PaddleOCR models, ONNX)",validation,s3-035.pdf,5,level,floor,NEW 2X FRAMING FOR NEW FLOOR. FLOOR TO BE LEVEL WITH EXISTING FRONT OF HOUSE,,no,missed,,0
+"RapidOCR 1.2.3 (PaddleOCR models, ONNX)",validation,s3-035.pdf,5,level,floor,SALVAGED BEAMS TO BE RE-USED TO SPAN LOWERED FLOOR,,no,missed,,0
+"RapidOCR 1.2.3 (PaddleOCR models, ONNX)",validation,s3-035.pdf,7,ceiling,acoustic-ceiling,"NEW LAY-IN CEILING @ 0'-0"" A.F.F.",0,no,missed,,1
+"RapidOCR 1.2.3 (PaddleOCR models, ONNX)",validation,s3-035.pdf,7,ceiling,acoustic-ceiling,"NEW LAY-IN CEILING @ 0'-0"" A.F.F.",0,no,missed,,1
+"RapidOCR 1.2.3 (PaddleOCR models, ONNX)",validation,s3-035.pdf,7,ceiling,acoustic-ceiling,"NEW LAY-IN CEILING @ 0'-0"" A.F.F.",0,no,missed,,1
+"RapidOCR 1.2.3 (PaddleOCR models, ONNX)",validation,s3-035.pdf,7,ceiling,bulkhead,SOFFIT LINE BETWEEN LOWER AND HIGHER CEILINGS (keynote 9),,no,missed,,0
+"RapidOCR 1.2.3 (PaddleOCR models, ONNX)",validation,s3-035.pdf,9,level,level-datum,"TOP/SLAB ELEV. +0'-0""",0,no,missed,,1
+"RapidOCR 1.2.3 (PaddleOCR models, ONNX)",validation,s3-035.pdf,10,level,level-datum,"TOP/SLAB ELEV. +0'-0""",0,no,missed,,1
+"RapidOCR 1.2.3 (PaddleOCR models, ONNX)",validation,s3-035.pdf,10,level,level-datum,"TOP/SLAB ELEV. -7'-4""",-7.3333,no,missed,,1
+"RapidOCR 1.2.3 (PaddleOCR models, ONNX)",validation,s3-035.pdf,10,level,level-datum,"TOP/FLOOR ELEV. +1'-2""",1.1667,no,missed,,1
+"RapidOCR 1.2.3 (PaddleOCR models, ONNX)",validation,s3-035.pdf,10,level,floor,"1'-2"" (floor step)",1.1667,no,missed,,1
+"RapidOCR 1.2.3 (PaddleOCR models, ONNX)",validation,s3-035.pdf,10,wall,structure,"11'-3 1/2"" FLOOR TO JOIST",11.2917,no,missed,,1
+"RapidOCR 1.2.3 (PaddleOCR models, ONNX)",validation,s3-035.pdf,10,wall,structure,"EXISTING JOIST @ 11'-3 1/2"" A.F.F.",11.2917,no,missed,,1
+"RapidOCR 1.2.3 (PaddleOCR models, ONNX)",validation,s3-035.pdf,10,wall,structure,"EXISTING JOIST @ 12'-3 1/2"" A.F.F.",12.2917,no,missed,,1
+"RapidOCR 1.2.3 (PaddleOCR models, ONNX)",validation,s3-035.pdf,10,wall,structure,"12'-3 1/2"" FLOOR TO JOIST",12.2917,no,missed,,1
+"RapidOCR 1.2.3 (PaddleOCR models, ONNX)",validation,s3-035.pdf,10,wall,structure,"10'-1"" FLOOR TO BEAM (x2)",10.0833,no,missed,,1
+"RapidOCR 1.2.3 (PaddleOCR models, ONNX)",validation,s3-035.pdf,10,wall,structure,"10'-11 1/2"" FLOOR TO BEAM",10.9583,no,missed,,1
+"RapidOCR 1.2.3 (PaddleOCR models, ONNX)",validation,s3-035.pdf,10,wall,structure,"8'-0 1/2"" FLOOR TO JOIST",8.0417,no,missed,,1
+"RapidOCR 1.2.3 (PaddleOCR models, ONNX)",validation,s3-035.pdf,10,ceiling,ceiling,"7'-7"" FLOOR TO CEILING",7.5833,no,missed,,1
+"RapidOCR 1.2.3 (PaddleOCR models, ONNX)",validation,s3-035.pdf,10,ceiling,ceiling,"5 1/2"" (joist to ceiling)",0.4583,no,missed,,1
+"RapidOCR 1.2.3 (PaddleOCR models, ONNX)",validation,s3-035.pdf,10,wall,structure,"8'-7 1/2"" (floor to 14"" beam)",8.625,no,missed,,1
+"RapidOCR 1.2.3 (PaddleOCR models, ONNX)",validation,s3-035.pdf,10,wall,structure,"1'-2"" (beam depth)",1.1667,no,missed,,1
+"RapidOCR 1.2.3 (PaddleOCR models, ONNX)",validation,s3-035.pdf,10,ceiling,ceiling,"8'-5"" FLOOR TO CEILING",8.4167,no,found,"FLOOR TO CEILING 8'-5""",1
+"RapidOCR 1.2.3 (PaddleOCR models, ONNX)",validation,s3-035.pdf,10,wall,structure,"10"" / 2"" (floor framing depths, Section 1); 3"" / 10"" (roof/joist depths, Section 2)",,no,missed,,0
+"RapidOCR 1.2.3 (PaddleOCR models, ONNX)",validation,s3-035.pdf,10,extra,Ceiling,FLOOR TO CEILING 8'-0,8.0,yes,unmatched note,,
+"RapidOCR 1.2.3 (PaddleOCR models, ONNX)",validation,s3-035.pdf,11,level,level-datum,"TOP/SLAB ELEV. +0'-0""",0,no,missed,,1
+"RapidOCR 1.2.3 (PaddleOCR models, ONNX)",validation,s3-035.pdf,11,ceiling,ceiling,"8'-5"" FLOOR TO CEILING",8.4167,no,missed,,1
+"RapidOCR 1.2.3 (PaddleOCR models, ONNX)",validation,s3-035.pdf,11,ceiling,ceiling,"7'-7"" FLOOR TO CEILING",7.5833,no,found,"FLOOR TO CEILING 7'-7""",1
+"RapidOCR 1.2.3 (PaddleOCR models, ONNX)",validation,s3-035.pdf,11,wall,structure,"12'-3 1/2"" (floor to joist, flat roof)",12.2917,no,missed,,1

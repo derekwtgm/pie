@@ -31,6 +31,8 @@ Measured in the Linux build container (4 logical cores) on the 40 files (1,334 p
 | 6 Association and filtering | 0.03 | 0.0% |
 | Total | 149.1 | |
 
+Stage seconds are added up across the 4 workers, so they are processor time, not waiting time. The whole set took 41.0 seconds of wall-clock time (32.5 pages a second).
+
 Text extraction through PDFium is the bottleneck and cannot be parallelised without a second PDF library. Dimension-line search is the second largest cost, because it looks at every stroke on every page.
 
 ## 3. Reading classes (section 9)

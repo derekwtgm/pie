@@ -12,3 +12,10 @@ example,quantity,unit,reference,actual,tolerance,result
 "Worked example surface split",sum of types = installed,sf,451,451,0,pass
 "Metric datum T/O SLAB 100.000 to T/O WALL 103.050",difference,ft,10.0066,10.0066,0.0001,pass
 "Fraction T.O. PLATE 9'-1 1/8""",height,ft,9.09375,9.09375,0,pass
+"3D model of the worked example",drawn + undrawn area,sf,451,451,0.451,pass
+"3D model: 12 x 10 ft room, 8 ft walls",drawn wall area,sf,352,352,0.352,pass
+"3D model: 12 x 10 ft room, 8 ft walls",triangle mesh area,sf,352,352,0.352,pass
+"3D model: 10 x 8 ft wall with door 3x7 and window 4x3",drawn area,sf,47,47,0.047,pass
+"3D model: 10 x 8 ft wall with door 3x7 and window 4x3",triangle mesh area,sf,47,47,0.047,pass
+"3D model: 12 x 10 ft ceiling sloped 6/12",drawn plane area,sf,134.1641,134.1641,0.1342,pass
+"3D model: half-circle curved wall, radius 10 ft, 8 ft high",drawn area,sf,251.3274,251.3273,0.2513,pass
