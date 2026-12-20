@@ -23,11 +23,16 @@ public static class OcrCandidateChecks
         test("OCR candidate: \"IJ/S JOIST 9'-0\"\" is offered as U/S structure", Ocr("IJ/S JOIST 9'-0\"").Notes.Single() is { Surface: "Structure", Method: OcrText.Suggested } u && u.Line.StartsWith("U/S JOIST"));
         var embedded = HeightCollector.Read(1, [new TextPiece("TIO PLATE 8'6", at, 2)], "TIO PLATE 8'6", null);
         test("No OCR candidates on embedded PDF text", embedded.Notes.All(n => n.Method != OcrText.Suggested));
-        // Never proposed: a wall with only a suggestion stays without a height source.
-        var wall = new Trace(Guid.NewGuid(), 1, false, [new(250, 280), new(350, 280)], 8, 1, []);
-        var job = new Project { Name = "OCR", Drawing = "a.pdf", Pages = 1 }.Calibrate(1, new(new(0, 0), new(100, 0), 10)).Add(wall);
-        var proposals = HeightResolver.ProposeAll(job, sug, _ => null);
-        test("OCR candidates are never proposed automatically", proposals.All(p => p.Status == HeightStatus.Missing || p.Sources.Length == 0) && HeightResolver.Apply(job, proposals).Traces.Single().Height == 8);
+        // Never proposed: a ceiling whose only source is a suggestion stays without a height source.
+        // Positive control: the same note read as plain OCR text is proposed, so this check can fail.
+        var room = new Trace(Guid.NewGuid(), 1, true, [new(200, 200), new(400, 200), new(400, 400), new(200, 400)], 0, 1, []);
+        var job = new Project { Name = "OCR", Drawing = "a.pdf", Pages = 1 }.Calibrate(1, new(new(0, 0), new(100, 0), 10)).Add(room);
+        var clgNote = Ocr("CLG 9-O").Notes.Single();
+        var asRead = HeightResolver.ProposeAll(job, [clgNote with { Method = OcrText.Method }], _ => null).Single();
+        var asSuggested = HeightResolver.ProposeAll(job, [clgNote], _ => null).Single();
+        test("OCR control: the same ceiling note read as OCR text is proposed (9 ft)", asRead.Sources.Length > 0 && asRead.Status != HeightStatus.Missing);
+        test("OCR candidates are never proposed automatically", asSuggested.Status == HeightStatus.Missing && asSuggested.Sources.Length == 0
+            && HeightResolver.Apply(job, [asSuggested]).Traces.Single().CeilingLevel == null);
         var cleaned = OcrText.Corrected([new TextPiece("TIO PLATE 9-O", at, 2), new TextPiece("ROOM 101", at, 2)]);
         test("OCR correction list changes only lines with a candidate and records the raw text",
             cleaned.Lines[1].Text == "ROOM 101" && cleaned.Changed.Single().Value.Raw == "TIO PLATE 9-O" && cleaned.Lines[0].Text == "T/O PLATE 9'-0\"");

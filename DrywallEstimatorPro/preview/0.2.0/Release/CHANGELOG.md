@@ -1,3 +1,23 @@
+## 0.2.3.3 development preview • 20 December 2026
+
+- Fixed (5.1): high work on gable-end walls is measured from the eave you entered, whatever ceiling height was stored on the gable, so the same gable always costs the same ($18 in the defect example). Raised faces, windows, sloped walls, soffit sides and two board layers are measured from their own geometry. Gables saved by an earlier version are listed for review and never altered.
+- Fixed (5.2): an approval (acceptance with a note) records the drawing file, scale, geometry, readings, interpretation and status it was made on. It lapses, with the old and new values in the history, when the drawing, scale or wall changes or a correction recorded after it changes the readings. Approvals made by 0.2.3.2 hold until a later correction.
+- Fixed (5.3): repeated room names in different suites (Suite A and Suite B Bedroom 2). A note naming the suite sets only that room; a note naming only "Bedroom 2" sets neither and is shown as ambiguous. The same name on another storey is not ambiguous, and one room drawn on two aligned sheets stays one room.
+- Database version 3 for the fixes above. The first open keeps an untouched copy; a real 0.2.0 database and a real 0.2.3.2 database are upgraded on every build and must keep 451 sq ft, 16 sheets and $383.35.
+- Recognition in six timed stages (text, page quality, height notes, dimension lines, OCR, association and filtering), each reporting its own counts and time.
+- Vertical dimension lines on sections and elevations are read from the vector linework: end marks, extension lines, the lettered length, and the datum words at each end. A dimension whose length disagrees with the drawing scale is not used.
+- Page quality: corrupted text layers, scans with a text overlay and outlined lettering are detected and also sent to OCR. The embedded text is kept.
+- OCR correction candidates (TIO → T/O, IJ/S → U/S, missing foot and inch marks, letter O for zero). The raw OCR text is kept beside each one, and none is applied until you confirm it.
+- Every reading is put in one class: Applicable, Contextual, Duplicate, Unrelated, Ambiguous or Rejected. Unrelated and Rejected readings are left out.
+- Cross-sheet references: each page's sheet number and its callouts (1/A401, SECTION A-A, SEE A3.2) are read and joined to the page that carries that sheet.
+- Project hierarchy: project, building, floor, suite, room, wall, face, layer and opening; ceilings, planes, bulkheads and soffits. IDs stay the same between sessions.
+- 3D model: sloped and vaulted ceiling planes, openings cut from walls, curved walls, rotate, zoom, pan, isolate a room or a measurement, click a face to select it and show it on the drawing. Drawn areas are compared with the estimate for every measurement.
+- Review dashboard: counts by height status, filters by state, page, surface and text, and a live preview of what a corrected height would change in area, sheets, price and crew weeks before anything is saved. Uses your Level 4 rate and crew settings; computed on your computer.
+- Run Performance Test: times synthetic 10, 25, 50, 100 and 250 page sets on your computer and saves a CSV.
+- Faster scans: pages are read in parallel and extracted text is cached for the session. Results are the same with any number of workers.
+- Source: one complete source tree (DrywallEstimatorPro/source), checked on every Windows build against the older reconstruction. README no longer says 0.2.2.
+CHANGELOG_RESULTS
+
 ## 0.2.3.2 development preview • 19 December 2026
 
 - Fixed (5.1): two different slopes for one ceiling are a Conflict whatever order the drawing stores them in. Never applied.

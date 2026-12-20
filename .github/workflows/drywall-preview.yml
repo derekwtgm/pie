@@ -53,7 +53,7 @@ jobs:
           Set-Location $env:GITHUB_WORKSPACE
           dotnet build DrywallEstimatorPro/source/Checks -c Release -m:1 -p:RestoreLockedMode=true
           if ($LASTEXITCODE -ne 0) { throw 'Consolidated source build failed.' }
-          $own = dotnet DrywallEstimatorPro/source/Checks/bin/Release/net10.0/Checks.dll | Select-Object -Last 1
+          $own = dotnet DrywallEstimatorPro/source/Checks/bin/Release/net10.0/Checks.dll | Where-Object { $_ -match '^\d+ checks passed' } | Select-Object -First 1
           if ($LASTEXITCODE -ne 0) { throw "Consolidated source checks failed: $own" }
           $ref = Get-Content preview/out/Windows-tests.txt | Where-Object { $_ -match '^\d+ checks passed' } | Select-Object -First 1
           if (($own -replace ' \|.*$', '') -ne ($ref -replace ' \|.*$', '')) { throw "Check counts differ: source '$own', reconstruction '$ref'" }

@@ -77,6 +77,9 @@ public static class SceneChecks
         var curved = SceneBuilder.Build([arc], Scale);
         test("3D curved wall reconciles with its analytical length within 0.001%", curved.WorstDifference < 1e-5 && curved.Faces.Length == 1);
         test("3D curved wall bulges to the arc's middle point", curved.Faces[0].Outline.Any(q => Math.Abs(q.X - 10) < .05 && Math.Abs(q.Y) < 1e-3) && curved.Faces[0].Outline.Min(q => q.Y) > -1e-9);
+        var arcLoose = SceneBuilder.Build([arc with { Openings = [new Opening(3, 7, 2)] }], Scale);
+        test("3D curved wall: unplaced openings are reported as deducted but not drawn (−42 sq ft)",
+            arcLoose.NotDrawn == -42 && Near(arcLoose.Rendered, curved.Rendered) && arcLoose.WorstDifference < 1e-5 && arcLoose.Lines[0].Note.Contains("no position"));
         test("3D Newell area of a unit square tilted 45°", Near(SceneBuilder.Area([new(0, 0, 0), new(1, 0, 0), new(1, 1, 1), new(0, 1, 1)]), Math.Sqrt(2)));
         // Triangles for display: their area equals the face area, so no hole is filled and no gap appears.
         var all = new[] { cut, arched, kept, profile, vs, single, flat, curved, both }.Concat(scenes).SelectMany(x => x.Faces).ToArray();
