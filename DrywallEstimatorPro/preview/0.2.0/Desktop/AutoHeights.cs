@@ -48,7 +48,9 @@ public partial class Main
                 heightNotes=result.Notes;heightLevels=result.Levels;
                 Status.Text=$"{result.Notes.Count} height notes on {pdf.Count-result.Skipped.Count} readable pages"+
                     (result.Ocr.Count>0?$" ({result.Ocr.Count} scanned pages read by OCR: check those digits)":"")+
-                    $" • {result.Skipped.Count} pages without text"+(problems.Count>0?" • OCR unavailable: "+problems[0]:"");
+                    $" • {result.Skipped.Count} pages without usable text"+
+                    (pdf.Quality.Values.Count(q=>q.Kind==PageQuality.Corrupted) is int bad and >0?$" ({bad} with a corrupted text layer, also sent to OCR)":"")+
+                    (problems.Count>0?" • OCR unavailable: "+problems[0]:"");
             }
             catch(OperationCanceledException){Status.Text="Height reading cancelled. Nothing changed.";return;}
             catch(Exception ex){Error(ex);return;}

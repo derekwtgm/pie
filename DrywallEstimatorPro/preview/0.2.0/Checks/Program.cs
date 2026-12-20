@@ -6,6 +6,10 @@ using Trace = Drywall.Trace;
 
 CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("en-CA");
 if(args is ["--release-csv",var releaseFolder,var fixtureDb]) {await ReleaseCsv.Write(releaseFolder,fixtureDb);return;}
+if(args is ["--dims-debug",var dbgFile,var dbgPage]) {await DimensionChecks.Debug(dbgFile,int.Parse(dbgPage));return;}
+if(args is ["--quality",..var qFiles]) {await QualityChecks.Dump(qFiles);return;}
+if(args is ["--refs",..var rFiles]) {await ReferenceChecks.Dump(rFiles);return;}
+if(args is ["--dims",..var dimFiles]) {await DimensionChecks.Dump(dimFiles);return;}
 if(args is ["--height-dump",..var dumpFiles]) {await HeightField.Dump(dumpFiles);return;}
 if(args is ["--heights",var planDir,var heightManifest]) {await HeightField.Score(planDir,heightManifest);return;}
 if(args is ["--irregular",var drawings]) {await IrregularPlans.Check(drawings);return;}
@@ -44,6 +48,10 @@ await OcrChecks.Run(Test);
 CorrectionChecks.Run(Test,Reject);
 await EdgeChecks.Run(Test,Reject);
 DefectChecks.Run(Test,Reject);
+DimensionChecks.Run(Test);
+QualityChecks.Run(Test);
+ReadingChecks.Run(Test);
+ReferenceChecks.Run(Test);
 GeometryChecks.Run(Test,Reject);
 var pageIndex=SheetIndex.Read(2,"LEVEL 02 FLOOR PLAN 1:50 1/4\" = 1'-0\"");
 Test("mixed scale references",pageIndex.Scales.Contains("1:50") && pageIndex.Scales.Contains("1/4"));

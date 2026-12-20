@@ -34,7 +34,7 @@ public sealed partial class Blueprint
                     if(s.Length>0 && sizes.Count>0)
                     {
                         sizes.Sort();
-                        lines.Add(new(s,new((minX+maxX)/2,(minY+maxY)/2),sizes[sizes.Count/2]));
+                        lines.Add(new(s,new((minX+maxX)/2,(minY+maxY)/2),sizes[sizes.Count/2]){W=maxX-minX,H=maxY-minY});
                     }
                     run.Clear();sizes.Clear();
                 }
@@ -79,6 +79,10 @@ public sealed partial class Blueprint
     // Reads every page. Pages without embedded text are passed to ocr, when given, which returns
     // positioned text in page units (an empty list when nothing was recognized). OCR runs on the
     // caller's context because the Windows recognizer is driven from the desktop app.
+    // Every reading of the last Heights pass with its class (section 9).
+    public List<Readings.Classified> Classified { get; private set; } = [];
+    // Page quality from the last Heights pass, by page.
+    public Dictionary<int,PageQuality.Result> Quality { get; } = [];
     public async Task<(List<HeightNote> Notes,List<int> Skipped,Dictionary<int,string> Levels,List<int> Ocr)> Heights(IProgress<int>? progress,CancellationToken token,
         Func<int,CancellationToken,Task<List<TextPiece>>>? ocr=null)
     {
@@ -92,8 +96,18 @@ public sealed partial class Blueprint
                 try
                 {
                     var (lines,text)=Pieces(p);
+                    // Page quality: little or no text is checked against the page's linework; a
+                    // corrupted text layer is kept as read and the page is passed to OCR as well.
+                    int chars=text.Count(c=>!char.IsWhiteSpace(c));
+                    var quality=PageQuality.Classify(text,chars<40?Strokes(p).Strokes.Count:0,chars<1500?ImageCoverage(p):0);
+                    Quality[p]=quality;
                     if(string.IsNullOrWhiteSpace(text)) none.Add(p);
-                    else scan.Add(p,lines,text,null);
+                    else
+                    {
+                        if(quality.NeedsOcr) none.Add(p);
+                        scan.Add(p,lines,text,null);
+                        if(DimensionPage(text)) scan.AddDimensions(p,DimensionNotes(p,lines,text));
+                    }
                 }
                 catch(ArgumentException){none.Add(p);}
                 progress?.Report(p);
@@ -111,7 +125,25 @@ public sealed partial class Blueprint
                 skipped.Remove(p);read.Add(p);
             }
         var (notes,levels)=await Task.Run(scan.Finish,token);
+        Classified=scan.Classified;
         return (notes,skipped,levels,read);
+    }
+
+    // Dimension lines are read only on pages that name both a floor and a ceiling or plate datum:
+    // that is where a vertical dimension can be labelled at both ends, and it keeps the stroke
+    // pass off the many plan and detail pages where it could not produce a height.
+    public static bool DimensionPage(string text)
+    {
+        var kinds=text.Split(['\r','\n']).Select(x=>Dimensions.EndKind(x)).Where(k=>k!=null).ToList();
+        int floors=kinds.Count(k=>k=="Floor");
+        return floors>=1 && kinds.Any(k=>k is "Ceiling" or "Plate") || floors>=2;
+    }
+    public List<HeightNote> DimensionNotes(int p,List<TextPiece> lines,string text)
+    {
+        var (strokes,_)=Strokes(p);
+        var (found,_)=Dimensions.Find(p,strokes,lines.Select(l=>new PlacedText(l.Text,l.At,l.Size,l.W,l.H)).ToList());
+        var level=PageLevel(p,text);
+        return Dimensions.Notes(p,Vertical.SheetType(text),found).Select(n=>level!=null?n with {Level=level}:n).ToList();
     }
 
     // The storey a page shows, taken only from plan titles such as "UPPER FLOOR PLAN".
@@ -148,6 +180,11 @@ public sealed class HeightCollector
     readonly Dictionary<int,string> levels=[];
     readonly Dictionary<int,Dictionary<string,string>> legends=[];
     readonly Dictionary<int,(List<TextPiece>,string)> bare=[];
+    readonly HashSet<int> site=[];
+    // Every reading with its class (section 9), from the last Finish.
+    public List<Readings.Classified> Classified { get; private set; } = [];
+    // For measuring the filter: when set, unrelated and rejected readings are returned as well.
+    public static bool KeepAll { get; set; }
     int metric,imperial;
 
     public void Add(int p,List<TextPiece> lines,string text,string? method)
@@ -162,7 +199,15 @@ public sealed class HeightCollector
         if(numbers.Count>0 && !System.Text.RegularExpressions.Regex.IsMatch(text,@"SITE PLAN",System.Text.RegularExpressions.RegexOptions.IgnoreCase))
             bare[p]=(numbers,Vertical.SheetType(text));
         if(Blueprint.PageLevel(p,text) is string level) levels[p]=level;
+        if(Readings.SitePage(lines)) site.Add(p);
         Rules.Require(notes.Count<=20000,"Too many annotations. Split this PDF by building.");
+    }
+
+    // Heights read from dimension lines. A value already read from the same text at the same place is not added twice.
+    public void AddDimensions(int p,IEnumerable<HeightNote> found)
+    {
+        foreach(var n in found)
+            if(!notes.Any(x=>x.Page==p && x.Feet==n.Feet && x.At is Pt a && n.At is Pt b && a.Distance(b)<3)) notes.Add(n);
     }
 
     public (List<HeightNote> Notes,Dictionary<int,string> Levels) Finish()
@@ -182,6 +227,7 @@ public sealed class HeightCollector
         // A fixed order (page, position, text) so results never depend on PDF storage order.
         all=all.OrderBy(n=>n.Page).ThenBy(n=>n.At?.Y??double.MaxValue).ThenBy(n=>n.At?.X??double.MaxValue)
             .ThenBy(n=>n.Line,StringComparer.Ordinal).ThenBy(n=>n.Surface,StringComparer.Ordinal).ThenBy(n=>n.Feet).ToList();
-        return (all,new(levels));
+        Classified=Readings.Classify(all,site.Contains);
+        return (KeepAll?all:Classified.Where(c=>Readings.Usable(c.Class)).Select(c=>c.Note).ToList(),new(levels));
     }
 }

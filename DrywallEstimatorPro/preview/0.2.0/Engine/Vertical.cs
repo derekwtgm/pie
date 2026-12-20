@@ -25,7 +25,12 @@ public record HeightNote(int Page,string Surface,decimal Feet,string Line,string
         (Unit==null?"":" ("+Unit+")")+(Legend==null?"":" • "+Tag+" = "+Legend)+(Room==null?"":" • "+Room)+(General?" • typical":"")+(Method==null?"":" • read by "+Method)+(Corrected==null?"":" • "+Corrected)+$" • {Line}";
 }
 // One positioned line of drawing text. Size is the character height in page units.
-public record TextPiece(string Text,Pt At,double Size);
+public record TextPiece(string Text,Pt At,double Size)
+{
+    // Box width and height in page units, when the reader knows them (0 otherwise).
+    public double W { get; init; }
+    public double H { get; init; }
+}
 
 public static class Vertical
 {

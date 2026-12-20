@@ -161,7 +161,7 @@ public static class Readiness
         Rules.Require(!string.IsNullOrWhiteSpace(note) && note.Trim().Length <= 500, "Write why this is acceptable (up to 500 characters).");
         var current = Issues(p).SingleOrDefault(i => i.Key == issue.Key);
         Rules.Require(current != null && current.Fingerprint == issue.Fingerprint, "This item changed. Review it again.");
-        var basis = Basis(p, current);
+        var basis = Basis(p, current!);
         var events = p.Accepted.Where(a => a.Key == issue.Key)
             .Select(a => new AcceptanceEvent(a.Key, AcceptanceEvent.Replaced, a.Note, when, "Replaced by a newer acceptance of the same item.", a.Basis ?? []))
             .Append(new AcceptanceEvent(issue.Key, AcceptanceEvent.Accepted, note.Trim(), when, "", basis));
