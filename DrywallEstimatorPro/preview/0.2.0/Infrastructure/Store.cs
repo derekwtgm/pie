@@ -13,8 +13,10 @@ public record Entry(Guid Id, string Name, string Customer, DateTime Updated)
 public sealed class Store
 {
     // 1: 0.2.0 – 0.2.3.1. 2: 0.2.3.2 adds stored export acceptances and surface types to
-    // the project record. Older versions would drop those silently, so they must not open it.
-    public const int Version = 2;
+    // the project record. 3: 0.2.3.3 adds the readings behind each conflict, the drawing checksum,
+    // acceptance details and the acceptance history. Older versions would drop those silently,
+    // so they must not open a newer database.
+    public const int Version = 3;
     public const long MaxBytes = 512L * 1024 * 1024;
     public string FileName { get; }
     static SqliteConnection Open(string path, bool readOnly = false)
@@ -58,7 +60,7 @@ public sealed class Store
                 BEGIN;
                 CREATE TABLE projects(id TEXT PRIMARY KEY,name TEXT NOT NULL,customer TEXT NOT NULL,modified TEXT NOT NULL,data TEXT NOT NULL);
                 CREATE TABLE drawing(project TEXT UNIQUE NOT NULL REFERENCES projects(id),sha TEXT NOT NULL,bytes BLOB NOT NULL);
-                PRAGMA user_version=2;
+                PRAGMA user_version=3;
                 COMMIT;
                 """);
             cmd.ExecuteNonQuery();
@@ -89,6 +91,7 @@ public sealed class Store
         using (var dest = Open(copy)) db.BackupDatabase(dest);
         using var tx = db.BeginTransaction();
         if (from == 1) ToVersion2(db, tx);
+        if (from <= 2) ToVersion3(db, tx);
         using (var set = Command(db, $"PRAGMA user_version={Version}")) { set.Transaction = tx; set.ExecuteNonQuery(); }
         tx.Commit();
         UpgradedFrom = (int)from; UpgradeCopy = copy;
@@ -104,6 +107,22 @@ public sealed class Store
         {
             var p = JsonSerializer.Deserialize<Project>(rd.GetString(1))!;
             Rules.Require(p.Id.ToString() == rd.GetString(0) && p.Accepted.Length == 0 && p.Corrections.Length == 0 && p.Traces.All(t => t.Surface == null),
+                "A saved project could not be read for the upgrade.");
+            p.Calculate();
+        }
+    }
+    // Version 3 also adds optional fields only. Every project must load, calculate, and carry none
+    // of the new fields yet: the upgrade itself writes nothing into the project records.
+    internal static void ToVersion3(SqliteConnection db, SqliteTransaction tx)
+    {
+        using var read = Command(db, "SELECT id,data FROM projects");
+        read.Transaction = tx;
+        using var rd = read.ExecuteReader();
+        while (rd.Read())
+        {
+            var p = JsonSerializer.Deserialize<Project>(rd.GetString(1))!;
+            Rules.Require(p.Id.ToString() == rd.GetString(0) && p.DrawingSha == null && p.AcceptanceHistory.Length == 0
+                && p.Accepted.All(a => a.Basis == null) && p.Traces.All(t => t.ConflictEvidence == null),
                 "A saved project could not be read for the upgrade.");
             p.Calculate();
         }

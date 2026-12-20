@@ -22,17 +22,17 @@ static class ExportChecks
         using var doc = await Blueprint.Open(s => { using var f = File.OpenRead(pdf); f.CopyTo(s); });
         return doc.Count;
     }
-    static object? Raw(string db, string sql)
+    internal static object? Raw(string db, string sql)
     {
         using var c = new SqliteConnection("Data Source=" + db + ";Pooling=False;Mode=ReadOnly");
         c.Open(); using var cmd = c.CreateCommand(); cmd.CommandText = sql; return cmd.ExecuteScalar();
     }
-    static void Write(string db, string sql)
+    internal static void Write(string db, string sql)
     {
         using var c = new SqliteConnection("Data Source=" + db + ";Pooling=False");
         c.Open(); using var cmd = c.CreateCommand(); cmd.CommandText = sql; cmd.ExecuteNonQuery();
     }
-    static string Rows(string db)
+    internal static string Rows(string db)
     {
         using var c = new SqliteConnection("Data Source=" + db + ";Pooling=False;Mode=ReadOnly");
         c.Open(); using var cmd = c.CreateCommand(); cmd.CommandText = "SELECT id||name||customer||modified||data FROM projects ORDER BY id";
@@ -145,7 +145,7 @@ static class ExportChecks
         test("5.4 exported estimate says Sloped ceilings and never Flat ceilings", await Hits(slopePdf, "Sloped ceilings") == 1 && await Hits(slopePdf, "Flat ceilings") == 0);
         var lid = room with { Id = Guid.NewGuid() };
         var vault = CeilingTools.Vault(lid, Scale, 0, 8, 4, 8);
-        var gables = CeilingTools.Gables(lid, Scale, 0, 8, 4);
+        var gables = CeilingTools.Gables(lid, Scale, 0, 8, 4, 8);
         var flatLid = room with { Id = Guid.NewGuid(), Points = room.Points.Select(p => new Pt(p.X, p.Y + 400)).ToArray() };
         var drop = CeilingTools.Drop(flatLid, 0, 1.5m);
         var cathedral = room with { Id = Guid.NewGuid(), Points = room.Points.Select(p => new Pt(p.X, p.Y + 800)).ToArray(), RisePer12 = 6, Surface = SurfaceKind.Cathedral };
@@ -188,7 +188,7 @@ static class ExportChecks
         var dir = Path.Combine(folder, "upgrade-" + Guid.NewGuid().ToString("N")[..8]); Directory.CreateDirectory(dir);
         var db = Path.Combine(dir, "projects.db"); File.Copy(fixture, db);
         var up = new Store(db);
-        test("0.2.0 database upgraded from version 1 to 2", up.UpgradedFrom == 1 && (long)Raw(db, "PRAGMA user_version")! == Store.Version && Store.Version == 2);
+        test("0.2.0 database upgraded from version 1 to 3", up.UpgradedFrom == 1 && (long)Raw(db, "PRAGMA user_version")! == Store.Version && Store.Version == 3);
         test("untouched version 1 copy kept before upgrading", up.UpgradeCopy != null && File.Exists(up.UpgradeCopy) && (long)Raw(up.UpgradeCopy, "PRAGMA user_version")! == 1 && Rows(up.UpgradeCopy) == originalRows);
         test("upgrade leaves every project row unchanged", Rows(db) == originalRows);
         test("all three 0.2.0 projects listed", up.List().Select(x => x.Id).Order().SequenceEqual(new[] { fullId, plainId, bareId }.Order()));
@@ -244,9 +244,37 @@ static class ExportChecks
         var oldBackup = Path.Combine(dir, "from-0.2.0.depbackup"); File.Copy(fixture, oldBackup);
         Store.Restore(oldBackup, target);
         var restored = new Store(target);
-        test("restoring a 0.2.0 backup upgrades it on the way in", restored.List().Count == 3 && restored.UpgradedFrom == 0 && (long)Raw(target, "PRAGMA user_version")! == 2
+        test("restoring a 0.2.0 backup upgrades it on the way in", restored.List().Count == 3 && restored.UpgradedFrom == 0 && (long)Raw(target, "PRAGMA user_version")! == 3
             && restored.Load(plainId).Calculate().Area.Installed == 451);
         test("restore leaves the 0.2.0 backup unchanged and no stray copies", Rows(oldBackup) == originalRows && !Directory.GetFiles(dir, "*.new*").Any());
         reject("restoring a backup from a newer version refused", () => Store.Restore(newer, target));
+
+        // ── Database version 3: a real database saved by the published 0.2.3.2 code (version 2) ──
+        var v2 = Path.Combine(AppContext.BaseDirectory, "Projects-0.2.3.2.db");
+        Guid workedId = Guid.Parse("44444444-4444-4444-4444-444444444444"), clashId = Guid.Parse("77777777-7777-7777-7777-777777777777");
+        test("fixture is a 0.2.3.2 database (version 2, 2 projects)", (long)Raw(v2, "PRAGMA user_version")! == 2 && (long)Raw(v2, "SELECT count(*) FROM projects")! == 2);
+        var v2Rows = Rows(v2);
+        var v2db = Path.Combine(dir, "from-0232.db"); File.Copy(v2, v2db);
+        var up3 = new Store(v2db);
+        test("0.2.3.2 database upgraded from version 2 to 3", up3.UpgradedFrom == 2 && (long)Raw(v2db, "PRAGMA user_version")! == 3);
+        test("untouched version 2 copy kept before upgrading", up3.UpgradeCopy != null && (long)Raw(up3.UpgradeCopy, "PRAGMA user_version")! == 2 && Rows(up3.UpgradeCopy) == v2Rows);
+        test("version 3 upgrade leaves every project row unchanged", Rows(v2db) == v2Rows);
+        var w3 = up3.Load(workedId).Calculate();
+        test("upgraded 0.2.3.2 worked example: 451 sq ft, 16 sheets, $383.35", w3.Area.Installed == 451 && w3.Sheets == 16 && w3.Subtotal == 383.35m);
+        var clash3 = up3.Load(clashId);
+        test("upgraded 0.2.3.2 project keeps its acceptance, correction and surface type", clash3.Accepted.Length == 1 && clash3.Accepted[0].Note == "Checked on site" && clash3.Accepted[0].Basis == null
+            && clash3.Corrections.Length == 1 && clash3.Traces.Any(t => t.Surface == SurfaceKind.Soffit) && clash3.AcceptanceHistory.Length == 0);
+        test("a 0.2.3.2 acceptance still holds after the upgrade", Readiness.Open(clash3).All(i => i.Kind != Readiness.HeightConflict) && Readiness.Lapsed(clash3).Length == 0);
+        using (var copy = new MemoryStream()) { up3.Extract(clashId, copy); test("upgraded 0.2.3.2 drawing passes its checksum", copy.Length > 0); }
+        var hist = Readiness.Expire(clash3 with { Corrections = [.. clash3.Corrections, new Correction(Corrections.Ignore, "WALL HT 10'-0\"", null, null, null, null, "Wrong sheet", DateTimeOffset.UnixEpoch.AddDays(3))] }, DateTimeOffset.UnixEpoch.AddDays(4));
+        new Store(v2db).Save(hist);
+        var hist3 = new Store(v2db).Load(clashId);
+        test("acceptance history saves and reopens in version 3", hist3.AcceptanceHistory.SequenceEqual(hist.AcceptanceHistory) && hist3.AcceptanceHistory.Length == 1 && hist3.AcceptanceHistory[0].Event == AcceptanceEvent.Expired && hist3.Accepted.Length == 0);
+        var bad3 = Path.Combine(dir, "bad-0232.db"); File.Copy(v2, bad3);
+        Write(bad3, "UPDATE projects SET data='{}' WHERE id='77777777-7777-7777-7777-777777777777'");
+        var bad3Rows = Rows(bad3);
+        reject("version 3 upgrade refuses a database with an unreadable project", () => new Store(bad3));
+        test("failed version 3 upgrade leaves the database at version 2 with rows identical", (long)Raw(bad3, "PRAGMA user_version")! == 2 && Rows(bad3) == bad3Rows);
+        test("0.2.3.2 fixture file itself never modified", Rows(v2) == v2Rows && (long)Raw(v2, "PRAGMA user_version")! == 2);
     }
 }

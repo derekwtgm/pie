@@ -97,11 +97,11 @@ public static class HeightResolver
                 var room=rooms.Where(r=>Inside(at,r.Outline) && Area(r.Outline)<=inner*1.0001).ToList();
                 if(room.Count>0) {result.Add((n,room.All(r=>r.Run)?"inside the wall run":"inside the room"));continue;}
             }
-            bool named=n.Room!=null && t.ScannedRoom!=null && t.ScannedRoom.Split(" / ").Any(r=>Vertical.Normal(r)==Vertical.Normal(n.Room));
+            bool named=n.Room!=null && Names(t,n);
             if(named && (storey!=null && n.Level==storey || n.Page==t.Page))
             {
                 // A room name alone never picks one room when several rooms carry it.
-                int same=NamedRooms(n.Room!,storey!=null && n.Level==storey?storey:null,t.Page,traces,level);
+                int same=NamedRooms(n,storey!=null && n.Level==storey?storey:null,t.Page,traces,level);
                 string where=storey!=null && n.Level==storey?$"on {storey}":"on this page";
                 result.Add((n,same>1?$"room name {n.Room} {where} ({Ambiguous}: {same} rooms carry this name)":$"room name {n.Room} {where}"));
                 continue;
@@ -117,21 +117,47 @@ public static class HeightResolver
         .Select(g=>g.Select(x=>x.Page).Min()).Distinct().Count();
     const string Ambiguous="ambiguous";
     public static bool IsAmbiguous(string why)=>why.Contains($"({Ambiguous}:",StringComparison.Ordinal);
-    // Distinct rooms with this name on any one page of the storey (or on the given page).
-    // A room's wall run and ceiling share one outline, so they count once.
-    public static int NamedRooms(string name,string? storey,int page,IEnumerable<Trace> traces,Func<int,string?> level)
+    // Suite, unit, apartment, townhouse or building words that tell repeated rooms apart.
+    static readonly System.Text.RegularExpressions.Regex Unit=new(@"\b(SUITE|UNIT|APT|APARTMENT|TOWNHOUSE|TH|DWELLING|BLDG|BUILDING)\b\.?\s*(?:NO\.?\s*)?#?\s*([A-Z0-9]{1,6}(?:-[A-Z0-9]{1,4})?)\b",
+        System.Text.RegularExpressions.RegexOptions.IgnoreCase|System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+    static string Kind(string word)=>word.ToUpperInvariant() switch{"APT" or "APARTMENT"=>"UNIT","TH"=>"TOWNHOUSE","BLDG"=>"BUILDING",var w=>w};
+    // The room's identity: its unit qualifiers (e.g. SUITE A) and its names with those qualifiers removed.
+    public static (string[] Units,string[] Names) Identity(string label)
     {
-        string key=Vertical.Normal(name);
-        return traces.Where(x=>x.ScannedRoom!=null && x.ScannedRoom.Split(" / ").Any(r=>Vertical.Normal(r)==key)
-                && (storey!=null?level(x.Page)==storey:x.Page==page))
-            .GroupBy(x=>x.Page)
-            .Select(g=>g.Select(x=>
+        var units=new SortedSet<string>(StringComparer.Ordinal);
+        var names=new List<string>();
+        foreach(var part in label.Split(" / "))
+        {
+            foreach(System.Text.RegularExpressions.Match m in Unit.Matches(part)) units.Add(Kind(m.Groups[1].Value)+" "+m.Groups[2].Value.ToUpperInvariant());
+            string rest=Vertical.Normal(Unit.Replace(part," "));
+            if(rest.Length>0) names.Add(rest);
+        }
+        return (units.ToArray(),names.Distinct().ToArray());
+    }
+    // A room-name note applies to a trace when the trace carries that name and every unit the
+    // note names (a note for SUITE A BEDROOM 2 never reaches SUITE B BEDROOM 2).
+    static bool Names(Trace t,HeightNote n)
+    {
+        if(t.ScannedRoom==null || n.Room==null) return false;
+        var room=Identity(t.ScannedRoom);
+        var note=Identity(n.Room+" / "+n.Line);
+        string name=Vertical.Normal(Unit.Replace(n.Room," "));
+        return name.Length>0 && room.Names.Contains(name) && note.Units.All(room.Units.Contains);
+    }
+    // Distinct rooms that this note's name could mean, counted across every page of the storey
+    // (or on the given page when the storey is unknown). One room drawn on several aligned sheets
+    // (same unit, same place) counts once; rooms in different units always count separately.
+    // A room's wall run and ceiling share one outline, so they count once.
+    public static int NamedRooms(HeightNote n,string? storey,int page,IEnumerable<Trace> traces,Func<int,string?> level)
+    {
+        var list=traces as IReadOnlyCollection<Trace> ?? traces.ToList();
+        return list.Where(x=>Names(x,n) && (storey!=null?level(x.Page)==storey:x.Page==page))
+            .Select(x=>
             {
                 // A wall belongs to the room outline it lies on; otherwise it stands for itself.
-                var outline=RoomsOf(x,traces.Where(y=>y.Page==x.Page)).Select(r=>r.Outline).OrderByDescending(Area).FirstOrDefault()??x.Points;
-                return (Math.Round((outline.Min(p=>p.X)+outline.Max(p=>p.X))/10),Math.Round((outline.Min(p=>p.Y)+outline.Max(p=>p.Y))/10));
-            }).Distinct().Count())
-            .DefaultIfEmpty(0).Max();
+                var outline=RoomsOf(x,list.Where(y=>y.Page==x.Page)).Select(r=>r.Outline).OrderByDescending(Area).FirstOrDefault()??x.Points;
+                return (string.Join("|",Identity(x.ScannedRoom!).Units),Math.Round((outline.Min(p=>p.X)+outline.Max(p=>p.X))/10),Math.Round((outline.Min(p=>p.Y)+outline.Max(p=>p.Y))/10));
+            }).Distinct().Count();
     }
     // Evidence is put in a fixed order (page, position, text) so the result never depends
     // on the order in which a PDF happens to store its text objects.
@@ -246,12 +272,13 @@ public static class HeightResolver
         var map=all.Where(p=>p.Status is HeightStatus.Conflict or HeightStatus.Ambiguous or HeightStatus.Missing).ToDictionary(p=>p.Trace);
         return job with {Traces=job.Traces.Select(t=>
             t.Locked || !map.TryGetValue(t.Id,out var p) ? t :
-            HeightStatus.Unresolved(p.Status) ? t with {HeightStatus=p.Status} :
+            HeightStatus.Unresolved(p.Status) ? t with {HeightStatus=p.Status,
+                ConflictEvidence=p.Status is HeightStatus.Conflict or HeightStatus.Ambiguous && p.Sources.Length>0?Evidence(job.Drawing,p.Method,p.Status,p.Sources):null} :
             t.HeightSource==null ? t with {HeightStatus=HeightStatus.Missing} : t).ToArray()};
     }
 
     public static SourceEvidence Evidence(string? file,string source,string status,IEnumerable<HeightNote> notes)=>
-        new(source,notes.Select(n=>new SourceRef(file,n.Page,n.At,n.Method??"PDF text",status,n.Surface,n.Feet,n.Line)).ToArray());
+        new(source,notes.Select(n=>new SourceRef(file,n.Page,n.At,n.Method??"PDF text",status,n.Surface,n.Feet,n.Line){Corrected=n.Corrected}).ToArray());
 
     // Applies chosen proposals. Locked traces, profiled walls and unresolved
     // proposals are never changed. Every applied height records its status and sources.
@@ -267,7 +294,7 @@ public static class HeightResolver
             var changed=t.Ceiling
                 ? t with {CeilingLevel=p.Feet,RisePer12=p.Rise??t.RisePer12,HeightSource=p.Source(),HeightStatus=p.Status,Reviewed=false}
                 : t with {Height=p.Feet!.Value,HeightSource=p.Source(),HeightStatus=p.Status,Reviewed=false};
-            changed=changed with {HeightEvidence=Evidence(job.Drawing,p.Source(),p.Status,p.Sources)};
+            changed=changed with {HeightEvidence=Evidence(job.Drawing,p.Source(),p.Status,p.Sources),ConflictEvidence=null};
             try{changed.Quantify(job.Scales[t.Page]);return changed;}
             catch(ArgumentException e){skipped?.Add($"{numbers[t.Id]}: {e.Message}");return t;}
         }).ToArray();

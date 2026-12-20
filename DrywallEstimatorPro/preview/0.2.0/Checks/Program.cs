@@ -43,6 +43,7 @@ await MetricChecks.Run(Test,folder);
 await OcrChecks.Run(Test);
 CorrectionChecks.Run(Test,Reject);
 await EdgeChecks.Run(Test,Reject);
+DefectChecks.Run(Test,Reject);
 GeometryChecks.Run(Test,Reject);
 var pageIndex=SheetIndex.Read(2,"LEVEL 02 FLOOR PLAN 1:50 1/4\" = 1'-0\"");
 Test("mixed scale references",pageIndex.Scales.Contains("1:50") && pageIndex.Scales.Contains("1/4"));

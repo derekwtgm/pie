@@ -20,7 +20,8 @@ public static class Readiness
     public const string HeightConflict = "Height conflict", Ambiguous = "Ambiguous room", MissingHeight = "Missing height",
         Unverified = "Unverified height", Duplicate = "Possible duplicate", Assembly = "Missing assembly",
         Openings = "Unplaced openings", Scales = "Different page scales", Pricing = "Missing pricing",
-        Unmeasured = "Pages not measured", HighWork = "High work not checked", Details = "Missing details", Area = "No area";
+        Unmeasured = "Pages not measured", HighWork = "High work not checked", Details = "Missing details", Area = "No area",
+        OldGable = "Gable base unchecked";
 
     static string Hash(params object?[] parts)
     {
@@ -28,8 +29,34 @@ public static class Readiness
         return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text)))[..32];
     }
     // The review tick does not change what was measured, so it is left out.
+    // The imported file's checksum is part of it once recorded (version 3); earlier projects keep their prints.
+    // The readings behind a conflict belong only to the conflict's own print (Disputed), so recording
+    // or changing them never disturbs an unrelated item such as a possible duplicate.
     static string Print(Project p, Trace t, params object?[] more) =>
-        Hash([p.Drawing, p.Pages.ToString(), p.Scales.GetValueOrDefault(t.Page), t with { Reviewed = false }, .. more]);
+        Hash([p.Drawing, .. p.DrawingSha is string sha ? new object?[] { sha } : [], p.Pages.ToString(), p.Scales.GetValueOrDefault(t.Page), t with { Reviewed = false, ConflictEvidence = null }, .. more]);
+
+    // Correction rules that bear on an open conflict or ambiguity: the rules matching one of its
+    // recorded readings. Without recorded readings (flagged by an earlier version) every rule may
+    // bear on it. Adding, removing or editing such a rule makes an acceptance of the item lapse;
+    // for an item flagged by an earlier version, any rule recorded after the acceptance does (Holds).
+    public static Correction[] RulesFor(Project p, Trace t) => t.ConflictEvidence is { } e
+        ? p.Corrections.Where(c => e.Items.Any(x => Bears(c, x))).ToArray()
+        : p.Corrections;
+    static bool Bears(Correction c, SourceRef x) => c.Kind == Drywall.Corrections.Tag
+        ? Vertical.Normal(x.Line).Split(' ').Contains(Vertical.Normal(c.Line))
+        : Vertical.Normal(x.Line) == Vertical.Normal(c.Line) && (c.Page == null || c.Page == x.Page)
+            && (c.At is not Pt at || x.At is Pt q && q.Distance(at) <= 3);
+    static string Disputed(Project p, Trace t) => t.ConflictEvidence is { } e ? Print(p, t, e, RulesFor(p, t)) : Print(p, t);
+    // A conflict or ambiguity flagged before readings were recorded with it (before 0.2.3.3).
+    static bool Legacy(Project p, ReadinessIssue i) => (i.Kind is HeightConflict or Ambiguous) && i.Trace is Guid id
+        && p.Traces.FirstOrDefault(t => t.Id == id) is { ConflictEvidence: null };
+    // An acceptance holds while its item's fingerprint is unchanged and, for an item flagged by an
+    // earlier version, no correction rule has been recorded since it was accepted.
+    static bool Holds(Project p, Acceptance a, ReadinessIssue i) => a.Key == i.Key && a.Fingerprint == i.Fingerprint
+        && !(Legacy(p, i) && p.Corrections.Any(c => c.Recorded > a.Recorded));
+
+    public static bool LegacyGable(Trace t) => !t.Ceiling && !t.Locked && t.HeightSource is string s
+        && s.StartsWith("Manual gable above eave • rise ", StringComparison.Ordinal);
 
     static bool Automatic(Trace t)
     {
@@ -53,13 +80,18 @@ public static class Readiness
         {
             string name = $"#{numbers[t.Id]} {(t.Ceiling ? "ceiling" : "wall")}";
             if (t.HeightStatus == HeightStatus.Conflict && !t.Locked)
-                list.Add(new($"conflict:{t.Id}", HeightConflict, $"{name}: the drawings disagree ({t.HeightSource ?? "see height review"}). Confirm the value in Height review.", t.Id, t.Page, Print(p, t), true));
+                list.Add(new($"conflict:{t.Id}", HeightConflict, $"{name}: the drawings disagree ({t.HeightSource ?? "see height review"}). Confirm the value in Height review.", t.Id, t.Page, Disputed(p, t), true));
             else if (t.HeightStatus == HeightStatus.Ambiguous && !t.Locked)
-                list.Add(new($"ambiguous:{t.Id}", Ambiguous, $"{name}: a note names a room that appears more than once. Confirm which room it belongs to.", t.Id, t.Page, Print(p, t), true));
+                list.Add(new($"ambiguous:{t.Id}", Ambiguous, $"{name}: a note names a room that appears more than once. Confirm which room it belongs to.", t.Id, t.Page, Disputed(p, t), true));
             else if (t.HeightStatus == HeightStatus.Missing && !t.Locked)
                 list.Add(new($"missing:{t.Id}", MissingHeight, $"{name}: no height was found on the drawings. The value used was not read from them.", t.Id, t.Page, Print(p, t), true));
             else if (Automatic(t))
                 list.Add(new($"unverified:{t.Id}", Unverified, $"{name}: height read automatically ({t.HeightStatus ?? "no status"}) and not confirmed.", t.Id, t.Page, Print(p, t), true));
+            // Gable faces made before 0.2.3.3 stored the ceiling's saved height as their base, not
+            // the eave, so the high work charge on them may be wrong (defect 5.1). Saved data is left
+            // as it was: the contractor redraws the vault or confirms the face.
+            if (LegacyGable(t))
+                list.Add(new($"gable:{t.Id}", OldGable, $"{name}: gable face made by an earlier version. Its base height ({(t.CeilingLevel is decimal b ? b.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture) + " ft" : "blank")}) may not be the eave, so its high work charge may be wrong. Redraw it with Vault / soffit, or accept it if the base is right.", t.Id, t.Page, Print(p, t), true));
             if (audit.TryGetValue(t.Id, out var reasons))
                 list.Add(new($"duplicate:{t.Id}", Duplicate, $"{name}: {string.Join("; ", reasons)}.", t.Id, t.Page,
                     // Other flagged measurements on the page, in a fixed order: the "#n" labels follow list order.
@@ -111,7 +143,7 @@ public static class Readiness
     }
 
     public static bool IsAccepted(Project p, ReadinessIssue i) =>
-        i.CanAccept && p.Accepted.Any(a => a.Key == i.Key && a.Fingerprint == i.Fingerprint);
+        i.CanAccept && p.Accepted.Any(a => Holds(p, a, i));
 
     // Items still standing between this project and a customer estimate.
     public static ReadinessIssue[] Open(Project p) => Issues(p).Where(i => !IsAccepted(p, i)).ToArray();
@@ -120,7 +152,7 @@ public static class Readiness
     public static Acceptance[] Lapsed(Project p)
     {
         var now = Issues(p);
-        return p.Accepted.Where(a => !now.Any(i => i.Key == a.Key && i.Fingerprint == a.Fingerprint)).ToArray();
+        return p.Accepted.Where(a => !now.Any(i => Holds(p, a, i))).ToArray();
     }
 
     public static Project Accept(Project p, ReadinessIssue issue, string note, DateTimeOffset when)
@@ -129,7 +161,61 @@ public static class Readiness
         Rules.Require(!string.IsNullOrWhiteSpace(note) && note.Trim().Length <= 500, "Write why this is acceptable (up to 500 characters).");
         var current = Issues(p).SingleOrDefault(i => i.Key == issue.Key);
         Rules.Require(current != null && current.Fingerprint == issue.Fingerprint, "This item changed. Review it again.");
-        return p with { Accepted = [.. p.Accepted.Where(a => a.Key != issue.Key), new(issue.Key, issue.Fingerprint, note.Trim(), when)] };
+        var basis = Basis(p, current);
+        var events = p.Accepted.Where(a => a.Key == issue.Key)
+            .Select(a => new AcceptanceEvent(a.Key, AcceptanceEvent.Replaced, a.Note, when, "Replaced by a newer acceptance of the same item.", a.Basis ?? []))
+            .Append(new AcceptanceEvent(issue.Key, AcceptanceEvent.Accepted, note.Trim(), when, "", basis));
+        return p with
+        {
+            Accepted = [.. p.Accepted.Where(a => a.Key != issue.Key), new(issue.Key, issue.Fingerprint, note.Trim(), when) { Basis = basis }],
+            AcceptanceHistory = [.. p.AcceptanceHistory, .. events]
+        };
+    }
+
+    // The facts an acceptance rests on, in words: what the contractor saw when accepting.
+    public static string[] Basis(Project p, ReadinessIssue issue)
+    {
+        static string F(decimal v) => v.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture);
+        static string P(Pt? at) => at is Pt a ? $" at ({a.X.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture)}, {a.Y.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture)})" : "";
+        List<string> lines = [$"Item: {issue.Kind} • {issue.Message}", $"Drawing: {p.Drawing ?? "none"}" + (p.DrawingSha is string s ? $" • SHA-256 {s[..16]}…" : "") + $" • {p.Pages} pages"];
+        if (issue.Trace is Guid id && p.Traces.FirstOrDefault(x => x.Id == id) is Trace t)
+        {
+            lines.Add(p.Scales.TryGetValue(t.Page, out var sc) ? $"Scale p{t.Page}: {F(sc.Feet)} ft over the line{P(sc.A)} to{P(sc.B)}" : $"Scale p{t.Page}: not set");
+            lines.Add($"Geometry: p{t.Page} {(t.Ceiling ? "ceiling" : "wall")} • {t.Points.Length} points • fingerprint {Hash(t.Points)[..12]}");
+            lines.Add($"Height in use: {(t.Ceiling ? t.CeilingLevel is decimal cl ? F(cl) + " ft" : "blank" : F(t.Height) + " ft")} • status {t.HeightStatus ?? "none"} • {t.HeightSource ?? "no source"}");
+            if (t.ScannedRoom != null) lines.Add($"Room: {t.ScannedRoom}");
+            foreach (var x in t.ConflictEvidence?.Items ?? [])
+                lines.Add($"Reading: p{x.Page}{P(x.At)} \"{x.Line}\" = {F(x.Value)} ft ({x.Surface}) • read by {x.Reading}" + (x.Corrected is string k ? $" • {k}" : ""));
+            if (t.ConflictEvidence is { } e) lines.Add($"Interpretation: {e.For}");
+            foreach (var c in RulesFor(p, t))
+                lines.Add($"Correction rule: {c.Kind} • \"{c.Line}\"" + (c.Page is int pg ? $" on p{pg}{P(c.At)}" : " anywhere") + (c.Feet is decimal f ? $" → {F(f)} ft" : "") + (c.Meaning is string m ? $" → {m}" : "") + $" • {c.Note}");
+        }
+        return lines.ToArray();
+    }
+
+    // Moves acceptances that no longer match their item into the history, each with what changed.
+    // Acceptances that still match are untouched: only the affected ones expire.
+    public static Project Expire(Project p, DateTimeOffset when)
+    {
+        var lapsed = Lapsed(p);
+        if (lapsed.Length == 0) return p;
+        var now = Issues(p);
+        var events = lapsed.Select(a =>
+        {
+            var item = now.FirstOrDefault(i => i.Key == a.Key);
+            string reason;
+            if (item == null) reason = "The item no longer appears: it was resolved, or the measurement was removed.";
+            else if (a.Basis == null) reason = "What it covered changed. It was accepted by an earlier version, which did not record the details.";
+            else
+            {
+                var current = Basis(p, item);
+                var gone = a.Basis.Except(current).ToArray(); var added = current.Except(a.Basis).ToArray();
+                reason = gone.Length + added.Length == 0 ? "What it covered changed (a detail not shown in words, such as a geometry or scale value)."
+                    : string.Join(" | ", gone.Select(x => "was: " + x).Concat(added.Select(x => "now: " + x)));
+            }
+            return new AcceptanceEvent(a.Key, AcceptanceEvent.Expired, a.Note, when, reason, a.Basis ?? []);
+        });
+        return p with { Accepted = p.Accepted.Except(lapsed).ToArray(), AcceptanceHistory = [.. p.AcceptanceHistory, .. events] };
     }
 
     public static void RequireCustomerReady(Project p)

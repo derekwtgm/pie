@@ -32,9 +32,8 @@ public partial class Main
             var h=Vertical.Dimension(height.Text);
             bool vault=kind.SelectedIndex==1;
             Rules.Require(vault?ids.Length==1:ids.Length>0,"Check selected edges.");
-            var additions=vault?CeilingTools.Vault(lid,scale,ids[0],Vertical.Dimension(run.Text),h,Vertical.Dimension(eave.Text)):
+            var additions=vault?CeilingTools.VaultWithGables(lid,scale,ids[0],Vertical.Dimension(run.Text),h,Vertical.Dimension(eave.Text),gable.IsChecked==true):
                 ids.Select(i=>CeilingTools.Drop(lid,i,h)).ToArray();
-            if(vault && gable.IsChecked==true) additions=[..additions,..CeilingTools.Gables(lid,scale,ids[0],Vertical.Dimension(run.Text),h)];
             var job=current with {Traces=[..current.Traces.Where(x=>!vault || x.Id!=lid.Id),..additions]};
             job.Calculate();
             Commit(job,additions[0].Id);

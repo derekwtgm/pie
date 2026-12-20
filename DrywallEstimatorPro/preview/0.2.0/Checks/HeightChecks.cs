@@ -171,14 +171,14 @@ static class HeightChecks
         var box=new Trace(Guid.NewGuid(),1,false,[new(0,0),new(120,0),new(120,160),new(0,160),new(0,0)],8,1,[]);
         var top=new Trace(Guid.NewGuid(),1,true,[new(0,0),new(120,0),new(120,160),new(0,160)],0,1,[]);
         var planes=CeilingTools.Vault(top,scale,0,6,3,8);
-        var gables=CeilingTools.Gables(top,scale,0,6,3);
+        var gables=CeilingTools.Gables(top,scale,0,6,3,8);
         test("Gable faces 18 sf each",gables.All(g=>g.Quantify(scale).Net==18) && gables.All(g=>g.Tops!.SequenceEqual([0m,3m,0m])));
         var b=box.Quantify(scale)+gables[0].Quantify(scale)+gables[1].Quantify(scale)+planes[0].Quantify(scale)+planes[1].Quantify(scale);
         test("Example B with gable tool",b.Gross==484 && decimal.Round(b.Installed,2)==698.66m);
-        var lean=CeilingTools.Gables(top,scale,0,4,3);
+        var lean=CeilingTools.Gables(top,scale,0,4,3,8);
         test("Off-centre ridge gable",lean.All(g=>g.Quantify(scale).Net==18) && lean[0].Points[1].Distance(new Pt(40,0))<1e-9);
-        reject("Gable ridge outside",()=>CeilingTools.Gables(top,scale,0,12,3));
-        reject("Gable on a wall",()=>CeilingTools.Gables(box,scale,0,6,3));
+        reject("Gable ridge outside",()=>CeilingTools.Gables(top,scale,0,12,3,8));
+        reject("Gable on a wall",()=>CeilingTools.Gables(box,scale,0,6,3,8));
         var gjob=new Project{Name="Gable",Drawing="a",Pages=1}.Calibrate(1,scale).Add(box).Add(gables[0]).Add(gables[1]).Add(planes[0]).Add(planes[1]);
         var ge=gjob.Calculate();
         test("Gables reach the board order",decimal.Round(ge.Area.Installed,2)==698.66m && decimal.Round(ge.Materials.Sum(x=>x.Area),2)==698.66m && ge.Sheets>=decimal.Ceiling(698.66m/32));
@@ -282,7 +282,7 @@ static class HeightChecks
         test("Typical wall note does not hide a room ceiling note",hidden.Status==HeightStatus.Conflict && hidden.Explanation.Contains("12 ft"));
         var vault=new Project{Name="High vault",Drawing="a",Pages=1,Terms=new(Method:Pricing.Markup,LabourCost:1),Extras=new JobCosts{HighRate=.5m,HighAbove=10}}
             .Calibrate(1,scale).Add(box).Add(CeilingTools.Vault(top,scale,0,6,6,9)[0]).Add(CeilingTools.Vault(top,scale,0,6,6,9)[1]);
-        var vg=CeilingTools.Gables(top with {CeilingLevel=9},scale,0,6,6);
+        var vg=CeilingTools.Gables(top,scale,0,6,6,9);
         var withGables=vault.Add(vg[0]).Add(vg[1]).Calculate();
         test("Gable faces above the eave count as high work",withGables.HighArea==2*36 && vg.All(g=>g.CeilingLevel==9));
         test("Sloped ceilings with a low eave reported as unchecked",withGables.HighUnchecked==2);

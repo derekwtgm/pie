@@ -39,7 +39,8 @@ public static class HighWork
     public static decimal WallAbove(Trace t, Calibration scale, decimal height)
     {
         Rules.Require(!t.Ceiling, "Walls only.");
-        decimal floor = t.CeilingLevel ?? 0, h = height - floor;
+        // Measured from the face's own base: a threshold below the base never adds the empty space under it.
+        decimal floor = t.CeilingLevel ?? 0, h = Math.Max(0, height - floor);
         decimal area = 0;
         if (t.Tops == null) area = t.Quantify(scale).Length * Math.Max(0, t.Height - h);
         else
@@ -48,7 +49,8 @@ public static class HighWork
         area *= t.Sides;
         foreach (var o in t.Openings.Where(o => o.AreaPerOpening() >= o.DeductMinimum))
             area -= OpeningAbove(o, h) * o.Count * t.Sides;
-        return decimal.Round(Math.Max(0, area), 8);
+        // Never more than the face itself.
+        return decimal.Round(Math.Clamp(area, 0, Math.Max(0, t.Quantify(scale).Net)), 8);
     }
 
     // Mean depth above h of a straight top line from a to b, per unit length.

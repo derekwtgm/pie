@@ -33,7 +33,13 @@ public record Opening(decimal Width, decimal Height, int Count)
 }
 // One drawing note behind a value: file, page, position (page units), how it was read
 // (text embedded in the PDF or OCR), the confidence given, and the note text itself.
-public record SourceRef(string? File, int Page, Pt? At, string Reading, string Status, string Surface, decimal Value, string Line);
+public record SourceRef(string? File, int Page, Pt? At, string Reading, string Status, string Surface, decimal Value, string Line)
+{
+    // Set when a project correction rule changed this reading (database version 3). Left out of
+    // the saved record when empty, so evidence stored by earlier versions keeps its fingerprint.
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? Corrected { get; init; }
+}
 public record SourceEvidence(string For, SourceRef[] Items)
 {
     public virtual bool Equals(SourceEvidence? other) => other is not null && For == other.For && Items.SequenceEqual(other.Items);
@@ -47,6 +53,10 @@ public record Trace(Guid Id, int Page, bool Ceiling, Pt[] Points, decimal Height
     // Where an automatic or picked height came from. It applies only while HeightSource is
     // still the source it was recorded for: any later manual edit leaves it unused.
     public SourceEvidence? HeightEvidence { get; init; }
+    // The readings behind an open conflict or ambiguity, recorded when it is flagged
+    // (database version 3), so an acceptance is tied to exactly what disagreed.
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public SourceEvidence? ConflictEvidence { get; init; }
     public SourceRef[] Evidence() => HeightEvidence is { } e && e.For == HeightSource ? e.Items : [];
     // Review status of the height (HeightStatus constants). Null on traces saved before 0.2.3.1.
     public string? HeightStatus { get; init; }
@@ -191,6 +201,11 @@ public record Project
     public Acceptance[] Accepted { get; init; } = [];
     // Reading corrections for this project only (P9). Never shared with other projects automatically.
     public Correction[] Corrections { get; init; } = [];
+    // SHA-256 of the imported PDF (database version 3). Empty for drawings imported earlier.
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? DrawingSha { get; init; }
+    // Every acceptance made, replaced or expired, with the reason it expired (database version 3).
+    public AcceptanceEvent[] AcceptanceHistory { get; init; } = [];
     public Project Add(Trace t) => this with { Traces = [.. Traces, t] };
     public Project Calibrate(int page, Calibration scale) => this with { Scales = new(Scales) { [page] = scale }, Findings=Findings.Where(x=>x.Page!=page).ToArray(), Traces=Traces.Select(t=>t.Page==page?t with {Reviewed=false}:t).ToArray() };
     public Estimate Calculate()

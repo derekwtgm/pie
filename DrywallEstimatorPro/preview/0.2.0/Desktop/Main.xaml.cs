@@ -60,6 +60,8 @@ public partial class Main : Window
     }
     void Commit(Project p, Guid? select = null, bool clear = false)
     {
+        // An acceptance whose item changed is moved to the history with what changed (defect 5.2).
+        if (p.Accepted.Length > 0) p = Readiness.Expire(p, DateTimeOffset.Now);
         edits.Save(current,p,x=>store.Save(x)); current=p;
         if (clear) ClearDraft();
         Refresh(select);
@@ -108,6 +110,7 @@ public partial class Main : Window
             input.CopyTo(dest);
         }));
     }
+    static string Sha(Stream s) { s.Position = 0; var h = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(s)); s.Position = 0; return h; }
     async Task LoadProject(Project p, Action<Stream>? import = null)
     {
         if (p.Drawing == null) { Reset(); current = p; Refresh(); return; }
@@ -118,7 +121,7 @@ public partial class Main : Window
             var first = await next.Render(1);
             if (import != null)
             {
-                p = p with { Pages = next.Count };
+                p = p with { Pages = next.Count, DrawingSha = Sha(next.Bytes) };
                 await Task.Run(() => store.Save(p, next.Bytes));
             }
             else Rules.Require(next.Count == p.Pages, "Unexpected drawing page count.");
@@ -164,6 +167,9 @@ public partial class Main : Window
             // Pre-export check: fix, accept with a note, or export an internal copy.
             var d = new Dialog(this, "Before a customer estimate", "Continue", 760);
             d.Note($"{open.Length} item{(open.Length == 1 ? "" : "s")} must be fixed or accepted before a customer estimate. Accepting records your note in the project. It lapses if the measurement, its scale or the drawing changes.");
+            var expired = current.AcceptanceHistory.Where(x => x.Event == AcceptanceEvent.Expired).TakeLast(5).ToArray();
+            if (expired.Length > 0)
+                d.Note("Acceptances that expired because what they covered changed:\n" + string.Join("\n", expired.Select(x => $"• {x.Recorded:yyyy-MM-dd HH:mm} {x.Key.Split(':')[0]} • your note \"{x.Note}\" • {x.Reason}")));
             var list = new ListBox { Height = 220, ItemsSource = open };
             d.Add(list); list.SelectedIndex = 0;
             var note = d.Field("Why the selected item is acceptable (saved with the project)", "", 500);

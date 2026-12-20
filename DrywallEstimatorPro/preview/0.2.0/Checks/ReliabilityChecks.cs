@@ -64,7 +64,7 @@ static class ReliabilityChecks
         var unitA=Box(100,100,"UNIT 201 BEDROOM 2");var unitB=Box(500,100,"UNIT 202 BEDROOM 2");
         test("Suite numbers make repeated rooms distinct",HeightResolver.Propose(unitA,[unitA,unitB],[N(3,"Ceiling",9,"UNIT 201 BEDROOM 2 9'-0\" CLG",room:"UNIT 201 BEDROOM 2",level:"LEVEL 2")],Storey) is {Status:HeightStatus.Medium,Feet:9});
         var walls=bed1 with {Id=Guid.NewGuid(),Ceiling=false,Points=[..bed1.Points,bed1.Points[0]]};
-        test("A room's walls and ceiling count as one room",HeightResolver.NamedRooms("BEDROOM 2","LEVEL 2",1,[bed1,walls,other],Storey)==1
+        test("A room's walls and ceiling count as one room",HeightResolver.NamedRooms(schedule,"LEVEL 2",1,[bed1,walls,other],Storey)==1
             && HeightResolver.Propose(walls,[bed1,walls,other],[schedule],Storey) is {Status:HeightStatus.Low,Feet:9});
         var upstairs=Box(500,100,"BEDROOM 2",page:2);
         test("Same name on another storey is not a candidate",HeightResolver.Propose(bed1,[bed1,upstairs],[schedule],Storey).Status==HeightStatus.Medium);
