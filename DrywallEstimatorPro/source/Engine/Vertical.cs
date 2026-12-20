@@ -1,0 +1,450 @@
+using System.Globalization;
+using System.Text.RegularExpressions;
+namespace Drywall;
+
+// A height statement read from a drawing. Feet is zero for notes without a
+// value (vault, open to below, slope). At is the note position in page units.
+public record HeightNote(int Page,string Surface,decimal Feet,string Line,string Sheet)
+{
+    public Pt? At { get; init; }
+    public decimal? Rise { get; init; }
+    public string? Room { get; init; }
+    public string? Level { get; init; }
+    public bool General { get; init; }
+    public string? Unit { get; init; }
+    // Finish tag code (GWB-1) and the legend text that defines it, when there is one.
+    public string? Tag { get; init; }
+    public string? Legend { get; init; }
+    // How the text was read: null for text embedded in the PDF, OcrText.Method for a scanned page.
+    public string? Method { get; init; }
+    // Set when a project correction rule changed this reading (Corrections).
+    public string? Corrected { get; init; }
+    public bool HasValue => Feet!=0 || Surface is "Floor" or "Level" or "Floor AFF";
+    public override string ToString()=>$"p{Page} {Sheet} • {Surface}"+
+        (Rise is decimal r?$" {r:0.##}/12":HasValue?$" {Feet:0.###} ft":"")+
+        (Unit==null?"":" ("+Unit+")")+(Legend==null?"":" • "+Tag+" = "+Legend)+(Room==null?"":" • "+Room)+(General?" • typical":"")+(Method==null?"":" • read by "+Method)+(Corrected==null?"":" • "+Corrected)+$" • {Line}";
+}
+// One positioned line of drawing text. Size is the character height in page units.
+public record TextPiece(string Text,Pt At,double Size)
+{
+    // Box width and height in page units, when the reader knows them (0 otherwise).
+    public double W { get; init; }
+    public double H { get; init; }
+}
+
+public static class Vertical
+{
+    public const string MillimetresInferred="mm inferred", MetresOrFeet="m or ft unconfirmed", MetricDrawing="mm (metric drawing)",
+        MetresMetric="m (metric drawing)", FeetImperial="ft (imperial drawing)",
+        // An EL value measured from the project datum. A bare number keeps its unit open until the set settles it.
+        Elevation="elevation", ElevationUnconfirmed="elevation, m or ft unconfirmed",
+        ElevationMetric="elevation, m (metric drawing)", ElevationImperial="elevation, ft (imperial drawing)";
+    public static bool IsElevation(HeightNote n)=>n.Unit is Elevation or ElevationUnconfirmed or ElevationMetric or ElevationImperial;
+    static readonly Regex MetricSign=new(@"\b1\s*:\s*(?:5|10|20|25|50|75|100|125|200|250|500)\b|\d\s?MM\b|(?<![\d.])\d{1,3} \d{3}(?![\d.])",RegexOptions.IgnoreCase,TimeSpan.FromMilliseconds(500));
+    static readonly Regex ImperialSign=new(@"\d'\s*-\s*\d|\d""\s*=\s*1'|\d'\s*-?\s*0""",RegexOptions.NonBacktracking);
+    // Counts of metric and imperial dimension signs in page text: scale ratios, "mm" and grouped digits
+    // against feet-and-inch dimensions and imperial scales.
+    public static (int Metric,int Imperial) UnitEvidence(string text)=>(MetricSign.Count(text),ImperialSign.Count(text));
+    // Units are inferred only with evidence: a drawing set whose dimensions are clearly one system
+    // (at least 20 signs and four times as many as the other) settles numbers printed without a unit.
+    public static string? System((int Metric,int Imperial) e)=>
+        e.Metric>=20 && e.Metric>=4*e.Imperial?"metric":e.Imperial>=20 && e.Imperial>=4*e.Metric?"imperial":null;
+    public static HeightNote Settle(HeightNote n,string? system)
+    {
+        if(n.Unit==MillimetresInferred) return system=="metric"?n with {Unit=MetricDrawing}:n;
+        if(n.Unit==ElevationUnconfirmed)
+            return system switch
+            {
+                "metric"=>n with {Unit=ElevationMetric},
+                "imperial"=>n with {Feet=decimal.Round(n.Feet*.3048m,2),Unit=ElevationImperial},
+                _=>n
+            };
+        if(n.Unit==MetresOrFeet)
+            return system switch
+            {
+                "metric"=>n with {Unit=MetresMetric},
+                "imperial"=>n with {Feet=decimal.Round(n.Feet*.3048m,2),Unit=FeetImperial},
+                _=>n
+            };
+        return n;
+    }
+
+    public static decimal Dimension(string input)
+    {
+        var s=input.Trim().ToUpperInvariant();
+        foreach(var (unit,divisor) in new[]{("MM",304.8m),("M",.3048m),("FT",1m)})
+            if(s.EndsWith(unit,StringComparison.Ordinal))
+            {
+                var value=s[..^unit.Length].Trim();
+                Rules.Require(Regex.IsMatch(value,@"^\d+(\.\d+)?$"),"Check the dimension.");
+                return Feet.Parse(value)/divisor;
+            }
+        return Feet.Parse(s);
+    }
+
+    // Labels after Normal() removes abbreviation periods. Longest first within each group.
+    static readonly (string Pattern,string Surface)[] Labels=[
+        ("U/S OF FIN CEILING|UNDERSIDE OF FIN(?:ISHED)? CEILING","Ceiling datum"),
+        ("WALL HEIGHT|WALL HT|PARTITION HEIGHT|PARTITION HT","Wall"),
+        ("PONY WALL|KNEE WALL|HALF WALL","Pony wall"),
+        ("FOUNDATION WALL|FDN WALL","Foundation wall"),
+        ("T/O WALL|TO WALL|TOP OF WALL","Top"),
+        ("T/O PLATES?|TO PLATES?|TOP OF (?:WALL )?PLATES?|TOP PLATE|PLATE HEIGHT|PLATE HT|PLATE LINE|PLATE","Plate"),
+        ("ACT (?:CLG|CEILING)|ACT|SUSP(?:ENDED)? (?:ACOUSTIC(?:AL)? )?(?:CLG|CEILING)|ACOUSTIC(?:AL)? (?:TILE )?(?:CLG|CEILING)|T-BAR(?: CLG| CEILING)?","Acoustic"),
+        ("BULKHEAD|B/H|DROPPED (?:CLG|CEILING)|DROP (?:CLG|CEILING)|SOFFIT","Bulkhead"),
+        ("FLOOR[- ]TO[- ]CEILING(?: HEIGHT| HT)?|FLR[- ]TO[- ]CLG(?: HT)?|CEILING HEIGHT|CEILING HT|CLG HEIGHT|CLG HT|CLEAR HEIGHT|CLEAR HT|CLR HT|CLEAR|CH|FIN(?:ISHED)? (?:CLG|CEILING)|CLG|CEILING","Ceiling"),
+        ("U/S STRUCTURE|U/S STRUCT|U/S (?:OF )?(?:ROOF )?(?:(?:STL |STEEL )?DECK|JOISTS?|FRAMING|STRUCTURE|TRUSSES|BEAMS?|SLAB)|U/S (?:OF )?ROOF|UNDERSIDE OF (?:THE )?(?:ROOF )?(?:JOISTS?|FRAMING|DECK|STRUCTURE|TRUSSES|ROOF FRAMING|BEAMS?|SLAB)|BO (?:JOISTS?|STRUCTURE|DECK)|BOTTOM OF (?:JOISTS?|STRUCTURE|DECK)","Structure"),
+        ("FINISHED FLOOR|FIN FLOOR|FIN FLR|FFE|FFL|FF|FL|TO SUB-?FLOOR|TOP OF SUB-?FLOOR|SUB-?FLOOR|T/O SLAB|TO SLAB|TOP OF SLAB","Floor"),
+        (@"(?:T/O |TOP OF )?LEVEL [A-Z]?\d{1,3}[A-Z]?|(?:GROUND|MAIN|FIRST|SECOND|THIRD|FOURTH|UPPER|LOWER|BASEMENT) (?:FLOOR|LEVEL)(?: LEVEL)?|RL|EL","Level"),
+        ("GYP BD|GWB","Board note")];
+    static readonly Regex Label=new("^(?:"+string.Join("|",Labels.Select(x=>"(?:"+x.Pattern+")"))+")$",RegexOptions.NonBacktracking);
+    static readonly string Number=@"(?:[+-]?\d{1,3}'(?:\s*-?\s*(?:\d{1,2}(?:\s+\d{1,2}/\d{1,2})?|\d{1,2}/\d{1,2})\s*""?)?|[+-]?\d+(?:\.\d+)?\s*(?:MM|M|FT)|[+-]?\d{1,4}\.\d{1,2}'|[+-]?\d{1,4}\.\d{2,3}|\d{1,3} \d{3}|\d{4,6})";
+    static readonly string Labelled="(?<label>"+string.Join("|",Labels.Select(x=>x.Pattern))+")";
+    // Splits a pattern at its top-level alternatives.
+    static IEnumerable<string> Alternatives(string pattern)
+    {
+        int depth=0,start=0;
+        for(int i=0;i<pattern.Length;i++)
+        {
+            if(pattern[i]=='(') depth++;
+            else if(pattern[i]==')') depth--;
+            else if(pattern[i]=='|' && depth==0){yield return pattern[start..i];start=i+1;}
+        }
+        yield return pattern[start..];
+    }
+    // Value-first notes never use the bare TO WALL / TO PLATE / TO SLAB forms: "1'-6\" TO WALL" is a clearance.
+    static readonly string ValueLabelled="(?<label>"+string.Join("|",Labels.SelectMany(x=>Alternatives(x.Pattern)).Where(x=>!x.StartsWith("TO ")))+")";
+    const string Tail=@"(?:\s+(?<tail>TYP(?:ICAL)?|UNO|U N O|UNLESS NOTED OTHERWISE|NOM|ABOVE FINISHED FLOOR|ABOVE FIN FLOOR))?";
+    const string Qualifier=@"(?:\s*-\s*\d{1,2}[A-Z]?)?(?:\s*\(?(?<qual>SUB-?FLOOR|FLOOR|FIN(?:ISHED)? FLOOR|SLAB|[A-Z -]{1,20})\))?(?:\s+(?:SUB-?FLOOR|FIN(?:ISHED)? FLOOR|SLAB))?";
+    static readonly Regex LabelFirst=new(@"^(?:(?:(?<room>[A-Z][A-Z0-9 &/#-]{1,30}?)\s+)?(?<size>"+Size+@")\s+)?"+Labelled+Qualifier+@"\s*(?:[@:=]\s*)?(?:(?<el>EL(?:EV)?)\s*[:=]?\s*)?(?<value>"+Number+@")\s*(?<aff>AFF)?"+Tail+"$",RegexOptions.NonBacktracking);
+    const string Size=@"\d{1,3}'(?:\s*-?\s*\d{1,2}(?:\s+\d{1,2}/\d{1,2})?\s*"")?\s*X\s*\d{1,3}'(?:\s*-?\s*\d{1,2}(?:\s+\d{1,2}/\d{1,2})?\s*"")?";
+    static readonly Regex ValueFirst=new(@"^(?:(?<room>[A-Z][A-Z0-9 &/#-]{1,30}?)\s+)?(?:(?<size>"+Size+@")\s+)?(?<value>"+Number+@")\s*(?<aff>AFF\s*)?"+ValueLabelled+Tail+"$",RegexOptions.NonBacktracking);
+    static readonly Regex Pitch=new(@"(?<![\d/])(?<rise>\d{1,2}(?:\.\d{1,2})?|\d{1,2}\s+\d/\d)\s*(?::|/|IN)\s*12(?![\d/])",RegexOptions.None,TimeSpan.FromMilliseconds(250));
+    static readonly Regex Degrees=new(@"(?<!\d)(?<deg>\d{1,2}(?:\.\d)?)\s*(?:°|DEG(?:REES?)?\b)",RegexOptions.None,TimeSpan.FromMilliseconds(250));
+    static readonly Regex CeilingWords=new(@"\b(?:CLG|CEILING|VAULT|VAULTED|CATHEDRAL|SCISSOR)\b",RegexOptions.NonBacktracking);
+    static readonly string[] Types=["REFLECTED CEILING PLAN","FOUNDATION PLAN","BASEMENT PLAN","ROOF PLAN","INTERIOR ELEVATION","BUILDING ELEVATION","BUILDING SECTION","WALL SECTION","ROOM FINISH SCHEDULE","GENERAL NOTES","DRAWING INDEX","FLOOR PLAN","DETAIL","REVISION"];
+
+    static readonly (string From,string To)[] Fractions=[("¼"," 1/4"),("½"," 1/2"),("¾"," 3/4"),("⅛"," 1/8"),("⅜"," 3/8"),("⅝"," 5/8"),("⅞"," 7/8"),("⅓"," 1/3"),("⅔"," 2/3")];
+    // Upper case, uniform quote marks, no abbreviation periods (C.L.G. -> CLG, EL. -> EL), single spaces.
+    public static string Normal(string s)
+    {
+        var u=s.ToUpperInvariant().Replace('′','\'').Replace('″','"').Replace('’','\'').Replace('‘','\'').Replace('”','"').Replace('“','"').Replace("''","\"").Replace('–','-').Replace('—','-');
+        foreach(var (f,t) in Fractions) u=u.Replace(f,t);
+        u=Regex.Replace(u,@"(?<=[A-Z])\.","");
+        u=Regex.Replace(u,@"\s+"," ").Trim();
+        return Regex.Replace(u,@"(\d)\s+(\d{1,2}/\d{1,2})","$1 $2");
+    }
+    public static string SheetType(string text)
+    {
+        var upper=text.ToUpperInvariant();
+        return Types.FirstOrDefault(upper.Contains)??"Unclassified";
+    }
+    static decimal? Value(string raw,out string? unit)
+    {
+        unit=null;
+        var s=raw.Replace(" ","").Replace("+","");
+        bool negative=s.StartsWith('-');
+        s=s.TrimStart('-');
+        try
+        {
+            decimal v;
+            if(Regex.IsMatch(s,@"^\d{1,4}\.\d{3}$")) {v=decimal.Parse(s,CultureInfo.InvariantCulture)/.3048m;unit="m assumed";}
+            // Two decimals without a unit: metres or decimal feet. The drawing's other dimensions decide (Settle).
+            else if(Regex.IsMatch(s,@"^\d{1,4}\.\d{2}$")) {v=decimal.Parse(s,CultureInfo.InvariantCulture)/.3048m;unit=MetresOrFeet;}
+            else if(Regex.IsMatch(s,@"^\d{1,4}\.\d{1,2}'$")) v=decimal.Parse(s[..^1],CultureInfo.InvariantCulture);
+            // Whole numbers of four or more digits beside a height label are millimetres on metric drawings.
+            else if(Regex.IsMatch(s,@"^\d{4,6}$")) {v=decimal.Parse(s,CultureInfo.InvariantCulture)/304.8m;unit=MillimetresInferred;}
+            else if(s.EndsWith("MM")||s.EndsWith("FT")||(s.EndsWith('M') && !s.EndsWith("MM"))) v=Dimension(s);
+            else
+            {
+                var f=raw.Replace("+","").TrimStart('-').Trim();
+                if(Regex.IsMatch(f,@"'\s*-?\s*\d") && !f.EndsWith('"')) f+="\"";
+                v=Feet.Parse(f);
+            }
+            return negative?-v:v;
+        }
+        catch(Exception e) when(e is ArgumentException or OverflowException or FormatException){return null;}
+    }
+    static string SurfaceOf(string label)
+    {
+        foreach(var (pattern,surface) in Labels)
+            if(Regex.IsMatch(label,"^(?:"+pattern+")$")) return surface;
+        return "Other";
+    }
+
+    public static IEnumerable<HeightNote> Read(int page,string text)=>Read(page,text.Split(['\r','\n'],StringSplitOptions.RemoveEmptyEntries).Select(x=>new TextPiece(x,default,0)),SheetType(text),false);
+
+    // Lines keep their positions. Label and value printed as separate pieces
+    // (a level marker over its elevation) are joined first.
+    public static IEnumerable<HeightNote> Read(int page,IEnumerable<TextPiece> lines,string sheet,bool positioned=true)
+    {
+        var list=lines.Where(x=>x.Text.Length<=300).ToList();
+        if(positioned) list=Pair(JoinFractions(list));
+        else
+        {
+            // Join only a standalone marker and an immediately following dimension.
+            for(int i=0;i+1<list.Count;i++)
+            {
+                var a=Normal(list[i].Text);
+                if(a is "U/S OF FIN CEILING" or "CEILING HEIGHT" or "WALL HEIGHT" or "CLG HT" or "T/O WALL" or "FINISHED FLOOR" && Regex.IsMatch(list[i+1].Text.TrimStart(),@"^[+\-0-9]"))
+                {list[i]=list[i] with {Text=list[i].Text.TrimEnd()+" "+list[i+1].Text.Trim()};list.RemoveAt(i+1);}
+            }
+        }
+        foreach(var piece in list)
+        {
+            string line=Normal(piece.Text);
+            if(line.Length==0) continue;
+            Pt? at=positioned?piece.At:null;
+            if(TagPairs.IsMatch(line) && TagPair.Count(line)>1)
+            {
+                foreach(Match pair in TagPair.Matches(line))
+                    if(Parse(page,pair.Value,sheet,pair.Value) is HeightNote tagged) yield return tagged with {At=at};
+                continue;
+            }
+            var note=Parse(page,line,sheet,piece.Text.Trim());
+            if(note!=null) {yield return note with {At=at};continue;}
+            // Several notes printed on one line ("BULKHEAD @6'9" BULKHEAD @6'10"") are read one by one.
+            var parts=Several.Split(line);
+            if(parts.Length<2) continue;
+            foreach(var part in parts)
+                if(Parse(page,part.Trim(),sheet,part.Trim()) is HeightNote one) yield return one with {At=at};
+        }
+    }
+
+    static HeightNote? Parse(int page,string line,string sheet,string raw)
+    {
+        var m=LabelFirst.Match(line);
+        if(!m.Success) m=ValueFirst.Match(line);
+        if(m.Success)
+        {
+            var label=m.Groups["label"].Value;
+            var kind=SurfaceOf(label);
+            if(kind=="Ceiling" && m.Groups["qual"].Success && Regex.IsMatch(m.Groups["qual"].Value,@"\b(?:ACT|ACOUSTIC(?:AL)?|SUSP(?:ENDED)?|T-BAR|GRID|LAY-IN)\b")) kind="Acoustic";
+            var v=Value(m.Groups["value"].Value,out var unit);
+            if(v is not decimal height) return null;
+            // An EL value is an elevation from the project datum, not a height above this floor.
+            bool elevation=m.Groups["el"].Success && kind is not ("Level" or "Floor");
+            if(elevation) unit=unit==MetresOrFeet?ElevationUnconfirmed:Elevation;
+            bool mm=unit==MillimetresInferred;
+            if(mm && kind is "Wall" or "Ceiling" or "Bulkhead" or "Acoustic" or "Ceiling datum" or "Board note" or "Pony wall" && height*304.8m is <1500 or >15000) return null;
+            if(unit!=null && !mm && !elevation && kind is not ("Level" or "Floor" or "Structure" or "Top" or "Plate")) return null;
+            if(!elevation && (unit==null || mm && kind!="Top") && kind is "Wall" or "Ceiling" or "Bulkhead" or "Acoustic" or "Ceiling datum" or "Board note" or "Top" && height is <=0 or >200) return null;
+            if(Math.Abs(height)>10000) return null;
+            if(label is "CLEAR" or "CH" && height<6.5m) return null;
+            if(kind is "Pony wall" or "Foundation wall" && height is <=0 or >20) return null;
+            if(kind=="Level" && unit==null && !Regex.IsMatch(m.Groups["value"].Value,"'|MM|M|FT")) return null;
+            if(m.Groups["aff"].Success || m.Groups["tail"].Value.StartsWith("ABOVE"))
+            {
+                if(kind is "Top" or "Structure" or "Floor") kind+=" AFF";
+            }
+            var room=m.Groups["room"].Success?m.Groups["room"].Value.Trim():null;
+            if(room!=null && Regex.IsMatch(room,@"\d'|\d\s*X\s*\d")) return null;
+            // Code minimums and maximums are limits, not heights.
+            if(room is "MIN" or "MINIMUM" or "MAX" or "MAXIMUM" || room!=null && Regex.IsMatch(room,@"^(?:MIN|MINIMUM|MAX|MAXIMUM)\b")) return null;
+            if(room is "EXISTING" or "EXIST" or "EX" or "NEW" or "APPROX" or "APPROXIMATELY") room=null;
+            string? level=kind=="Level"?label:null;
+            bool general=m.Groups["tail"].Value is "TYP" or "TYPICAL" or "UNO" or "U N O" or "UNLESS NOTED OTHERWISE";
+            var tag=TagCode.Match(line) is {Success:true} t && unit==MillimetresInferred?t.Groups["code"].Value:null;
+            return new(page,kind,height,raw,sheet){Room=room,Level=level,General=general,Unit=unit,Tag=tag};
+        }
+        // Any other finish tag with a millimetre height: its meaning can only come from the legend.
+        if(Regex.Match(line,@"^(?<code>[A-Z]{2,5}-\d{1,2}[A-Z]?)\s*@?\s*(?<v>\d{4})$") is {Success:true} finish && int.Parse(finish.Groups["v"].Value) is >=1500 and <=15000)
+            return new(page,"Finish tag",int.Parse(finish.Groups["v"].Value)/304.8m,raw,sheet){Unit=MillimetresInferred,Tag=finish.Groups["code"].Value};
+        if(Regex.IsMatch(line,@"\bOPEN TO BELOW\b") && line.Length<=40)
+            return new(page,"Open to below",0,raw,sheet);
+        if(Regex.IsMatch(line,@"^(?:[A-Z]+ VOID|(?:[A-Z]+ )?VOID (?:TO|OVER) [A-Z].*|(?:[A-Z]+ )?VOID BELOW)$") && line.Length<=40)
+            return new(page,"Open to below",0,raw,sheet);
+        if(Regex.IsMatch(line,@"\bOPEN TO ABOVE\b|^VOID ABOVE$") && line.Length<=40)
+            return new(page,"Open to above",0,raw,sheet);
+        bool ceiling=CeilingWords.IsMatch(line);
+        // A roof word on the line makes it a roof slope; several ratios on one line are ambiguous.
+        bool roof=Regex.IsMatch(line,@"\b(?:ROOF|PITCH|TRUSS|TRUSSES)\b");
+        var p=Pitch.Match(line);
+        if(p.Success && Pitch.Matches(line).Count>1) return null;
+        if(p.Success && line.Length<=80)
+        {
+            var parts=p.Groups["rise"].Value.Split(' ');
+            decimal rise=decimal.Parse(parts[0],CultureInfo.InvariantCulture);
+            if(parts.Length==2){var q=parts[1].Split('/');rise+=decimal.Parse(q[0])/decimal.Parse(q[1]);}
+            if(rise is >0 and <=24 && (ceiling || roof))
+                return new(page,roof?"Roof slope":"Slope",0,raw,sheet){Rise=rise};
+        }
+        var d=Degrees.Match(line);
+        if(d.Success && line.Length<=80 && (ceiling || roof))
+        {
+            var deg=double.Parse(d.Groups["deg"].Value,CultureInfo.InvariantCulture);
+            if(deg is >0 and <=60)
+                return new(page,roof?"Roof slope":"Slope",0,raw,sheet){Rise=decimal.Round((decimal)(12*Math.Tan(deg*Math.PI/180)),4)};
+        }
+        if(Regex.IsMatch(line,@"\b(?:VAULTED|CATHEDRAL|SLOPED|SLOPE|SLOPING|SCISSOR) (?:CLG|CEILING)\b") && line.Length<=60)
+            return new(page,"Vault",0,raw,sheet);
+        return null;
+    }
+
+    static readonly Regex Several=new(@"(?<=[""'])\s+(?=(?:"+string.Join("|",Labels.SelectMany(x=>Alternatives(x.Pattern)).Where(x=>x.Length>2))+@")\b)",RegexOptions.None,TimeSpan.FromMilliseconds(250));
+    static readonly Regex LabelOnly=new("^"+Labelled+Qualifier+@"\s*(?:EL(?:EV)?)?\s*[@:=]?$",RegexOptions.NonBacktracking);
+    static readonly Regex ValueOnly=new(@"^(?:EL(?:EV)?\s*[:=]?\s*)?"+Number+@"\s*(?:AFF)?$",RegexOptions.NonBacktracking);
+    // Pairs a label-only piece with the nearest value-only piece within three
+    // character heights. Each value joins one label. Unpaired pieces pass through.
+    public static List<TextPiece> Pair(IReadOnlyList<TextPiece> pieces)
+    {
+        var labels=new List<int>();var values=new List<int>();
+        for(int i=0;i<pieces.Count;i++)
+        {
+            var s=Normal(pieces[i].Text);
+            if(LabelOnly.Match(s) is {Success:true} lm && SurfaceOf(lm.Groups["label"].Value)!="Board note") labels.Add(i);
+            else if(ValueOnly.IsMatch(s) && (s.Contains('\'') || Regex.IsMatch(s,@"\.\d{2,3}$|MM$|M$|FT$|^\d{1,3} \d{3}$|^\d{4,6}$"))) values.Add(i);
+        }
+        var used=new HashSet<int>();
+        var merged=new Dictionary<int,TextPiece>();
+        var candidates=new List<(double D,int L,int V)>();
+        foreach(int l in labels) foreach(int v in values)
+        {
+            var a=pieces[l];var b=pieces[v];
+            double size=Math.Max(a.Size,b.Size);
+            if(size<=0) continue;
+            double d=a.At.Distance(b.At);
+            double halfWidths=(a.Text.Length+b.Text.Length)*size*.35;
+            // Values usually sit beside or below their label: a value above it scores a little further away.
+            double score=d+(b.At.Y<a.At.Y-.3*size?.5*size:0);
+            if(d<=3*size+halfWidths && Math.Abs(a.At.Y-b.At.Y)<=3*size) candidates.Add((score,l,v));
+        }
+        // A value about as close to two labels is ambiguous: neither label takes it.
+        var unclear=candidates.GroupBy(c=>c.V).Where(g=>g.Count()>1).Where(g=>
+        {
+            var o=g.Select(c=>c.D).OrderBy(x=>x).ToArray();
+            return o[1]-o[0]<=.05*o[0]+1e-9;
+        }).Select(g=>g.Key).ToHashSet();
+        foreach(var (_,l,v) in candidates.Where(c=>!unclear.Contains(c.V)).OrderBy(c=>c.D).ThenBy(c=>pieces[c.L].At.Y).ThenBy(c=>pieces[c.L].At.X))
+        {
+            if(used.Contains(l) || used.Contains(v)) continue;
+            used.Add(l);used.Add(v);
+            var label=pieces[l].Text.Trim().TrimEnd('@',':','=').Trim();
+            merged[l]=pieces[l] with {Text=label+" "+pieces[v].Text.Trim()};
+        }
+        var result=new List<TextPiece>();
+        for(int i=0;i<pieces.Count;i++)
+        {
+            if(merged.TryGetValue(i,out var m)) result.Add(m);
+            else if(!used.Contains(i)) result.Add(pieces[i]);
+        }
+        return result;
+    }
+
+    static readonly Regex OpenInches=new(@"\d'\s*-?\s*\d{1,2}$",RegexOptions.NonBacktracking);
+    static readonly Regex InlineFraction=new(@"^(?<n>\d{1,2})\s*/\s*(?<d>\d{1,2})\s*""?$",RegexOptions.NonBacktracking);
+    static readonly Regex Digits=new(@"^(?<v>\d{1,2})\s*""?$",RegexOptions.NonBacktracking);
+    static bool Denominator(int d)=>d is 2 or 4 or 8 or 16 or 32 or 64;
+    // A fraction printed as its own smaller text beside the inches (19'-1 then 1/2"),
+    // or stacked as a numerator over a denominator, is joined back so 19'-1 1/2" is not
+    // read as 19'-1". Only pieces just right of an open inch value, no larger than it, are used.
+    public static List<TextPiece> JoinFractions(IReadOnlyList<TextPiece> pieces)
+    {
+        var result=pieces.ToList();
+        var consumed=new HashSet<int>();
+        for(int i=0;i<pieces.Count;i++)
+        {
+            var a=pieces[i];
+            var text=a.Text.Trim();
+            if(a.Size<=0 || consumed.Contains(i) || !OpenInches.IsMatch(text)) continue;
+            double right=a.At.X+text.Length*a.Size*.3;
+            bool Near(int j)=>j!=i && !consumed.Contains(j) && pieces[j].Size>0 && pieces[j].Size<=a.Size*1.05 && pieces[j].At.X>a.At.X
+                && pieces[j].At.X-right<=1.5*a.Size && Math.Abs(pieces[j].At.Y-a.At.Y)<=.8*a.Size;
+            string? joined=null;var take=new List<int>();
+            var inline=Enumerable.Range(0,pieces.Count).Where(j=>Near(j) && InlineFraction.Match(pieces[j].Text.Trim()) is {Success:true} m
+                && Denominator(int.Parse(m.Groups["d"].Value)) && int.Parse(m.Groups["n"].Value) is var n && n>0 && n<int.Parse(m.Groups["d"].Value)).ToList();
+            if(inline.Count==1)
+            {
+                var m=InlineFraction.Match(pieces[inline[0]].Text.Trim());
+                joined=$"{m.Groups["n"].Value}/{m.Groups["d"].Value}";take.Add(inline[0]);
+            }
+            else if(inline.Count==0)
+            {
+                var small=Enumerable.Range(0,pieces.Count).Where(j=>Near(j) && pieces[j].Size<a.Size*.85 && Digits.IsMatch(pieces[j].Text.Trim())).ToList();
+                if(small.Count==2)
+                {
+                    int top=pieces[small[0]].At.Y<=pieces[small[1]].At.Y?small[0]:small[1];
+                    int bottom=top==small[0]?small[1]:small[0];
+                    int n=int.Parse(Digits.Match(pieces[top].Text.Trim()).Groups["v"].Value),d=int.Parse(Digits.Match(pieces[bottom].Text.Trim()).Groups["v"].Value);
+                    if(pieces[bottom].At.Y-pieces[top].At.Y>=.3*pieces[top].Size && Math.Abs(pieces[top].At.X-pieces[bottom].At.X)<=a.Size && Denominator(d) && n>0 && n<d)
+                    {joined=$"{n}/{d}";take.AddRange(small);}
+                }
+            }
+            if(joined==null) continue;
+            result[i]=a with {Text=text+" "+joined+"\""};
+            consumed.UnionWith(take);
+        }
+        return result.Where((_,k)=>!consumed.Contains(k)).ToList();
+    }
+
+    // Finish tags such as GWB-1 or ACT-1 printed with a height in millimetres.
+    static readonly Regex TagCode=new(@"^(?<code>[A-Z]{2,5}-\d{1,2}[A-Z]?)\b",RegexOptions.NonBacktracking);
+    static readonly Regex TagPairs=new(@"^(?:[A-Z]{2,5}-\d{1,2}[A-Z]?\s*@?\s*\d{4}\s*)+$",RegexOptions.NonBacktracking);
+    static readonly Regex TagPair=new(@"[A-Z]{2,5}-\d{1,2}[A-Z]?\s*@?\s*\d{4}",RegexOptions.NonBacktracking);
+    static readonly Regex CodeAlone=new(@"^[A-Z]{2,5}-\d{1,2}[A-Z]?$",RegexOptions.NonBacktracking);
+    // A tag legend: a code printed alone with its description next to it. The nearest
+    // descriptive text within eight character heights is taken; codes defined twice with
+    // different words are dropped. Meanings are never carried from one drawing set to another.
+    public static Dictionary<string,string> Legend(IReadOnlyList<TextPiece> pieces)
+    {
+        var found=new Dictionary<string,HashSet<string>>();
+        for(int i=0;i<pieces.Count;i++)
+        {
+            var code=Normal(pieces[i].Text);
+            if(!CodeAlone.IsMatch(code) || pieces[i].Size<=0) continue;
+            var a=pieces[i];
+            // Same row to the right first (legend tables), otherwise the nearest text close by.
+            var near=Enumerable.Range(0,pieces.Count).Where(j=>j!=i)
+                .Select(j=>(j,d:pieces[j].At.Distance(a.At),row:Math.Abs(pieces[j].At.Y-a.At.Y)<=.6*a.Size && pieces[j].At.X>a.At.X,t:Normal(pieces[j].Text)))
+                .Where(x=>x.t.Length>=6 && Regex.IsMatch(x.t,"[A-Z]{4}") && !TagCode.IsMatch(x.t) && !CodeAlone.IsMatch(x.t)).ToList();
+            var best=near.Where(x=>x.row && x.d<=30*a.Size).OrderBy(x=>x.d).ThenBy(x=>x.t,StringComparer.Ordinal).FirstOrDefault();
+            if(best.t==null) best=near.Where(x=>x.d<=8*a.Size).OrderBy(x=>x.d).ThenBy(x=>x.t,StringComparer.Ordinal).FirstOrDefault();
+            if(best.t==null) continue;
+            if(!found.TryGetValue(code,out var set)) found[code]=set=[];
+            set.Add(best.t);
+        }
+        return found.Where(x=>x.Value.Count==1).ToDictionary(x=>x.Key,x=>x.Value.Single());
+    }
+    public static string Material(string description)
+    {
+        var d=Normal(description);
+        if(Regex.IsMatch(d,@"\b(?:ACOUSTIC(?:AL)?|T-BAR|TBAR|LAY-IN|ACT|CEILING TILES?|MINERAL FIBRE|MINERAL FIBER|SUSPENDED TILE)\b")) return "Acoustic";
+        if(Regex.IsMatch(d,@"\b(?:GYPSUM|GWB|GYP|DRYWALL|PLASTERBOARD|GB)\b")) return "Gypsum";
+        return "Other";
+    }
+    // Gives each tagged note the meaning its own drawing set defines. Without a legend
+    // entry the note keeps its abbreviation-based surface but is marked so it is never applied.
+    public static HeightNote Meaning(HeightNote n,IReadOnlyDictionary<string,string>? page,IReadOnlyDictionary<string,string> set)
+    {
+        if(n.Tag is not string code) return n;
+        string? text=page!=null && page.TryGetValue(code,out var p)?p:set.TryGetValue(code,out var s)?s:null;
+        if(text==null) return n with {Unit=(n.Unit??"")+NoLegend};
+        return Material(text) switch
+        {
+            "Gypsum"=>n with {Surface="Ceiling",Legend=text},
+            "Acoustic"=>n with {Surface="Acoustic",Legend=text},
+            _=>n with {Surface="Other finish",Legend=text}
+        };
+    }
+    public const string NoLegend="; tag not in legend";
+
+    // Caller explicitly selects applicable evidence for one scope and surface.
+    public static string Status(IEnumerable<HeightNote> notes)
+    {
+        var a=notes.Distinct().ToArray();
+        if(a.Length==0) return "Missing";
+        if(a.Any(x=>x.Surface!=a[0].Surface)) return "Different surfaces";
+        if(a.Max(x=>x.Feet)-a.Min(x=>x.Feet)>.001m) return "Conflict";
+        return a.Select(x=>x.Page).Distinct().Count()>1?"High confidence":"Medium confidence";
+    }
+
+    // Storey intervals between consecutive level or floor elevations printed on one page.
+    public static IEnumerable<(string From,string To,decimal Feet,int Page)> Intervals(IEnumerable<HeightNote> notes)=>
+        notes.Where(n=>n.Surface is "Level" or "Floor" && !n.General).GroupBy(n=>n.Page).SelectMany(g=>
+        {
+            var levels=g.GroupBy(n=>Normal(n.Level??Regex.Replace(Normal(n.Line),@"[-+]?\d.*$","").Trim()))
+                .Select(x=>(Name:x.Key,Feet:x.First().Feet)).Where(x=>x.Name.Length>0)
+                .GroupBy(x=>x.Feet).Select(x=>x.First()).OrderBy(x=>x.Feet).ToArray();
+            return levels.Zip(levels.Skip(1),(a,b)=>(a.Name,b.Name,decimal.Round(b.Feet-a.Feet,4),g.Key));
+        });
+}

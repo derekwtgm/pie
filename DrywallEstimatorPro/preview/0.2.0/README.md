@@ -1,10 +1,10 @@
-# Drywall Estimator Pro 0.2.2
+# Drywall Estimator Pro 0.2.3.3
 
-**Room geometry preview.** Select Scan building for optional fine-line and diagonal detection. Use Guide room for irregular polygons or Curved wall for one circular wall face. Refer to the included 0.2.2 guide for control details and Known-Limitations.md before using the quantities.
+Development preview for Windows 11 x64 • 20 December 2026 • unsigned
 
-The Git branch retains the original preview/0.2.0 overlay folder. To reconstruct the source from the branch, extract DrywallEstimatorPro/releases/0.1.0/DrywallEstimatorPro-0.1.0-Source.zip and then copy the contents of DrywallEstimatorPro/preview/0.2.0 over it. The new source ZIP already includes this overlay. The dedicated CI workflow is .github/workflows/drywall-preview.yml at the repository root.
+**3D model, review dashboard and dimension lines.** 0.2.3.3 adds a 3D model of each page whose areas are checked against the estimate, a review dashboard that shows what a corrected height would do to area, sheets and price, a project hierarchy (project, building, floor, suite, room, wall, face, layer and opening), vertical dimension lines on sections and elevations, OCR correction suggestions that you confirm, and an in-app Run Performance Test. Read Known-Limitations.md before using the quantities: most heights on a new drawing set are still not found automatically.
 
-Development checkpoint • 15 December 2026 • Windows 11 x64
+**Source.** DrywallEstimatorPro/source in the Git branch is the complete source tree: open DrywallPro.slnx or run `dotnet build -c Release` there. It is checked file by file on every Windows build against the older reconstruction (DrywallEstimatorPro/releases/0.1.0/DrywallEstimatorPro-0.1.0-Source.zip with DrywallEstimatorPro/preview/0.2.0 copied over it), which is kept until the new tree has been verified for a full release. The source ZIP contains the same tree. The dedicated CI workflow is .github/workflows/drywall-preview.yml at the repository root.
 
 Start with Start-Here.txt. The installer and portable ZIP are separate prerelease assets. Read Known-Limitations.md and the development field guide before use. This archive contains the complete project sources, build definitions, test fixtures and release evidence. No Git hosting is required to use the desktop app.
 

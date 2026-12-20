@@ -1,0 +1,16 @@
+Drywall Estimator Pro 0.1.0   |   Windows x64 dependency inventory
+
+The project-specific code has no third-party open-source licence grant. Keep all notices with any build. This is an engineering inventory. Confirm terms, redistribution, updates, publisher identity and signing before commercial release.
+
+• .NET 10.0.16 and Windows Desktop / WPF 10.0.16, Microsoft and .NET contributors. Self-contained, MIT and third-party notices in this folder. The private native runtime components ship as part of the runtime.
+• Microsoft.Data.Sqlite and Core 10.0.16, Microsoft.Extensions.Logging.Abstractions 8.0.3, Microsoft.Extensions.DependencyInjection.Abstractions 8.0.2, System.Security.Cryptography.Pkcs 10.0.16. MIT. See Components-MIT.txt.
+• SQLitePCLRaw core, bundle_e_sqlite3, lib.e_sqlite3, provider.e_sqlite3 2.1.14. Copyright 2014-2024 SourceGear, LLC, Apache-2.0. SQLite engine public domain. Native x64 e_sqlite3.dll included.
+• PDFsharp 6.2.4 for writing estimates and the synthetic fixture, copyright 2026 empira. Exact MIT package pin. Recheck licensing before any upgrade, particularly 6.5+.
+  https://www.nuget.org/packages/PDFsharp/6.2.4
+  https://docs.pdfsharp.net/General/License/License.html
+• bblanchon.PDFium.Win32 161.0.8206 for rendering, copyright Benoît Blanchon 2017-2025. Package declares Apache-2.0. Upstream binary build licence and PDFium BSD-style and third-party notices are in PDFium. Native DLL matched the chromium/8206 win-x64 release by SHA-256. The matching Linux package is for tests only.
+  https://github.com/bblanchon/pdfium-binaries/releases/tag/chromium%2F8206
+• Unmodified Liberation Sans regular and bold fonts, SIL OFL 1.1. Copyright 2010 Google Corporation and 2012 Red Hat, Inc. See Fonts.txt.
+• Installer built with NSIS 3.11, zlib compressor, notices in NSIS.txt. No installer tool is required to run the portable version.
+  https://nsis.sourceforge.io/License
+• Build only — .NET SDK 10.0.405, self-contained host, reference packs, ILLink.Tasks 10.0.16. See project lock files for dependency hashes. The workflow uses GitHub Actions on Windows solely for developer validation. End users need no developer services.

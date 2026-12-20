@@ -1,0 +1,43 @@
+name: Build and exercise Windows x64
+on:
+  workflow_dispatch:
+  push:
+    paths: ['Desktop/**','Engine/**','Checks/**','Infrastructure/**','Packaging/**','Samples/**','*.props','*.slnx','global.json','.github/workflows/windows.yml']
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: windows-2025
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.405'
+      - name: Install developer packaging tools if missing
+        shell: pwsh
+        run: |
+          if (!(Test-Path "${env:ProgramFiles(x86)}\NSIS\makensis.exe")) {
+            choco install nsis --version=3.11 -y --no-progress
+            if ($LASTEXITCODE -ne 0) { throw 'NSIS setup failed' }
+          }
+      - name: Build, run checks, install, launch and uninstall
+        shell: pwsh
+        run: ./Packaging/Build.ps1 -VerifyInstall
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: DrywallEstimatorPro-0.1.0-verified-on-runner
+          path: |
+            out/*.exe
+            out/*.zip
+            out/*.txt
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: Windows-diagnostics
+          path: |
+            out/Windows-tests.txt
+            ${{ runner.temp }}/DrywallEstimatorPro-smoke.log
+          if-no-files-found: ignore

@@ -359,7 +359,7 @@ public partial class Main : Window
         if (Testing) { Width = 1366; Height = 820; }
         await LoadProject(Documents.Sample(true), s => { using var f = App.SampleStream(); f.CopyTo(s); });
         Rules.Require(Plan.Source != null && Rows.Items.Count == 1 && current.Calculate().Area.Installed == 451, "First page smoke failed.");
-        Rules.Require(VersionLabel.Text.StartsWith("0.2.3.2 "), "Header shows the wrong version: " + VersionLabel.Text);
+        Rules.Require(VersionLabel.Text.StartsWith("0.2.3.3 "), "Header shows the wrong version: " + VersionLabel.Text);
         await Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
         Shot("01-worked-example");
         var testImage = (BitmapSource)Plan.Source!;
@@ -565,5 +565,21 @@ public partial class Main : Window
         await Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
         Shot("06-hierarchy",(FrameworkElement)treeWindow.Content);
         treeWindow.Close();
+        // 0.2.3.3 Run Performance Test: the real dialogs, with a 10-page run on this machine.
+        var chooser=PerformanceChooser(out var sizeBoxes);
+        Rules.Require(sizeBoxes.Length==Performance.Sizes.Length,"Performance sizes missing.");
+        chooser.Show();
+        await Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+        Shot("08-performance-test",(FrameworkElement)chooser.Content);
+        chooser.Close();
+        var perfRows=await Performance.Run([10],null,default,Path.Combine(Path.GetTempPath(),"dep-smoke-performance"));
+        Rules.Require(perfRows.Count>=5 && perfRows.All(r=>r.Seconds>=0),"Performance test failed.");
+        var perfCsv=Path.Combine(Path.GetTempPath(),"dep-smoke-performance.csv");
+        File.WriteAllText(perfCsv,Performance.Csv(perfRows,"Run Performance Test (Windows smoke test, build machine)"));
+        var results=PerformanceResults(perfRows,perfCsv);
+        results.Show();
+        await Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+        Shot("09-performance-results",(FrameworkElement)results.Content);
+        results.Close();
     }
 }

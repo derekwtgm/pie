@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><AllowUnsafeBlocks>true</AllowUnsafeBlocks></PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Engine/Engine.csproj"/>
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.16"/>
+    <PackageReference Include="PDFsharp" Version="[6.2.4]"/>
+    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.16"/>
+    <EmbeddedResource Include="*.ttf"/>
+  </ItemGroup>
+</Project>

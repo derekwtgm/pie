@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="Checks/Checks.csproj" />
+  <Project Path="Desktop/Desktop.csproj" />
+  <Project Path="Engine/Engine.csproj" />
+  <Project Path="Infrastructure/Infrastructure.csproj" />
+</Solution>

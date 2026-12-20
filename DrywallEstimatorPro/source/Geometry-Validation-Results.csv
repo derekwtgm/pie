@@ -1,0 +1,16 @@
+example,quantity,unit,reference,actual_rounded,result
+A,perimeter,ft,56,56,pass
+A,walls,sf,504,504,pass
+A,ceiling,sf,192,192,pass
+A,total,sf,696,696,pass
+B,gabled walls,sf,484,484,pass
+B,vault,sf,214.66,214.66,pass
+B,total,sf,698.66,698.66,pass
+C,variable wall,sf,200,200,pass
+D,open-ended soffit,sf,80,80,pass
+asymmetric,short plane,sf,60,60,pass
+asymmetric,long plane,sf,148.43,148.43,pass
+B (0.2.3.1 gable tool),each gable face,sf,18,18,pass
+B (0.2.3.1 gable tool),total incl. two tool-made gables,sf,698.66,698.66,pass
+B (0.2.3.1 gable tool),board order area,sf,698.66,698.66,pass
+off-centre ridge (0.2.3.1),each gable face,sf,18,18,pass

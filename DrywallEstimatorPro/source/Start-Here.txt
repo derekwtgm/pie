@@ -1,0 +1,134 @@
+0.2.3.3   /   3D model, review dashboard, dimension lines
+
+Back up projects before opening them. The first time 0.2.3.3 opens your project database it upgrades it to version 3 and keeps an untouched copy beside it (projects.db.before-v3-...depbackup). Projects from 0.2.0 to 0.2.3.2 keep their quantities.
+
+New: a 3D model of each page (rotate, zoom, pan, isolate, click a face to find it on the drawing) whose areas are checked against the estimate, a Dashboard that counts measurements by height status and shows what a corrected height would change in area, sheets, price and crew weeks before you save it, a project hierarchy, vertical dimension lines read from sections, OCR correction suggestions (never applied until you confirm them), and Run Performance Test. Read the user manual and Known-Limitations.md first.
+
+0.2.3.2   /   Safer exports, Canadian drawings, OCR, evidence
+
+Back up projects before opening them. The first time 0.2.3.2 opens your project database it upgrades it and keeps an untouched copy beside it (projects.db.before-v2-...depbackup). Projects from 0.2.0 to 0.2.3.1 keep their quantities.
+
+New: a readiness check before customer exports (or an internal preliminary PDF), Conflict for contradictory slopes, Ambiguous for repeated room names, finish area by surface type, metric level markers and ceiling tags read from the drawing's legend, OCR for scanned pages (always Low until you confirm), click-to-source evidence in the Review queue, four high work methods, and per-project reading corrections. Read the user manual and Known-Limitations.md first.
+
+0.2.3.1   /   Automatic heights from the drawings
+
+Back up projects before opening them. Projects saved by 0.2.3 open unchanged. Older builds ignore the new lock and status fields and drop them if they save the project.
+
+Auto heights reads the text of every page in the background (Cancel stops it). It looks for ceiling heights (9'-0" CLG, CLG HT 2700 MM, room tags such as BEDROOM 2 9'-0" CLG), wall heights, top of plate, top of wall, underside of structure, bulkheads and soffits, acoustic and suspended ceilings, slopes (6:12 VAULTED CLG, 10° roofs), vaulted ceilings, open to below, and level markers (LEVEL 2 24.866, FIN. FLR. 0'-0"). A marker printed above or beside its value is joined to the nearest value.
+
+Each measurement gets one row: the proposed height, the reason, every source note with its page, and a status:
+  • Confirmed — you locked it. Automatic heights never change it.
+  • High confidence — two or more sheets agree.
+  • Medium confidence — one clear note inside the room or naming the room on the same storey.
+  • Low confidence — inferred: a typical note (TYP, U.N.O.), a wall taken from the drywall ceiling, or a plate or structure level. Unticked by default.
+  • Conflict — notes disagree. Nothing is changed. Both values and pages are listed.
+  • Missing — no note applies. Nothing is changed. Enter the height yourself.
+Rows for acoustic or suspended ceilings are flagged and never set a wall height. Elevations (T.O. WALL EL. 112'-0"), unit-guessed values and values outside 3 to 60 ft are shown in the explanation but never proposed. Heights you entered by hand start unticked. Bulkhead sides, gable faces and vault planes are not changed by Auto heights. Level markers show floor-to-floor distances for context only; they are never used as a board height. Before and after totals show at the bottom. Apply ticked changes everything ticked at once; Undo reverses it.
+
+Heights now has a Lock box. A locked height shows green and is never changed by Auto heights or by the batch option.
+
+Vault / soffit can add the two triangular gable faces above the eave (ticked by default). For a 12 × 16 ft room with 8 ft eaves at 6 in 12, walls traced at 8 ft give 448 sq ft, the gables add 36 and the two ceiling planes 214.66.
+
+Height labels on the drawing are coloured: green locked, teal high or medium, gold low, magenta conflict, red missing, orange no source. Bold labels are over 10 ft. 3D preview draws the current page in a simple rotating view to spot a wall at the wrong height.
+
+Labour, supplies & schedule has an optional high-work rate per sq ft of finished surface above a height you choose (gable faces count from their eave; ceilings with no level or a low eave are listed as not checked). Both are blank by default and nothing is charged unless you fill them in (markup or margin pricing only).
+
+0.2.3   /   Height and ceiling tools
+
+Back up projects before opening them. Older builds may discard profiles and charge the maximum height along the entire run.
+
+Select a measurement and choose Heights. Scan embedded text across sheets. Ctrl-select notes for one building, floor, room and current revision. Check the source before confirming. Go to selected page closes without saving. Cancel closes the scan.
+
+A direct wall note can fill a wall height. A top and finished floor pair gives their difference. Verify common datum and full drywall coverage. Ceiling levels are separate. Never infer board coverage from a suspended ceiling. Resolve conflicts manually. Use the review queue to see the saved source.
+
+Use one dimension or comma-separated vertex heights. For a gable draw a vertex under the ridge and enter 8,11,8. For a closed path repeat the first height at the end. Place openings by segment first. A single height can also update selected unconfirmed runs. Undo and redo apply to the whole edit.
+
+Select a rectangular ceiling and choose Vault / soffit. Choose split, select the edge across the ridge and enter rise, run and eave. For a 12 ft span at 6 in 12 enter 3, 6 and 8. The two planes share a ridge at 11 ft. Check the gable walls separately.
+
+For a soffit draw the underside as a ceiling. Select exposed edges and enter the drop. Each side becomes an editable wall. Keep the surrounding ceiling clear of the underside. Review layers and deductions on each surface. Exclude tile, voids and exposed structure manually.
+
+Orange labels indicate missing provenance. Purple flags recorded heights over 10 ft on wall vertices. Review access, lift and scaffold costs. No surcharge is applied. Check every surface before quoting.
+
+
+DRYWALL ESTIMATOR PRO     0.2.2   WINDOWS 11 x64
+
+15 December 2026   /   Room geometry preview
+  • Back up before upgrading. An earlier version can read a curve as a straight wall.
+  • Scan building has optional Fine lines and 45° detection. Verify every additional outline, especially title blocks. Gold marks reconstructed entries. Red outlines overlap. Deselect one or exclude the repeated scope.
+  • Choose Guide room for a polygon. Hold Shift while choosing Guide room to keep shallow angles. Click inside corners in order. Finish and check the purple boundary. Use printed resize only on axis-aligned rectangles.
+  • Choose Curved wall. Mark start, a point along the circular face, then end. Check the preview, choose Finish and enter height. Enter opening widths and offsets along the curve. Move point adjusts any of the three markers. Trace the opposite face separately.
+  • Review queue puts geometry warnings first. Locate each flagged measurement and check it against the drawing. Review both traces after moving a scanned corner.
+
+
+Choose one way to start
+  • Installed copy — double-click the Setup file. Start the app from the desktop or Start menu.
+  • Portable copy — right-click the ZIP, select Extract All, then double-click DrywallEstimatorPro.exe. Keep the accompanying notices.
+  • This build is unsigned. Windows may display a warning. Verify the file and its source before running it. No separate runtime, PDF reader, account, subscription or command window is needed by design. First launch may take longer while bundled components unpack.
+
+A 60-second check
+  1. Select Open worked example.
+  2. Check 451.00 sq ft at the right. The internal pricing section should show $383.35 before tax for Level 4 finishing.
+  3. Choose the right arrow beside Page to see the ceiling. The right-hand total includes both pages.
+  4. Select Projects, then Back to start for a fresh practice copy.
+
+Trace the same room yourself
+  1. Choose Trace it yourself. Zoom with the wheel and pan by dragging. While tracing, drag with the right mouse button to pan. Fit restores the full page.
+  2. On page 1 choose Calibrate. Click the top-left and top-right green dots. Enter 12 and select Set scale. The orange line shows your reference.
+  3. Choose Wall. Click the four corners in order, once each. Go straight across the door. Choose Close room to join the last point to the first. Set height to 8 and choose One side. Save. For an open run choose Finish instead.
+  4. Select the teal wall in This page. Choose + Opening. Enter width 3, height 7, count 1. Choose Add. Edit lets you change the wall or remove a deduction. Both sides doubles gross area AND deductions.
+  5. Go to page 2. Calibrate again using the two top dots and 12 ft. Choose Ceiling. Click each corner once. Choose Finish and confirm the area. Skip the walls on this page.
+  6. Expect about 44 ft, 352 gross, 21 deducted, 331 net, 120 ceiling and 451 installed sq ft. Manual clicks can vary. Zoom for precision. The worked example uses exact coordinates.
+  7. Press Esc to cancel an unfinished trace or Backspace to undo one point. Select a saved wall or ceiling, choose Move point, click its point, then click the new location. Esc cancels an unfinished move. Page Up and Page Down navigate pages.
+
+Start a customer job
+  • New project saves the name, site, business and customer information. Project details edits these fields. Use Import PDF for a single unlocked package up to 512 MiB. Imported pages are preserved. Start another project for a revision.
+  • Calibration, wall height and openings accept decimal feet or feet and inches, including 5' 2 1/2". Use decimal feet for board sizes. Calibrate each page separately. Measure a known second dimension to check the scale before relying on a page. Recalibration changes all measurements on that page.
+  • Stay inside a single scale per page. Check overlaps across drawings yourself. Trace only required faces. Do not estimate interiors from a site plan alone.
+  • Saved actions are automatic. An unfinished line is temporary. Use Projects to search by name or customer and reopen a job.
+
+Price and export
+  • Board & pricing lets you choose a common size or type custom dimensions. The default 4 × 8 ft and 10% waste give 16 preliminary sheets for the sample. Check the cutting layout yourself before buying.
+  • The editable $0.85 rate is the selling price for Level 4 finishing per installed sq ft. Materials and hanging are excluded. Enter your actual internal labour expense separately. Board cost is per sheet. A dash means unknown.
+  • Choose Target margin or Markup to price from cost and optionally include board supply. Fill in the applicable costs, overhead and profit percentage. Tax is entered as a percentage, e.g. type 5 for 5%. Confirm the rate for your project. Apply changes.
+  • Export PDF requires your business, the customer, positive area, a price and an explicit tax percentage. Use a new filename for each version. Review the included board, hanging and supplies. Review all values before sharing.
+
+Drawing and estimating tools
+  • Calibrate before measuring. Snap on uses nearby PDF line endpoints. Check for nearby dimension lines. Snap resets on page changes.
+  • Guide room fits straight walls, including L-shaped rooms and angled layouts. Calibrate and turn Snap on for vector plans. Click once near each inside corner in order, then Finish. Check the purple outline. Orange edges need confirmation. Where ink support is below 40%, the tool uses the sketched edge position. Cancel to correct your sketch with Backspace.
+  • For rectangles enter both printed dimensions in trace order to resize from corner 1. Check the revised area and alignment. Use only dimensions matching the intended measurement faces.
+  • Find room works on clear rectangular rooms. Click inside, away from text and doorways. Check the purple outline and dimensions before saving walls or ceiling. Count shared walls carefully. Deduct openings separately.
+  • Search text checks embedded PDF text across pages. Read scan uses local Windows OCR for the current page and requires Windows PowerShell and an installed OCR language. Verify every recognized dimension.
+  • Select a wall and + Opening. Select a segment and enter offset from its start and sill above the floor. Purple spans mark located openings. Unplaced deductions need manual overlap checks.
+  • Catalogue stores project products and supplier prices. Give each size a distinct name. Select a wall or ceiling, then Layers. Set layers from framing outward. Default is one sheet layer per face. Only exposed faces receive Level 4 finishing.
+  • Wall cuts compares matching products across wall runs with estimated offcut reuse. Check individual openings, framing and joint locations.
+  • Search text can index likely D and W tags. Validate against schedules before using dimensions.
+  • Board order exports internal prices to CSV. Layout compares courses on the selected wall. Check framing and offcut reuse separately.
+  • Choose markup or margin before adding hanging, supplies or other costs. Labour, supplies & schedule uses weekly production and adds wait days. Review Price sensitivity to compare scenarios.
+  • Documents stores quotation, agreement and change-order drafts. Reopen Documents to export a revision, open it in your browser and print. Obtain legal review before signing. Record external decisions with the supporting PDF and retain the original separately.
+  • Back up before using this preview. Earlier builds can discard new fields if they save newer projects.
+
+Protect your work
+  • Both versions use the same local Windows account folder. Press Windows key + R, enter %LOCALAPPDATA%\DrywallEstimatorPro and press Enter to find it.
+  • Backup saves all projects and PDFs into one .depbackup file. Store it in a separate protected location. Files are unencrypted.
+  • Restore replaces all projects. Choose only your own backup. The prior database is kept as projects.db.<timestamp>.depbackup. Select Projects after restoration. If the app cannot open the database, it can offer restore during startup. Keep the database and any journal together if recovery fails.
+  • Close the app before uninstalling in Settings > Apps > Installed apps. Uninstall leaves project data in place. Remove the extracted folder to retire a portable copy.
+
+Check the Windows validation results for this build. Use copies of drawings for testing and independently check quantities before bidding.
+
+Scan building • Preview D
+
+Calibrate each floor plan, then choose Scan building. Select one view per level. Omit roof, reflected ceiling and alternate layouts. Set the typical height and board products. Check each proposed room against the drawing before selecting it. Review bathroom overrides and room names, especially where several labels share one outline. Embedded PDF text is optional.
+
+Use Gaps to check numbered orange spans against the schedule. Enter width, height and sill in feet. A blank height skips that deduction. Only enable mirroring for through-openings. Check the opposite face because nearby parallel walls within 15 inches can match. Each room contributes its own finished face. Confirm the combined estimate to save. Rescanning replaces previous scan edits on accepted pages. Manual traces lock that page against replacement.
+
+This first pass favours horizontal and vertical walls and flat ceilings. Check alcoves, open rooms, stairs, missing returns, double-height spaces and closets. Correct traces, layers and specifications before quoting. Use guided or manual measurement where needed.
+
+The source archive includes BUILDING-SCAN.md with the six-sheet benchmark and download links.
+
+Preview E • Opening schedules
+Scan building searches all sheets for embedded text. Check page numbers beside schedule sizes and specification notes. In the floor review, adjust each room's wall height in feet. Select Gaps and choose the matching door or window tag under the fields. Choices are ordered by width. Check the tag, width, offset and height on the plan. Check or enter the window sill. Clear the height to omit a deduction. Check unmatched openings manually.
+
+Development snapshot 0.2.2
+Read the field guide and Known-Limitations.md included with the release. Back up before opening a production project. Older versions can drop new fields if used to re-save projects. Review queue colours indicate measurement status only. Review every drawing before relying on the takeoff.
+
+Use Inventory after Scan building to locate tagged openings. Check for missing or repeated marks. Confirm dimensions, sill and wall before adding a deduction. See SCHEDULES.md in the source for details.

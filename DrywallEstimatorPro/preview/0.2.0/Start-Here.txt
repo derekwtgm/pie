@@ -1,3 +1,9 @@
+0.2.3.3   /   3D model, review dashboard, dimension lines
+
+Back up projects before opening them. The first time 0.2.3.3 opens your project database it upgrades it to version 3 and keeps an untouched copy beside it (projects.db.before-v3-...depbackup). Projects from 0.2.0 to 0.2.3.2 keep their quantities.
+
+New: a 3D model of each page (rotate, zoom, pan, isolate, click a face to find it on the drawing) whose areas are checked against the estimate, a Dashboard that counts measurements by height status and shows what a corrected height would change in area, sheets, price and crew weeks before you save it, a project hierarchy, vertical dimension lines read from sections, OCR correction suggestions (never applied until you confirm them), and Run Performance Test. Read the user manual and Known-Limitations.md first.
+
 0.2.3.2   /   Safer exports, Canadian drawings, OCR, evidence
 
 Back up projects before opening them. The first time 0.2.3.2 opens your project database it upgrades it and keeps an untouched copy beside it (projects.db.before-v2-...depbackup). Projects from 0.2.0 to 0.2.3.1 keep their quantities.
