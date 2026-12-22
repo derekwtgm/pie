@@ -24,6 +24,8 @@ The pictures in this manual are real: the window pictures were taken by the app'
 
 ![The Find room warning: the reason in red, and the box to tick before saving (window picture from the Windows test run).](manual-img/10-room-warning.png)
 
+![The same warning on the plan: the outline is purple and the edge that does not follow a wall is orange. The page is a drawn test room (window picture from the Windows test run).](manual-img/11-room-warning-plan.png)
+
 ### What was new in 0.2.3.4 (still current)
 
 - **Ceiling tags with a tolerance** (CH: 12'-0" +/-, 9'-0" ± CLG) are read. The drawing itself calls the value approximate, so the row is never rated above Medium and the reason tells you to measure on site before ordering.
