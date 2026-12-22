@@ -10,6 +10,7 @@ sealed class Dialog : Window
     readonly StackPanel fields = new();
     readonly TextBlock error = new() { Foreground = Brushes.Firebrick, TextWrapping = TextWrapping.Wrap, Margin = new(4) };
     readonly Button confirm;
+    readonly ScrollViewer scroll;
     public Dialog(Window owner, string title, string label = "Save", int width = 480, bool cancel = true)
     {
         Title = title; Owner = owner; WindowStartupLocation = WindowStartupLocation.CenterOwner;
@@ -26,7 +27,8 @@ sealed class Dialog : Window
         confirm = new() { Content = label, IsDefault = true, IsCancel = !cancel, Style = (Style)FindResource("Primary") };
         buttons.Children.Add(confirm);
         DockPanel.SetDock(error, Dock.Bottom); pane.Children.Add(error);
-        pane.Children.Add(new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = fields });
+        scroll = new() { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = fields };
+        pane.Children.Add(scroll);
         fields.Margin = new(1, 0, 10, 0);
     }
     public void Add(UIElement item) => fields.Children.Add(item);
@@ -55,6 +57,8 @@ sealed class Dialog : Window
         };
         return ShowDialog() == true;
     }
+    // For the smoke test: whether an item is fully on screen before any scrolling.
+    internal bool Shows(FrameworkElement item) => item.TranslatePoint(new Point(0, item.ActualHeight), scroll).Y <= scroll.ViewportHeight;
     // For the smoke test: press the main button and read the message it leaves.
     internal string Press() { confirm.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); return error.Text; }
     public static decimal Number(TextBox box)

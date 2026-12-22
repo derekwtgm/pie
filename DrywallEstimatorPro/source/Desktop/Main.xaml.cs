@@ -346,7 +346,10 @@ public partial class Main : Window
         sheet.Render(visual); sheet.Freeze();
         var source = Plan.Source; int traces = current.Traces.Length;
         string failure = "The room review window did not open.";
-        Plan.Source = sheet;
+        // Only the test room is shown, so its orange edge can be seen in the picture.
+        var (walls, ceilings, mark) = (WallsVisible.IsChecked, CeilingsVisible.IsChecked, sourceMark);
+        WallsVisible.IsChecked = CeilingsVisible.IsChecked = false; sourceMark = null;
+        Plan.Source = sheet; FitPage();
         reviewing = (d, candidate, tick) =>
         {
             try
@@ -355,12 +358,18 @@ public partial class Main : Window
                 Shot("11-room-warning-plan");
                 failure = candidate.Warning == null || candidate.Unconfirmed.Length == 0 ? "The doubtful room edge was not reported."
                     : tick.Parent == null || tick.IsChecked == true ? "The tick box for a doubtful room is missing or already ticked."
+                    : !d.Shows(tick) ? "The tick box is hidden until the window is scrolled."
+                    : !Overlay.Children.OfType<System.Windows.Shapes.Polyline>().Any(l => l.Stroke == FlaggedInk && l.StrokeThickness >= 8) ? "The doubtful edge is not marked on the plan."
                     : !d.Press().Contains("tick the box") || !d.IsVisible ? "A doubtful room could be saved without the tick." : "";
             }
             finally { if (d.IsVisible) d.Close(); }
         };
         try { ReviewRoom(new Pt((left + 6 * foot) * 1000.0 / width, (top + 5 * foot) * 1000.0 / width)); }
-        finally { reviewing = null; Plan.Source = source; Draw(); }
+        finally
+        {
+            reviewing = null; Plan.Source = source; sourceMark = mark;
+            WallsVisible.IsChecked = walls; CeilingsVisible.IsChecked = ceilings; Draw();
+        }
         Rules.Require(failure == "", failure);
         Rules.Require(current.Traces.Length == traces, "Closing the review window saved a room.");
     }

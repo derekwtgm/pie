@@ -83,6 +83,18 @@ public partial class Main
         Begin(Mode.Guide);
     }
     void FindRoom(object sender, RoutedEventArgs e) => Begin(Mode.Room);
+    // Doubtful edges of a room outline: wide and solid, so they cover the purple line and do not
+    // look like the red of a selected measurement.
+    static readonly Brush FlaggedInk = Brushes.DarkOrange;
+    void FlagEdges(Pt[] corners, int[] edges)
+    {
+        foreach (int edge in edges)
+        {
+            Pt a = corners[edge], b = corners[(edge + 1) % corners.Length];
+            Overlay.Children.Add(new Polyline { Points = new() { new(a.X * zoom, a.Y * zoom), new(b.X * zoom, b.Y * zoom) },
+                Stroke = FlaggedInk, StrokeThickness = 8 });
+        }
+    }
     // Set by the smoke test only, to look at the review window while it is open.
     Action<Dialog, RoomCandidate, CheckBox>? reviewing;
     void ReviewRoom(Pt? seed)
@@ -109,8 +121,7 @@ public partial class Main
         decimal perimeter = Geometry.Measure([.. corners, corners[0]], false, scale);
         Draw();
         Plot([.. corners, corners[0]], Brushes.DarkMagenta, false, true, false);
-        foreach (int edge in candidate.Unconfirmed)
-            Plot([corners[edge], corners[(edge + 1) % corners.Length]], Brushes.OrangeRed, false, true, true);
+        FlagEdges(corners, candidate.Unconfirmed);
         var d = new Dialog(this, "Review room", "Continue", 390);
         d.WindowStartupLocation = WindowStartupLocation.Manual;
         d.Left = Math.Max(0, SystemParameters.WorkArea.Right - d.Width - 10);
@@ -118,11 +129,17 @@ public partial class Main
         if (candidate.Warning is string warning)
             d.Add(new TextBlock { Text = "Check this outline. " + warning, TextWrapping = TextWrapping.Wrap,
                 FontSize = 16, FontWeight = FontWeights.SemiBold, Foreground = Brushes.Firebrick, Margin = new(0, 0, 0, 8) });
-        d.Note($"{corners.Length} corners • {area:N2} sq ft • {perimeter:N2} ft perimeter. Weakest edge: {candidate.Support}% found on the drawing.");
+        // The tick box comes right after the warning, so it is on screen without scrolling.
+        var confirm = new CheckBox { Margin = new(0, 2, 0, 8), Content = new TextBlock { TextWrapping = TextWrapping.Wrap,
+            Text = candidate.Warning == null ? "I checked the flagged edges against the plan." : "I checked this outline and its area against the plan." } };
+        bool verify = candidate.Unconfirmed.Length > 0 || candidate.Warning != null;
+        if (candidate.Warning == null && candidate.Unconfirmed.Length > 0)
+            d.Note("Weak edges in orange (counting from the first click): " + string.Join(", ", candidate.Unconfirmed.Select(i => i + 1))
+                + ". Edges below 40% use your sketch. Check doorways and printed dimensions.");
+        if (verify) d.Add(confirm);
+        d.Note($"{corners.Length} corners • {area:N2} sq ft • {perimeter:N2} ft perimeter. Lines were found along at least {candidate.Support}% of every edge; a line is not always a wall.");
         d.Note("Check the purple outline. Deduct openings separately. Shared walls can be counted twice.");
         var kind = d.Choice("Save as", 0, "Closed wall run", "Flat ceiling");
-        var confirm = new CheckBox { Content = candidate.Warning == null ? "I checked the flagged edges against the plan."
-            : "I checked this outline and its area against the plan." };
         var selected = corners;
         Action validate = () => { };
         if (corners.Length==4 && corners.Select(p=>p.X).Distinct().Count()==2 && corners.Select(p=>p.Y).Distinct().Count()==2)
@@ -150,8 +167,7 @@ public partial class Main
                 {
                     var pts = Adjust();
                     Plot([.. pts, pts[0]], Brushes.DarkMagenta, false, true, false);
-                    foreach (int edge in candidate.Unconfirmed)
-                        Plot([pts[edge], pts[(edge + 1) % pts.Length]], Brushes.OrangeRed, false, true, true);
+                    FlagEdges(pts, candidate.Unconfirmed);
                 }
                 catch (Exception ex) { delta.Text = ex.Message; }
             }
@@ -159,15 +175,6 @@ public partial class Main
             h.TextChanged += (_, _) => Preview();
             validate = () => selected = Adjust();
         }
-        if (candidate.Unconfirmed.Length > 0)
-        {
-            d.Note(seed.HasValue
-                ? "Edges in orange mostly do not follow a wall. Check openings and printed dimensions."
-                : "Weak edges in orange (counting from the first click): " + string.Join(", ", candidate.Unconfirmed.Select(i => i + 1))
-                + ". Edges below 40% use your sketch. Check doorways and printed dimensions.");
-        }
-        bool verify = candidate.Unconfirmed.Length > 0 || candidate.Warning != null;
-        if (verify) d.Add(confirm);
         if (reviewing != null) d.ContentRendered += (_, _) => reviewing(d, candidate, confirm);
         bool accept = d.Run(() =>
         {
