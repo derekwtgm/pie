@@ -3,7 +3,8 @@ Drywall Estimator Pro 0.2.3.5 - regression test results
 
 1. Automated checks
    Linux build container:            1387 checks passed, 0 failed. 0.2.3.4 had 1266.
-   The Windows build runs them again: see Windows-Validation-Results.txt.
+   Windows CI (commit fdee0cc):      1387 checks passed, 0 failed.
+   The release build runs them again: see Windows-Validation-Results.txt.
 
 2. Worked example: 451 sq ft, 16 sheets, $383.35, also after upgrading 0.2.0 and 0.2.3.2 databases.  PASS
 
