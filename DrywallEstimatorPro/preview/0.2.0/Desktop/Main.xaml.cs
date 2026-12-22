@@ -319,6 +319,51 @@ public partial class Main : Window
         }
         catch (Exception) { }
     }
+    // 0.2.3.5 Find room warning in the real review window: a 12 x 10 ft room whose right side is one
+    // line instead of a wall. The outline must be warned about and must not be saved without the tick.
+    void SmokeRoomWarning()
+    {
+        var scale = current.Scales[page];
+        double unit = scale.A.Distance(scale.B) / (double)scale.Feet;
+        const int foot = 20;
+        int width = (int)Math.Round(foot * 1000 / unit), height = (int)Math.Round(width * ratio);
+        int left = width / 2 - 6 * foot, top = height / 2 - 5 * foot, right = left + 12 * foot, bottom = top + 10 * foot;
+        Rules.Require(left > 2 * foot && top > 2 * foot, "Room warning smoke page is too small.");
+        var visual = new DrawingVisual();
+        using (var dc = visual.RenderOpen())
+        {
+            void Line(int x, int y, int w, int h) => dc.DrawRectangle(Brushes.Black, null, new Rect(x, y, w, h));
+            dc.DrawRectangle(Brushes.White, null, new Rect(0, 0, width, height));
+            foreach (int gap in new[] { 0, foot / 2 })
+            {
+                Line(left - foot / 2, top - gap, 12 * foot + foot / 2, 3);
+                Line(left - foot / 2, bottom + gap, 12 * foot + foot / 2, 3);
+                Line(left - gap, top - foot / 2, 3, 11 * foot);
+            }
+            Line(right, top, 3, 10 * foot);
+        }
+        var sheet = new RenderTargetBitmap(width, height, 96, 96, PixelFormats.Pbgra32);
+        sheet.Render(visual); sheet.Freeze();
+        var source = Plan.Source; int traces = current.Traces.Length;
+        string failure = "The room review window did not open.";
+        Plan.Source = sheet;
+        reviewing = (d, candidate, tick) =>
+        {
+            try
+            {
+                Shot("10-room-warning", (FrameworkElement)d.Content);
+                Shot("11-room-warning-plan");
+                failure = candidate.Warning == null || candidate.Unconfirmed.Length == 0 ? "The doubtful room edge was not reported."
+                    : tick.Parent == null || tick.IsChecked == true ? "The tick box for a doubtful room is missing or already ticked."
+                    : !d.Press().Contains("tick the box") || !d.IsVisible ? "A doubtful room could be saved without the tick." : "";
+            }
+            finally { if (d.IsVisible) d.Close(); }
+        };
+        try { ReviewRoom(new Pt((left + 6 * foot) * 1000.0 / width, (top + 5 * foot) * 1000.0 / width)); }
+        finally { reviewing = null; Plan.Source = source; Draw(); }
+        Rules.Require(failure == "", failure);
+        Rules.Require(current.Traces.Length == traces, "Closing the review window saved a room.");
+    }
     // Measurement only (CI): DEP_OCR_JOBS lists downloaded drawings and pages ("path|1,2,3;path|4").
     // Every listed page is read with Windows OCR, whether or not it has a text layer, and the height
     // readings are written for scoring. Nothing is checked here; the drawings are never stored with the program.
@@ -360,7 +405,7 @@ public partial class Main : Window
         if (Testing) { Width = 1366; Height = 820; }
         await LoadProject(Documents.Sample(true), s => { using var f = App.SampleStream(); f.CopyTo(s); });
         Rules.Require(Plan.Source != null && Rows.Items.Count == 1 && current.Calculate().Area.Installed == 451, "First page smoke failed.");
-        Rules.Require(VersionLabel.Text.StartsWith("0.2.3.4 "), "Header shows the wrong version: " + VersionLabel.Text);
+        Rules.Require(VersionLabel.Text.StartsWith("0.2.3.5 "), "Header shows the wrong version: " + VersionLabel.Text);
         await Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
         Shot("01-worked-example");
         var testImage = (BitmapSource)Plan.Source!;
@@ -582,5 +627,6 @@ public partial class Main : Window
         await Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
         Shot("09-performance-results",(FrameworkElement)results.Content);
         results.Close();
+        SmokeRoomWarning();
     }
 }

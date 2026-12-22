@@ -19,6 +19,8 @@ public record HeightNote(int Page,string Surface,decimal Feet,string Line,string
     public string? Method { get; init; }
     // Printed with a tolerance (+/-, ±): the drawing gives the value as approximate.
     public bool Approximate { get; init; }
+    // Read as a level marker by its layout (Datums.Markers): an elevation, never a height by itself.
+    public bool Datum { get; init; }
     // Set when a project correction rule changed this reading (Corrections).
     public string? Corrected { get; init; }
     public bool HasValue => Feet!=0 || Surface is "Floor" or "Level" or "Floor AFF";
@@ -98,7 +100,7 @@ public static class Vertical
         ("ACT (?:CLG|CEILING)|ACT|SUSP(?:ENDED)? (?:ACOUSTIC(?:AL)? )?(?:CLG|CEILING)|ACOUSTIC(?:AL)? (?:TILE )?(?:CLG|CEILING)|T-BAR(?: CLG| CEILING)?","Acoustic"),
         ("BULKHEAD|B/H|DROPPED (?:CLG|CEILING)|DROP (?:CLG|CEILING)|SOFFIT","Bulkhead"),
         ("FLOOR[- ]TO[- ]CEILING(?: HEIGHT| HT)?|FLR[- ]TO[- ]CLG(?: HT)?|CEILING HEIGHT|CEILING HT|CLG HEIGHT|CLG HT|CLEAR HEIGHT|CLEAR HT|CLR HT|CLEAR|CH|FIN(?:ISHED)? (?:CLG|CEILING)|CLG|CEILING","Ceiling"),
-        ("U/S STRUCTURE|U/S STRUCT|U/S (?:OF )?(?:ROOF )?(?:(?:STL |STEEL )?DECK|JOISTS?|FRAMING|STRUCTURE|TRUSSES|BEAMS?|SLAB)|U/S (?:OF )?ROOF|UNDERSIDE OF (?:THE )?(?:ROOF )?(?:JOISTS?|FRAMING|DECK|STRUCTURE|TRUSSES|ROOF FRAMING|BEAMS?|SLAB)|BO (?:JOISTS?|STRUCTURE|DECK)|BOTTOM OF (?:JOISTS?|STRUCTURE|DECK)","Structure"),
+        ("U/S STRUCTURE|U/S STRUCT|U/S (?:OF )?(?:ROOF )?(?:(?:STL |STEEL )?DECK|JOISTS?|FRAMING|STRUCTURE|TRUSS(?:ES)?|BEAMS?|SLAB)|U/S (?:OF )?ROOF|UNDERSIDE OF (?:THE )?(?:ROOF )?(?:JOISTS?|FRAMING|DECK|STRUCTURE|TRUSS(?:ES)?|ROOF FRAMING|BEAMS?|SLAB)|BO (?:JOISTS?|STRUCTURE|DECK)|BOTTOM OF (?:JOISTS?|STRUCTURE|DECK)","Structure"),
         ("FINISHED FLOOR|FIN FLOOR|FIN FLR|FFE|FFL|FF|FL|TO SUB-?FLOOR|TOP OF SUB-?FLOOR|SUB-?FLOOR|T/O SLAB|TO SLAB|TOP OF SLAB","Floor"),
         (@"(?:T/O |TOP OF )?LEVEL [A-Z]?\d{1,3}[A-Z]?|(?:GROUND|MAIN|FIRST|SECOND|THIRD|FOURTH|UPPER|LOWER|BASEMENT) (?:FLOOR|LEVEL)(?: LEVEL)?|RL|EL","Level"),
         ("GYP BD|GWB","Board note")];
@@ -120,13 +122,15 @@ public static class Vertical
     // Value-first notes never use the bare TO WALL / TO PLATE / TO SLAB forms: "1'-6\" TO WALL" is a clearance.
     static readonly string ValueLabelled="(?<label>"+string.Join("|",Labels.SelectMany(x=>Alternatives(x.Pattern)).Where(x=>!x.StartsWith("TO ")))+")";
     static readonly Regex Storey=new(@"^(?:T/O |TO |TOP OF )?(?<s>(?:MAIN|UPPER|LOWER|BASEMENT|GROUND|FIRST|SECOND|THIRD|FOURTH|MEZZANINE)(?: FLOOR| LEVEL)?|LEVEL [A-Z]?\d{1,3}[A-Z]?)$",RegexOptions.NonBacktracking);
+    // The storey before a plate's name ("T.O. MAIN TOP PLATE" is the plate of MAIN), or null.
+    public static string? StoreyOf(string plate)=>plate.EndsWith(" TOP PLATE",StringComparison.Ordinal) && Storey.Match(plate[..^10]) is {Success:true} m?m.Groups["s"].Value:null;
     // A tolerance after a value ("CH: 12'-0\"+/-") marks it as approximate; the value is read as printed.
     const string Tolerance=@"(?:\s*(?<tol>\+\s*/\s*-|±|\+-))?";
     const string Tail=@"(?:\s+(?<tail>TYP(?:ICAL)?|UNO|U N O|UNLESS NOTED OTHERWISE|NOM|ABOVE FINISHED FLOOR|ABOVE FIN FLOOR))?";
     const string Qualifier=@"(?:\s*-\s*\d{1,2}[A-Z]?)?(?:\s*\(?(?<qual>SUB-?FLOOR|FLOOR|FIN(?:ISHED)? FLOOR|SLAB|[A-Z -]{1,20})\))?(?:\s+(?:SUB-?FLOOR|FIN(?:ISHED)? FLOOR|SLAB))?";
-    static readonly Regex LabelFirst=new(@"^(?:(?:(?<room>[A-Z][A-Z0-9 &/#-]{1,30}?)\s+)?(?<size>"+Size+@")\s+)?"+Labelled+Qualifier+@"\s*(?:(?:[@:=]|AT\b)\s*)?(?:(?<el>EL(?:EV)?)\s*[:=]?\s*)?(?<value>"+Number+@")"+Tolerance+@"\s*(?<aff>AFF|FF)?"+Tolerance+Tail+"$",RegexOptions.NonBacktracking);
+    static readonly Regex LabelFirst=new(@"^(?:(?:(?<room>[A-Z][A-Z0-9 &/#-]{1,30}?)\s+)?(?<size>"+Size+@")\s+)?"+Labelled+Qualifier+@"\s*(?:(?:[@:=]|AT\b)\s*)?(?:(?<el>EL(?:EV(?:ATION)?)?)\s*[:=]?\s*)?(?<value>"+Number+@")"+Tolerance+@"\s*(?<aff>AFF|FF)?"+Tolerance+Tail+"$",RegexOptions.NonBacktracking);
     // Words before the label without a room size (a storey name or a room name); tried only when LabelFirst fails.
-    static readonly Regex LabelPrefixed=new(@"^(?:(?<prefix>[A-Z][A-Z0-9 &/#-]{0,30}?)\s+)?"+Labelled+Qualifier+@"\s*(?:(?:[@:=]|AT\b)\s*)?(?:(?<el>EL(?:EV)?)\s*[:=]?\s*)?(?<value>"+Number+@")"+Tolerance+@"\s*(?<aff>AFF|FF)?"+Tolerance+Tail+"$",RegexOptions.NonBacktracking);
+    static readonly Regex LabelPrefixed=new(@"^(?:(?<prefix>[A-Z][A-Z0-9 &/#-]{0,30}?)\s+)?"+Labelled+Qualifier+@"\s*(?:(?:[@:=]|AT\b)\s*)?(?:(?<el>EL(?:EV(?:ATION)?)?)\s*[:=]?\s*)?(?<value>"+Number+@")"+Tolerance+@"\s*(?<aff>AFF|FF)?"+Tolerance+Tail+"$",RegexOptions.NonBacktracking);
     const string Size=@"\d{1,3}'(?:\s*-?\s*\d{1,2}(?:\s+\d{1,2}/\d{1,2})?\s*"")?\s*X\s*\d{1,3}'(?:\s*-?\s*\d{1,2}(?:\s+\d{1,2}/\d{1,2})?\s*"")?";
     static readonly Regex ValueFirst=new(@"^(?:(?<room>[A-Z][A-Z0-9 &/#-]{1,30}?)\s+)?(?:(?<size>"+Size+@")\s+)?(?<value>"+Number+@")"+Tolerance+@"\s*(?<aff>AFF\s*)?"+ValueLabelled+Tail+"$",RegexOptions.NonBacktracking);
     static readonly Regex Pitch=new(@"(?<![\d/])(?<rise>\d{1,2}(?:\.\d{1,2})?|\d{1,2}\s+\d/\d)\s*(?::|/|IN)\s*12(?![\d/])",RegexOptions.None,TimeSpan.FromMilliseconds(250));
@@ -149,7 +153,7 @@ public static class Vertical
         var upper=text.ToUpperInvariant();
         return Types.FirstOrDefault(upper.Contains)??"Unclassified";
     }
-    static decimal? Value(string raw,out string? unit)
+    internal static decimal? Value(string raw,out string? unit)
     {
         unit=null;
         var s=raw.Replace(" ","").Replace("+","");
@@ -161,7 +165,7 @@ public static class Vertical
             if(Regex.IsMatch(s,@"^\d{1,4}\.\d{3}$")) {v=decimal.Parse(s,CultureInfo.InvariantCulture)/.3048m;unit="m assumed";}
             // Two decimals without a unit: metres or decimal feet. The drawing's other dimensions decide (Settle).
             else if(Regex.IsMatch(s,@"^\d{1,4}\.\d{2}$")) {v=decimal.Parse(s,CultureInfo.InvariantCulture)/.3048m;unit=MetresOrFeet;}
-            else if(Regex.IsMatch(s,@"^\d{1,4}\.\d{1,2}'$")) v=decimal.Parse(s[..^1],CultureInfo.InvariantCulture);
+            else if(Regex.IsMatch(s,@"^\d{1,4}\.\d{1,3}'$")) v=decimal.Parse(s[..^1],CultureInfo.InvariantCulture);
             // Whole numbers of four or more digits beside a height label are millimetres on metric drawings.
             else if(Regex.IsMatch(s,@"^\d{4,6}$")) {v=decimal.Parse(s,CultureInfo.InvariantCulture)/304.8m;unit=MillimetresInferred;}
             else if(s.EndsWith("MM")||s.EndsWith("FT")||(s.EndsWith('M') && !s.EndsWith("MM"))) v=Dimension(s);
@@ -189,7 +193,12 @@ public static class Vertical
     public static IEnumerable<HeightNote> Read(int page,IEnumerable<TextPiece> lines,string sheet,bool positioned=true)
     {
         var list=lines.Where(x=>x.Text.Length<=300).ToList();
-        if(positioned) list=Pair(JoinFractions(list));
+        if(positioned)
+        {
+            var (markers,left)=Datums.Markers(page,JoinFractions(JoinFeet(list)),sheet);
+            foreach(var m in markers) yield return m;
+            list=Pair(left);
+        }
         else
         {
             // Join only a standalone marker and an immediately following dimension.
@@ -204,6 +213,7 @@ public static class Vertical
         {
             string line=Normal(piece.Text);
             if(line.Length==0) continue;
+            TwoUnits(line,out line);
             Pt? at=positioned?piece.At:null;
             if(TagPairs.IsMatch(line) && TagPair.Count(line)>1)
             {
@@ -220,6 +230,40 @@ public static class Vertical
                 if(Parse(page,part.Trim(),sheet,part.Trim()) is HeightNote one) yield return one with {At=at};
         }
     }
+
+    const string FeetValue=@"[+-]?\d{1,4}(?:'(?:\s*-?\s*\d{1,2}(?:\s+\d{1,2}/\d{1,2})?\s*"")?|(?:\.\d{1,3})?\s*(?:'|FT))",MetreValue=@"[+-]?\d{1,4}\.\d{1,3}\s*M|\d{3,6}(?:\s*MM)?";
+    const string EitherValue="(?:"+FeetValue+"|"+MetreValue+")";
+    static readonly Regex Two=new(@"(?:^|[^\d.'])(?<a>"+EitherValue+@")\s*(?:/\s*(?<b>"+EitherValue+@")|\(\s*(?<b>"+EitherValue+@")\s*\)|(?<square>\[)\s*(?<b>"+EitherValue+@")\s*\])(?:$|(?<after>[^\w.'""]))",RegexOptions.NonBacktracking);
+    // One value printed in feet and in metres ("12.70 m (41.67 ft)", "68'-6\"/20.89M", "9'-0\" [2.7M]").
+    // True when they agree within the rounding of the coarser one: the line is returned with the value in feet
+    // only. Otherwise the line is returned as printed, which no label rule reads: when the two contradict each
+    // other nothing says which one is right.
+    public static bool TwoUnits(string line,out string one)
+    {
+        one=line;
+        if(line.AsSpan().IndexOfAny("/([")<0 || !Imperial(line) && !line.Contains("FT",StringComparison.Ordinal)) return false;
+        var m=Two.Match(line);
+        if(!m.Success) return false;
+        string a=m.Groups["a"].Value,b=m.Groups["b"].Value;
+        bool imperial=Imperial(a);
+        if(imperial==Imperial(b)) return false;
+        string feetText=imperial?a:b,metreText=imperial?b:a;
+        // A bare whole number is millimetres only in square brackets behind the feet: 9'-0" [2743].
+        if(Regex.IsMatch(metreText,@"^\d+$") && !(imperial && m.Groups["square"].Success)) return false;
+        if(Value(feetText,out _) is not decimal feet) return false;
+        var digits=Regex.Match(metreText,@"\d+(?:\.(?<d>\d+))?");
+        decimal metres=decimal.Parse(digits.Value,CultureInfo.InvariantCulture),step=Step(digits.Groups["d"].Length);
+        if(metreText.StartsWith('-')) metres=-metres;
+        if(!digits.Groups["d"].Success) {metres/=1000;step/=1000;}
+        decimal foot=feetText.Contains('"')?1m/48:Regex.Match(feetText,@"\.(\d+)") is {Success:true} f?Step(f.Groups[1].Length):1m/24;
+        if(Math.Abs(feet*.3048m-metres)>step+foot*.3048m) return false;
+        // Feet are kept: the app works in feet, and dimensions beside the level are compared in the same unit.
+        int end=m.Groups["after"].Success?m.Groups["after"].Index:line.Length;
+        one=Normal(line[..m.Groups["a"].Index]+" "+feetText+" "+line[end..]);
+        return true;
+    }
+    static bool Imperial(string s)=>s.Contains('\'') || s.EndsWith("FT",StringComparison.Ordinal);
+    static decimal Step(int decimals){decimal s=1;for(int i=0;i<decimals;i++) s/=10;return s;}
 
     static HeightNote? Parse(int page,string line,string sheet,string raw)
     {
@@ -282,6 +326,9 @@ public static class Vertical
         if(Regex.IsMatch(line,@"\bOPEN TO ABOVE\b|^VOID ABOVE$") && line.Length<=40)
             return new(page,"Open to above",0,raw,sheet);
         bool ceiling=CeilingWords.IsMatch(line);
+        // "6:12 SLOPE" with nothing else on the line is a roof pitch; 1:12 and flatter are ramps and drainage.
+        if(RoofPitch.Match(line) is {Success:true} rp && decimal.Parse(rp.Groups["r"].Value,CultureInfo.InvariantCulture) is >=2 and <=24 and var over)
+            return new(page,"Roof slope",0,raw,sheet){Rise=over};
         // A roof word on the line makes it a roof slope; several ratios on one line are ambiguous.
         bool roof=Regex.IsMatch(line,@"\b(?:ROOF|PITCH|TRUSS|TRUSSES)\b");
         var p=Pitch.Match(line);
@@ -306,6 +353,7 @@ public static class Vertical
         return null;
     }
 
+    static readonly Regex RoofPitch=new(@"^(?:(?:SLOPE|PITCH)\s*:?\s*(?<r>\d{1,2}(?:\.\d)?)\s?:\s?12|(?<r>\d{1,2}(?:\.\d)?)\s?:\s?12 (?:SLOPE|PITCH))$",RegexOptions.NonBacktracking);
     static readonly Regex Several=new(@"(?<=[""'])\s+(?=(?:"+string.Join("|",Labels.SelectMany(x=>Alternatives(x.Pattern)).Where(x=>x.Length>2))+@")\b)",RegexOptions.None,TimeSpan.FromMilliseconds(250));
     static readonly Regex LabelOnly=new("^"+Labelled+Qualifier+@"\s*(?:EL(?:EV)?)?\s*[@:=]?$",RegexOptions.NonBacktracking);
     static readonly Regex ValueOnly=new(@"^(?:EL(?:EV)?\s*[:=]?\s*)?"+Number+@"\s*(?:AFF)?$",RegexOptions.NonBacktracking);
@@ -317,6 +365,7 @@ public static class Vertical
         for(int i=0;i<pieces.Count;i++)
         {
             var s=Normal(pieces[i].Text);
+            TwoUnits(s,out s);
             if(LabelOnly.Match(s) is {Success:true} lm && SurfaceOf(lm.Groups["label"].Value)!="Board note") labels.Add(i);
             else if(ValueOnly.IsMatch(s) && (s.Contains('\'') || Regex.IsMatch(s,@"\.\d{2,3}$|MM$|M$|FT$|^\d{1,3} \d{3}$|^\d{4,6}$"))) values.Add(i);
         }
@@ -354,6 +403,29 @@ public static class Vertical
             else if(!used.Contains(i)) result.Add(pieces[i]);
         }
         return result;
+    }
+
+    static readonly Regex FeetAlone=new(@"^[+-]?\d{1,3}'$",RegexOptions.NonBacktracking);
+    static readonly Regex InchesAlone=new(@"^- ?\d{1,2}(?: \d{1,2}/\d{1,2})?""$",RegexOptions.NonBacktracking);
+    // Feet and inches printed as two texts on one row (10' then - 3") are one value: without this a level
+    // marker would be read as whole feet.
+    public static List<TextPiece> JoinFeet(IReadOnlyList<TextPiece> pieces)
+    {
+        var inches=Enumerable.Range(0,pieces.Count).Where(j=>pieces[j].W>0 && pieces[j].Text.AsSpan().TrimStart() is {Length:>1} raw && raw[0] is '-' or '\u2013' or '\u2014' && InchesAlone.IsMatch(Normal(pieces[j].Text))).ToList();
+        if(inches.Count==0) return pieces.ToList();
+        var result=pieces.ToList();var used=new HashSet<int>();
+        for(int i=0;i<pieces.Count;i++)
+        {
+            var a=pieces[i];
+            if(a.Size<=0 || a.W<=0 || !FeetAlone.IsMatch(Normal(a.Text))) continue;
+            var next=inches.Where(j=>!used.Contains(j) && Math.Abs(pieces[j].At.Y-a.At.Y)<=.6*a.Size
+                && pieces[j].At.X-pieces[j].W/2-(a.At.X+a.W/2) is var gap && gap>-.5*a.Size && gap<=1.5*a.Size).ToList();
+            if(next.Count!=1) continue;
+            var b=pieces[next[0]];used.Add(next[0]);
+            double left=a.At.X-a.W/2,right=b.At.X+b.W/2;
+            result[i]=a with {Text=a.Text.Trim()+" "+b.Text.Trim(),At=new((left+right)/2,a.At.Y),W=right-left};
+        }
+        return result.Where((_,k)=>!used.Contains(k)).ToList();
     }
 
     static readonly Regex OpenInches=new(@"\d'\s*-?\s*\d{1,2}$",RegexOptions.NonBacktracking);

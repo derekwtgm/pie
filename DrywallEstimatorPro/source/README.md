@@ -1,8 +1,10 @@
-# Drywall Estimator Pro 0.2.3.4
+# Drywall Estimator Pro 0.2.3.5
 
 Development preview for Windows 11 x64 • 22 December 2026 • unsigned
 
-**Height tags with a tolerance, metric sets, and room outlines.** 0.2.3.4 reads ceiling tags marked +/-, no longer mistakes a metric set for an imperial one because of its door sizes, keeps thin walls in Scan building and looks past furniture in Find room. Find room can return an outline many times too large: check the area every time.
+**Room warnings and level markers.** 0.2.3.5 gives Find room the drawing scale. A doubtful outline now comes with a red warning and a box you must tick before saving. Auto heights reads more level markers, including values printed in feet and metres together. On 40 projects the app had never seen, it still found only 1 in 5 of the heights printed as text, and few of those were ceiling or wall heights: enter most heights by hand.
+
+**From 0.2.3.4.** 0.2.3.4 read ceiling tags marked +/-, stopped mistaking a metric set for an imperial one because of its door sizes, kept thin walls in Scan building and looked past furniture in Find room.
 
 **From 0.2.3.3.** 0.2.3.3 added a 3D model of each page whose areas are checked against the estimate, a review dashboard that shows what a corrected height would do to area, sheets and price, a project hierarchy (project, building, floor, suite, room, wall, face, layer and opening), vertical dimension lines on sections and elevations, OCR correction suggestions that you confirm, and an in-app Run Performance Test. Read Known-Limitations.md before using the quantities: most heights on a new drawing set are still not found automatically.
 

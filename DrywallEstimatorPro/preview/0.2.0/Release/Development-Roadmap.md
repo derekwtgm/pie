@@ -1,25 +1,21 @@
-# Drywall Estimator Pro — Development Roadmap after 0.2.3.4
+# Drywall Estimator Pro — Development Roadmap after 0.2.3.5
 
-This roadmap lists work that is not finished or could not verify, in the order it matters to a working estimator. Nothing here is promised by a date. Figures are from Blueprint-Validation-Report.pdf.
+This roadmap lists work that is not finished or could not verify, in the order it matters to a working estimator. Nothing here is promised by a date. Figures are from Blueprint-Validation-Report.pdf. Sections 1 to 6 were written for 0.2.3.3 and 0.2.3.4 unless they say otherwise.
 
-## Done in 0.2.3.4
+## Done in 0.2.3.5
 
-Some of the items below have been worked on. The details are in CHANGELOG.md and Known-Limitations.md under 0.2.3.4.
+- Find room uses the drawing scale, and warns or refuses when an outline is doubtful.
+- Dimension lines beside tubs and stalls no longer cut scanned rooms short in most cases.
+- More level markers are read, including two-unit values.
+- A fresh set of 40 projects was collected and scored once with the code locked. It is now development data, so the next release needs another.
 
-- Tolerance tags (+/-) are now read.
-- Dimension labels whose elevations disagree are now dropped.
-- Metric sets that print door sizes in feet are no longer read as imperial.
-- Scan building now keeps thin double-line walls, and Find room now looks past furniture and dimension strings.
+What that test showed, in the order it matters:
 
-None of this has been measured on a fresh validation set. The next release still needs one, collected and split before anyone looks at it.
-
-The largest gaps that remain:
-
-- wall heights;
-- bare ceiling-tag numbers;
-- carrying section heights to plan rooms;
-- spot elevations on site plans;
-- a size check for Find room, which needs the drawing scale passed in (first in line, because an outline 16 times too large is worse than a refusal).
+- **Window heights read as plate heights.** This gives a wrong wall height, so it comes first.
+- **Scan building has no warnings.** 16 of 46 rooms were more than 25% off with nothing on screen. The wall checks Find room now uses should be applied to it.
+- **Too many Find room warnings** (36 of 75, 14 of them on good outlines). People stop reading warnings that are often wrong.
+- **Whole sets where nothing is found**, for example floor elevation tags such as UFE: 58.00.
+- **Usable ceiling and wall heights** are still rare: bare numbers in ceiling tags, plain section dimensions, and carrying section heights to plan rooms.
 
 ## 1. Get real accuracy evidence from estimators (highest priority)
 
@@ -44,7 +40,7 @@ The largest gaps that remain:
 
 ## 4. Room and wall reconstruction
 
-- On the 54 reference rooms, 0.2.3.4 Scan building finds 39 (median area error 3.4%) and Find room gives 53 results (median 7.1%), but seven Find room outlines are about twice the real area or more. Next: give Find room the drawing scale so it can refuse impossible rooms, stop tubs, stalls and counters cutting scanned rooms short, and test both on rooms they were not tuned on. Irregular and open-plan rooms usually need Guide room.
+- On 80 rooms from new drawings, 0.2.3.5 Find room is within 5% on 36 and Scan building on 19. Next: warnings for Scan building, fewer false warnings in Find room, thick walls, and L-shaped rooms.
 - The 3D model is built from measurements, not from the drawing. Detecting walls and openings from linework, so the model can be checked against the plan, is not started.
 
 ## 5. Speed on the contractor PC

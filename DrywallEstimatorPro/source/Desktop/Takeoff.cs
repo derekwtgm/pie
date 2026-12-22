@@ -83,6 +83,8 @@ public partial class Main
         Begin(Mode.Guide);
     }
     void FindRoom(object sender, RoutedEventArgs e) => Begin(Mode.Room);
+    // Set by the smoke test only, to look at the review window while it is open.
+    Action<Dialog, RoomCandidate, CheckBox>? reviewing;
     void ReviewRoom(Pt? seed)
     {
         var image = (System.Windows.Media.Imaging.BitmapSource)Plan.Source;
@@ -92,9 +94,16 @@ public partial class Main
         var scale = current.Scales[page];
         var sketch = draft.ToList();
         if (sketch.Count > 1 && sketch[0] == sketch[^1]) sketch.RemoveAt(sketch.Count - 1);
-        var candidate = seed.HasValue ? RoomFinder.Find(raster, seed.Value)
-            : forceAngles || AngledRoom.NeedsAngles(sketch.ToArray()) ? AngledRoom.Fit(raster,sketch.ToArray(),scale)
-            : GuidedRoom.Fit(raster, sketch.ToArray(), scale, vertices);
+        RoomCandidate candidate;
+        // Find room compares its outline with a scan of the page, which takes about a second.
+        Mouse.OverrideCursor = Cursors.Wait;
+        try
+        {
+            candidate = seed.HasValue ? RoomFinder.Find(raster, seed.Value, scale)
+                : forceAngles || AngledRoom.NeedsAngles(sketch.ToArray()) ? AngledRoom.Fit(raster,sketch.ToArray(),scale)
+                : GuidedRoom.Fit(raster, sketch.ToArray(), scale, vertices);
+        }
+        finally { Mouse.OverrideCursor = null; }
         var corners = candidate.Corners;
         decimal area = Geometry.Measure(corners, true, scale);
         decimal perimeter = Geometry.Measure([.. corners, corners[0]], false, scale);
@@ -106,10 +115,14 @@ public partial class Main
         d.WindowStartupLocation = WindowStartupLocation.Manual;
         d.Left = Math.Max(0, SystemParameters.WorkArea.Right - d.Width - 10);
         d.Top = SystemParameters.WorkArea.Top + 100;
-        d.Note($"{corners.Length} corners • {area:N2} sq ft • {perimeter:N2} ft perimeter. Weakest edge has {candidate.Support}% ink coverage.");
+        if (candidate.Warning is string warning)
+            d.Add(new TextBlock { Text = "Check this outline. " + warning, TextWrapping = TextWrapping.Wrap,
+                FontSize = 16, FontWeight = FontWeights.SemiBold, Foreground = Brushes.Firebrick, Margin = new(0, 0, 0, 8) });
+        d.Note($"{corners.Length} corners • {area:N2} sq ft • {perimeter:N2} ft perimeter. Weakest edge: {candidate.Support}% found on the drawing.");
         d.Note("Check the purple outline. Deduct openings separately. Shared walls can be counted twice.");
         var kind = d.Choice("Save as", 0, "Closed wall run", "Flat ceiling");
-        var confirm = new CheckBox { Content = "I checked the flagged edges against the plan." };
+        var confirm = new CheckBox { Content = candidate.Warning == null ? "I checked the flagged edges against the plan."
+            : "I checked this outline and its area against the plan." };
         var selected = corners;
         Action validate = () => { };
         if (corners.Length==4 && corners.Select(p=>p.X).Distinct().Count()==2 && corners.Select(p=>p.Y).Distinct().Count()==2)
@@ -148,13 +161,18 @@ public partial class Main
         }
         if (candidate.Unconfirmed.Length > 0)
         {
-            d.Note("Weak edges in orange (counting from the first click): " + string.Join(", ", candidate.Unconfirmed.Select(i => i + 1))
+            d.Note(seed.HasValue
+                ? "Edges in orange mostly do not follow a wall. Check openings and printed dimensions."
+                : "Weak edges in orange (counting from the first click): " + string.Join(", ", candidate.Unconfirmed.Select(i => i + 1))
                 + ". Edges below 40% use your sketch. Check doorways and printed dimensions.");
-            d.Add(confirm);
         }
+        bool verify = candidate.Unconfirmed.Length > 0 || candidate.Warning != null;
+        if (verify) d.Add(confirm);
+        if (reviewing != null) d.ContentRendered += (_, _) => reviewing(d, candidate, confirm);
         bool accept = d.Run(() =>
         {
-            Rules.Require(candidate.Unconfirmed.Length == 0 || confirm.IsChecked == true, "Verify the flagged edges before saving.");
+            Rules.Require(!verify || confirm.IsChecked == true, candidate.Warning == null ? "Verify the flagged edges before saving."
+                : "Check the outline against the plan and tick the box before saving.");
             validate();
         });
         Draw();

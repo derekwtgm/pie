@@ -1,0 +1,81 @@
+file,page,category,room,reference_area_sf,find_0234_sf,find_0234_error_pct,find_0235_sf,find_0235_error_pct,find_0235_warned,scan_0234_sf,scan_0234_error_pct,scan_0235_sf,scan_0235_error_pct,note_0235
+b3-046.pdf,2,retail/restaurant,"Exist. WC (rear, by grid 1)",64.75,69.39,7.2,64.81,0.1,no,,,,,scan found no room at the point
+b3-046.pdf,2,retail/restaurant,"Exist. WC (accessible, by grid 2)",59.40,64.31,8.3,61.53,3.6,no,,,,,scan found no room at the point
+b3-046.pdf,2,retail/restaurant,New Office,60.85,55.83,-8.3,,,no,,,,,scan found no room at the point; find room refused: No consistent rectangular boundary. Try a clear patch or trace manually.
+b3-046.pdf,2,retail/restaurant,New Storage,108.40,114.81,5.9,114.44,5.6,yes,66.41,-38.7,66.41,-38.7,find room warned: Two ways of finding this room disagree: 114 sq ft (shown) and 66 sq ft. Check every edge against the plan.
+b1-011.pdf,8,vaulted custom home,M. Bedroom,147.55,,,50.73,-65.6,yes,,,,,"scan found no room at the point; find room warned: No clear rectangle around the click. This is the outline Scan building finds here. Check every edge. The edges in orange do not follow a wall. Check them against the plan.; find room clicked -12,0 units from the reference point"
+b1-011.pdf,8,vaulted custom home,Bill's Office,64.45,4.69,-92.7,72.69,12.8,yes,42.68,-33.8,42.68,-33.8,find room warned: Two ways of finding this room disagree: 73 sq ft (shown) and 43 sq ft. Check every edge against the plan.
+b1-011.pdf,8,vaulted custom home,Den (BR2),130.70,16.85,-87.1,54.54,-58.3,yes,54.54,-58.3,54.54,-58.3,find room warned: No clear rectangle around the click. This is the outline Scan building finds here. Check every edge. The edges in orange do not follow a wall. Check them against the plan.
+b1-012.pdf,5,vaulted custom home,Primary Bed,189.95,198.04,4.3,197.60,4.0,no,184.87,-2.7,184.87,-2.7,
+b1-012.pdf,5,vaulted custom home,Powder (PDWR),38.65,17.13,-55.7,38.57,-0.2,no,,,,,scan found no room at the point
+b1-012.pdf,5,vaulted custom home,Laundry,47.70,16.77,-64.8,48.00,0.6,yes,30.17,-36.7,48.00,0.6,find room warned: Two ways of finding this room disagree: 48 sq ft (shown) and 17 sq ft. Check every edge against the plan.
+b1-012.pdf,5,vaulted custom home,Sauna / Wet Room,87.90,54.18,-38.4,83.87,-4.6,yes,77.10,-12.3,77.10,-12.3,find room warned: The edges in orange do not follow a wall. Check them against the plan.
+b3-080.pdf,4,commercial office,RM 508 Office,139.20,139.51,0.2,138.18,-0.7,no,,,,,"scan found no room at the point; find room clicked 4,0 units from the reference point"
+b3-080.pdf,4,commercial office,RM 509 Interview Rm,171.95,156.44,-9.0,170.13,-1.1,no,,,,,"scan found no room at the point; find room clicked 4,0 units from the reference point"
+b3-080.pdf,4,commercial office,RM 502 Exam Rm,100.35,33.45,-66.7,32.93,-67.2,yes,,,,,"scan found no room at the point; find room warned: The edges in orange do not follow a wall. Check them against the plan.; find room clicked 8,8 units from the reference point"
+b3-080.pdf,4,commercial office,Women's Washroom,245.20,,,406.07,65.6,yes,,,,,"scan found no room at the point; find room warned: The edges in orange do not follow a wall. Check them against the plan. A wall about 7 ft long runs inside this outline. It may cover more than one room.; find room clicked -8,-8 units from the reference point"
+b1-003.pdf,18,single-family,Bedroom #2,93.00,100.20,7.7,93.06,0.1,yes,94.55,1.7,94.55,1.7,find room warned: The edges in orange do not follow a wall. Check them against the plan.
+b1-003.pdf,18,single-family,Master Bedroom,126.90,132.47,4.4,125.51,-1.1,no,120.71,-4.9,120.71,-4.9,
+b1-003.pdf,18,single-family,Bathroom,40.40,31.22,-22.7,21.31,-47.3,no,,,,,scan found no room at the point
+b4-005.pdf,3,school/institutional,113 (New Op. Room 5),310.50,323.43,4.2,315.78,1.7,no,310.53,0.0,310.53,0.0,
+b4-005.pdf,3,school/institutional,114 (New Op. Room 6),178.95,183.05,2.3,182.18,1.8,no,182.04,1.7,182.04,1.7,
+b4-005.pdf,3,school/institutional,116 (New Op. Room 8),371.65,385.56,3.7,509.61,37.1,yes,509.61,37.1,509.61,37.1,find room warned: Two ways of finding this room disagree: 510 sq ft (shown) and 375 sq ft. Check every edge against the plan. The edges in orange do not follow a wall. Check them against the plan. A wall about 13 ft long runs inside this outline. It may cover more than one room.
+b4-005.pdf,3,school/institutional,112 (New Op. Room 4),400.70,404.66,1.0,401.55,0.2,no,400.62,-0.0,400.62,-0.0,
+b3-058.pdf,2,hotel,Standard suite bedroom with entry,286.15,207.20,-27.6,240.77,-15.9,no,,,,,scan found no room at the point
+b3-058.pdf,2,hotel,Standard suite bathroom,61.25,15.18,-75.2,5.02,-91.8,no,,,,,"scan found no room at the point; find room clicked 8,8 units from the reference point"
+b1-001.pdf,15,single-family,Bedroom 3,103.70,77.02,-25.7,110.24,6.3,yes,110.24,6.3,110.24,6.3,find room warned: No clear rectangle around the click. This is the outline Scan building finds here. Check every edge. The edges in orange do not follow a wall. Check them against the plan.
+b1-001.pdf,15,single-family,Bedroom 2,105.20,78.21,-25.7,112.80,7.2,yes,112.80,7.2,112.80,7.2,find room warned: No clear rectangle around the click. This is the outline Scan building finds here. Check every edge. The edges in orange do not follow a wall. Check them against the plan.
+b1-001.pdf,15,single-family,Main bathroom (between Bedroom 2 closet and WIC),37.00,44.18,19.4,38.31,3.5,yes,26.69,-27.9,38.31,3.5,find room warned: No clear rectangle around the click. This is the outline Scan building finds here. Check every edge.
+b1-001.pdf,15,single-family,Ensuite (off Master Bedroom),48.25,39.20,-18.8,36.75,-23.8,no,35.05,-27.4,35.05,-27.4,
+b1-009.pdf,3,townhouse,Bedroom 2,98.30,563.67,473.4,582.88,493.0,yes,655.76,567.1,655.76,567.1,find room warned: The edges in orange do not follow a wall. Check them against the plan. A wall about 10 ft long runs inside this outline. It may cover more than one room.
+b1-009.pdf,3,townhouse,Principal Bedroom,98.30,121.85,24.0,655.76,567.1,yes,655.76,567.1,655.76,567.1,find room warned: Two ways of finding this room disagree: 656 sq ft (shown) and 122 sq ft. Check every edge against the plan.
+b1-009.pdf,3,townhouse,Bath,40.45,1031.29,2449.6,655.76,1521.2,yes,655.76,1521.2,655.76,1521.2,find room warned: Two ways of finding this room disagree: 656 sq ft (shown) and 40 sq ft. Check every edge against the plan.
+b1-007.pdf,3,single-family,Bedroom 13,69.70,75.59,8.4,75.04,7.7,no,68.99,-1.0,68.99,-1.0,
+b1-007.pdf,3,single-family,T&B 12,33.80,37.26,10.2,34.00,0.6,no,34.08,0.8,34.08,0.8,
+b1-006.pdf,1,single-family,Bed Rm,93.70,55.39,-40.9,71.25,-24.0,no,,,,,scan found no room at the point
+b1-006.pdf,1,single-family,Bathroom,38.10,20.84,-45.3,,,no,,,,,scan found no room at the point; find room refused: No consistent rectangular boundary. Try a clear patch or trace manually.
+b1-006.pdf,1,single-family,Utility,40.65,27.76,-31.7,32.12,-21.0,yes,,,,,"scan found no room at the point; find room warned: The edges in orange do not follow a wall. Check them against the plan.; find room clicked 4,0 units from the reference point"
+b1-008.pdf,4,basement development,"Bedroom 9'-0"" x 11'-4"" (top left)",92.15,102.16,10.9,348.05,277.7,yes,143.85,56.1,,,scan found no room at the point; find room warned: A wall about 7 ft long runs inside this outline. It may cover more than one room.
+b1-008.pdf,4,basement development,"Bath 8'-0"" x 7'-5"" (top)",59.50,63.77,7.2,63.53,6.8,no,59.85,0.6,59.85,0.6,
+b1-008.pdf,4,basement development,"Bath 7'-8"" x 7'-0"" (left)",47.85,53.72,12.3,35.19,-26.5,yes,85.28,78.2,,,scan found no room at the point; find room warned: The edges in orange do not follow a wall. Check them against the plan.
+b1-008.pdf,4,basement development,"Bedroom 12'-10"" x 11'-1""",139.95,145.03,3.6,144.65,3.4,no,180.47,29.0,,,scan found no room at the point
+b2-104.pdf,5,townhouse,"Bedroom Primary, left end unit (Townhouse 9)",119.45,121.12,1.4,119.77,0.3,yes,81.83,-31.5,81.83,-31.5,find room warned: Two ways of finding this room disagree: 120 sq ft (shown) and 82 sq ft. Check every edge against the plan.
+b2-104.pdf,5,townhouse,"WC, left end unit (Townhouse 9)",25.05,5.90,-76.4,11.97,-52.2,no,,,,,scan found no room at the point
+b2-104.pdf,5,townhouse,"Bedroom Primary, second unit from left (Townhouse 8)",119.45,120.06,0.5,119.73,0.2,no,119.92,0.4,119.92,0.4,
+b3-041.pdf,5,retail/restaurant,Office 110,80.45,77.57,-3.6,77.16,-4.1,no,,,,,scan found no room at the point
+b3-041.pdf,5,retail/restaurant,Elec. 111,67.95,67.52,-0.6,67.16,-1.2,no,,,,,scan found no room at the point
+b3-041.pdf,5,retail/restaurant,Lockers 112,55.35,40.80,-26.3,57.07,3.1,yes,,,,,scan found no room at the point; find room warned: The edges in orange do not follow a wall. Check them against the plan.
+b4-013.pdf,1,school/institutional,Servery 103,215.55,216.11,0.3,766.46,255.6,yes,745.66,245.9,766.46,255.6,find room warned: Two ways of finding this room disagree: 766 sq ft (shown) and 216 sq ft. Check every edge against the plan.
+b4-013.pdf,1,school/institutional,Men UTR 106,116.15,121.98,5.0,115.46,-0.6,no,115.48,-0.6,115.48,-0.6,
+b4-013.pdf,1,school/institutional,Janitor 104,64.00,46.70,-27.0,54.64,-14.6,yes,54.64,-14.6,54.64,-14.6,find room warned: Two ways of finding this room disagree: 55 sq ft (shown) and 46 sq ft. Check every edge against the plan. The edges in orange do not follow a wall. Check them against the plan.
+b4-013.pdf,1,school/institutional,Storage 109,122.65,122.93,0.2,122.93,0.2,no,,,,,scan found no room at the point
+b4-010.pdf,1,school/institutional,Stor 111B,122.90,114.09,-7.2,127.70,3.9,no,,,,,scan found no room at the point
+b4-010.pdf,1,school/institutional,UTR 110,108.85,151.51,39.2,114.01,4.7,no,106.78,-1.9,106.78,-1.9,
+b4-010.pdf,1,school/institutional,Elec 113A,80.45,66.97,-16.8,84.97,5.6,yes,64.77,-19.5,64.77,-19.5,find room warned: Two ways of finding this room disagree: 85 sq ft (shown) and 65 sq ft. Check every edge against the plan.
+b4-010.pdf,1,school/institutional,Office 102,158.40,157.19,-0.8,153.68,-3.0,no,155.95,-1.5,155.95,-1.5,
+b1-005.pdf,8,single-family,Bathroom (residence side),40.75,5.66,-86.1,,,no,,,,,scan found no room at the point; find room refused: No consistent rectangular boundary. Try a clear patch or trace manually.
+b1-005.pdf,8,single-family,Mech/Storage,70.45,,,32.74,-53.5,yes,32.95,-53.2,32.74,-53.5,find room warned: No clear rectangle around the click. This is the outline Scan building finds here. Check every edge. The edges in orange do not follow a wall. Check them against the plan.
+b1-005.pdf,8,single-family,Bedroom #3,122.15,140.41,14.9,139.63,14.3,yes,124.40,1.8,358.65,193.6,find room warned: Two ways of finding this room disagree: 140 sq ft (shown) and 359 sq ft. Check every edge against the plan.
+b1-005.pdf,22,single-family,"Bath (basement, beside Mech.)",47.50,54.15,14.0,66.60,40.2,yes,62.60,31.8,62.60,31.8,find room warned: The edges in orange do not follow a wall. Check them against the plan.
+b1-005.pdf,22,single-family,Suite Bath,47.50,59.99,26.3,155.21,226.8,yes,160.39,237.7,155.21,226.8,find room warned: No clear rectangle around the click. This is the outline Scan building finds here. Check every edge. The edges in orange do not follow a wall. Check them against the plan.
+b1-005.pdf,22,single-family,Suite Bdrm.,105.25,112.11,6.5,125.49,19.2,yes,160.39,52.4,155.21,47.5,find room warned: Two ways of finding this room disagree: 125 sq ft (shown) and 155 sq ft. Check every edge against the plan.
+b3-083.pdf,5,commercial office,821A,152.80,318.82,108.6,152.20,-0.4,no,,,,,scan found no room at the point
+b3-083.pdf,5,commercial office,808,211.40,308.75,46.1,208.58,-1.3,no,,,,,scan found no room at the point
+b3-083.pdf,5,commercial office,809,144.10,195.17,35.4,142.13,-1.4,no,,,,,scan found no room at the point
+b4-042.pdf,40,mixed-use,Unit 1E Bathroom,47.10,152.28,223.3,46.17,-2.0,yes,46.17,-2.0,46.17,-2.0,find room warned: The edges in orange do not follow a wall. Check them against the plan.
+b4-042.pdf,40,mixed-use,Unit 1E Den,102.30,101.84,-0.5,101.20,-1.1,no,101.57,-0.7,101.57,-0.7,
+b4-042.pdf,40,mixed-use,Unit 1E Bedroom,91.50,103.99,13.6,103.30,12.9,no,106.50,16.4,106.50,16.4,
+b1-002.pdf,21,single-family,Bath,42.15,59.87,42.1,27.69,-34.3,yes,43.11,2.3,27.69,-34.3,find room warned: No clear rectangle around the click. This is the outline Scan building finds here. Check every edge. The edges in orange do not follow a wall. Check them against the plan.
+b1-002.pdf,21,single-family,Mech. Room,28.30,15.69,-44.6,26.17,-7.5,yes,26.45,-6.5,26.45,-6.5,find room warned: The edges in orange do not follow a wall. Check them against the plan.
+b1-002.pdf,21,single-family,Bedroom 2,87.05,88.48,1.6,104.15,19.6,yes,99.80,14.6,99.80,14.6,find room warned: The edges in orange do not follow a wall. Check them against the plan.
+b1-002.pdf,21,single-family,Bedroom 1,99.25,85.98,-13.4,85.79,-13.6,no,86.17,-13.2,86.17,-13.2,
+b2-020.pdf,11,townhouse,Office,115.05,834.48,625.3,114.81,-0.2,yes,,,,,"scan found no room at the point; find room warned: The edges in orange do not follow a wall. Check them against the plan.; find room clicked -8,8 units from the reference point"
+b2-020.pdf,11,townhouse,Yoga Room,114.90,585.11,409.2,1240.06,979.3,yes,,,,,scan found no room at the point; find room warned: A wall about 12 ft long runs inside this outline. It may cover more than one room.
+b2-020.pdf,11,townhouse,Bath,44.45,617.95,1290.2,,,no,,,,,scan found no room at the point; find room refused: No consistent rectangular boundary. Try a clear patch or trace manually.
+b1-004.pdf,13,single-family,Wash Room,39.20,24.88,-36.5,36.29,-7.4,no,,,,,scan found no room at the point
+b1-004.pdf,13,single-family,Ensuite,72.70,,,74.33,2.2,no,,,,,"scan found no room at the point; find room clicked 12,0 units from the reference point"
+b1-004.pdf,13,single-family,Bed Room 3,97.45,52.18,-46.5,,,no,,,,,scan found no room at the point; find room refused: No consistent rectangular boundary. Try a clear patch or trace manually.
+b1-010.pdf,1,vaulted custom home,Bedroom 7,205.55,201.98,-1.7,201.59,-1.9,no,206.37,0.4,206.37,0.4,
+b1-010.pdf,1,vaulted custom home,Powder,22.40,21.93,-2.1,21.93,-2.1,no,21.24,-5.2,21.24,-5.2,
+b1-010.pdf,1,vaulted custom home,Family Gym,150.85,114.44,-24.1,135.22,-10.4,no,135.37,-10.3,135.37,-10.3,
+b1-010.pdf,1,vaulted custom home,Mechanical,90.60,0.42,-99.5,86.84,-4.2,yes,86.84,-4.2,86.84,-4.2,find room warned: No clear rectangle around the click. This is the outline Scan building finds here. Check every edge. The edges in orange do not follow a wall. Check them against the plan.

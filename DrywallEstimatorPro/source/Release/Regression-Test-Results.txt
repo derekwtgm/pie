@@ -1,3 +1,36 @@
+Drywall Estimator Pro 0.2.3.5 - regression test results
+=======================================================
+
+1. Automated checks
+   Linux build container:            1387 checks passed, 0 failed. 0.2.3.4 had 1266.
+   The Windows build runs them again: see Windows-Validation-Results.txt.
+
+2. Worked example: 451 sq ft, 16 sheets, $383.35, also after upgrading 0.2.0 and 0.2.3.2 databases.  PASS
+
+3. Saved jobs: the database is unchanged (version 3). The same upgrade checks pass.
+
+4. Mutation testing (a rule is removed or changed on purpose; a check must fail)
+   Rooms:   46 changes. 32 were caught at first. Seven more rules then got a check that catches them.
+            Not caught: some exact limits (see Known-Limitations.md).
+   Heights: 58 changes. 12 rules were not guarded at first; 9 now are. Not caught: the 10000 ft limit,
+            the 24:12 pitch limit, and two inch texts equally near one feet text.
+
+5. Earlier drawings (all development data), heights in the text with a value, found / not in the key
+                                   0.2.3.4          0.2.3.5
+   0.2.3.2 benchmark (960)         190 / 422        421 / 515
+   0.2.3.3 validation (812)        302 / 164        580 / 187
+   Other development files (224)    45 / 216         98 / 295
+   No height 0.2.3.4 found was lost. The gains are concentrated: five files give about 54% of them.
+   Ceiling readings that match the key fell from 100% to 45% on the last set and from 86% to 79% on the
+   first, mostly because the same height is now read in several drawings on a sheet. They rose from
+   94% to 96% on the second.
+
+6. New drawings, scored once with the code locked: see Blueprint-Validation-Report.pdf.
+   The new drawings gave far smaller gains than the development drawings above.
+
+----------------------------------------------------------------------------------------------------
+The 0.2.3.4 and 0.2.3.3 results follow for reference.
+
 Drywall Estimator Pro 0.2.3.4 - regression test results
 =======================================================
 

@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 namespace Drywall;
 
 // Heights worked out from level markers rather than printed as notes. Each result has
-// geometric or numeric evidence: a bare dimension counts only when it equals the exact
+// geometric or numeric evidence: a bare dimension counts only when it equals the
 // difference between two compatible markers on the same sheet and sits between them;
 // a bare spot elevation counts only near the drawing set's own project datum.
 public static class Datums
@@ -13,6 +13,185 @@ public static class Datums
     static readonly Regex MetricSpot=new(@"^(?:\d{5,6}|\d{2,3} \d{3}|\d{2,3}\.\d{3})$",RegexOptions.NonBacktracking);
     static readonly Regex FootSpot=new(@"^\d{2,4}\.\d{1,2}'$",RegexOptions.NonBacktracking);
 
+    // Level markers whose name alone proves nothing (L1, P2, GARAGE, ROOF, 1ST FLOOR) or whose value is
+    // printed without a unit. The name of a level, and what it is the elevation of.
+    const string Storeys="GROUND|MAIN|UPPER|LOWER|BASEMENT|BSMT|GARAGE|MEZZANINE|MEZZ|PENTHOUSE|ENTRY|PARKING|(?:NEW |EXIST(?:ING)? )?(?:1ST|2ND|3RD|\\d{1,2}TH|FIRST|SECOND|THIRD|FOURTH|FIFTH|SIXTH)";
+    const string Numbered="(?:LEVEL|LVL) [A-Z]?\\d{1,3}[A-Z]?(?: (?:NORTH|SOUTH|EAST|WEST))?|[LBP]-?\\d{1,2}(?: PARKING)?|(?:LOWER|PARKING|BASEMENT|UPPER) LEVEL \\d{1,2}";
+    const string LevelNames="(?:"+Storeys+") (?:FLOOR|FLR|LEVEL|SLAB)(?: SLAB)?|"+Numbered+"|BASEMENT|BSMT|GARAGE|MEZZANINE|PENTHOUSE|CRAWL ?SPACE(?: SLAB)?|(?:UPPER |LOWER |MAIN |FLAT |PENTHOUSE )?ROOF";
+    // A building or unit code around the name ("UNIT A05-UPPER FLOOR", "BK - L-1") does not change what it names.
+    static readonly Regex Around=new(@"^(?:(?:(?:UNIT|BLDG|BUILDING) ?)?[A-Z0-9]{1,4}(?: [A-Z]{2,4})? ?- ?(?=[A-Z]))|\s*- ?(?:UNIT|BLDG|BUILDING) ?[A-Z0-9]{1,4}$",RegexOptions.CultureInvariant);
+    static readonly Regex Aside=new(@"^(?:(?:EXISTING|EXIST|EXG|EX|NEW|PROPOSED|PROP|FUTURE) )+|(?: \([A-Z][A-Z0-9 ]{0,18}\))+$",RegexOptions.CultureInvariant);
+    static readonly Regex LevelName=new("^(?:T/O |TO |TOP OF )?(?:"+LevelNames+")$",RegexOptions.NonBacktracking);
+    static readonly Regex CeilingName=new("^(?:U/S (?:OF )?)?(?<s>"+Storeys+"|(?:LEVEL|LVL) [A-Z]?\\d{1,3})(?: FLOOR| FLR| LEVEL)? (?:CEILING|CLG)$|^(?:U/S (?:OF )?|DROP(?:PED)? )(?:CEILING|CLG)$",RegexOptions.NonBacktracking);
+    static readonly Regex PlateName=new("^[A-Z][A-Z -]{1,60} TOP PLATE$",RegexOptions.NonBacktracking);
+    static readonly Regex ShortName=new(@"^(?:T/O |TO |TOP OF )?[LBP]-?\d{1,2}$",RegexOptions.NonBacktracking);
+    // Names that are also rooms on a plan: a dimension in two units beside one ("GARAGE" over 24'-0" [7.32M]) is its size.
+    static readonly Regex RoomLike=new("^(?:BASEMENT|BSMT|GARAGE|MEZZANINE|PENTHOUSE|CRAWL ?SPACE)$",RegexOptions.NonBacktracking);
+    static readonly Regex RoofName=new(@"\bROOF\b",RegexOptions.NonBacktracking);
+    static readonly string[] NameWords=["FLOOR","FLR","LEVEL","LVL","BASEMENT","BSMT","GARAGE","MEZZ","PENTHOUSE","CRAWL","ROOF","CEILING","CLG","TOP PLATE","SLAB"];
+    // A quick look before the patterns: most of the text on a sheet names no level at all.
+    static bool MayName(string s)
+    {
+        foreach(var w in NameWords) if(s.Contains(w,StringComparison.Ordinal)) return true;
+        for(int i=0;i+1<s.Length;i++)
+            if(s[i] is 'L' or 'B' or 'P' && (char.IsAsciiDigit(s[i+1]) || s[i+1]=='-' && i+2<s.Length && char.IsAsciiDigit(s[i+2]))) return true;
+        return false;
+    }
+    static string? MarkerSurface(string normal)=>MarkerSurface(normal,out _);
+    static string? MarkerSurface(string normal,out string name)
+    {
+        normal=normal.Trim();
+        name=normal;
+        if(!MayName(normal)) return null;
+        name=Aside.Replace(Around.Replace(normal,""),"").Trim();
+        // P1-P2 is a run between two points and CTU-P3 a machine: a short code is a level only on its own
+        // or after a building's code set apart by a spaced dash ("BK - L-1").
+        if(ShortName.IsMatch(name) && normal.IndexOf('-') is var dash && dash>=0 && Around.IsMatch(normal)
+            && (!normal.Contains(" - ",StringComparison.Ordinal) || Regex.IsMatch(normal,@"^[LBP]?\d"))) return null;
+        if(LevelName.IsMatch(name)) return "Level";
+        if(CeilingName.IsMatch(name)) return "Ceiling datum";
+        return PlateName.IsMatch(name)?"Plate":null;
+    }
+
+    // EL, ELEV, FFE and "fin. el." say the number is an elevation.
+    const string ElevationWord="(?:(?:FIN |FF )?EL(?:EV(?:ATION)?)?|FFE)";
+    static readonly Regex MarkerValue=new("^(?:(?<el>"+ElevationWord+@")\s*[:=@]?\s*)?(?<v>0""?|[+-]?\d{1,3}'(?:\s*-?\s*\d{1,2}(?:\s+\d{1,2}/\d{1,2})?\s*"")?|[+-]?\d{1,4}\.\d{1,3}\s*(?:'|M|FT)?|[+-]?\d{3,6}|\d{1,3} \d{3})$",RegexOptions.NonBacktracking);
+    // A name and its value on one line, in either order: the first place where the line splits into both.
+    // An elevation word between them belongs to the value ("BASEMENT EL. 38.50'").
+    static (string Name,string Value)? Split(string line)
+    {
+        for(int i=line.IndexOf(' ');i>0;i=line.IndexOf(' ',i+1))
+        {
+            string left=line[..i].TrimEnd(':','=','@',' '),right=line[(i+1)..].TrimStart(':','=','@',' ');
+            if(MarkerSurface(left)!=null && MarkerValue.IsMatch(right)) return (left,right);
+            if(MarkerSurface(right)!=null && MarkerValue.IsMatch(left)) return (right,left);
+        }
+        return null;
+    }
+
+    sealed record Mark(TextPiece Label,TextPiece Value,string Name,string Surface,decimal Feet,string? Unit,bool Proved,string How,string Text)
+    {
+        public bool Zero => Feet==0;
+    }
+    static Mark? Make(TextPiece label,TextPiece value,string name,string number,string how,string text,bool same=false)
+    {
+        if(MarkerSurface(name,out var plain) is not string surface) return null;
+        bool agreed=Vertical.TwoUnits(number,out var one) || same;
+        var m=MarkerValue.Match(one);
+        if(!m.Success) return null;
+        var raw=m.Groups["v"].Value;
+        string? unit=null;decimal feet=0;
+        if(!Regex.IsMatch(raw,@"^0""?$"))
+        {
+            // One decimal without a unit is metres or decimal feet, like two decimals.
+            if(Regex.IsMatch(raw,@"^[+-]?\d+\.\d$")) raw+="0";
+            if(Regex.IsMatch(raw,@"^[+-]?\d{3}$")) {feet=decimal.Parse(raw,CultureInfo.InvariantCulture)/304.8m;unit=Vertical.MillimetresInferred;}
+            else if(Vertical.Value(raw,out unit) is decimal v) feet=v;
+            else return null;
+        }
+        // The line itself says it is an elevation: the word EL, or for a floor also two agreeing units or
+        // decimal feet with a foot mark. A ceiling or plate printed like that can be a plain height above its
+        // floor. A short code (P1, B2) also names survey points, doors and grids, and a three-figure number has
+        // no certain unit: those always need a partner.
+        bool elevation=m.Groups["el"].Success;
+        bool proved=!ShortName.IsMatch(plain) && !Regex.IsMatch(raw,@"^[+-]?\d{3}$")
+            && (elevation || surface=="Level" && (agreed && !RoomLike.IsMatch(plain) || Regex.IsMatch(raw,@"^[+-]?\d+\.\d+'$") && how=="inline"));
+        return Math.Abs(feet)>10000?null:new(label,value,plain,surface,feet,unit,proved,how,text);
+    }
+
+    // Level markers read by their layout. A name and a value become a marker when the text itself says
+    // the value is an elevation, or when another marker lettered the same way in the same column supports
+    // it: a different level, higher on the sheet when its value is higher, at a distance a drawing scale
+    // allows. Room names, door and grid tags beside a dimension have no such partner.
+    // Returns the notes and the pieces left for the ordinary label rules.
+    public static (List<HeightNote> Found,List<TextPiece> Left) Markers(int page,IReadOnlyList<TextPiece> pieces,string sheet)
+    {
+        var marks=new List<Mark>();
+        var labels=new List<(int I,string Text)>();var values=new List<(int I,string Text)>();
+        for(int i=0;i<pieces.Count;i++)
+        {
+            var p=pieces[i];var t=Vertical.Normal(p.Text);
+            if(t.Length is 0 or >90) continue;
+            bool named=MayName(t),number=t[0] is '+' or '-' or 'E' or 'F' || char.IsAsciiDigit(t[0]);
+            if(!named && !number) continue;
+            if(MarkerSurface(t.TrimEnd(':','=',' '))!=null) {labels.Add((i,t.TrimEnd(':','=',' ')));continue;}
+            bool agreed=Vertical.TwoUnits(t,out var one);
+            if(number && MarkerValue.IsMatch(one)) {values.Add((i,t));continue;}
+            if(named && one.Any(char.IsAsciiDigit) && Split(one) is var (name,value) && Make(p,p,name,value,"inline",p.Text.Trim(),agreed) is Mark mark) marks.Add(mark);
+        }
+        // Each drawing letters its markers one way: value under, over or beside the name. The way that
+        // fits most names on the sheet is tried first, so a value between two names goes to the right one.
+        var pairs=new List<(int L,int V,string How,double D)>();
+        foreach(var (l,_) in labels) foreach(var (v,_) in values)
+            if(Placed(pieces[l],pieces[v]) is {} how) pairs.Add((l,v,how,pieces[l].At.Distance(pieces[v].At)));
+        var usedL=new HashSet<int>();var usedV=new HashSet<int>();
+        var text=labels.Concat(values).ToDictionary(x=>x.I,x=>x.Text);
+        var candidates=new List<(Mark Mark,int L,int V)>();
+        foreach(var way in pairs.GroupBy(x=>x.How).OrderByDescending(g=>g.Select(x=>x.L).Distinct().Count()).ThenBy(g=>Array.IndexOf(Ways,g.Key)))
+            foreach(var (l,v,how,_) in way.OrderBy(x=>x.D).ThenBy(x=>x.L).ThenBy(x=>x.V))
+            {
+                if(usedL.Contains(l) || usedV.Contains(v)) continue;
+                if(Make(pieces[l],pieces[v],text[l],text[v],how,pieces[l].Text.Trim().TrimEnd(':','=')+" "+pieces[v].Text.Trim()) is not Mark mark) continue;
+                usedL.Add(l);usedV.Add(v);candidates.Add((mark,l,v));
+            }
+        var all=marks.Concat(candidates.Select(c=>c.Mark)).ToList();
+        // Level names stacked line under line are the rows of a table (floor areas, parking counts), with or
+        // without a value beside each: such a row neither is a marker nor supports one.
+        var names=marks.Select(m=>(m.Label,m.Name,m.Surface)).Concat(labels.Select(l=>(Label:pieces[l.I],Name:MarkerSurface(l.Text,out var n)==null?"":n,Surface:MarkerSurface(l.Text)!)))
+            .Where(x=>x.Surface=="Level").ToList();
+        var rows=all.Where(m=>m.Surface=="Level" && names.Any(o=>o.Name!=m.Name && Aligned(o.Label,m.Label) && Math.Abs(o.Label.At.Y-m.Label.At.Y) is >0 and var dy && dy<3*m.Label.Size)).ToHashSet(ReferenceEqualityComparer.Instance);
+        var found=new List<HeightNote>();var gone=new HashSet<int>();
+        HeightNote? Note(Mark m)
+        {
+            var peers=all.Where(o=>!rows.Contains(m) && !rows.Contains(o) && Supports(m,o)).ToList();
+            if(!m.Proved && peers.Count==0) return null;
+            // Zero takes its unit from the markers it is measured with.
+            string? unit=m.Zero?peers.FirstOrDefault(o=>!o.Zero)?.Unit:m.Unit;
+            var storey=m.Surface=="Level"?m.Name:m.Surface=="Plate"?Vertical.StoreyOf(m.Name):CeilingName.Match(m.Name) is {Success:true} c && c.Groups["s"].Success?c.Groups["s"].Value:null;
+            return new(page,m.Surface,m.Feet,m.Text,sheet){At=m.Label.At,Level=storey,Unit=unit,Datum=true};
+        }
+        foreach(var m in marks) if(Note(m) is {} n) {found.Add(n);gone.Add(IndexOf(pieces,m.Label));}
+        foreach(var (m,l,v) in candidates) if(Note(m) is {} n) {found.Add(n);gone.Add(l);gone.Add(v);}
+        return (found,gone.Count==0?pieces.ToList():pieces.Where((_,i)=>!gone.Contains(i)).ToList());
+    }
+    static int IndexOf(IReadOnlyList<TextPiece> pieces,TextPiece p)
+    {
+        for(int i=0;i<pieces.Count;i++) if(ReferenceEquals(pieces[i],p)) return i;
+        return -1;
+    }
+
+    static readonly string[] Ways=["under","over","right","left","inline"];
+    static double Wide(TextPiece p)=>p.W>0?p.W:p.Text.Length*p.Size*.55;
+    // Size is the middle character's height, which for 9'-0" is a foot mark's: the box of the whole text says how large it is lettered.
+    static double Lettering(TextPiece p)=>Math.Max(p.Size,Math.Min(p.W,p.H));
+    // Where a value sits beside a name, or null when it is not next to it or is turned the other way.
+    static string? Placed(TextPiece name,TextPiece value)
+    {
+        double n=Lettering(name),v=Lettering(value),size=Math.Max(n,v);
+        if(name.Size<=0 || value.Size<=0 || v<.6*n || v>1.8*n) return null;
+        if(name.H>1.2*Math.Max(name.W,.1)&&name.Text.Length>2 || value.H>1.2*Math.Max(value.W,.1)&&value.Text.Length>2) return null;
+        double dx=value.At.X-name.At.X,dy=value.At.Y-name.At.Y,half=(Wide(name)+Wide(value))/2;
+        if(Math.Abs(dy)<=.6*size) return Math.Abs(dx)-half is var gap && gap>-size && gap<=6*size?dx>0?"right":"left":null;
+        if(Math.Abs(dy)<=2.8*size && Math.Abs(dx)<half) return dy>0?"under":"over";
+        return null;
+    }
+    // The same column: centres, left edges or right edges in line.
+    static bool Aligned(TextPiece p,TextPiece q)=>new[]{0d,-.5,.5}.Any(k=>Math.Abs(p.At.X+k*Wide(p)-q.At.X-k*Wide(q))<=1.5*Math.Max(p.Size,q.Size));
+    static bool ThreeFigures(Mark m)=>m.Unit==Vertical.MillimetresInferred && m.Feet*304.8m is >0 and <999.5m;
+    static bool Supports(Mark a,Mark b)
+    {
+        if(ReferenceEquals(a,b) || a.Name==b.Name || a.Feet==b.Feet || a.How!=b.How) return false;
+        // Two ceilings or plates can be heights above their own floors: only a level proves an elevation.
+        if(a.Surface!="Level" && b.Surface!="Level") return false;
+        if(!a.Zero && !b.Zero && a.Unit!=b.Unit) return false;
+        // Two three-figure numbers without a unit are as likely room numbers (GARAGE 120, MEZZANINE 350): one proves nothing about the other.
+        if(ThreeFigures(a) && ThreeFigures(b)) return false;
+        if(!Aligned(a.Label,b.Label) && !Aligned(a.Value,b.Value)) return false;
+        double dy=b.Label.At.Y-a.Label.At.Y,feet=(double)(a.Feet-b.Feet);
+        if(Math.Sign(dy)!=Math.Sign(feet)) return false;
+        return Math.Abs(dy/feet) is >=.5 and <=60;
+    }
+
     // Marker value in whole units of its system: millimetres, or sixteenths of an inch.
     // Markers whose unit is unknown (two decimals, no unit) take part in nothing.
     public static (string System,long Units)? Measure(HeightNote n)
@@ -20,10 +199,16 @@ public static class Datums
         if(!n.HasValue || n.Rise!=null) return null;
         if(n.Unit is Vertical.MillimetresInferred or Vertical.MetricDrawing or "m assumed" or Vertical.MetresMetric)
             return ("metric",(long)Math.Round(n.Feet*304.8m));
-        if(n.Unit==null && n.Line.Contains('\'')) return ("imperial",(long)Math.Round(n.Feet*192m));
+        if(n.Unit==null && (n.Line.Contains('\'') || Regex.IsMatch(n.Line,@"\d\s*FT\b",RegexOptions.IgnoreCase))) return ("imperial",(long)Math.Round(n.Feet*192m));
         return null;
     }
+    // Elevations printed to the nearest half inch or hundredth of a foot differ from the dimension between
+    // them by up to a quarter inch (4 sixteenths). Exact matches are preferred, and only named levels get
+    // this allowance: among many bare spot elevations some pair always comes close.
+    const long Rounding=4;
     static bool IsFloor(HeightNote n)=>n.Surface is "Level" or "Floor";
+    // A roof ends a storey but no room stands on it.
+    static bool IsRoof(HeightNote n)=>n.Datum && n.Level!=null && RoofName.IsMatch(n.Level);
     static string? Above(HeightNote hi)=>hi.Surface switch
     {
         "Structure" or "Structure AFF"=>"Structure AFF",
@@ -43,10 +228,17 @@ public static class Datums
         return a=="metric" ? decimal.Round((y-x)/304.8m,6) : (y-x)/192m;
     }
 
+    // 8'-0" is the tail of 118'-0" but not that marker's value: the value starts after a space.
+    static bool EndsWithValue(string line,string value)=>line.EndsWith(value,StringComparison.Ordinal) && (line.Length==value.Length || line[^(value.Length+1)]==' ');
+
+    static bool Repeats(HeightNote m,HeightNote of)=>!ReferenceEquals(m,of) && Math.Abs(m.At!.Value.X-of.At!.Value.X)<=30;
+
     public static IEnumerable<HeightNote> Between(int page,IReadOnlyList<HeightNote> notes,IReadOnlyList<TextPiece> pieces,string sheet)
     {
         var markers=notes.Where(n=>n.At!=null && !n.General && Measure(n)!=null && Above(n)!=null).ToList();
         if(markers.Count<2) yield break;
+        var measured=markers.Select(m=>(Note:m,M:Measure(m)!.Value)).ToList();
+        var floors=measured.Where(m=>IsFloor(m.Note) && !IsRoof(m.Note)).ToList();
         var printed=notes.Select(n=>Vertical.Normal(n.Line)).ToHashSet();
         foreach(var piece in pieces)
         {
@@ -60,19 +252,27 @@ public static class Datums
                 catch(ArgumentException){}
             }
             if(dim is not var (system,units) || units<=0) continue;
-            var found=new List<(HeightNote Lo,HeightNote Hi,double Gap)>();
-            foreach(var lo in markers.Where(IsFloor))
-            foreach(var hi in markers)
+            // The value of a marker is not a dimension to it.
+            if(markers.Any(n=>n.Datum && EndsWithValue(n.Line,piece.Text.Trim()) && Math.Abs(n.At!.Value.Y-piece.At.Y)<=3*Lettering(piece) && Math.Abs(n.At.Value.X-piece.At.X)<=80)) continue;
+            var found=new List<(HeightNote Lo,HeightNote Hi,double Gap,long Off)>();
+            foreach(var (lo,l) in floors)
+            foreach(var (hi,h) in measured)
             {
-                if(ReferenceEquals(lo,hi) || Measure(lo)!.Value.System!=system || Measure(hi)!.Value.System!=system) continue;
-                if(Measure(hi)!.Value.Units-Measure(lo)!.Value.Units!=units) continue;
+                if(ReferenceEquals(lo,hi) || l.System!=system || h.System!=system) continue;
+                long off=Math.Abs(h.Units-l.Units-units);
+                if(off>(system=="imperial" && lo.Datum && hi.Datum?Rounding:0)) continue;
                 // Higher elevations are drawn higher up the sheet; the dimension text lies between them.
                 double top=hi.At!.Value.Y,bottom=lo.At!.Value.Y;
                 if(top>=bottom || piece.At.Y<=top-piece.Size || piece.At.Y>=bottom+piece.Size) continue;
                 double gap=Math.Min(Math.Abs(piece.At.X-lo.At.Value.X),Math.Abs(piece.At.X-hi.At.Value.X));
                 if(gap>250) continue;
-                found.Add((lo,hi,gap));
+                // The same level printed again in the column between the two: they belong to two drawings, one above the other.
+                double margin=.1*(bottom-top);
+                if(measured.Any(m=>(m.M==l && IsFloor(m.Note) && Repeats(m.Note,lo) || m.M==h && m.Note.Surface==hi.Surface && Repeats(m.Note,hi)) && m.Note.At!.Value.Y>top+margin && m.Note.At.Value.Y<bottom-margin)) continue;
+                found.Add((lo,hi,gap+250*off,off));
             }
+            // A pair that only comes close never puts an exact one in doubt.
+            if(found.Any(f=>f.Off==0)) found.RemoveAll(f=>f.Off!=0);
             if(found.Count==0 || found.Select(f=>Above(f.Hi)).Distinct().Count()>1) continue;
             var best=found.OrderBy(f=>f.Gap).ThenBy(f=>f.Lo.Line,StringComparer.Ordinal).ThenBy(f=>f.Hi.Line,StringComparer.Ordinal).First();
             decimal feet=system=="metric"?units/304.8m:units/192m;

@@ -43,8 +43,9 @@ static class TakeoffField
                         {
                             try
                             {
-                                var c = RoomFinder.Find(raster, new(at.X + dx, at.Y + dy));
+                                var c = RoomFinder.Find(raster, new(at.X + dx, at.Y + dy), scale, spaces);
                                 fa = (double)Geometry.Measure(c.Corners, true, scale); fp = (double)Geometry.Measure([.. c.Corners, c.Corners[0]], false, scale);
+                                if (c.Warning != null) notes.Add("find room warned: " + c.Warning);
                                 if (dx != 0 || dy != 0) notes.Add($"find room clicked {dx},{dy} units from the reference point");
                                 break;
                             }

@@ -1,4 +1,4 @@
-# Drywall Estimator Pro 0.2.3.4 — User Manual
+# Drywall Estimator Pro 0.2.3.5 — User Manual
 
 Development preview for Windows 11 x64. Unsigned. Back up your projects before installing. Every automatic result needs your review before you quote.
 
@@ -6,21 +6,32 @@ The pictures in this manual are real: the window pictures were taken by the app'
 
 ## 1. Install and check
 
-- **Installer:** double-click DrywallEstimatorPro-0.2.3.4-Setup.exe. Start the app from the Start menu.
+- **Installer:** double-click DrywallEstimatorPro-0.2.3.5-Setup.exe. Start the app from the Start menu.
 - **Portable:** right-click the Portable ZIP, choose Extract All, then double-click DrywallEstimatorPro.exe.
 - No other software is needed: no .NET, PDF reader, Python or account. Everything stays on your computer.
-- 60-second check: choose **Open worked example**. The total must read 451.00 sq ft installed, 16 preliminary sheets and $383.35 before tax at the Level 4 rate of $0.85 per sq ft. If it does not, stop and report it. The header must read 0.2.3.4.
+- 60-second check: choose **Open worked example**. The total must read 451.00 sq ft installed, 16 preliminary sheets and $383.35 before tax at the Level 4 rate of $0.85 per sq ft. If it does not, stop and report it. The header must read 0.2.3.5.
 
-![The worked example in 0.2.3.4: 451.00 sq ft and 16 sheets (window picture from the Windows test run).](manual-img/01-worked-example.png)
+![The worked example in 0.2.3.5: 451.00 sq ft and 16 sheets (window picture from the Windows test run).](manual-img/01-worked-example.png)
 
-## 2. What is new in 0.2.3.4
+## 2. What is new in 0.2.3.5
+
+- **Find room warns you.** It now uses the drawing scale and compares its outline with a scan of the page. If something does not add up, the review window says so in red, weak edges are drawn in orange, and you must tick **I checked this outline and its area against the plan** before you can save. If a plan is too small or unclear, it refuses.
+- **No warning is not a guarantee.** On new drawings, 3 of 39 outlines without a warning were more than 25% off (section 14). Compare the area with the plan every time.
+- **Scan building** no longer takes a dimension line beside a tub or stall for a wall. It gives no warnings, so check every scanned room.
+- **More level markers** are read: L1, B1, GARAGE, ROOF, 2ND FLOOR, names and values printed as separate texts, and values in feet and metres together. Levels are evidence only and never become a wall or ceiling height by themselves.
+- **Check plate heights taken from elevations.** The app can read a window height as a plate height.
+- The project database is the same as in 0.2.3.3 and 0.2.3.4.
+
+![The Find room warning: the reason in red, and the box to tick before saving (window picture from the Windows test run).](manual-img/10-room-warning.png)
+
+### What was new in 0.2.3.4 (still current)
 
 - **Ceiling tags with a tolerance** (CH: 12'-0" +/-, 9'-0" ± CLG) are read. The drawing itself calls the value approximate, so the row is never rated above Medium and the reason tells you to measure on site before ordering.
 - **More ceiling and level notes**: a room or storey name in front (P2 LIVING CEILING 9'-0"), C.H : 9'-0" F.F, AT 2743mm AFF, and storey ceiling levels (LEVEL 2 CEILING), which are shown as evidence only.
 - **Metric sets that print door sizes in feet** (3'0"x6'8") are no longer read as imperial. A bare level such as LEVEL 2 13.81 is shown as metres, marked "m or ft unconfirmed". Check the unit.
 - **Dimension lines**: when the levels printed at both ends do not agree with the dimension, those end words are not used, and the note says why.
 - **Scan building** keeps thin double-line walls, so fewer rooms run into their neighbours.
-- **Find room** looks past beds, furniture, dimension strings and labels, and measures to the inside face of most walls. **It can also return an outline far too large. Read the area in the review window every time** (section 14).
+- **Find room** looks past beds, furniture, dimension strings and labels, and measures to the inside face of most walls. It can return an outline far too large. Read the area in the review window every time (section 14).
 - The project database is the same as in 0.2.3.3.
 
 ### What was new in 0.2.3.3 (still current)
@@ -236,13 +247,13 @@ These are the main limits. Known-Limitations.md lists them all.
 - **Heights.** On 32 drawing sets it had never seen, 0.2.3.3 found about 3 in 10 of the heights printed as text, including:
   - about 1 in 8 ceiling heights;
   - about 1 in 12 wall heights.
-  Most ceiling and wall heights must still be entered by hand. 0.2.3.4 has not been tested on a fresh collection. These figures come from an answer key prepared and checked by AI, not by an estimator.
+  Most ceiling and wall heights must still be entered by hand. On 40 other projects it had never seen, 0.2.3.5 found 2 in 10 (0.2.3.4: about 1 in 8), and few of those were ceiling or wall heights. These figures come from an answer key prepared and checked by AI, not by an estimator.
 - **Tolerance tags.** A height marked +/- is approximate on the drawing itself. Measure it on site before ordering.
 - **Section dimensions.** Wall heights printed as plain section dimensions are not read.
 - **Dimension lines.** On busy sections a dimension can be paired with the wrong level words. Check each dimension-line reading against the section.
 - **Scanned sheets.** OCR found about 1 in 9 heights, and only level markers. Correction suggestions are never applied until you confirm them.
-- **Scan building.** It can merge a room with its neighbours, or cut one short at a tub, toilet stall or counter. Check every scanned room against the plan.
-- **Find room.** On 54 test rooms, 24 were within 5% of the real area, but seven came out at about twice the real area or more, the worst at 16 times. Compare the area shown with the plan before you choose Continue. If it is wrong, cancel and use Guide room or trace by hand.
+- **Scan building.** It can merge a room with its neighbours, or cut one short at a tub, toilet stall or counter. On 80 rooms from new drawings it found 46, and 16 of those were more than 25% off with no warning. Check every scanned room against the plan.
+- **Find room.** On the same 80 rooms, 36 were within 5% of the real area. Three were more than 25% off with no warning, and seven came out at 3.3 to 16 times the real area, all with a warning. Compare the area shown with the plan before you choose Continue. If it is wrong, cancel and use Guide room or trace by hand.
 - **3D model.** It shows your measurements, not the drawing.
 - **Speed.** Speed was not measured on your own PC. Use Run Performance Test (section 18).
 - **Check before quoting.** Check every proposed height and room against the drawing, and run the readiness check before a customer export.

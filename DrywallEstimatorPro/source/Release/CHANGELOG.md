@@ -1,3 +1,13 @@
+## 0.2.3.5 development preview • 22 December 2026
+
+- Find room now uses the drawing scale. It checks whether walls run across an outline, whether each side follows a wall, and whether a scan of the page agrees. A doubtful outline shows a red warning, orange weak edges, and a box to tick before it can be saved. Plans drawn too small to judge (under 5 pixels per foot) are refused. If no rectangle fits, the scanned outline is offered with a warning.
+- Scan building no longer takes a dimension line beside a tub or toilet stall for a wall. The women's washroom that 0.2.3.4 cut 66% short is right again; the rear bath it cut 52% short is now 10% short.
+- Auto heights reads level markers whose name and value are separate texts (L1, B1, GARAGE, ROOF, 2ND FLOOR, LVL 1 (EXG)), values printed in feet and metres together (read once, only when the two agree), and feet and inches lettered as two texts. A marker is accepted only with proof: an elevation word, two agreeing units, or a second level in the same column at a believable distance. A marker is evidence and is never used by itself as a wall or ceiling height.
+- Dimensions between two levels: a difference of up to 1/4 inch is allowed between named levels, because levels are often rounded. Two levels from different drawings on one sheet are no longer paired.
+- Tested on 40 new projects held back until the code was locked (Level C references). Heights printed as text with a value: 19.9% found (0.2.3.4: 12.6%). Find room within 5% of the area: 36 of 80 rooms (0.2.3.4: 20). Rooms more than 25% off with no warning: 3 (0.2.3.4: 33). See Blueprint-Validation-Report.pdf.
+- The Windows test now opens the warning window, tries to save without the tick, and confirms that it is refused.
+- Checks: 1,387, up from 1,266. The database is unchanged (version 3). The worked example still gives 451 sq ft, 16 sheets and $383.35.
+
 ## 0.2.3.4 development preview • 22 December 2026
 
 Every figure for these changes is development data: the drawings used to measure each change were looked at while making it. No fresh held-back drawings were tested.

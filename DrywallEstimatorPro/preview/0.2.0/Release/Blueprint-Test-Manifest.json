@@ -1,5 +1,5 @@
 {
- "version": "0.2.3.4",
+ "version": "0.2.3.5",
  "description": "Drawing packages used to develop and test Drywall Estimator Pro. Third-party drawings are not stored in the public repository: each entry gives the public source URL and SHA-256 so the exact file can be fetched and checked.",
  "split_method_0233": "Within each category, projects ordered by SHA-256 of the project name; the first ceil(35%) are validation. Fixed before any recognizer run on these files.",
  "summary_0233": {
@@ -5388,5 +5388,970 @@
   "method": "up to 6 pages per development file, chosen by lowest SHA-256 of the page label before keying",
   "results": "Development-Key-Results-0234.csv",
   "status_change": "the 0.2.3.3 validation projects are development data from 0.2.3.4 on"
+ },
+ "held_out_0235": {
+  "reference_level": "C (AI-prepared, AI-checked; not verified by an estimator)",
+  "projects": 40,
+  "files": 56,
+  "keyed_pages": 276,
+  "statements": 856,
+  "rooms": 80,
+  "rule": "Per project of the v4 collection, the 8 pages with the lowest SHA-256 of \"<file sha256>:<page>\" over all its files (all pages if 8 or fewer). Every v4 project is validation. Fixed before any recognizer run on the v4 collection.",
+  "order": "pages fixed, answer keys locked, code locked (SHA-256), then scored once",
+  "disclosure": "one AI reviewer of the new code saw the room list and one complete room record (b3-046) before the code was locked",
+  "results": [
+   "Held-Out-Heights-0235.csv",
+   "Held-Out-Rooms-0235.csv"
+  ],
+  "status_change": "these projects are development data from now on",
+  "packages": [
+   {
+    "file": "b1-001.pdf",
+    "project": "84 and 86 Bank Avenue, Winnipeg (DAV 22-132873, two infill houses with lower-level suites)",
+    "location": "Winnipeg, MB",
+    "category": "single-family",
+    "units": "imperial",
+    "pages": 31,
+    "keyed_pages": [
+     2,
+     11,
+     15,
+     18,
+     19,
+     24,
+     25,
+     29
+    ],
+    "url": "https://legacy.winnipeg.ca/PPD/Documents/CityPlanning/Reports/22-132873-VC.pdf",
+    "sha256": "3c8d45880546f5f1271cd7457263def5ca072b9a668080e47f4b7942c2348239"
+   },
+   {
+    "file": "b1-002.pdf",
+    "project": "14 Loraine Street, Winnipeg (DAV 23-104957, two-storey houses with secondary suites)",
+    "location": "Winnipeg, MB",
+    "category": "single-family",
+    "units": "imperial",
+    "pages": 37,
+    "keyed_pages": [
+     9,
+     12,
+     13,
+     21,
+     27,
+     28,
+     30,
+     34
+    ],
+    "url": "https://legacy.winnipeg.ca/PPD/Documents/CityPlanning/Reports/23-104957-VC.pdf",
+    "sha256": "746c410102d7a2bd16564c18089bf322fce26de497dfb08a46473288d8d3f674"
+   },
+   {
+    "file": "b1-003.pdf",
+    "project": "75 Thorndale Avenue, Winnipeg (DAV 24-153175, two houses with second-floor secondary suites)",
+    "location": "Winnipeg, MB",
+    "category": "single-family",
+    "units": "imperial",
+    "pages": 34,
+    "keyed_pages": [
+     1,
+     2,
+     3,
+     5,
+     13,
+     17,
+     18,
+     27
+    ],
+    "url": "https://legacy.winnipeg.ca/PPD/Documents/CityPlanning/Reports/24-153175-VC.pdf",
+    "sha256": "a12977948fc7a41046c670f57c88c704a6bd30eee25f51df385b38c320b200e4"
+   },
+   {
+    "file": "b1-004.pdf",
+    "project": "697 and 699 Renfrew Street, Winnipeg (DAV 22-173344, two houses with basement secondary suites)",
+    "location": "Winnipeg, MB",
+    "category": "single-family",
+    "units": "imperial",
+    "pages": 24,
+    "keyed_pages": [
+     1,
+     3,
+     9,
+     14,
+     16,
+     19,
+     20,
+     23
+    ],
+    "url": "https://legacy.winnipeg.ca/PPD/Documents/CityPlanning/Reports/22-173344-VC.pdf",
+    "sha256": "7b1d26ee540e0988ce93697a4137ff8215fba64501d07537de4cf9f7daba5b05"
+   },
+   {
+    "file": "b1-005.pdf",
+    "project": "1761 and 1771 9 Avenue NE, Salmon Arm (ZON-1070, houses with lower-floor secondary suite)",
+    "location": "Salmon Arm, BC",
+    "category": "single-family",
+    "units": "imperial",
+    "pages": 42,
+    "keyed_pages": [
+     12,
+     13,
+     18,
+     30,
+     34,
+     36,
+     38,
+     42
+    ],
+    "url": "https://salmonarm.ca/AgendaCenter/ViewFile/Agenda/10032016-318",
+    "sha256": "bfe27db4eafe694e1536fa34f2036e4406858a44c5606d2dd926b65a42ea5f14"
+   },
+   {
+    "file": "b1-006.pdf",
+    "project": "1158 Heald Avenue, Esquimalt (DP000245, detached accessory dwelling unit)",
+    "location": "Esquimalt, BC",
+    "category": "single-family",
+    "units": "both",
+    "pages": 2,
+    "keyed_pages": [
+     1,
+     2
+    ],
+    "url": "https://www.esquimalt.ca/sites/default/files/docs/business-development/developments/DP000245.pdf",
+    "sha256": "85f05da506ab3b1b7ef9039c90962275e3b5ca386c43a43965ef399096f42e95"
+   },
+   {
+    "file": "b1-007.pdf",
+    "project": "1004 Gosper Crescent, Esquimalt (DP000252, two-level detached accessory dwelling unit with loft)",
+    "location": "Esquimalt, BC",
+    "category": "single-family",
+    "units": "metric",
+    "pages": 3,
+    "keyed_pages": [
+     1,
+     2,
+     3
+    ],
+    "url": "https://www.esquimalt.ca/sites/default/files/docs/business-development/developments/DP000252.pdf",
+    "sha256": "88f0f5016c797d9c2719405686874c6eb6202a72650bebea66840a992acc3525"
+   },
+   {
+    "file": "b1-008.pdf",
+    "project": "950-952 Lampson Place, Esquimalt (DP000262, lower-floor suite in existing duplex)",
+    "location": "Esquimalt, BC",
+    "category": "basement development",
+    "units": "both",
+    "pages": 7,
+    "keyed_pages": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "url": "https://www.esquimalt.ca/sites/default/files/docs/business-development/developments/DP000262.pdf",
+    "sha256": "2ceb8de5d24d8033d1fa9b007a1b859975b24e89005f800f4ef43e522968ad99"
+   },
+   {
+    "file": "b1-009.pdf",
+    "project": "870 Lampson Street, Esquimalt (DP000258, two stacked suites added beside existing house)",
+    "location": "Esquimalt, BC",
+    "category": "townhouse",
+    "units": "both",
+    "pages": 4,
+    "keyed_pages": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "url": "https://www.esquimalt.ca/sites/default/files/docs/business-development/developments/DP000258.pdf",
+    "sha256": "391e40c6e3fb27b1aef8bfcb6c32670627d34d15288e89c569e40c99f7ce477f"
+   },
+   {
+    "file": "b1-010.pdf",
+    "project": "Dacha Residence guesthouse, 1952 Warren Wagon Road, McCall",
+    "location": "McCall, Idaho, US",
+    "category": "vaulted custom home",
+    "units": "imperial",
+    "pages": 11,
+    "keyed_pages": [
+     1,
+     2,
+     4,
+     6,
+     7,
+     8,
+     9,
+     11
+    ],
+    "url": "https://currentplanner2.s3.amazonaws.com/mccall/Dacha_Residence/2024-02-20_-_Plans-compressed.pdf",
+    "sha256": "418bd8d0b8e2269591bdfd9ac4be8df82e1d916c56d0c3778d50038fce992e37"
+   },
+   {
+    "file": "b1-011.pdf",
+    "project": "Loome Residence, 2225 Payette Drive, McCall",
+    "location": "McCall, Idaho, US",
+    "category": "vaulted custom home",
+    "units": "imperial",
+    "pages": 19,
+    "keyed_pages": [
+     4,
+     10,
+     12,
+     13,
+     15,
+     16,
+     18,
+     19
+    ],
+    "url": "https://currentplanner2.s3.amazonaws.com/mccall/Loome_Residence/2022-12-25_-_Plans_reduced.pdf",
+    "sha256": "a7c5b050e44d9e2cde96ad1c31d99707384504a6410ed2a959e6e58cf735bc97"
+   },
+   {
+    "file": "b1-012.pdf",
+    "project": "Hazzard Residence, 1080 Mo's Way, McCall",
+    "location": "McCall, Idaho, US",
+    "category": "vaulted custom home",
+    "units": "imperial",
+    "pages": 8,
+    "keyed_pages": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "url": "https://currentplanner2.s3.amazonaws.com/mccall/Hazzard_Residence/2023-11-27_Plans.pdf",
+    "sha256": "fdc7eca79f765744d25c26f4a9561d3dad58284c6d2b031f8ce28e44c6fb0541"
+   },
+   {
+    "file": "b2-020.pdf",
+    "project": "6113 & 6133 144 Street, Surrey (7919-0011-00/-01, 56 townhouses)",
+    "location": "Surrey, BC",
+    "category": "townhouse",
+    "units": "both",
+    "pages": 109,
+    "keyed_pages": [
+     2,
+     22,
+     30,
+     37,
+     45,
+     96,
+     97,
+     103
+    ],
+    "url": "https://www.surrey.ca/sites/default/files/planning-reports/PLR_7919-0011-00_0.pdf",
+    "sha256": "14c12d7dbafbc3a64bed36e40ca63a13c871ead85eae2f4dc47b37b3ed830e11"
+   },
+   {
+    "file": "b2-104.pdf",
+    "project": "273-275 Sunview Street, Waterloo (18 townhouses)",
+    "location": "Waterloo, ON",
+    "category": "townhouse",
+    "units": "imperial",
+    "pages": 16,
+    "keyed_pages": [
+     2,
+     3,
+     5,
+     7,
+     9,
+     10,
+     13,
+     14
+    ],
+    "url": "https://hdp-ca-prod-app-wr-engage-files.s3.ca-central-1.amazonaws.com/7017/6130/9291/Elevations_and_Floor_Plans_173-175_Sunview_St.pdf",
+    "sha256": "deb2bd4d00a6c9dc92b26ff65da7480b1deadc807917f0601978556146c8f961"
+   },
+   {
+    "file": "b2-040.pdf",
+    "project": "756 & 758 Lampson Street, Esquimalt (The Oaks, 11 townhouses, RZ000091)",
+    "location": "Esquimalt, BC",
+    "category": "townhouse",
+    "units": "both",
+    "pages": 5,
+    "keyed_pages": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "url": "https://www.esquimalt.ca/sites/default/files/docs/business-development/developments/RZ000091.pdf",
+    "sha256": "73d27bff312792ec82c86a691eff82a72e0b59c5466f547d6eb8b024c113e6ff"
+   },
+   {
+    "file": "b2-073.pdf",
+    "project": "1580 Warde Avenue, Winnipeg (Bonavista on the Lake Phase 2, DAV 23-106527)",
+    "location": "Winnipeg, MB",
+    "category": "apartment",
+    "units": "imperial",
+    "pages": 22,
+    "keyed_pages": [
+     1,
+     5,
+     6,
+     8,
+     14,
+     15,
+     19,
+     22
+    ],
+    "url": "https://legacy.winnipeg.ca/PPD/Documents/CityPlanning/Reports/23-106527-VC.pdf",
+    "sha256": "079bd85ba39805047e174542aab81bbd2626b7309b4653dc0c8e28285a928beb"
+   },
+   {
+    "file": "b2-012.pdf",
+    "project": "135 Roslyn Road, Winnipeg (28-unit apartment, DAV 25-232424)",
+    "location": "Winnipeg, MB",
+    "category": "apartment",
+    "units": "imperial",
+    "pages": 28,
+    "keyed_pages": [
+     5,
+     16,
+     17,
+     20,
+     22,
+     23,
+     24,
+     26
+    ],
+    "url": "https://legacy.winnipeg.ca/PPD/Documents/CityPlanning/Reports/25-232424-VC.pdf",
+    "sha256": "5c4e2380b6dccc40d3c65480ac7c2f6a7a3c224f16dd5cc47b1777e779f480c7"
+   },
+   {
+    "file": "b2-013.pdf",
+    "project": "586 St Catherine Street, Winnipeg (4-unit multi-family, DAV 24-168364)",
+    "location": "Winnipeg, MB",
+    "category": "apartment",
+    "units": "imperial",
+    "pages": 13,
+    "keyed_pages": [
+     1,
+     2,
+     4,
+     5,
+     7,
+     8,
+     9,
+     12
+    ],
+    "url": "https://legacy.winnipeg.ca/PPD/Documents/CityPlanning/Reports/24-168364-VC.pdf",
+    "sha256": "64a4113c0a4ffbfd0b3077a827fc5cfc4a422acd94893e326a258e3a1ce39f1a"
+   },
+   {
+    "file": "b2-101.pdf",
+    "project": "153, 155, 159 & 167 Park Street, Waterloo (6-storey apartment with ground-floor commercial)",
+    "location": "Waterloo, ON",
+    "category": "apartment",
+    "units": "metric",
+    "pages": 15,
+    "keyed_pages": [
+     3,
+     5,
+     7,
+     8,
+     9,
+     10,
+     13,
+     15
+    ],
+    "url": "https://hdp-ca-prod-app-wr-engage-files.s3.ca-central-1.amazonaws.com/3717/3954/1021/62388458c52c1adda8241802adf8f99d_155_Park_Street_-_Architectural_Plans_28129.pdf",
+    "sha256": "c59b4988636215db7f548dea480f9b83f42c022c1407318cb66ce968d861ce65"
+   },
+   {
+    "file": "b2-102.pdf",
+    "project": "333 Albert Street, Waterloo (333 Albert Inc., apartment with commercial space)",
+    "location": "Waterloo, ON",
+    "category": "apartment",
+    "units": "both",
+    "pages": 13,
+    "keyed_pages": [
+     1,
+     4,
+     5,
+     6,
+     7,
+     8,
+     11,
+     13
+    ],
+    "url": "https://hdp-ca-prod-app-wr-engage-files.s3.ca-central-1.amazonaws.com/8417/3751/8420/b626890b7a5fbd3779fc1514bba65198_Architectural_drawings.pdf",
+    "sha256": "58712f0646249f8002dba64c10e80ba5c09f1a0c033dc0610b9c5f00cff38a22"
+   },
+   {
+    "file": "b2-077.pdf",
+    "project": "97 Prospect Street, Somerville (multi-unit residential building)",
+    "location": "Somerville, MA, USA",
+    "category": "apartment",
+    "units": "imperial",
+    "pages": 15,
+    "keyed_pages": [
+     1,
+     2,
+     4,
+     5,
+     9,
+     11,
+     12,
+     13
+    ],
+    "url": "https://s3.amazonaws.com/somervillema-live/s3fs-public/legacy/documents/Plans%20(POST)_7.pdf",
+    "sha256": "fe96d1b40aa08eec3fa86bcbf6b22fc886edd059f02bed8defba1b29ec08aef1"
+   },
+   {
+    "file": "b2-081.pdf",
+    "project": "16172 24 Avenue, Surrey (7916-0225-00, Lots A-C apartments over commercial plus townhouses)",
+    "location": "Surrey, BC",
+    "category": "mixed-use",
+    "units": "both",
+    "pages": 110,
+    "keyed_pages": [
+     12,
+     18,
+     31,
+     58,
+     90,
+     93,
+     94,
+     105
+    ],
+    "url": "https://www.surrey.ca/sites/default/files/planning-reports/PLR_7916-0225-00_3.pdf",
+    "sha256": "1f6ed06ad071bd4553488517a7580f9a79a45812362c40d3d5b5db94ff8dc94a"
+   },
+   {
+    "file": "b3-080.pdf",
+    "project": "Veterans Affairs Canada office fit-up Phase 2, Suite 501B, 101 22nd Street East, Saskatoon SK (EV385-172100, R.080397.010)",
+    "location": "Saskatoon, Saskatchewan",
+    "category": "commercial office",
+    "units": "metric",
+    "pages": 9,
+    "keyed_pages": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     7,
+     8,
+     9
+    ],
+    "url": "https://canadabuys.canada.ca/documents/pub/att/2016/12/02/59349ffb75a15fed613d21bb70d94529/ev385-172100_vac_saskatoon_office_fit_up.zip",
+    "sha256": "fad88625f7caa6c030ef1fa24dfb830fd53ff9b0181a51030a7d89f928b8f7ef"
+   },
+   {
+    "file": "b3-082.pdf",
+    "project": "IRCC Relocation Fit-up, 1st and 2nd floors, Government of Canada Building, 101 22nd Street East, Saskatoon SK (R.076325.006)",
+    "location": "Saskatoon, Saskatchewan",
+    "category": "commercial office",
+    "units": "metric",
+    "pages": 25,
+    "keyed_pages": [
+     1,
+     6,
+     8,
+     16,
+     17,
+     21,
+     24,
+     25
+    ],
+    "url": "https://canadabuys.canada.ca/documents/pub/att/2018/04/16/ad564169a3b9073036f8ed2bb462e172/requisition_183328.zip",
+    "sha256": "82346dced548a0c8f85e636d26cad05f725026ca62c206bcb9db43cd59602e4d"
+   },
+   {
+    "file": "b3-083.pdf",
+    "project": "CRA Vancouver Relocation Interior Fit-up, 7th and 8th floors, Douglas Jung Building, 401 Burrard Street, Vancouver BC (R.073227.004)",
+    "location": "Vancouver, British Columbia",
+    "category": "commercial office",
+    "units": "metric",
+    "pages": 16,
+    "keyed_pages": [
+     2,
+     3,
+     8,
+     9,
+     12,
+     13,
+     15,
+     16
+    ],
+    "url": "https://canadabuys.canada.ca/documents/pub/att/2016/06/20/17c4b0f63175803fd297deae735670ad/architectural_drawings_-_cra_vancouver_relocation_interior_fit-up.zip",
+    "sha256": "504fb8fe6517163b77912171f5cc0d1b44e4b31d059edfda92cca35bd28cf13e"
+   },
+   {
+    "file": "b3-032.pdf",
+    "project": "Genesis Langley Dealership Renovation, 19550 Highway 10 (Langley Bypass), Surrey BC (7925-0074-00)",
+    "location": "Surrey, British Columbia",
+    "category": "retail/restaurant",
+    "units": "both",
+    "pages": 45,
+    "keyed_pages": [
+     8,
+     12,
+     17,
+     18,
+     24,
+     27,
+     29,
+     30
+    ],
+    "url": "https://www.surrey.ca/sites/default/files/planning-reports/PLR_7925-0074-00.pdf",
+    "sha256": "293574bf6bd176bb8fd6bb67a87579f2cbafd0f32ecb4184c9c60aadce88b75c"
+   },
+   {
+    "file": "b3-046.pdf",
+    "project": "La Canapa cannabis retail tenant improvement, 1528 Marine Drive, West Vancouver BC (21-072)",
+    "location": "West Vancouver, British Columbia",
+    "category": "retail/restaurant",
+    "units": "imperial",
+    "pages": 3,
+    "keyed_pages": [
+     1,
+     2,
+     3
+    ],
+    "url": "https://westvancouver.ca/sites/default/files/media/documents/21-072%20-%201528%20Marine%20Drive%20-%20Floor%20Plans%20_%20Exterior%20Photos.pdf",
+    "sha256": "ed9830fed2da65f01735273507246067a1a211795dfa35f700809eef25e86516"
+   },
+   {
+    "file": "b3-058.pdf",
+    "project": "Randwood Resort Hotel, John Street East (Rand Estate), Niagara-on-the-Lake ON",
+    "location": "Niagara-on-the-Lake, Ontario",
+    "category": "hotel",
+    "units": "metric",
+    "pages": 4,
+    "keyed_pages": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "url": "https://ehq-production-canada.s3.ca-central-1.amazonaws.com/documents/attachments/7cbb7a5bd6d09674994d390697790a6dc4ae2d5a/000/008/610/original/Floor_Plans.pdf",
+    "sha256": "8ea412731041ae09b5e5b13ef4dee33ffb943081f5abef56916d6b722b66afd9"
+   },
+   {
+    "file": "b3-060.pdf",
+    "project": "Hampton Inn Downtown Oakland, 378 11th Street, Oakland CA (PLN15-096-A01)",
+    "location": "Oakland, California, USA",
+    "category": "hotel",
+    "units": "imperial",
+    "pages": 129,
+    "keyed_pages": [
+     26,
+     45,
+     55,
+     58,
+     96,
+     100,
+     102,
+     124
+    ],
+    "url": "https://cao-94612.s3.us-west-2.amazonaws.com/documents/STAFF-REPORT-7.pdf",
+    "sha256": "6055751323dc0a6d78002d7cffc5e68a1f55eb7b0cb12f4bd74f2b0103caa4d9"
+   },
+   {
+    "file": "b3-041.pdf",
+    "project": "Renovate VCS Patriot Cafe, Miami VA Healthcare System, 1201 NW 16th Street, Miami FL (36C24818R0412)",
+    "location": "Miami, Florida, USA",
+    "category": "retail/restaurant",
+    "units": "imperial",
+    "pages": 34,
+    "keyed_pages": [
+     1,
+     7,
+     17,
+     19,
+     20,
+     24,
+     29,
+     33
+    ],
+    "url": "http://imlive.s3.amazonaws.com/Federal%20Government/ID201700540252553016602409959852201958068/36C24818R0412-00001002.pdf",
+    "sha256": "1b77edfd1675275cfe98f31933569c37d6f8c21b772c635a519c189409e1704d"
+   },
+   {
+    "file": "b3-040.pdf",
+    "project": "Outback Steakhouse, 1397 US Route 9 North, Old Bridge NJ (47-2022P)",
+    "location": "Old Bridge, New Jersey, USA",
+    "category": "retail/restaurant",
+    "units": "imperial",
+    "pages": 4,
+    "keyed_pages": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "url": "https://core-docs.s3.amazonaws.com/documents/asset/uploaded_file/1690/Old_Bridge_Township/2780030/_47-2022P_Outback_Architectural_Plans.pdf",
+    "sha256": "9d6f396ea8b6c28eec10f63453d3f4303d5204a2658ecb658289cc6835aeb902"
+   },
+   {
+    "file": "b4-005.pdf",
+    "project": "Tactical Training Building Renovation, Regina SK (project 827364)",
+    "location": "Regina, Saskatchewan",
+    "category": "school/institutional",
+    "units": "metric",
+    "pages": 16,
+    "keyed_pages": [
+     4,
+     6,
+     8,
+     10,
+     12,
+     14,
+     15,
+     16
+    ],
+    "url": "https://canadabuys.canada.ca/documents/pub/att/2013/08/01/145754c1d072db66d52c9b690bb47a9b/tactical_training_building_tender_drawings_v2.pdf",
+    "sha256": "d02bcb2fa8f4d170464c641d829afb63c0d9db2eb98c7e111c3f23fc5e26fc8f"
+   },
+   {
+    "file": "b4-010.pdf",
+    "project": "East Elmwood Community Centre, 490 Keenleyside, Winnipeg (Bid 748-2013)",
+    "location": "Winnipeg, Manitoba",
+    "category": "school/institutional",
+    "units": "metric",
+    "pages": 1,
+    "keyed_pages": [
+     1
+    ],
+    "url": "https://legacy.winnipeg.ca/finance/findata/matmgt/documents/2013/748-2013/748-2013_Drawing_A102-R1.pdf",
+    "sha256": "aa4dea9c8f27c330d24b97ddf3a3685af9c245ef0ad927e6f18affa9ec609fbe"
+   },
+   {
+    "file": "b4-011.pdf",
+    "project": "East Elmwood Community Centre, 490 Keenleyside, Winnipeg (Bid 748-2013)",
+    "location": "Winnipeg, Manitoba",
+    "category": "school/institutional",
+    "units": "metric",
+    "pages": 1,
+    "keyed_pages": [
+     1
+    ],
+    "url": "https://legacy.winnipeg.ca/finance/findata/matmgt/documents/2013/748-2013/748-2013_Drawing_A151-R1.pdf",
+    "sha256": "97460499ad78a36e118c161ea3f90c18586d6cbf925d754d68eca622afa65150"
+   },
+   {
+    "file": "b4-012.pdf",
+    "project": "East Elmwood Community Centre, 490 Keenleyside, Winnipeg (Bid 748-2013)",
+    "location": "Winnipeg, Manitoba",
+    "category": "school/institutional",
+    "units": "metric",
+    "pages": 1,
+    "keyed_pages": [
+     1
+    ],
+    "url": "https://legacy.winnipeg.ca/finance/findata/matmgt/documents/2013/748-2013/748-2013_Drawing_A301-R1.pdf",
+    "sha256": "2f6046972f646d0db0c9add39fde3909dbf8e4e494ee3df2f092b4eeebe498f3"
+   },
+   {
+    "file": "b4-080.pdf",
+    "project": "East Elmwood Community Centre, 490 Keenleyside, Winnipeg (Bid 748-2013)",
+    "location": "Winnipeg, Manitoba",
+    "category": "school/institutional",
+    "units": "metric",
+    "pages": 1,
+    "keyed_pages": [
+     1
+    ],
+    "url": "https://legacy.winnipeg.ca/finance/findata/matmgt/documents/2013/748-2013/748-2013_Drawing_A103-R1.pdf",
+    "sha256": "5b795d7d4fba67050e55e9ab9781e10f44a9a3258fa82c29f9b0ee26ce8db80c"
+   },
+   {
+    "file": "b4-081.pdf",
+    "project": "East Elmwood Community Centre, 490 Keenleyside, Winnipeg (Bid 748-2013)",
+    "location": "Winnipeg, Manitoba",
+    "category": "school/institutional",
+    "units": "metric",
+    "pages": 1,
+    "keyed_pages": [
+     1
+    ],
+    "url": "https://legacy.winnipeg.ca/finance/findata/matmgt/documents/2013/748-2013/748-2013_Drawing_A201-R1.pdf",
+    "sha256": "f03d871a80645b034c926636c649bd74764f06718adb844f96f07bcd26a3a55d"
+   },
+   {
+    "file": "b4-013.pdf",
+    "project": "Mayfair Recreation Centre, 40 Mayfair Place, Winnipeg (Bid 556-2012)",
+    "location": "Winnipeg, Manitoba",
+    "category": "school/institutional",
+    "units": "metric",
+    "pages": 1,
+    "keyed_pages": [
+     1
+    ],
+    "url": "https://legacy.winnipeg.ca/finance/findata/matmgt/documents/2012/556-2012/556-2012_Drawing_A1.1-R4.pdf",
+    "sha256": "ad080897f6a615c8fafaf48df058eab4cd1948358aa4147be98d1921c13c07ea"
+   },
+   {
+    "file": "b4-014.pdf",
+    "project": "Mayfair Recreation Centre, 40 Mayfair Place, Winnipeg (Bid 556-2012)",
+    "location": "Winnipeg, Manitoba",
+    "category": "school/institutional",
+    "units": "metric",
+    "pages": 1,
+    "keyed_pages": [
+     1
+    ],
+    "url": "https://legacy.winnipeg.ca/finance/findata/matmgt/documents/2012/556-2012/556-2012_Drawing_A1.2-R4.pdf",
+    "sha256": "d2de3eeb3b8af4bdca743dbf0b64361ae5b9b2641ba764f1d6926302720dacd5"
+   },
+   {
+    "file": "b4-015.pdf",
+    "project": "Mayfair Recreation Centre, 40 Mayfair Place, Winnipeg (Bid 556-2012)",
+    "location": "Winnipeg, Manitoba",
+    "category": "school/institutional",
+    "units": "metric",
+    "pages": 1,
+    "keyed_pages": [
+     1
+    ],
+    "url": "https://legacy.winnipeg.ca/finance/findata/matmgt/documents/2012/556-2012/556-2012_Drawing_A3.0-R4.pdf",
+    "sha256": "fb3253996891ae973061d1519e4459565854a4e69ac16151ddbab1437f901536"
+   },
+   {
+    "file": "b4-016.pdf",
+    "project": "Mayfair Recreation Centre, 40 Mayfair Place, Winnipeg (Bid 556-2012)",
+    "location": "Winnipeg, Manitoba",
+    "category": "school/institutional",
+    "units": "metric",
+    "pages": 1,
+    "keyed_pages": [
+     1
+    ],
+    "url": "https://legacy.winnipeg.ca/finance/findata/matmgt/documents/2012/556-2012/556-2012_Drawing_A4.0-R4.pdf",
+    "sha256": "e024c42dd5013d9c0fa4f6b498edf2b35a1b9f59360e9ae267a4a2d172772115"
+   },
+   {
+    "file": "b4-017.pdf",
+    "project": "Mayfair Recreation Centre, 40 Mayfair Place, Winnipeg (Bid 556-2012)",
+    "location": "Winnipeg, Manitoba",
+    "category": "school/institutional",
+    "units": "metric",
+    "pages": 1,
+    "keyed_pages": [
+     1
+    ],
+    "url": "https://legacy.winnipeg.ca/finance/findata/matmgt/documents/2012/556-2012/556-2012_Drawing_A5.0-R4.pdf",
+    "sha256": "67646c6ce8245e3b742dbeeb7817a0e2389363200bcf20722efcfda12506aabb"
+   },
+   {
+    "file": "b4-018.pdf",
+    "project": "Century Arena elevator addition, 1377 Clarence Avenue, Winnipeg (Bid 579-2012)",
+    "location": "Winnipeg, Manitoba",
+    "category": "school/institutional",
+    "units": "metric",
+    "pages": 1,
+    "keyed_pages": [
+     1
+    ],
+    "url": "https://legacy.winnipeg.ca/finance/findata/matmgt/documents/2012/579-2012/579-2012_Drawing_A-1.1-R0.pdf",
+    "sha256": "876181d9bc012dd9000805b6f4c2be08fbb9f34481e338314af7e462a86c3238"
+   },
+   {
+    "file": "b4-019.pdf",
+    "project": "Century Arena elevator addition, 1377 Clarence Avenue, Winnipeg (Bid 579-2012)",
+    "location": "Winnipeg, Manitoba",
+    "category": "school/institutional",
+    "units": "metric",
+    "pages": 1,
+    "keyed_pages": [
+     1
+    ],
+    "url": "https://legacy.winnipeg.ca/finance/findata/matmgt/documents/2012/579-2012/579-2012_Drawing_A-2.1-R0.pdf",
+    "sha256": "e6569c805f77b3f7362edc6780e0660199d15347c80d7bbecf75483c25e04fb5"
+   },
+   {
+    "file": "b4-020.pdf",
+    "project": "Century Arena elevator addition, 1377 Clarence Avenue, Winnipeg (Bid 579-2012)",
+    "location": "Winnipeg, Manitoba",
+    "category": "school/institutional",
+    "units": "metric",
+    "pages": 1,
+    "keyed_pages": [],
+    "url": "https://legacy.winnipeg.ca/finance/findata/matmgt/documents/2012/579-2012/579-2012_Drawing_A-3.1-R0.pdf",
+    "sha256": "1053333ec828c6cd7840862699235ce93df2ea90eb4e4f1283694f43b4e66fcb"
+   },
+   {
+    "file": "b4-050.pdf",
+    "project": "Century Arena elevator addition, 1377 Clarence Avenue, Winnipeg (Bid 579-2012)",
+    "location": "Winnipeg, Manitoba",
+    "category": "school/institutional",
+    "units": "metric",
+    "pages": 1,
+    "keyed_pages": [
+     1
+    ],
+    "url": "https://legacy.winnipeg.ca/finance/findata/matmgt/documents/2012/579-2012/579-2012_Drawing_A-3.2-R0.pdf",
+    "sha256": "6c223037349c508171412765651690dd6869d1bcc2e3af377589f54acf263536"
+   },
+   {
+    "file": "b4-051.pdf",
+    "project": "Century Arena elevator addition, 1377 Clarence Avenue, Winnipeg (Bid 579-2012)",
+    "location": "Winnipeg, Manitoba",
+    "category": "school/institutional",
+    "units": "metric",
+    "pages": 1,
+    "keyed_pages": [
+     1
+    ],
+    "url": "https://legacy.winnipeg.ca/finance/findata/matmgt/documents/2012/579-2012/579-2012_Drawing_A-3.3-R0.pdf",
+    "sha256": "b51aee6f5f1e0766ffb09d56ab8ddd7b9600aee1758629b0dd8100063f19fd4e"
+   },
+   {
+    "file": "b4-052.pdf",
+    "project": "Century Arena elevator addition, 1377 Clarence Avenue, Winnipeg (Bid 579-2012)",
+    "location": "Winnipeg, Manitoba",
+    "category": "school/institutional",
+    "units": "metric",
+    "pages": 1,
+    "keyed_pages": [
+     1
+    ],
+    "url": "https://legacy.winnipeg.ca/finance/findata/matmgt/documents/2012/579-2012/579-2012_Drawing_A-3.4-R0.pdf",
+    "sha256": "98a882822da67df2550681c10393c27bf81bacf49296859c9a695213912c3a73"
+   },
+   {
+    "file": "b4-021.pdf",
+    "project": "Century Arena elevator addition, 1377 Clarence Avenue, Winnipeg (Bid 579-2012)",
+    "location": "Winnipeg, Manitoba",
+    "category": "school/institutional",
+    "units": "metric",
+    "pages": 1,
+    "keyed_pages": [
+     1
+    ],
+    "url": "https://legacy.winnipeg.ca/finance/findata/matmgt/documents/2012/579-2012/579-2012_Drawing_A-4.1-R0.pdf",
+    "sha256": "a0b867891cc9a0810d93b3d9bc54a4d76a36638c523e56f56a36253cd4aeed50"
+   },
+   {
+    "file": "b4-022.pdf",
+    "project": "Century Arena elevator addition, 1377 Clarence Avenue, Winnipeg (Bid 579-2012)",
+    "location": "Winnipeg, Manitoba",
+    "category": "school/institutional",
+    "units": "metric",
+    "pages": 1,
+    "keyed_pages": [
+     1
+    ],
+    "url": "https://legacy.winnipeg.ca/finance/findata/matmgt/documents/2012/579-2012/579-2012_Drawing_A-5.1-R0.pdf",
+    "sha256": "6aadbc12ab74f892234f91c73098fc11d2e893523ebfdc300c548c8404e365a5"
+   },
+   {
+    "file": "b4-053.pdf",
+    "project": "Century Arena elevator addition, 1377 Clarence Avenue, Winnipeg (Bid 579-2012)",
+    "location": "Winnipeg, Manitoba",
+    "category": "school/institutional",
+    "units": "metric",
+    "pages": 1,
+    "keyed_pages": [
+     1
+    ],
+    "url": "https://legacy.winnipeg.ca/finance/findata/matmgt/documents/2012/579-2012/579-2012_Drawing_A-5.2-R0.pdf",
+    "sha256": "08526de1189ec2f2efab98021da66733cc4961e889e05ffb523cf2f2e7fb2827"
+   },
+   {
+    "file": "b4-070.pdf",
+    "project": "Fire Station No. 13 interior renovation, 799 Lilac Street, Winnipeg (Bid 280-2020)",
+    "location": "Winnipeg, Manitoba",
+    "category": "school/institutional",
+    "units": "imperial",
+    "pages": 11,
+    "keyed_pages": [
+     1,
+     3,
+     4,
+     5,
+     6,
+     9,
+     10,
+     11
+    ],
+    "url": "https://legacy.winnipeg.ca/finance/findata/matmgt/documents/2020/280-2020/280-2020_Part_E_Drawings.pdf",
+    "sha256": "49cb77b79c4633c743fd22dafdbd7000c6aa60f2a2f06c0a24a9accd144db7f2"
+   },
+   {
+    "file": "b4-028.pdf",
+    "project": "Dry Creek Elementary School TK-K building maintenance, Twin Rivers USD",
+    "location": "Rio Linda area / Sacramento County, California, USA",
+    "category": "school/institutional",
+    "units": "imperial",
+    "pages": 15,
+    "keyed_pages": [
+     1,
+     2,
+     4,
+     7,
+     8,
+     11,
+     12,
+     13
+    ],
+    "url": "https://securebids-prod.s3.us-west-1.amazonaws.com/public/trusd/opportunity/supporting/ST8C98JCMQ59RR29VNQHZSS9CN8HW7VMDEHF/26_03_27_Dry+Creek+TK_K_Bldg.+Maintenance_Plans.pdf",
+    "sha256": "2f98af50ec5025de93917fbf3a62e621a017c55a3a4c3bfdf2c9621429f3a92f"
+   },
+   {
+    "file": "b4-060.pdf",
+    "project": "Powdersville Middle School Addition, 135 Hood Road, Greenville SC",
+    "location": "Greenville, South Carolina, USA",
+    "category": "school/institutional",
+    "units": "imperial",
+    "pages": 2,
+    "keyed_pages": [
+     1,
+     2
+    ],
+    "url": "https://core-docs.s3.amazonaws.com/documents/asset/uploaded_file/3566/ASD1/2904332/PVMS_Additions_RFQ_2022-11-000-01_Addenda_1_Drawings.pdf",
+    "sha256": "d18e525abebdb007dbfdb6d37d01b4d456f8f0a136123543ec5c49a11372472f"
+   },
+   {
+    "file": "b4-042.pdf",
+    "project": "2563 & 2575 152 Street / 15158 & 15168 26 Avenue, Surrey (7925-0212-00, 6-storey mixed-use)",
+    "location": "Surrey, British Columbia",
+    "category": "mixed-use",
+    "units": "both",
+    "pages": 71,
+    "keyed_pages": [
+     2,
+     3,
+     6,
+     10,
+     19,
+     36,
+     40,
+     64
+    ],
+    "url": "https://www.surrey.ca/sites/default/files/planning-reports/PLR_7925-0212-00.pdf",
+    "sha256": "93fe4c520aa5e58f01861430a960dc1f68b2a6df031e878bc550a6d0d151106c"
+   },
+   {
+    "file": "b4-071.pdf",
+    "project": "Bridgeview Industrial Warehouse, 11350 Bridgeview Drive, Surrey (7917-0592-00)",
+    "location": "Surrey, British Columbia",
+    "category": "industrial",
+    "units": "both",
+    "pages": 31,
+    "keyed_pages": [
+     4,
+     6,
+     11,
+     13,
+     15,
+     17,
+     18,
+     24
+    ],
+    "url": "https://www.surrey.ca/sites/default/files/planning-reports/PLR_7917-0592-00.pdf",
+    "sha256": "21e53a3ecf46928fb34656efe062fdd3e7837acdd29cd61e0b75e6c6f01a3b51"
+   }
+  ]
  }
 }

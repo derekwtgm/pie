@@ -1,3 +1,11 @@
+0.2.3.5   /   Room warnings, level markers
+
+Back up projects before opening them. 0.2.3.5 uses the same project database as 0.2.3.3 and 0.2.3.4 (version 3). Coming from 0.2.3.2 or older, the first start upgrades the database and keeps an untouched copy beside it (projects.db.before-v3-...depbackup).
+
+New: Find room uses the drawing scale. When an outline is doubtful it says so in red, marks weak edges in orange, and asks you to tick a box before it can be saved. Auto heights reads more level markers, including L1, GARAGE and values printed in feet and metres together.
+
+IMPORTANT: compare every room's area with the plan, warned or not. In a test on new drawings, 3 of 39 rooms with no warning were still more than 25% off. Scan building gives no warnings at all. On elevations, check that a wall height is not really a window height.
+
 0.2.3.4   /   Tolerance tags, metric sets, room outlines
 
 Back up projects before opening them. 0.2.3.4 uses the same project database as 0.2.3.3 (version 3). Coming from 0.2.3.2 or older, the first start upgrades the database and keeps an untouched copy beside it (projects.db.before-v3-...depbackup).

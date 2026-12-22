@@ -55,6 +55,8 @@ sealed class Dialog : Window
         };
         return ShowDialog() == true;
     }
+    // For the smoke test: press the main button and read the message it leaves.
+    internal string Press() { confirm.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); return error.Text; }
     public static decimal Number(TextBox box)
     {
         Rules.Require(decimal.TryParse(box.Text.Trim(), NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var n),

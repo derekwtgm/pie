@@ -1,6 +1,57 @@
-# 0.2.3.3 / Blueprint validation report
+# Drywall Estimator Pro 0.2.3.5 / Blueprint validation report
 
-**Included with 0.2.3.4.** This is the 0.2.3.3 report. 0.2.3.4 has not been tested on a fresh set of drawings, and the drawings below were used to write its new reading rules. What is known about 0.2.3.4 is in its progress report and in Known-Limitations.md.
+Part 1 is the new test of 0.2.3.5. Part 2 is the 0.2.3.3 report, kept for its OCR, cross-sheet, geometry and speed results, which were not measured again.
+
+## Part 1: 0.2.3.5 on drawings it had never seen
+
+**Summary.**
+- Heights printed as text with a value: 57 of 286 found (19.9%). 0.2.3.4 found 36 (12.6%) on the same pages.
+- Find room: 36 of 80 rooms within 5% of the area (0.2.3.4: 20). Rooms more than 25% off with no warning: 3 (0.2.3.4: 33).
+- Scan building: 19 of 80 within 5%, the same as 0.2.3.4. It did not improve, and it gives no warnings.
+- The accuracy targets for walls (80%), ceilings (85%) and area (5%) are still missed.
+- All references are Level C: prepared by AI and checked by a second AI pass. No estimator has verified them.
+
+**How it was run.**
+- 40 projects (56 PDF files, 1,002 pages), new to this work: 31 from Canada (none from Alberta) and 9 from the US. Some older test files are recorded only by file name, so a repeated project cannot be fully ruled out.
+- For each project, the 8 pages with the lowest SHA-256 of the page label were chosen: 276 pages. Earlier tests took 10 pages per file. The rule was changed because some of these projects are split into many one-page files, and it was fixed before the app read any of the drawings.
+- AI readers listed 856 height statements without seeing the app or its results. A second AI pass made 18 corrections. 286 of the wall, ceiling and level statements are text in the PDF with a value and make up the main score.
+- 81 rooms on 24 plans were measured twice, independently. The 80 that agreed within 5% are used.
+- The keys and the code were locked, then both versions were run once. Nothing in the reading or room code was changed afterwards.
+- One slip: an AI reviewer of the new code opened the room reference list by mistake before the code was locked and saw one complete room record, from b3-046. Without that drawing, Find room is within 5% on 34 of 76 rooms.
+
+**Heights printed as text with a value.** "Matched" is the share of the app's readings that agree with the key.
+
+| Surface | In the key | Found by 0.2.3.4 | Found by 0.2.3.5 | Matched, 0.2.3.5 |
+|---|---|---|---|---|
+| Ceilings | 106 | 2 (1.9%) | 11 (10.4%) | 36.7% |
+| Walls and plates | 81 | 3 (3.7%) | 4 (4.9%) | 44.4% |
+| Levels | 99 | 31 (31.3%) | 42 (42.4%) | 32.1% |
+| All | 286 | 36 (12.6%) | 57 (19.9%) | 33.5% |
+
+- Counting everything in the key, with drawn or scanned text and statements with no value: 57 of 707 (8.1%); 0.2.3.4 found 36 (5.1%).
+- 12 of the 21 new finds are on one apartment section. Eight of the nine new ceiling finds are there, and they are ceiling elevations, shown as evidence, not room heights.
+- 107 of the 113 readings that did not match have a value that is in the key for the same page. Of the other six, two are window heights read as main floor plate heights, which is a real error. The other four are two levels and two storey heights that were not looked into.
+
+**Rooms (80).**
+
+| | Find room 0.2.3.4 | Find room 0.2.3.5 | Scan building 0.2.3.4 | Scan building 0.2.3.5 |
+|---|---|---|---|---|
+| Rooms with a result | 76 | 75 | 49 | 46 |
+| Median area error | 17.8% | 5.6% | 12.3% | 8.8% |
+| Within 5% | 20 | 36 | 19 | 19 |
+| Within 10% | 30 | 44 | 23 | 23 |
+| More than 25% off | 33 | 19 | 19 | 16 |
+| More than 25% off, no warning | 33 | 3 | 19 | 16 |
+
+- Find room warned about 36 of its 75 outlines. 14 of the 36 were within 10%.
+- When a click is refused, the test tries again up to a few feet away, as a person would. One of the three bad outlines without a warning is such a second click, which landed in a shaft beside the room.
+- Rooms were chosen by the AI readers as rooms a drywall contractor would take off. 25 are in single-family homes, 11 in vaulted homes and 9 in townhouses.
+
+**Compared with development.** On the drawings used while making the changes, heights found rose to between 44% and 71%. New drawings gave 19.9%. Expect the lower figure on your own jobs.
+
+Files: Held-Out-Heights-0235.csv, Held-Out-Rooms-0235.csv, and Blueprint-Test-Manifest.json for the source of each drawing.
+
+## Part 2: 0.2.3.3 report (20 December 2026)
 
 This report shows how well 0.2.3.3 reads real drawings it has never seen, compared with 0.2.3.2 on the same pages. It also lists what was not measured.
 

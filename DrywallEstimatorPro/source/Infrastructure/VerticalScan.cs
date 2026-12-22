@@ -197,9 +197,9 @@ public sealed partial class Blueprint
         var sheet=Vertical.SheetType(text);
         // On a plan titled for one storey, that storey's name is the title or a unit label;
         // a dimension joined to it (a 6'-8" door) is not a level marker.
-        var read=Vertical.Read(page,lines,sheet).Where(n=>!(level!=null && n.Surface=="Level" && n.Level!=null
+        var read=Vertical.Read(page,lines,sheet).Where(n=>!(level!=null && !n.Datum && n.Surface=="Level" && n.Level!=null
             && Vertical.Normal(n.Level)==Vertical.Normal(level) && !n.Line.Contains('.') && n.Unit==null)).ToList();
-        read.AddRange(Datums.Between(page,read,Vertical.JoinFractions(lines),sheet));
+        read.AddRange(Datums.Between(page,read,Vertical.JoinFractions(Vertical.JoinFeet(lines)),sheet));
         return read.Select(n=>n.Level==null && level!=null?n with {Level=level}:n)
             .DistinctBy(n=>(n.Surface,n.Feet,n.Rise,Vertical.Normal(n.Line),Math.Round(n.At?.X??0),Math.Round(n.At?.Y??0))).ToList();
     }
@@ -258,10 +258,11 @@ public sealed class HeightCollector
     }
 
     // Heights read from dimension lines. A value already read from the same text at the same place is not added twice.
+    // The two readers round fractions of an inch differently (8.0208 and 8.020833 ft), so values are compared to a thousandth.
     public void AddDimensions(int p,IEnumerable<HeightNote> found)
     {
         foreach(var n in found)
-            if(!notes.Any(x=>x.Page==p && x.Feet==n.Feet && x.At is Pt a && n.At is Pt b && a.Distance(b)<3)) notes.Add(n);
+            if(!notes.Any(x=>x.Page==p && Math.Abs(x.Feet-n.Feet)<.001m && x.At is Pt a && n.At is Pt b && a.Distance(b)<3)) notes.Add(n);
     }
 
     public (List<HeightNote> Notes,Dictionary<int,string> Levels) Finish()

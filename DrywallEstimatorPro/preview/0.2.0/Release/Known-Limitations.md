@@ -2,12 +2,43 @@
 
 Read this before using automatic heights on a real job. Newest version first; earlier limits still apply unless a later section says otherwise.
 
+## 0.2.3.5
+
+**How well it works on drawings it has never seen.** 40 projects (Canada 31, US 9) were held back until the code was locked, then scored once. Answer keys and room measurements are Level C: prepared by AI and checked by a second AI pass, not verified by an estimator. One AI reviewer of the new code opened the room reference list by mistake before the code was locked and saw one room record. Its log shows no use of it. Leaving out that drawing changes little (Find room within 5%: 34 of 76 rooms).
+
+**Heights: enter most of them by hand**
+- Of 286 heights printed as text with a value, it found 57 (19.9%). 0.2.3.4 found 36 (12.6%). Nothing 0.2.3.4 found was lost.
+  - Ceilings: 11 of 106. Eight are ceiling elevations on one apartment section, which are shown as evidence and are not room heights.
+  - Walls: 4 of 81. Levels: 42 of 99.
+- 12 of the 21 new finds are on one drawing. On most sets nothing changed.
+- 33.5% of its readings matched the key (0.2.3.4: 21.3%). Most of the rest repeat a height already counted on the same page.
+- **It can read a window height as a wall height.** On one elevation, "8'-0" window height" and "9'-0" window sill height" were read as main floor plate heights. The real plate is 9'-1 1/8". 0.2.3.4 did the same. Check every plate height taken from an elevation.
+- Room names over a pair of dimensions, or four-figure room numbers in one column, can still be listed as levels. They are never used as a height by themselves.
+- The new level rules also run on OCR text, but that was not measured.
+
+**Find room**
+- On 80 rooms from the new drawings it gave 75 outlines and refused 5. 36 rooms were within 5% of the area and 44 within 10%.
+- It warned about 36 outlines. 14 of those were within 10%, so a warning does not mean the outline is wrong.
+- **No warning does not mean it is right.** Of 39 outlines without a warning, 6 were 10 to 25% off and 3 were more than 25% off: two bathrooms at about half size, and one where a click was refused and the test's second click, 2 to 3 ft away, outlined a small shaft beside the room.
+- Seven outlines still came out at 3.3 to 16 times the real area. All seven carry a warning.
+- It can miss a partition drawn as one heavy line or a very light grey fill, and it does not recognise double-line walls 1 ft thick or more (it then warns or refuses).
+- An L-shaped room can come out as its full rectangle. Use Guide room for shapes that are not rectangles.
+- A wrong page calibration weakens these checks. Each click now takes about a second, longer on large sheets, and the window waits.
+
+**Scan building gives no warnings**
+- It found 46 of the 80 rooms (0.2.3.4: 49). 19 were within 5% (0.2.3.4: 19), so it did not improve on new drawings.
+- 16 of the 46 were more than 25% off, the worst 16 times too large, and nothing on screen says so. Check every scanned room against the plan.
+
+**Testing**
+- The Windows build runs the checks and an automatic test of the installed app, including the new warning window. Nobody has worked through these changes by hand on Windows.
+- A few exact limits in the room and level rules have no check that fails when they are changed, such as the 15% disagreement limit when it is tightened and the largest roof pitch accepted (24:12).
+
 ## 0.2.3.4
 
 **No fresh test.** Every 0.2.3.4 figure comes from drawings that were looked at while the changes were made. The last figures on drawings the app had never seen are the 0.2.3.3 ones below. All answer keys are Level C: prepared by AI, checked by a second AI pass, not verified by an estimator.
 
 **Find room can be far too large**
-- Find room now gives an outline in many places where it used to refuse. It is not given the drawing scale, so it cannot tell when an outline is too big. **Read the area in the review window every time before accepting.**
+- Find room now gives an outline in many places where it used to refuse. It is not given the drawing scale, so it cannot tell when an outline is too big. (Since 0.2.3.5 it is, and it warns.) **Read the area in the review window every time before accepting.**
 - On 54 reference rooms it gave 53 results (0.2.3.3: 21). The median area error is 7.1% (0.2.3.3: 52.2%), and 24 are within 5% (0.2.3.3: none).
 - Seven of the 53 came out at about twice the real area or more: two rooms on faint hotel plans at 14 and 16 times, a classroom at 4 times, a small room at 2.9 times, a mechanical room at 2.4 times and two bathrooms at about 2 times.
 - It always draws a rectangle. Use Guide room for other shapes.
@@ -27,7 +58,7 @@ Read this before using automatic heights on a real job. Newest version first; ea
 
 **Testing**
 - The Windows build runs the checks and an automatic smoke test of the installed app. Nobody has worked through these changes by hand on Windows.
-- Five parts of the new room detection have no check that fails when they are removed: ink measured against the paper colour, the light-line fallback, moving a click off a hairline, the 2 ft minimum for thin walls, and the exact cost of passing over a wall line.
+- (Fixed in 0.2.3.5.) Five parts of the new room detection have no check that fails when they are removed: ink measured against the paper colour, the light-line fallback, moving a click off a hairline, the 2 ft minimum for thin walls, and the exact cost of passing over a wall line.
 
 ## 0.2.3.3
 

@@ -81,6 +81,21 @@ public static class BuildingScan
         var thin=new byte[w*h];
         void Filter(int size,int rows,int stride,int step,byte bits)
         {
+            // The other face is one line at one distance, and both are drawn, not
+            // closed gaps. A dimension line or tub edge that only passes short
+            // strokes at different distances is not a wall.
+            bool OneFace(int x,int from,int to)
+            {
+                int near=Math.Max(3,(int)(foot*.28)), far=(int)(foot*.9);
+                for(int k=-far;k<=far;k++)
+                {
+                    if(Math.Abs(k)<near || x+k<0 || x+k>=size) continue;
+                    int hits=0;
+                    for(int j=from;j<to;j++) if((strokes[j*step+x*stride]&strokes[j*step+(x+k)*stride]&bits&3)!=0) hits++;
+                    if(hits>=(to-from)*.6) return true;
+                }
+                return false;
+            }
             Array.Clear(thin);
             for(int row=0;row<rows;row++)
             {
@@ -104,7 +119,7 @@ public static class BuildingScan
                     if(thin[row*step+x*stride]==0) { row++; continue; }
                     int from=row, paired=0;
                     while(row<rows && thin[row*step+x*stride]!=0) { if(thin[row*step+x*stride]==1) paired++; row++; }
-                    if(row-from>=foot*2 && paired>=(row-from)*.8) continue;
+                    if(row-from>=foot*2 && paired>=(row-from)*.8 && OneFace(x,from,row)) continue;
                     for(int j=from;j<row;j++) mask[j*step+x*stride]&=(byte)~bits;
                 }
             }

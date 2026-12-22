@@ -200,8 +200,8 @@ public static class HeightResolver
                 case "Bulkhead":
                     warnings.Add($"Bulkhead at {n.Feet:0.###} ft ({n.Line}). Trace it separately.");
                     break;
-                case "Ceiling" or "Ceiling datum" or "Wall" or "Top AFF" or "Top" or "Plate" or "Structure" or "Structure AFF" when n.Unit is not (null or Vertical.MetricDrawing or Vertical.MetresMetric or Vertical.FeetImperial) || n.Feet is <3 or >60:
-                    warnings.Add($"Not used: {n.Line} ({(Vertical.IsElevation(n)?"an elevation from the project datum, not a height above this floor":n.Unit is "m assumed" or Vertical.MillimetresInferred or Vertical.MetresOrFeet?"unit not printed and the drawing set does not settle it":"outside 3 to 60 ft")}).");
+                case "Ceiling" or "Ceiling datum" or "Wall" or "Top AFF" or "Top" or "Plate" or "Structure" or "Structure AFF" when n.Unit is not (null or Vertical.MetricDrawing or Vertical.MetresMetric or Vertical.FeetImperial) || n.Datum || n.Feet is <3 or >60:
+                    warnings.Add($"Not used: {n.Line} ({(n.Datum || Vertical.IsElevation(n)?"an elevation from the project datum, not a height above this floor":n.Unit is "m assumed" or Vertical.MillimetresInferred or Vertical.MetresOrFeet?"unit not printed and the drawing set does not settle it":"outside 3 to 60 ft")}).");
                     break;
                 case "Ceiling" or "Ceiling datum" when t.Ceiling:
                     direct.Add((n,why));break;

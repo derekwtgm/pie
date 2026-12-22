@@ -49,7 +49,7 @@ public static class Readings
         foreach (var n in notes)
         {
             string line = Vertical.Normal(n.Line);
-            if (RoomHeights.Contains(n.Surface) && n.HasValue && n.Rise == null && !Vertical.IsElevation(n) && n.Feet < 3)
+            if (RoomHeights.Contains(n.Surface) && n.HasValue && n.Rise == null && !n.Datum && !Vertical.IsElevation(n) && n.Feet < 3)
                 result.Add(new(n, Rejected, $"{n.Feet:0.##} ft is not a possible {n.Surface.ToLowerInvariant()} height"));
             else if (sitePage(n.Page) && Ground.IsMatch(line))
                 result.Add(new(n, Unrelated, "site sheet: a ground grade or spot level, not part of the drywall"));
@@ -59,7 +59,7 @@ public static class Readings
                 result.Add(new(n, Duplicate, $"same text at the same place as on page {src}"));
             else if (n.Unit is Vertical.MetresOrFeet or Vertical.ElevationUnconfirmed)
                 result.Add(new(n, Ambiguous, "the drawing does not settle whether this is metres or feet"));
-            else if (Datums.Contains(n.Surface) || Vertical.IsElevation(n))
+            else if (Datums.Contains(n.Surface) || n.Datum || Vertical.IsElevation(n))
                 result.Add(new(n, Contextual, "a datum or storey value, used to work out heights"));
             else if (RoomHeights.Contains(n.Surface) && n.Feet > 60)
                 result.Add(new(n, Contextual, $"{n.Feet:0.##} ft is an elevation, not a room height"));
