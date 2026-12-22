@@ -118,7 +118,7 @@ jobs:
           if-no-files-found: warn
   prerelease:
     needs: verify
-    if: github.event_name == 'push' && github.ref == 'refs/heads/drywall-estimator-pro' && github.event.head_commit.message == 'Publish Drywall Estimator Pro 0.2.3.4 snapshot'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/drywall-estimator-pro' && startsWith(github.event.head_commit.message, 'Publish Drywall Estimator Pro 0.2.3.4 snapshot')
     runs-on: ubuntu-latest
     permissions:
       actions: read

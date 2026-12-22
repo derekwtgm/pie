@@ -11,7 +11,7 @@ The pictures in this manual are real: the window pictures were taken by the app'
 - No other software is needed: no .NET, PDF reader, Python or account. Everything stays on your computer.
 - 60-second check: choose **Open worked example**. The total must read 451.00 sq ft installed, 16 preliminary sheets and $383.35 before tax at the Level 4 rate of $0.85 per sq ft. If it does not, stop and report it. The header must read 0.2.3.4.
 
-![The worked example in 0.2.3.3: 451.00 sq ft and 16 sheets (window picture from the Windows test run).](manual-img/01-worked-example.png)
+![The worked example in 0.2.3.4: 451.00 sq ft and 16 sheets (window picture from the Windows test run).](manual-img/01-worked-example.png)
 
 ## 2. What is new in 0.2.3.4
 
