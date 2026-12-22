@@ -1,4 +1,4 @@
-# Drywall Estimator Pro 0.2.3.3 — User Manual
+# Drywall Estimator Pro 0.2.3.4 — User Manual
 
 Development preview for Windows 11 x64. Unsigned. Back up your projects before installing. Every automatic result needs your review before you quote.
 
@@ -6,14 +6,24 @@ The pictures in this manual are real: the window pictures were taken by the app'
 
 ## 1. Install and check
 
-- **Installer:** double-click DrywallEstimatorPro-0.2.3.3-Setup.exe. Start the app from the Start menu.
+- **Installer:** double-click DrywallEstimatorPro-0.2.3.4-Setup.exe. Start the app from the Start menu.
 - **Portable:** right-click the Portable ZIP, choose Extract All, then double-click DrywallEstimatorPro.exe.
 - No other software is needed: no .NET, PDF reader, Python or account. Everything stays on your computer.
-- 60-second check: choose **Open worked example**. The total must read 451.00 sq ft installed, 16 preliminary sheets and $383.35 before tax at the Level 4 rate of $0.85 per sq ft. If it does not, stop and report it. The header must read 0.2.3.3.
+- 60-second check: choose **Open worked example**. The total must read 451.00 sq ft installed, 16 preliminary sheets and $383.35 before tax at the Level 4 rate of $0.85 per sq ft. If it does not, stop and report it. The header must read 0.2.3.4.
 
 ![The worked example in 0.2.3.3: 451.00 sq ft and 16 sheets (window picture from the Windows test run).](manual-img/01-worked-example.png)
 
-## 2. What is new in 0.2.3.3
+## 2. What is new in 0.2.3.4
+
+- **Ceiling tags with a tolerance** (CH: 12'-0" +/-, 9'-0" ± CLG) are read. The drawing itself calls the value approximate, so the row is never rated above Medium and the reason tells you to measure on site before ordering.
+- **More ceiling and level notes**: a room or storey name in front (P2 LIVING CEILING 9'-0"), C.H : 9'-0" F.F, AT 2743mm AFF, and storey ceiling levels (LEVEL 2 CEILING), which are shown as evidence only.
+- **Metric sets that print door sizes in feet** (3'0"x6'8") are no longer read as imperial. A bare level such as LEVEL 2 13.81 is shown as metres, marked "m or ft unconfirmed". Check the unit.
+- **Dimension lines**: when the levels printed at both ends do not agree with the dimension, those end words are not used, and the note says why.
+- **Scan building** keeps thin double-line walls, so fewer rooms run into their neighbours.
+- **Find room** looks past beds, furniture, dimension strings and labels, and measures to the inside face of most walls. **It can also return an outline far too large. Read the area in the review window every time** (section 14).
+- The project database is the same as in 0.2.3.3.
+
+### What was new in 0.2.3.3 (still current)
 
 - **3D model** of each page, built from your measurements: walls with their openings cut out, sloped and vaulted ceilings as real planes, curved walls. Rotate, zoom, pan, isolate a room or one measurement, and click a face to find it on the drawing. Every face's area is compared with the estimate (section 8).
 - **Review dashboard**: how many measurements are confirmed, not reviewed, missing a height or in conflict, with filters, and a live preview of what a corrected height would do to area, sheets, price and crew weeks before you save anything (section 15).
@@ -158,7 +168,7 @@ Choose **3D model** on the toolbar. The window has two tabs: **3D model** and **
 
 | Printed on the drawing | Read as |
 |---|---|
-| 9'-0" CLG, CLG HT 8'-0", CEILING: 2700 MM, BEDROOM 2 9'-0" CLG, BATH 7'10"x4'4" C.H.7'7", floor-to-ceiling height 8'-0", 8'-6" CLEAR | Ceiling height (room name kept) |
+| 9'-0" CLG, CLG HT 8'-0", CEILING: 2700 MM, BEDROOM 2 9'-0" CLG, BATH 7'10"x4'4" C.H.7'7", floor-to-ceiling height 8'-0", 8'-6" CLEAR | Ceiling height (room name kept; +/- marks it approximate) |
 | WALL HT 16'-0", PARTITION HEIGHT 14'-0", T.O. WALL 12'-0" A.F.F. | Wall height |
 | T.O. WALL 9'-1 1/8" (no A.F.F.), T.O. PLATE 9'-1 1/8", PLATE HT 8'-1" | Top of wall or plate (only a low-confidence wall height) |
 | PONY WALL @2'7", KNEE WALL, FOUNDATION WALL @4'0" | Short wall (flagged; trace it separately) |
@@ -216,22 +226,23 @@ The app never fills a height it cannot support from the drawings. Missing and Co
 ## 13. Saved jobs
 
 - Projects saved by 0.2.0, 0.2.3 and 0.2.3.2 open with their quantities unchanged. This is checked on every build with a real 0.2.0 database, a 0.2.3 database and a 0.2.3.2 database. 0.2.1 to 0.2.3.1 use the same database layout as 0.2.0 to 0.2.3 but were not tested separately.
-- 0.2.3.3 upgrades the project database to version 3 once and keeps an untouched copy first. If the upgrade finds a project it cannot read, it stops and leaves your database as it was.
+- 0.2.3.3 and later upgrade the project database to version 3 once and keeps an untouched copy first. If the upgrade finds a project it cannot read, it stops and leaves your database as it was.
 - Older builds do not know the new fields (acceptance history and what an acceptance was made on, surface types, evidence, corrections, high work method). Do not go back to an older build after using them.
 
 ## 14. Limits you must know
 
 These are the main limits. Known-Limitations.md lists them all.
 
-- **Heights.** On 32 drawing sets it had never seen, Auto heights found about 3 in 10 of the heights printed as text, including:
+- **Heights.** On 32 drawing sets it had never seen, 0.2.3.3 found about 3 in 10 of the heights printed as text, including:
   - about 1 in 8 ceiling heights;
   - about 1 in 12 wall heights.
-  Most ceiling and wall heights must still be entered by hand. These figures come from an answer key prepared and checked by AI, not by an estimator.
-- **Tolerance tags.** Ceiling tags written with a tolerance (CH: 12'-0"+/-) are not read. Nor are wall heights printed as plain section dimensions.
+  Most ceiling and wall heights must still be entered by hand. 0.2.3.4 has not been tested on a fresh collection. These figures come from an answer key prepared and checked by AI, not by an estimator.
+- **Tolerance tags.** A height marked +/- is approximate on the drawing itself. Measure it on site before ordering.
+- **Section dimensions.** Wall heights printed as plain section dimensions are not read.
 - **Dimension lines.** On busy sections a dimension can be paired with the wrong level words. Check each dimension-line reading against the section.
 - **Scanned sheets.** OCR found about 1 in 9 heights, and only level markers. Correction suggestions are never applied until you confirm them.
-- **Scan building.** It can merge a room with its neighbours, so check every scanned room against the plan.
-- **Find room.** It stops at furniture and hatching inside a room. Trace such rooms by hand or use Guide room.
+- **Scan building.** It can merge a room with its neighbours, or cut one short at a tub, toilet stall or counter. Check every scanned room against the plan.
+- **Find room.** On 54 test rooms, 24 were within 5% of the real area, but seven came out at about twice the real area or more, the worst at 16 times. Compare the area shown with the plan before you choose Continue. If it is wrong, cancel and use Guide room or trace by hand.
 - **3D model.** It shows your measurements, not the drawing.
 - **Speed.** Speed was not measured on your own PC. Use Run Performance Test (section 18).
 - **Check before quoting.** Check every proposed height and room against the drawing, and run the readiness check before a customer export.

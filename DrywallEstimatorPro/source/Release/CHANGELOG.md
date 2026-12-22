@@ -1,12 +1,12 @@
-## 0.2.3.4 development (unreleased) • 20 December 2026
+## 0.2.3.4 development preview • 22 December 2026
 
-Not a release. These changes are on the drywall-estimator-pro branch only. Every figure below is development data: the drawings used to measure each change were looked at while making it.
+Every figure for these changes is development data: the drawings used to measure each change were looked at while making it. No fresh held-back drawings were tested.
 
 - Height notes with a tolerance ("CH: 12'-0\" +/-", "±") are now read. The drawing calls the value approximate, so the proposal is capped at Medium and the explanation says to measure on site before ordering.
 - More printed forms: a room or storey name in front of the label (P2 LIVING CEILING 9'-0", MAIN CEILING 109'-1"), "C.H : 9'-0\" F.F", "@ F.F", "AT 2743mm AFF", LEVEL 2 CEILING and T.O. MAIN TOP PLATE. Notes such as MIN CEILING HEIGHT, SEE CLG and NOT CH are still refused.
 - Dimension lines: where both end labels print an elevation and their difference does not agree with the dimension, the labels are not used, and the note says why.
 - Metric drawing sets that print door and window sizes in feet and inches (3'0"x6'8") are no longer treated as imperial sets. Before this fix, "LEVEL 2 13.81" on such a set was shown as 13.81 ft; it is now shown as 13.81 m (45.31 ft) with the unit marked unconfirmed for you to check.
-- Scan building keeps thin double-line walls (two 2-pixel lines a wall thickness apart), so rooms no longer leak into their neighbours through them. Find room now looks past furniture, dimension strings, labels and fixtures inside the room, counts grey-filled walls as walls, and measures to the inside face of the wall.
+- Scan building keeps thin double-line walls (two 2-pixel lines a wall thickness apart), so rooms no longer leak into their neighbours through them. Find room now looks past furniture, dimension strings, labels and fixtures inside the room, counts grey-filled walls as walls, and measures to the inside face of most walls (solid black walls are still measured to their centre). It also gives an outline in places where it used to refuse, and some of those are far too large: check the area every time.
 - Checks: 1,266 local checks, up from 1,227. The database is unchanged (version 3). The worked example still gives 451 sq ft, 16 sheets and $383.35.
 
 ## 0.2.3.3 development preview • 20 December 2026

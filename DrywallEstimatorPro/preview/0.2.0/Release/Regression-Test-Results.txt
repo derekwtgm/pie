@@ -1,3 +1,32 @@
+Drywall Estimator Pro 0.2.3.4 - regression test results
+=======================================================
+
+1. Automated checks
+   Linux build container:            1266 checks passed, 0 failed.
+   Windows CI (commit 9ac7b94):      1266 checks passed, 0 failed.
+   0.2.3.3 had 1227. The release build runs them again: see Windows-Validation-Results.txt.
+
+2. Worked example: 451 sq ft, 16 sheets, $383.35, also after upgrading 0.2.0 and 0.2.3.2 databases.  PASS
+
+3. Saved jobs: the database is unchanged (version 3). The same upgrade checks as 0.2.3.3 pass.
+
+4. Mutation testing (a rule is removed or broken on purpose; a check must fail)
+   Height notes, dimension labels and confidence cap:  11 of 11 caught.
+   Door sizes no longer counted as imperial:           caught (2 checks fail).
+   Room detection:  the original code fails 4 of the 7 new checks, and the other 3 each fail on at
+   least one broken version. Five broken versions were NOT caught: ink measured against a fixed
+   paper colour, no light-line fallback, the old dark-pixel rule, no 2 ft minimum for thin walls,
+   and no cost for passing over a wall line. Moving a click off a hairline has no check either.
+
+5. Recognition regression benchmark (same 20 projects as section 5 below)
+   190 of 1746 found, 422 readings not in the key: identical to 0.2.3.3. Lost: 0. Gained: 0.
+
+6. 0.2.3.3 validation drawings (now development data), heights in the text with a value
+   0.2.3.3: 237 of 812 found, 0.2.3.4: 302 of 812 found. Lost: 0.
+
+----------------------------------------------------------------------------------------------------
+The 0.2.3.3 results follow for reference.
+
 Drywall Estimator Pro 0.2.3.3 - regression test results
 =======================================================
 

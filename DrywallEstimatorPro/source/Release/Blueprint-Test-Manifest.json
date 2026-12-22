@@ -1,5 +1,5 @@
 {
- "version": "0.2.3.3",
+ "version": "0.2.3.4",
  "description": "Drawing packages used to develop and test Drywall Estimator Pro. Third-party drawings are not stored in the public repository: each entry gives the public source URL and SHA-256 so the exact file can be fetched and checked.",
  "split_method_0233": "Within each category, projects ordered by SHA-256 of the project name; the first ceil(35%) are validation. Fixed before any recognizer run on these files.",
  "summary_0233": {
@@ -5378,5 +5378,15 @@
   "validation": "AI-prepared (blind AI readers on page images and text, then an independent AI checker whose corrections were applied). Not estimator-verified.",
   "statements": 1979,
   "pages": 377
+ },
+ "development_key_0234": {
+  "reference_level": "C (AI-prepared, AI-checked; not verified by an estimator)",
+  "use": "development data; not a held-back test",
+  "files": 48,
+  "pages": 287,
+  "statements": 753,
+  "method": "up to 6 pages per development file, chosen by lowest SHA-256 of the page label before keying",
+  "results": "Development-Key-Results-0234.csv",
+  "status_change": "the 0.2.3.3 validation projects are development data from 0.2.3.4 on"
  }
 }

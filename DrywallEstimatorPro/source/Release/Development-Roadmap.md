@@ -1,22 +1,25 @@
-# Drywall Estimator Pro — Development Roadmap after 0.2.3.3
+# Drywall Estimator Pro — Development Roadmap after 0.2.3.4
 
-This roadmap lists work that 0.2.3.3 did not finish or could not verify, in the order it matters to a working estimator. Nothing here is promised by a date. Figures are from Blueprint-Validation-Report.pdf.
+This roadmap lists work that is not finished or could not verify, in the order it matters to a working estimator. Nothing here is promised by a date. Figures are from Blueprint-Validation-Report.pdf.
 
-## Since 0.2.3.3 (development branch, unreleased)
+## Done in 0.2.3.4
 
 Some of the items below have been worked on. The details are in CHANGELOG.md and Known-Limitations.md under 0.2.3.4.
+
 - Tolerance tags (+/-) are now read.
 - Dimension labels whose elevations disagree are now dropped.
 - Metric sets that print door sizes in feet are no longer read as imperial.
 - Scan building now keeps thin double-line walls, and Find room now looks past furniture and dimension strings.
 
 None of this has been measured on a fresh validation set. The next release still needs one, collected and split before anyone looks at it.
+
 The largest gaps that remain:
+
 - wall heights;
 - bare ceiling-tag numbers;
 - carrying section heights to plan rooms;
 - spot elevations on site plans;
-- a size check for Find room. It needs the drawing scale passed in.
+- a size check for Find room, which needs the drawing scale passed in (first in line, because an outline 16 times too large is worse than a refusal).
 
 ## 1. Get real accuracy evidence from estimators (highest priority)
 
@@ -27,9 +30,9 @@ The largest gaps that remain:
 ## 2. Recognition gaps (largest first)
 
 - Wall and plate heights are still rarely found (8.6% on the validation set, all from dimension lines). Most are printed only as dimension strings on wall sections with no end words the reader recognises, or as plate notes on elevations next to other values.
-- Ceiling tags written with a tolerance ("CH: 12'-0"+/-") are not read; one validation set prints 31 ceiling heights this way. Ceiling recall was 12.6%.
+- Ceiling tags written with a tolerance are read since 0.2.3.4. That fix lifted one drawing set and changed nothing on 48 others: each new set brings its own way of writing heights, so single-pattern fixes carry over poorly.
 - Ceiling heights on reflected ceiling plans and room tags in apartment, office and hotel sets: many are printed as bare numbers inside a ceiling tag symbol (2700, 9'-0") with the meaning given by a legend or by the symbol itself.
-- Dimension lines: the end words are matched by position. On busy sections the wrong label can be paired with a dimension (one validation set paired a 6'-10 1/2" dimension with two levels 15.84 ft apart). A check that the labels' own elevations agree with the dimension, where both are printed, would catch this.
+- Dimension lines: the end words are matched by position. On busy sections the wrong label can be paired with a dimension (one validation set paired a 6'-10 1/2" dimension with two levels 15.84 ft apart). 0.2.3.4 checks the labels' own elevations against the dimension where both are printed.
 - Repeated level markers and spot elevations still lengthen the evidence list. The section 9 filter removed none of the readings on the validation set, so its rules need real examples of unrelated readings to be useful.
 - Cross-sheet references: sheet numbers were read on 40.7% of the keyed validation pages and 58.6% of printed references were found, and references are shown as evidence only. Carrying a height from a section to the plan rooms it cuts through is the largest remaining recognition project.
 
@@ -41,7 +44,7 @@ The largest gaps that remain:
 
 ## 4. Room and wall reconstruction
 
-- Scan building and Find room were measured on 54 real rooms for the first time (Complete-Takeoff-Validation.csv). Scan building found 33 with a median area error of 2.8%, but it merges neighbouring spaces (one 149 sq ft room came out at 1,353 sq ft). Find room stops at ink inside the room (median error 52%). Stopping Find room at furniture and hatching, and splitting merged spaces at door openings, are the next room-detection tasks. Rooms the automatic scan misses still need a click inside the room or a hand trace; irregular and open-plan rooms usually need Guide room.
+- On the 54 reference rooms, 0.2.3.4 Scan building finds 39 (median area error 3.4%) and Find room gives 53 results (median 7.1%), but seven Find room outlines are about twice the real area or more. Next: give Find room the drawing scale so it can refuse impossible rooms, stop tubs, stalls and counters cutting scanned rooms short, and test both on rooms they were not tuned on. Irregular and open-plan rooms usually need Guide room.
 - The 3D model is built from measurements, not from the drawing. Detecting walls and openings from linework, so the model can be checked against the plan, is not started.
 
 ## 5. Speed on the contractor PC

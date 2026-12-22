@@ -1,3 +1,11 @@
+0.2.3.4   /   Tolerance tags, metric sets, room outlines
+
+Back up projects before opening them. 0.2.3.4 uses the same project database as 0.2.3.3 (version 3). Coming from 0.2.3.2 or older, the first start upgrades the database and keeps an untouched copy beside it (projects.db.before-v3-...depbackup).
+
+New: ceiling tags with a tolerance (CH: 12'-0" +/-) are read and marked approximate: measure those on site before ordering. A metric set that prints door sizes in feet is no longer read as imperial. Scan building keeps thin double-line walls, and Find room looks past furniture and dimension strings.
+
+IMPORTANT: Find room now gives an outline in places where it used to refuse, and some are far too large. Read the area in the review window every time before you accept it.
+
 0.2.3.3   /   3D model, review dashboard, dimension lines
 
 Back up projects before opening them. The first time 0.2.3.3 opens your project database it upgrades it to version 3 and keeps an untouched copy beside it (projects.db.before-v3-...depbackup). Projects from 0.2.0 to 0.2.3.2 keep their quantities.

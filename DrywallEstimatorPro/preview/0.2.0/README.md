@@ -1,8 +1,10 @@
-# Drywall Estimator Pro 0.2.3.3
+# Drywall Estimator Pro 0.2.3.4
 
-Development preview for Windows 11 x64 • 20 December 2026 • unsigned
+Development preview for Windows 11 x64 • 22 December 2026 • unsigned
 
-**3D model, review dashboard and dimension lines.** 0.2.3.3 adds a 3D model of each page whose areas are checked against the estimate, a review dashboard that shows what a corrected height would do to area, sheets and price, a project hierarchy (project, building, floor, suite, room, wall, face, layer and opening), vertical dimension lines on sections and elevations, OCR correction suggestions that you confirm, and an in-app Run Performance Test. Read Known-Limitations.md before using the quantities: most heights on a new drawing set are still not found automatically.
+**Height tags with a tolerance, metric sets, and room outlines.** 0.2.3.4 reads ceiling tags marked +/-, no longer mistakes a metric set for an imperial one because of its door sizes, keeps thin walls in Scan building and looks past furniture in Find room. Find room can return an outline many times too large: check the area every time.
+
+**From 0.2.3.3.** 0.2.3.3 added a 3D model of each page whose areas are checked against the estimate, a review dashboard that shows what a corrected height would do to area, sheets and price, a project hierarchy (project, building, floor, suite, room, wall, face, layer and opening), vertical dimension lines on sections and elevations, OCR correction suggestions that you confirm, and an in-app Run Performance Test. Read Known-Limitations.md before using the quantities: most heights on a new drawing set are still not found automatically.
 
 **Source.** DrywallEstimatorPro/source in the Git branch is the complete source tree: open DrywallPro.slnx or run `dotnet build -c Release` there. It is checked file by file on every Windows build against the older reconstruction (DrywallEstimatorPro/releases/0.1.0/DrywallEstimatorPro-0.1.0-Source.zip with DrywallEstimatorPro/preview/0.2.0 copied over it), which is kept until the new tree has been verified for a full release. The source ZIP contains the same tree. The dedicated CI workflow is .github/workflows/drywall-preview.yml at the repository root.
 

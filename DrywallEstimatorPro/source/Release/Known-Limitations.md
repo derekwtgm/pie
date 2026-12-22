@@ -2,15 +2,32 @@
 
 Read this before using automatic heights on a real job. Newest version first; earlier limits still apply unless a later section says otherwise.
 
-## 0.2.3.4 development (unreleased)
+## 0.2.3.4
 
-- The new height-reading rules were made while looking at the 0.2.3.3 validation drawings. On those drawings, readings with a value went from 29.2% to 37.2% of printed heights found (ceilings 12.6% to 39.5%). On 48 other development projects they changed nothing. Treat the gain as specific to the drawings it was made on until a fresh validation set shows otherwise.
-- A new answer key on 287 pages of those 48 projects (keyed by AI readers with an independent second pass; Level C, not checked by an estimator) shows how weak recognition is on drawings it was not tuned to. Before the door-size fix, 10.7% of printed heights with a value were found and 9.2% of readings matched the key. After it: 20.1% and 17.2%. All of that gain is on two metric sets, the drawings that exposed the problem, so it is also development data.
-- Most remaining unmatched readings are bare spot elevations on one site plan (EL. 44.0'). The key counts a few of these as real floor levels, so they are not filtered out.
-- An approximate (+/-) height is capped at Medium. A split line can still be misread: one acoustic ceiling note printed over two lines was read as an ordinary ceiling.
-- Find room now returns an outline in many places where it used to refuse, and some of those outlines are badly wrong. On 54 reference rooms: on faint, low-resolution plans, two hotel rooms came out 13 to 15 times too large, and a classroom and a mechanical room came out 2.4 to 4 times too large. Find room cannot judge size because it is not given the drawing scale. Always check the area shown in the review before accepting. Across the 54 rooms, the median error fell from 52% to 7%.
-- Scan building now treats tub rims, toilet-stall partitions and counter lines drawn as double lines as walls, and they can cut rooms short (a rear bath -52%, a women's washroom -66%). One office it found before is now merged with its neighbour, and one mechanical room is now missed.
-- Room detection was measured on the same 54 rooms it was tuned on. There is no held-out set, and the desktop app was built but not run on Windows with these changes.
+**No fresh test.** Every 0.2.3.4 figure comes from drawings that were looked at while the changes were made. The last figures on drawings the app had never seen are the 0.2.3.3 ones below. All answer keys are Level C: prepared by AI, checked by a second AI pass, not verified by an estimator.
+
+**Find room can be far too large**
+- Find room now gives an outline in many places where it used to refuse. It is not given the drawing scale, so it cannot tell when an outline is too big. **Read the area in the review window every time before accepting.**
+- On 54 reference rooms it gave 53 results (0.2.3.3: 21). The median area error is 7.1% (0.2.3.3: 52.2%), and 24 are within 5% (0.2.3.3: none).
+- Seven of the 53 came out at about twice the real area or more: two rooms on faint hotel plans at 14 and 16 times, a classroom at 4 times, a small room at 2.9 times, a mechanical room at 2.4 times and two bathrooms at about 2 times.
+- It always draws a rectangle. Use Guide room for other shapes.
+
+**Scan building**
+- It found 39 of the 54 rooms (0.2.3.3: 33). The median area error is 3.4% (0.2.3.3: 2.8%), and 24 are within 5% (0.2.3.3: 20).
+- Tub rims, toilet-stall partitions and counters drawn as double lines can now be taken for walls and cut a room short: a rear bath by 52% and a women's washroom by 66%, both right in 0.2.3.3. One mechanical room is no longer found.
+- Two small rooms still come out merged with a neighbour or too large (+164% and +85%).
+- Room detection was tuned and measured on the same 54 rooms.
+
+**Reading heights**
+- The new note forms raised heights found from 29.2% to 37.2% on the 0.2.3.3 test drawings, which they were written from (ceilings 12.6% to 39.5%). On 48 other drawing files they changed nothing.
+- On a new answer key for those 48 files (287 pages), 0.2.3.3 found 10.7% of the heights printed as text with a value, and 9.2% of its readings matched the key. 0.2.3.4 finds 20.1%, and 17.2% match. The whole gain is on one metric set, the one that exposed the door-size mistake. On the other 47 files nothing improved.
+- When a set does not clearly show metric or feet, a bare level such as 13.81 is shown as metres and marked "m or ft unconfirmed". An imperial set whose only feet-and-inch text is door sizes now falls in this group too. Check the unit.
+- An approximate (+/-) height is never rated above Medium. An acoustic ceiling note printed over two lines can be read as an ordinary ceiling.
+- Most readings that do not match the key are bare spot elevations on one site plan (EL. 44.0'). The key counts a few of these as real floor levels, so they are not filtered out.
+
+**Testing**
+- The Windows build runs the checks and an automatic smoke test of the installed app. Nobody has worked through these changes by hand on Windows.
+- Five parts of the new room detection have no check that fails when they are removed: ink measured against the paper colour, the light-line fallback, moving a click off a hairline, the 2 ft minimum for thin walls, and the exact cost of passing over a wall line.
 
 ## 0.2.3.3
 
@@ -26,7 +43,7 @@ Read this before using automatic heights on a real job. Newest version first; ea
 - Missed targets: wall 80%, ceiling 85%, OCR 75%, F1 85%, area error 5%, material error 5%. Met: geometry 0.1% on test shapes, and regression.
 
 **Reading**
-- Ceiling tags written with a tolerance, such as CH: 12'-0"+/-, are not read.
+- Ceiling tags written with a tolerance, such as CH: 12'-0"+/-, are not read. (Read since 0.2.3.4.)
 - Wall heights printed as plain section dimensions, with no level or plate words at either end, are not read.
 - Dimension lines pair a dimension with the words at its ends by position. On busy sections the wrong words can be picked. One validation set paired 6'-10 1/2" with two levels 15.84 ft apart. Check every dimension-line reading against the section.
 - The reading classes did not remove anything on the validation drawings. Site grades and spot elevations are classed Contextual, so they stay in the evidence list.

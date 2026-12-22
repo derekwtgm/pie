@@ -1,5 +1,7 @@
 # 0.2.3.3 / Blueprint validation report
 
+**Included with 0.2.3.4.** This is the 0.2.3.3 report. 0.2.3.4 has not been tested on a fresh set of drawings, and the drawings below were used to write its new reading rules. What is known about 0.2.3.4 is in its progress report and in Known-Limitations.md.
+
 This report shows how well 0.2.3.3 reads real drawings it has never seen, compared with 0.2.3.2 on the same pages. It also lists what was not measured.
 
 Every number comes from a run that can be repeated. The files behind it:
