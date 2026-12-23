@@ -124,7 +124,7 @@ Price and export
   • Board & pricing lets you choose a common size or type custom dimensions. The default 4 × 8 ft and 10% waste give 16 preliminary sheets for the sample. Check the cutting layout yourself before buying.
   • The editable $0.85 rate is the selling price for Level 4 finishing per installed sq ft. Materials and hanging are excluded. Enter your actual internal labour expense separately. Board cost is per sheet. A dash means unknown.
   • Choose Target margin or Markup to price from cost and optionally include board supply. Fill in the applicable costs, overhead and profit percentage. Tax is entered as a percentage, e.g. type 5 for 5%. Confirm the rate for your project. Apply changes.
-  • Export PDF requires your business, the customer, positive area, a price and an explicit tax percentage. Use a new filename for each version. Review the included board, hanging and supplies. Review all values before sharing.
+  • Export PDF requires your business, the customer, positive area, a price and an explicit tax percentage. If a list of open items appears, fix each one or accept it with a note before the customer PDF can be made. Use a new filename for each version. Review the included board, hanging and supplies. Review all values before sharing.
 
 Drawing and estimating tools
   • Calibrate before measuring. Snap on uses nearby PDF line endpoints. Check for nearby dimension lines. Snap resets on page changes.
@@ -160,7 +160,7 @@ This first pass favours horizontal and vertical walls and flat ceilings. Check a
 The source archive includes BUILDING-SCAN.md with the six-sheet benchmark and download links.
 
 Preview E • Opening schedules
-Scan building searches all sheets for embedded text. Check page numbers beside schedule sizes and specification notes. In the floor review, adjust each room's wall height in feet. Select Gaps and choose the matching door or window tag under the fields. Choices are ordered by width. Check the tag, width, offset and height on the plan. Check or enter the window sill. Clear the height to omit a deduction. Check unmatched openings manually.
+Scan building searches all sheets for embedded text. Check page numbers beside schedule sizes and specification notes. In the floor review, adjust each room's wall height in feet. Select Gaps and choose the matching door or window tag under the fields. The proposed match comes first, then the nearest widths. A strong match is already filled in and is deducted when you choose Apply: check it, or clear its height. Check the tag, width, offset and height on the plan. Check or enter the window sill. Clear the height to omit a deduction. Check unmatched openings manually.
 
 Development snapshot 0.2.2
 Read the User Manual and Known-Limitations.md included with the release. Back up before opening a production project. Older versions can drop new fields if used to re-save projects. Review queue colours indicate measurement status only. Review every drawing before relying on the takeoff.

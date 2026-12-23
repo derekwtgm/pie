@@ -30,7 +30,7 @@ These figures come from 39 projects and 91 rooms the app had never seen (Bluepri
 - Reading the heights takes about 20% more computer time than in 0.2.3.6 (six larger development sets: 58 seconds against 48).
 - VAULTED ACT CEILING 12'-0" is shown as an acoustic ceiling only. The vault is not flagged.
 - A ceiling height in a room schedule reaches a room only when the room name matches, on the same page or the same storey.
-- A height worked out from two elevations is wrong if the two are measured from different levels. It is always Low and unticked.
+- A height worked out from two elevations is wrong if the two are measured from different levels. It is always Low and unticked. Not every pair of elevations is found.
 
 **Rooms: what the test showed**
 - Find room: 47 of 91 rooms within 5%, 58 within 10%. With no warning, 2 rooms were more than 25% off and 5 more were 10 to 25% off. Three others had the right area but 11 to 12% too little wall.
@@ -47,7 +47,7 @@ These figures come from 39 projects and 91 rooms the app had never seen (Bluepri
 **Floor heights**
 - One row is one drawing page, not one storey. A page with two floor plans gets one wall height for both. Set the other plan in **Heights**.
 - It knows that the drawings disagree about a room only after Auto heights was applied. Until then it changes that room like any other.
-- Pages scanned before 0.2.3.7 do not record that you typed a room's height in the scan's room list. If every scanned wall left on such a page has the same typed height, Floor heights can still replace it without the replace tick. The preview shows the height being replaced.
+- Pages scanned before 0.2.3.7 do not record that you typed a room's height in the scan's room list. Auto heights can then start such a row ticked. If every scanned wall left on such a page has the same typed height, Floor heights can still replace it without the replace tick. The preview shows the height being replaced.
 - On a page scanned before 0.2.3.7 where one room was given its own height, no scanned wall changes by default. Set that room in **Heights** first. The replace tick would overwrite its height too.
 - A wall marked as a gable-end wall but drawn with one height takes the page height like any other wall.
 - Changing a height removes the measurement's "checked" mark.
@@ -75,7 +75,7 @@ These figures come from 39 projects and 91 rooms the app had never seen (Bluepri
 - Levels did not improve: 43 of 123, the same as 0.2.3.5.
 - Two kinds of wrong ceiling height were seen. The sample tag in a ceiling-plan legend (ACT 8'-0") was read as a room height, and so was a 6'-8" stair headroom line. Check each ceiling height against its room. (Both are refused since 0.2.3.7.)
 - Ceiling tags in inches or written "E =" (ACT @ 96"), and bare metric numbers such as 2800, are not read. Ceiling tags are not read from scanned pages. (Since 0.2.3.7 heights in inches or written "E =" are read when the same line names the ceiling, such as ACT @ 96". A bare number alone is still not read.)
-- A ceiling tag with no finish named is reported as a drywall ceiling even where the plan shows a tile grid. (Since 0.2.3.7 such a row is Low, starts unticked and says that the finish is not known.)
+- A ceiling tag with no finish named is reported as a drywall ceiling even where the plan shows a tile grid. (Since 0.2.3.7 a bare height, such as 9'-0" AFF alone, is Low, starts unticked and says that the finish is not known. A tag with CLG, CEILING or C.H. and no finish is still taken for drywall and starts ticked.)
 - A tag that gives only a type code (C1, C2) is shown but never applied by itself, because the app does not read what C1 means from the legend. Check the ceiling legend and enter the height. (Since 0.2.3.7 it is used when the set prints a list of ceiling types that explains the code.)
 
 **Find room: no warning does not mean it is right**

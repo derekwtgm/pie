@@ -9,7 +9,7 @@
 - **More heights are read, but mostly levels and structure.** Heights found on new drawings rose from 35.1% to 41.1%. Only 3 of the 28 extra finds are ceiling heights, and wall heights stay at 2 of 35. Enter wall heights by hand; Floor heights makes that quicker.
 - **More of the uncertain heights start unticked.** That covers bare heights on ceiling plans, heights worked out from two elevations, and everything read from a scan. A note such as 9'-0" CLG still counts as drywall and starts ticked. A ticked height can be wrong: look at tile ceilings, vaulted rooms and kitchens.
 - **Two old faults are fixed.** A change could be refused with "Surface types do not add up", and Auto heights could stop with an error on a busy computer.
-- **The worked example still gives 451 sq ft, 16 sheets and $383.35.** The project database has not changed since 0.2.3.3, and saved jobs keep their area, sheets and price.
+- **The worked example still gives 451 sq ft, 16 sheets and $383.35.** The project database has not changed since 0.2.3.3, and jobs saved with 0.2.0 to 0.2.3.6 keep their area, sheets and price.
 
 ## Test on new drawings
 

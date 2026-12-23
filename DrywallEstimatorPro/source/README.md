@@ -40,7 +40,7 @@ Start-Here.txt describes layered assemblies, catalogue, costing, scheduling, dra
 Project JSON adds optional fields with defaults. Older applications can discard new data. Back up before upgrading.
 The inherited foundation report and any historical Results directory describe the original release only. See the Windows run for current test results.
 
-Remaining release work includes independent field benchmarks, automated schedule matching, nonrectangular room recognition,
+Remaining release work includes independent field benchmarks, more reliable schedule matching, more reliable recognition of nonrectangular rooms,
 whole-job cut planning, legal review of Alberta templates, verified electronic signatures, accessibility and high-DPI checks,
 long-duration and large-plan testing, and installer signing. Windows OCR depends on local language support and policy.
 Approval entries record external evidence hashes. They do not authenticate signers or prevent database edits.
@@ -80,7 +80,7 @@ dotnet build Desktop -c Release --no-restore -m:1
 dotnet publish Desktop -c Release --no-restore -m:1 -o out/portable -p:DebugType=None
 ```
 
-The independent checks also run on Linux x64 with the SDK. Optionally add --sample to the Checks invocation from the root to regenerate the fixtures and test estimate. PDF IDs, dates and test project IDs can change. Publish again after updating the embedded fixture. To cross-package, copy Start-Here.txt, Samples/Practice.pdf and the entire Licenses directory beside the executable, write SHA256SUMS.txt for those files, zip the folder contents and run makensis Packaging/Setup.nsi. Update RemoveNotices.nsh if the notice inventory changes.
+The independent checks also run on Linux x64 with the SDK. Optionally add --sample to the Checks invocation from the root to regenerate the fixtures and test estimate. PDF IDs, dates and test project IDs can change. Publish again after updating the embedded fixture. To cross-package, copy Start-Here.txt, Samples/Practice.pdf, the User Manual PDF and Known-Limitations.md from Release, and the entire Licenses directory beside the executable, write SHA256SUMS.txt for those files, zip the folder contents and run makensis Packaging/Setup.nsi. Update RemoveNotices.nsh if the notice inventory changes.
 
 The packaged executable's --smoke option is for CI. It creates an isolated temporary database, shows the WPF window, imports the worked fixture, checks page 1, saves, reopens, renders page 2, verifies the selected ceiling and exports an estimate. It exits with code 0 on success or 1 on failure. Check the temporary folder for DrywallEstimatorPro-smoke.log on failure. No real projects are opened by that option.
 
