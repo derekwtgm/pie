@@ -1,3 +1,11 @@
+0.2.3.6   /   Scan building warnings, ceiling-plan heights
+
+Back up projects before opening them. 0.2.3.6 uses the same project database as 0.2.3.3, 0.2.3.4 and 0.2.3.5 (version 3). Coming from 0.2.3.2 or older, the first start upgrades the database and keeps an untouched copy beside it (projects.db.before-v3-...depbackup).
+
+New: Scan building marks doubtful outlines with a red "check" label and gives the reason in the room list. Each one needs its own tick before it can be saved. Auto heights reads ceiling-plan tags that have the finish on one line and the height below it (GWB with 9'-0" under it), and refuses dimensions lettered as windows, doors, guards or counters.
+
+IMPORTANT: compare every room's area with the plan, warned or not. In a test on new drawings, 7 of 45 Find room outlines with no warning were more than 25% off. Bathrooms are the weak spot. The app found no printed wall heights on those drawings: enter them by hand.
+
 0.2.3.5   /   Room warnings, level markers
 
 Back up projects before opening them. 0.2.3.5 uses the same project database as 0.2.3.3 and 0.2.3.4 (version 3). Coming from 0.2.3.2 or older, the first start upgrades the database and keeps an untouched copy beside it (projects.db.before-v3-...depbackup).

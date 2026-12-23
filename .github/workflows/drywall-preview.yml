@@ -100,7 +100,8 @@ jobs:
             'Known-Limitations.md','Development-Roadmap.md','CHANGELOG.md',
             'Recognition-Architecture-Report.md','Dimension-Recognition-Results.csv','Recognition-Comparison-0232-vs-0233.csv',
             'Development-Key-Results-0234.csv','Room-Detection-Development-0234.csv',
-            'Held-Out-Heights-0235.csv','Held-Out-Rooms-0235.csv'
+            'Held-Out-Heights-0235.csv','Held-Out-Rooms-0235.csv',
+            'Held-Out-Heights-0236.csv','Held-Out-Rooms-0236.csv'
           foreach ($f in $release) { if (Test-Path "preview/Release/$f") { Copy-Item "preview/Release/$f" $out } else { Write-Warning "Missing release file $f" } }
           # Pictures saved by the smoke test, printed for the user manual (artifacts are not always retrievable).
           Get-ChildItem "$env:TEMP\dep-shots" -File -ErrorAction SilentlyContinue | ForEach-Object {
@@ -143,9 +144,10 @@ jobs:
             Regression-Test-Results.txt Windows-Validation-Results.txt Known-Limitations.md Development-Roadmap.md CHANGELOG.md \
             Recognition-Architecture-Report.md Dimension-Recognition-Results.csv Recognition-Comparison-0232-vs-0233.csv \
             Development-Key-Results-0234.csv Room-Detection-Development-0234.csv \
-            Held-Out-Heights-0235.csv Held-Out-Rooms-0235.csv; do test -s "$f"; done
+            Held-Out-Heights-0235.csv Held-Out-Rooms-0235.csv \
+            Held-Out-Heights-0236.csv Held-Out-Rooms-0236.csv; do test -s "$f"; done
           grep -F 'PASS  installed app' Windows-Validation-Results.txt
           grep -F 'PASS  uninstall removed executable' Windows-Validation-Results.txt
           gh release create drywall-v0.2.3.6 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
             --title 'Drywall Estimator Pro 0.2.3.6' \
-            --notes 'Unsigned Windows x64 development preview. Back up your projects before testing. Read Known-Limitations.md first. NEW: Find room uses the drawing scale, warns in red when an outline is doubtful, and will not save it until you tick a box. Auto heights reads more level markers, including values in feet and metres together. TESTED on 40 projects held back until the code was locked: 19.9% of heights printed as text were found (0.2.3.4: 12.6%), so enter most heights by hand. Find room was within 5% on 36 of 80 rooms (0.2.3.4: 20), and 3 were more than 25% off with no warning (0.2.3.4: 33). WATCH OUT: Scan building gives no warnings, and 16 of the 46 rooms it found were more than 25% off. The app can also read a window height on an elevation as a wall plate height. All references are Level C (prepared and checked by AI, not verified by an estimator). The project database is unchanged since 0.2.3.3.' ./*
+            --notes 'Unsigned Windows x64 development preview. Back up your projects before testing. Read Known-Limitations.md first. NEW: Scan building marks doubtful rooms and asks for a tick on each before saving. Auto heights reads ceiling-plan tags and no longer takes a dimension lettered as a window, door or guard for a wall height. TESTED once on 39 projects held back until the code was locked: 29.0% of heights printed as text were found (0.2.3.5: 20.6%), but almost half of the gain is roof slopes and no printed wall heights were found, so enter those by hand. Scan building rooms more than 25% off with no warning: 1 of 55 (0.2.3.5: 22). WATCH OUT: Find room did not get safer. 7 of 91 rooms were more than 25% off with no warning (0.2.3.5: 6), mostly bathrooms. Check every room against the plan. All references are Level C (prepared and checked by AI, not verified by an estimator). The project database is unchanged since 0.2.3.3.' ./*

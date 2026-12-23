@@ -294,6 +294,13 @@ public static class ReadingTableChecks
         test("Ceiling tags need a sheet titled as a ceiling plan", CeilingTags.Sheet([title, P("A", 1, 1), P("B", 2, 2)]) && !CeilingTags.Sheet([P("REFLECTED CEILING PLAN", 1, 1), P("A", 1, 1), P("B", 2, 2)])
             && !CeilingTags.Sheet([title with { Text = "SEE CEILING PLAN" }, P("A", 1, 1), P("B", 2, 2)]));
         test("GB over 3000 keeps its unit open until the set proves metric; 2591mm is settled", CeilingTags.Read(1, "", [title, P("GB", 300, 300), P("3000", 300, 304.5), P("GB", 400, 300), P("2591mm", 400, 304.5)], [], () => []).Select(n => n.Unit).SequenceEqual([Vertical.MillimetresInferred, null]));
+        // A type code is not proof of drywall: C1 may be tile in the sheet's own list.
+        HeightNote Coded(string code) => CeilingTags.Read(1, "", [title, P(code, 300, 300), P("9'-0\"", 300, 304.5)], [], () => []).Single();
+        decimal? Applied(HeightNote n, Dictionary<string, string>? legend) => HeightResolver.Propose(ReliabilityChecks.Room(), [ReliabilityChecks.Room()], [Vertical.Meaning(n, legend, new Dictionary<string, string>())], _ => null).Feet;
+        test("Ceiling plan: C1 over 9'-0\" is never applied without a legend entry", Coded("C1").Tag == "C1" && Applied(Coded("C1"), null) == null);
+        test("Ceiling plan: GWB over 9'-0\" needs no legend", Coded("GWB").Tag == null && Applied(Coded("GWB"), null) == 9);
+        test("Ceiling plan: GWB-1 follows the legend", Applied(Coded("GWB-1"), new() { ["GWB-1"] = "GYPSUM BOARD CEILING" }) == 9
+            && Vertical.Meaning(Coded("GWB-1"), new Dictionary<string, string> { ["GWB-1"] = "SUSPENDED ACOUSTIC TILE" }, new Dictionary<string, string>()).Surface == "Acoustic");
         test("A tag already read by its label is not read twice", !CeilingTags.Read(1, "", [title, P("ACT", 300, 300), P("2440", 300, 304.5)], [new(1, "Acoustic", 2440m / 304.8m, "ACT 2440", "") { At = new(300, 300) }], () => []).Any());
     }
 }

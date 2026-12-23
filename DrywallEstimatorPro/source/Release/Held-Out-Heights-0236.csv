@@ -1,0 +1,25 @@
+build,subset,surface,key_statements,found,unmatched_readings,recall_pct,precision_pct,f1
+0.2.3.5,all key statements,ceiling,396,31,3,7.8,91.2,14.4
+0.2.3.5,all key statements,wall,321,5,0,1.6,100.0,3.1
+0.2.3.5,all key statements,level,213,43,43,20.2,50.0,28.8
+0.2.3.5,all key statements,overall,930,79,46,8.5,63.2,15.0
+0.2.3.5,key statements in embedded text,ceiling,195,31,3,15.9,91.2,27.1
+0.2.3.5,key statements in embedded text,wall,130,5,0,3.8,100.0,7.4
+0.2.3.5,key statements in embedded text,level,123,43,43,35.0,50.0,41.1
+0.2.3.5,key statements in embedded text,overall,448,79,46,17.6,63.2,27.6
+0.2.3.5,in embedded text and with a value,ceiling,159,31,3,19.5,91.2,32.1
+0.2.3.5,in embedded text and with a value,wall,101,5,0,5.0,100.0,9.4
+0.2.3.5,in embedded text and with a value,level,123,43,43,35.0,50.0,41.1
+0.2.3.5,in embedded text and with a value,overall,383,79,46,20.6,63.2,31.1
+0.2.3.6,all key statements,ceiling,396,63,9,15.9,87.5,26.9
+0.2.3.6,all key statements,wall,321,5,0,1.6,100.0,3.1
+0.2.3.6,all key statements,level,213,43,43,20.2,50.0,28.8
+0.2.3.6,all key statements,overall,930,111,52,11.9,68.1,20.3
+0.2.3.6,key statements in embedded text,ceiling,195,63,9,32.3,87.5,47.2
+0.2.3.6,key statements in embedded text,wall,130,5,0,3.8,100.0,7.4
+0.2.3.6,key statements in embedded text,level,123,43,43,35.0,50.0,41.1
+0.2.3.6,key statements in embedded text,overall,448,111,52,24.8,68.1,36.3
+0.2.3.6,in embedded text and with a value,ceiling,159,63,9,39.6,87.5,54.5
+0.2.3.6,in embedded text and with a value,wall,101,5,0,5.0,100.0,9.4
+0.2.3.6,in embedded text and with a value,level,123,43,43,35.0,50.0,41.1
+0.2.3.6,in embedded text and with a value,overall,383,111,52,29.0,68.1,40.7

@@ -1,3 +1,37 @@
+Drywall Estimator Pro 0.2.3.6 - regression test results
+=======================================================
+
+1. Automated checks
+   Linux build container:            1567 checks passed, 0 failed. 0.2.3.5 had 1387.
+   The release build runs them again: see Windows-Validation-Results.txt.
+
+2. Worked example: 451 sq ft, 16 sheets, $383.35, also after upgrading 0.2.0 and 0.2.3.2 databases.  PASS
+
+3. Saved jobs: the database is unchanged (version 3). The same upgrade checks pass.
+
+4. Mutation testing (a rule is removed or changed on purpose; a check must fail)
+   Rooms:   50 changes. 35 were caught at first; 4 of the other 15 then got a check that catches them.
+   Heights: 71 changes. 13 rules were not guarded at first; 11 then got a check.
+   About 15 smaller rules and limits are still not caught (see Known-Limitations.md).
+
+5. Earlier drawings (all development data), heights in the text with a value, found / not in the key
+                                   0.2.3.5          0.2.3.6
+   0.2.3.2 benchmark (960)         421 / 515        515 / 569
+   0.2.3.3 validation (812)        580 / 187        604 / 213
+   0.2.3.5 test drawings (286)      57 / 113        126 / 180
+   Other development files (224)    98 / 295        119 / 306
+   Two heights 0.2.3.5 found are now missed: "FCL @ 6.4m" on two pages of one file (a1-005).
+
+   Rooms, 134 development rooms     0.2.3.5          0.2.3.6
+   Find room within 5%              74               77
+   Find room more than 25% off      25               19 (2 with no warning, was 3)
+   Scan building more than 25% off  19 (no warnings) 19 (1 with no warning)
+
+6. New drawings, scored once with the code locked: see Blueprint-Validation-Report.pdf.
+
+----------------------------------------------------------------------------------------------------
+The 0.2.3.5 and earlier results follow for reference.
+
 Drywall Estimator Pro 0.2.3.5 - regression test results
 =======================================================
 

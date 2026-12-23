@@ -1,8 +1,71 @@
-# Drywall Estimator Pro 0.2.3.5 / Blueprint validation report
+# Drywall Estimator Pro 0.2.3.6 / Blueprint validation report
 
-Part 1 is the new test of 0.2.3.5. Part 2 is the 0.2.3.3 report, kept for its OCR, cross-sheet, geometry and speed results, which were not measured again.
+Part 1 is the new test of 0.2.3.6. Part 2 is the 0.2.3.5 test. Part 3 is the 0.2.3.3 report, kept for its OCR, cross-sheet, geometry and speed results, which were not measured again.
 
-## Part 1: 0.2.3.5 on drawings it had never seen
+## Part 1: 0.2.3.6 on drawings it had never seen
+
+**Summary.**
+- Heights printed as text with a value: 111 of 383 found (29.0%). 0.2.3.5 found 79 (20.6%) on the same pages. 14 of the 32 extra finds are roof slopes.
+- No printed wall or plate height was found.
+- Find room: 37 of 91 rooms within 5% of the area (0.2.3.5: 33). More than 25% off with no warning: 7 (0.2.3.5: 6). This did not improve.
+- Scan building: the same outlines as 0.2.3.5, 23 of 91 within 5%. More than 25% off with no warning: 1 (0.2.3.5: 22).
+- The accuracy targets for walls (80%), ceilings (85%) and area (5%) are still missed.
+- All references are Level C: prepared by AI and checked by a second AI pass. No estimator has verified them.
+
+**How it was run.**
+- 39 projects (89 PDF files, 1,089 pages), new to this work: 26 from Canada and 13 from the US. 15 are from Winnipeg and none from Alberta. Some older test files are recorded only by file name, so a repeated project cannot be fully ruled out.
+- For each project, the 8 pages with the lowest SHA-256 of the page label were chosen, the same rule as for 0.2.3.5: 304 pages.
+- AI readers listed 1,085 height statements without seeing the app or its results. A second AI pass made 22 corrections, which brought the key to 1,094. 383 of the wall, ceiling and level statements are text in the PDF with a value and make up the main score.
+- 91 rooms on 27 plans were measured twice, independently. All 91 agreed within 5%.
+- The keys and the code were locked, then both versions were run once. The scan review window was reworded and recoloured afterwards, which does not affect the results. One safety fix was also made to the height code after scoring, from a review of the code and not from these drawings: a ceiling tag with only a type code (C1) is no longer applied by itself. The test pages were read again to confirm that every reading and score stayed the same.
+
+**Heights printed as text with a value.** "Matched" is the share of the app's readings that agree with the key. A reading that does not match is not always wrong: most are levels and floor-to-floor heights that the key lists once or under another name.
+
+| Surface | In the key | Found by 0.2.3.5 | Found by 0.2.3.6 | Matched, 0.2.3.6 |
+|---|---|---|---|---|
+| Ceilings, bulkheads and slopes | 159 | 31 (19.5%) | 63 (39.6%) | 87.5% |
+| Walls, plates and structure | 101 | 5 (5.0%) | 5 (5.0%) | 100% |
+| Levels | 123 | 43 (35.0%) | 43 (35.0%) | 50.0% |
+| All | 383 | 79 (20.6%) | 111 (29.0%) | 68.1% |
+
+- **Without roof slopes,** ceilings and bulkheads are 49 of 127. 33 of the 49 are on one medical office ceiling plan.
+- **The 32 extra finds:** 14 roof slopes, 1 ceiling elevation, 15 room ceilings and 2 bulkheads. 8 of the 15 ceilings are the same existing plaster height on one library job. All 32 values are right.
+- **Walls:** the five finds are deck elevations. The 16 wall statements and 7 plate statements were all missed.
+- **Wrong heights:** one ceiling height on the keyed pages is wrong. It is the sample tag in a legend (ACT 8'-0"); 0.2.3.5 made the same mistake. On a page outside the test sample, a 6'-8" stair headroom line was read as a ceiling. Readings outside the sample were not all checked. No window or door height was read as a wall height.
+- Counting everything in the key, with drawn or scanned text and statements with no value: 111 of 930 (11.9%); 0.2.3.5 found 79 (8.5%).
+- A later review of the drawings suggests the 111 is about one too high, because of how near-equal values were paired. It also found that some storey dimensions read correctly are counted as misses because the key files them under walls. The score was left as it was.
+
+**Rooms (91).**
+
+| | Find room 0.2.3.5 | Find room 0.2.3.6 | Scan building 0.2.3.5 | Scan building 0.2.3.6 |
+|---|---|---|---|---|
+| Rooms with a result | 78 | 79 | 55 | 55 |
+| Median area error | 7.3% | 5.7% | 10.4% | 10.4% |
+| Within 5% | 33 | 37 | 23 | 23 |
+| Within 10% | 45 | 47 | 26 | 26 |
+| More than 25% off | 26 | 24 | 22 | 22 |
+| More than 25% off, no warning | 6 | 7 | 22 | 1 |
+| 10 to 25% off, no warning | 3 | 6 | 7 | 3 |
+| Warned | 44 | 34 | none | 35 |
+| Warned although within 10% | 20 | 15 | none | 10 |
+
+**The seven silent errors in Find room.** Each was looked at on the drawing afterwards. The reference was right every time.
+
+| Room | Area error | What happened |
+|---|---|---|
+| Washroom, c2-037 | -84% | Outlined the inside of the bathtub |
+| Universal washroom, c4-126 | -99% | Outlined one floor tile |
+| Lower bath, c1-018 | -27% | Stopped at the front of the tub |
+| New bath with shower, c1-016 | -34% | Left out the shower. 0.2.3.5 warned |
+| Existing bedroom 2, c1-016 | +82% | Missed walls drawn in pale grey. 0.2.3.5 was 370% too large but warned |
+| Bedroom 1, c2-057 | +26% | Took in a wide closet and part of the next bedroom |
+| Computer room, c4-144 | +29% | Refused at the test point; a retry click landed in the next room |
+
+**Compared with development.** On the drawings used while making the changes, 44% to 74% of heights were found, and Find room had 2 silent errors in 134 rooms. New drawings gave 29% and 7 in 91. Expect the lower figures on your own jobs.
+
+Files: Held-Out-Heights-0236.csv, Held-Out-Rooms-0236.csv, and Blueprint-Test-Manifest.json for the source of each drawing.
+
+## Part 2: 0.2.3.5 on drawings it had never seen
 
 **Summary.**
 - Heights printed as text with a value: 57 of 286 found (19.9%). 0.2.3.4 found 36 (12.6%) on the same pages.
@@ -51,7 +114,7 @@ Part 1 is the new test of 0.2.3.5. Part 2 is the 0.2.3.3 report, kept for its OC
 
 Files: Held-Out-Heights-0235.csv, Held-Out-Rooms-0235.csv, and Blueprint-Test-Manifest.json for the source of each drawing.
 
-## Part 2: 0.2.3.3 report (20 December 2026)
+## Part 3: 0.2.3.3 report (20 December 2026)
 
 This report shows how well 0.2.3.3 reads real drawings it has never seen, compared with 0.2.3.2 on the same pages. It also lists what was not measured.
 

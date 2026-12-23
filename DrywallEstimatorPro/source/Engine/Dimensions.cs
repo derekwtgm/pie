@@ -492,6 +492,8 @@ public static class CeilingTags
     static readonly Regex Around = new(@"^(?:(?:EXISTING|EXIST|EXG|EX|NEW|PROPOSED|PAINTED|PTD) )+|(?: CEILING| CLG)$|(?<=[A-Z]{2})-?\d{1,2}[A-Z]?$| - [A-Z]$", RegexOptions.CultureInvariant);
     // What is hung or set at a height on the same sheets (PENDANT LIGHT over 7'-0" AFF, JOISTS @ 2400): that height is its own.
     static readonly Regex Fixture = new(@"\b(?:LIGHTS?|LIGHTING|LTG|FIXTURES?|PENDANTS?|SCONCES?|LUMINAIRES?|LAMPS?|CHANDELIERS?|EXIT|SIGNS?|SIGNAGE|SPRINKLERS?|HEADS?|DIFFUSERS?|GRILLES?|REGISTERS?|SPEAKERS?|CAMERAS?|SENSORS?|DETECTORS?|THERMOSTATS?|FANS?|HEATERS?|TRACKS?|CURTAINS?|DRAPERY|BLINDS?|VALANCE|MIRRORS?|SCREENS?|PROJECTORS?|DUCTS?|PIPES?|CONDUITS?|BEAMS?|HEADERS?|LINTELS?|JOISTS?|DOORS?|WINDOWS?|OPENINGS?|SILLS?|GLAZING|CABINETS?|MILLWORK|UPPERS|SHEL(?:F|VES|VING)|RAILS?|TILES?|PARTITIONS?|SPAC(?:ED|ING)|OC|O/C|CENTRES?|CENTERS?|MTD|MOUNT(?:ED|ING)?|HUNG|HANGERS?)\b", RegexOptions.NonBacktracking);
+    // A type code (C1, GWB-1) means what the set's own legend says; without a legend entry its height is never applied.
+    static readonly Regex Code = new(@"^(?:C-?\d{1,2}|[A-Z]{2,5}-\d{1,2}[A-Z]?)$", RegexOptions.CultureInvariant);
     static string? Finish(string text)
     {
         var s = Vertical.Normal(text);
@@ -534,6 +536,7 @@ public static class CeilingTags
             yield return new(page, surface ?? "Ceiling", feet, (surface == null ? "ceiling plan tag " : over!.Text.Trim() + " ") + v.Text.Trim(), sheet)
             {
                 At = v.At, Unit = m.Groups["mm"].Success && !m.Groups["unit"].Success ? Vertical.MillimetresInferred : null,
+                Tag = surface != null && Vertical.Normal(over!.Text) is var code && Code.IsMatch(code) ? code : null,
                 Approximate = mark is not ("" or "+" or "@") || after is not ("" or "AFF")
             };
         }

@@ -2,6 +2,40 @@
 
 Read this before using automatic heights on a real job. Newest version first; earlier limits still apply unless a later section says otherwise.
 
+## 0.2.3.6
+
+**How well it works on drawings it has never seen.** 39 projects (Canada 26, US 13) were held back until the code was locked, then scored once. Answer keys and room measurements are Level C: prepared by AI and checked by a second AI pass, not verified by an estimator. 15 of the projects are from Winnipeg and none are from Alberta.
+
+**Heights: enter wall heights by hand**
+- Of 383 heights printed as text with a value, it found 111 (29.0%). 0.2.3.5 found 79 (20.6%). Nothing 0.2.3.5 found was lost.
+- **The gain is smaller than it looks.** Of the 32 extra finds, 14 are roof slopes, 1 is a ceiling elevation, and 17 are room heights: 15 ceilings and 2 bulkheads. 8 of the 15 ceilings are the same existing plaster height on one library job.
+- **It found no printed wall or plate height.** The five finds counted under walls are deck elevations.
+- 33 of the 49 ceiling and bulkhead finds are on one medical office ceiling plan. Most other sets gain little or nothing.
+- Levels did not improve: 43 of 123, the same as 0.2.3.5.
+- Two kinds of wrong ceiling height were seen. The sample tag in a ceiling-plan legend (ACT 8'-0") was read as a room height, and so was a 6'-8" stair headroom line. Check each ceiling height against its room.
+- Ceiling tags in inches or written "E =" (ACT @ 96"), and bare metric numbers such as 2800, are not read. Ceiling tags are not read from scanned pages.
+- A ceiling tag with no finish named is reported as a drywall ceiling even where the plan shows a tile grid.
+- A tag that gives only a type code (C1, C2) is shown but never applied by itself, because the app does not read what C1 means from the legend. Check the ceiling legend and enter the height.
+
+**Find room: no warning does not mean it is right**
+- On 91 rooms from the new drawings it gave 79 outlines and refused 12. 37 rooms were within 5% of the area (0.2.3.5: 33) and 47 within 10% (45).
+- It warned about 34 outlines (0.2.3.5: 44). 15 of those were within 10%.
+- **Seven of the 45 outlines with no warning were more than 25% off (0.2.3.5: 6 of 34).** Six more were 10 to 25% off (0.2.3.5: 3).
+- Four of the seven are washrooms or bathrooms: tub edges, a shower opening and floor tile lines were taken for walls. In the others, a wide closet was included, the outline landed on the room next door, or existing walls drawn in pale grey were missed.
+- Two of the seven (a bathroom and a bedroom in one renovation) carried a warning in 0.2.3.5 and no longer do. The bedroom is 82% too large.
+- Look hardest at bathrooms, tiled rooms, rooms with wide closets, and renovation plans with existing walls in grey.
+
+**Scan building: safer, not more accurate**
+- Its outlines have not changed. It found 55 of the 91 rooms, 23 within 5% of the area and 22 more than 25% off.
+- It now marks 35 of the 55 as doubtful, including 21 of the 22 bad ones. The one it missed is a bathroom cut short at the tub. Three more unmarked rooms were 10 to 25% off.
+- 10 of the 35 doubtful rooms were within 10%. On whole development pages about two in three outlines were marked, so expect many ticks.
+- The scan warnings were measured with the default scan settings only, not with Fine lines or 45 degree walls. Slanted sides are not checked against walls.
+
+**Testing**
+- The Windows build runs the checks and an automatic test of the installed app, including both warning windows. Nobody has worked through these changes by hand on Windows.
+- About 15 smaller rules and limits in the new room and height code have no check that fails when they are changed.
+- One height scan stopped unexpectedly once on an early development build while the machine was overloaded. The cause was not found. It has not happened since.
+
 ## 0.2.3.5
 
 **How well it works on drawings it has never seen.** 40 projects (Canada 31, US 9) were held back until the code was locked, then scored once. Answer keys and room measurements are Level C: prepared by AI and checked by a second AI pass, not verified by an estimator. One AI reviewer of the new code opened the room reference list by mistake before the code was locked and saw one room record. Its log shows no use of it. Leaving out that drawing changes little (Find room within 5%: 34 of 76 rooms).
@@ -12,7 +46,7 @@ Read this before using automatic heights on a real job. Newest version first; ea
   - Walls: 4 of 81. Levels: 42 of 99.
 - 12 of the 21 new finds are on one drawing. On most sets nothing changed.
 - 33.5% of its readings matched the key (0.2.3.4: 21.3%). Most of the rest repeat a height already counted on the same page.
-- **It can read a window height as a wall height.** On one elevation, "8'-0" window height" and "9'-0" window sill height" were read as main floor plate heights. The real plate is 9'-1 1/8". 0.2.3.4 did the same. Check every plate height taken from an elevation.
+- **It can read a window height as a wall height. (Fixed in 0.2.3.6 for dimensions lettered as windows.)** On one elevation, "8'-0" window height" and "9'-0" window sill height" were read as main floor plate heights. The real plate is 9'-1 1/8". 0.2.3.4 did the same. Check every plate height taken from an elevation.
 - Room names over a pair of dimensions, or four-figure room numbers in one column, can still be listed as levels. They are never used as a height by themselves.
 - The new level rules also run on OCR text, but that was not measured.
 
@@ -25,7 +59,7 @@ Read this before using automatic heights on a real job. Newest version first; ea
 - An L-shaped room can come out as its full rectangle. Use Guide room for shapes that are not rectangles.
 - A wrong page calibration weakens these checks. Each click now takes about a second, longer on large sheets, and the window waits.
 
-**Scan building gives no warnings**
+**Scan building gives no warnings (it does since 0.2.3.6)**
 - It found 46 of the 80 rooms (0.2.3.4: 49). 19 were within 5% (0.2.3.4: 19), so it did not improve on new drawings.
 - 16 of the 46 were more than 25% off, the worst 16 times too large, and nothing on screen says so. Check every scanned room against the plan.
 

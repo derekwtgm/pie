@@ -1,3 +1,13 @@
+## 0.2.3.6 development preview • 23 December 2026
+
+- Scan building now warns. An outline is marked doubtful when a wall runs across it, a side has no wall, much of it does not follow walls, a small corner is left out, or Find room gives a different answer. Doubtful outlines are dashed and labelled "check" in red, the reason is in the room list, and each needs its own tick before it can be saved.
+- Find room gives fewer warnings on good outlines, cuts walled-off corners and closets out of a room, and recognises double-line walls up to 1.35 ft thick and partitions drawn as one heavy line. If it cuts a corner of about 10 to 25 sq ft out of a room, it warns that this could be a tub or shower. It can still stop at a tub edge or miss a shower with no warning, so check every bathroom.
+- Auto heights no longer reads a vertical dimension lettered as a window, sill, door, guard, counter, parapet or similar as a wall or plate height. The check of a dimension against the elevations at its ends now also works when the elevation is lettered apart from the level name, and a dimension that disagrees is refused. Two different values between the same two labels are refused too. This fixes the window heights that 0.2.3.5 read as main floor plate heights.
+- Auto heights reads ceiling-plan tags (a finish such as GWB or ACT over a height, or a height marked AFF, @ or +/-; a type code such as C1 is shown but not applied by itself), notes in brackets, room heights dimensioned storey over storey on sections, more level names, and roof pitches on roof sheets.
+- Tested once on 39 new projects held back until the code was locked (Level C references). Heights printed as text with a value: 111 of 383 found, 29.0% (0.2.3.5: 79, 20.6%). 14 of the 32 extra finds are roof slopes. Find room within 5% of the area: 37 of 91 rooms (0.2.3.5: 33). Find room more than 25% off with no warning: 7 (0.2.3.5: 6). Scan building more than 25% off with no warning: 1 (0.2.3.5: 22). See Blueprint-Validation-Report.pdf.
+- The Windows test now opens the scan review, tries to save a doubtful room without its tick, and confirms that it is refused.
+- Checks: 1,567, up from 1,387. The database is unchanged (version 3). The worked example still gives 451 sq ft, 16 sheets and $383.35.
+
 ## 0.2.3.5 development preview • 22 December 2026
 
 - Find room now uses the drawing scale. It checks whether walls run across an outline, whether each side follows a wall, and whether a scan of the page agrees. A doubtful outline shows a red warning, orange weak edges, and a box to tick before it can be saved. Plans drawn too small to judge (under 5 pixels per foot) are refused. If no rectangle fits, the scanned outline is offered with a warning.
