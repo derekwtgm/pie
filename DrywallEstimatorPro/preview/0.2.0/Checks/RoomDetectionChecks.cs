@@ -787,6 +787,14 @@ static class RoomDetectionChecks
         Console.WriteLine($"INFO  the same with a wall: {(walled == null ? null : Area(walled.Corners)):0.00} (37.1), {walled?.Warning}");
         test("Find room with scale: a wall whose faces join the side walls is not taken for the rim of a tub", walled != null && Near(Area(walled.Corners), 37.1m, 2));
 
+        // Walls drawn solid have no faces to break. A partition as dark as they are is still a wall.
+        var solid = Paper();
+        Fill(solid, 19.5, 19.5, 26.3, 20); Fill(solid, 19.5, 29, 26.3, 29.5); Fill(solid, 19.5, 19.5, 20, 29.5); Fill(solid, 25.8, 19.5, 26.3, 29.5);
+        Fill(solid, 20, 26.4, 25.8, 26.75);
+        var dark = FindScaled(solid, At(23, 23), []);
+        Console.WriteLine($"INFO  solid walls: {(dark == null ? null : Area(dark.Corners)):0.00} (37.1), {dark?.Warning}");
+        test("Find room with scale: a solid partition between solid walls is not taken for the rim of a tub", dark != null && Near(Area(dark.Corners), 37.1m, 2));
+
         // A 12 x 9 ft room with a counter along its whole back wall, 2.4 ft deep or 27 to 29 sq ft. A closet with
         // sliding doors is drawn the same, so without a name the strip is asked about: 79.2 of 108 sq ft.
         var counter = Paper();
@@ -865,6 +873,9 @@ static class RoomDetectionChecks
         bool crossed = false;
         try { crossed = Doubt(Room(12, 10), null, new Space([At(20, 20), At(32, 30), At(32, 20), At(20, 30)], 60, [])) != null; } catch (ArgumentException) { }
         test("Scan review: an outline that crosses itself is doubted and does not stop the review", crossed);
+        // A passage half a foot wide around a corner has no point well inside it.
+        Pt[] sliver = [At(20, 20), At(32, 20), At(32, 20.5), At(20.5, 20.5), At(20.5, 32), At(20, 32)];
+        test("Scan review: an outline too thin to check is doubted", Doubt(Room(12, 12), null, new Space(sliver, 12, [])) == "it is too thin to check");
         test("Scan review: a room of 12 sq ft is asked about", Doubt(Room(3, 4), null, new Space(Corners(20, 20, 23, 24), 12, []))?.Contains("only 12 sq ft") == true);
     }
 
@@ -905,6 +916,16 @@ static class RoomDetectionChecks
         var swapped = FindScaled(better, At(25, 25), [new Space(Corners(20, 20, 33, 30), 130, [])]);
         Console.WriteLine($"INFO  the scan has the better side: {(early == null ? null : Area(early.Corners)):0.00} (117) without it, {(swapped == null ? null : Area(swapped.Corners)):0.00} (130), {swapped?.Warning}");
         test("Find room with scale: the scan's outline is taken where only that one follows the walls", early != null && Near(Area(early.Corners), 117, 2) && early.Unconfirmed.Length > 0 && Sure(swapped, 130));
+
+        // A passage 4 x 20 ft with two doors at its far end, 42 of 48 ft on walls. Find room stops at a line with
+        // a gap across it, 4 x 16 ft with 36 of 40 ft on walls. That is too close to pass over one of them silently.
+        var passage = Paper();
+        Box(passage, 20, 20, 24, 40, 3);
+        HLine(passage, 36, 20, 21.4, 4); HLine(passage, 36, 22.6, 24, 4);
+        Fill(passage, 19.3, 36.5, 20.2, 39.5, 255); Fill(passage, 23.8, 36.5, 24.7, 39.5, 255);
+        var tight = FindScaled(passage, At(22, 28), [new Space(Corners(20, 20, 24, 40), 80, [])]);
+        Console.WriteLine($"INFO  passage with a line across: {(tight == null ? null : Area(tight.Corners)):0.00} (80), {tight?.Warning}");
+        test("Find room with scale: a scan outline that is only a little better is shown with both sizes", tight != null && Near(Area(tight.Corners), 80, 2) && tight.Warning?.Contains("80 sq ft (shown) and 64 sq ft") == true);
 
         // A click on a shower 3.5 x 3.5 ft in an 8 x 8 ft bathroom with two doors. The walls of the
         // shower have no gap, and still the bathroom is what is shown, with both sizes.

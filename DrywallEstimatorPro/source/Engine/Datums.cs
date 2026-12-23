@@ -292,7 +292,7 @@ public static partial class Datums
                 try{dim=("imperial",(long)Math.Round(Feet.Parse(t.EndsWith('"')||!Regex.IsMatch(t,@"'\s*-?\s*\d")?t:t+"\"")*192m));}
                 catch(ArgumentException){}
             }
-            // 2.46 m, 8'-0" [2.4M], or 2.464 beside markers lettered 19.32 and 16.86.
+            // 2.46 m or 8.5', or 2.464 beside markers lettered 19.32 and 16.86.
             long slack=0;
             if(dim==null && Lettered(t) is var (otherSystem,otherUnits,rounded)) (dim,slack)=((otherSystem,otherUnits),rounded);
             if(dim is not var (system,units) || units<=0) continue;

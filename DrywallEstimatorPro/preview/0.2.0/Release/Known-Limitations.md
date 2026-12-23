@@ -34,7 +34,7 @@ Read this before using automatic heights on a real job. Newest version first; ea
 **Testing**
 - The Windows build runs the checks and an automatic test of the installed app, including both warning windows. Nobody has worked through these changes by hand on Windows.
 - About 15 smaller rules and limits in the new room and height code have no check that fails when they are changed.
-- One height scan stopped unexpectedly once on an early development build while the machine was overloaded. The cause was not found. It has not happened since.
+- One height scan stopped unexpectedly once on an early development build while the machine was overloaded. The cause was not found. It has not happened since. (Found and fixed in 0.2.3.7: a text search was cut off after a quarter of a second, and on a busy computer that ended Auto heights with an error. 0.2.3.6 has this fault; if you see it, close other programs and try again.)
 
 ## 0.2.3.5
 

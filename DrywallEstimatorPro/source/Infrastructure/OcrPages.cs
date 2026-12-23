@@ -13,7 +13,8 @@ public sealed partial class Blueprint
     // Small lettering must survive the drawing of the page: 300 dots per inch gives 3/32 in capitals 28 pixels.
     // A sheet is drawn in strips so a large one never needs one huge picture. The overlap keeps a line of text
     // cut by one strip whole in the next. No side is drawn longer than 20,000 pixels.
-    const double OcrDpi = 300;
+    // Temporary: the measuring option sets other sizes to compare them.
+    public static double OcrDpi { get; set; } = 300;
     const int OcrLongest = 20000, StripRows = 3700, StripOverlap = 300;
 
     // The strip with this number (from 0), or null after the last one.

@@ -15,6 +15,28 @@ static class JoinChecks
     }
     static string Name(HeightNote n) => $"{n.Surface} {n.Feet.ToString("0.##", CultureInfo.InvariantCulture)}{(n.Finish == null ? "" : ", " + n.Finish)}";
 
+    // A text search that runs out of time on one page of a drawing set.
+    public static async Task Pages(Action<string, bool> test, string folder)
+    {
+        string file = Path.Combine(folder, "together-10.pdf");
+        Performance.WritePlanSet(file, 10);
+        using var doc = await Blueprint.Open(s => { using var f = File.OpenRead(file); f.CopyTo(s); });
+        var whole = await doc.Heights(null, default);
+        int[] pages = [.. whole.Notes.Select(n => n.Page).Distinct().Order()];
+        int bad = pages[pages.Length / 2];
+        doc.PageStarted = p => { if (p == bad) throw new System.Text.RegularExpressions.RegexMatchTimeoutException(); };
+        var rest = await doc.Heights(null, default);
+        test($"Together: page {bad}, whose text search ran out of time, is skipped and the other pages are still read", pages.Length > 2 && !whole.Skipped.Contains(bad)
+            && rest.Skipped.Contains(bad) && rest.Skipped.Count == whole.Skipped.Count + 1 && rest.Notes.Select(n => n.Page).Distinct().Order().SequenceEqual(pages.Where(p => p != bad)));
+        async Task<bool> Ends(Exception fault)
+        {
+            doc.PageStarted = p => { if (p == bad) throw fault; };
+            try { await doc.Heights(null, default); return false; }
+            catch (Exception e) { return e == fault || e is AggregateException a && a.Flatten().InnerExceptions.Contains(fault); }
+        }
+        test("Together: any other fault on a page still ends the reading and is reported", await Ends(new InvalidOperationException("fault")) && await Ends(new OperationCanceledException()));
+    }
+
     public static void Run(Action<string, bool> test)
     {
         void Is(string label, string got, string expected) => test($"Together: {label}: {expected}{(got == expected ? "" : " but got " + got)}", got == expected);
@@ -63,8 +85,6 @@ static class JoinChecks
             .Select(f => (Name: $"{f.DeclaringType!.Name}.{f.Name}", Limit: ((System.Text.RegularExpressions.Regex?)f.GetValue(null))?.MatchTimeout ?? TimeSpan.Zero)).ToList();
         string hasty = string.Join(", ", searches.Where(x => x.Limit != System.Text.RegularExpressions.Regex.InfiniteMatchTimeout && x.Limit < TimeSpan.FromSeconds(10)).Select(x => x.Name));
         test($"Together: none of the {searches.Count} text searches gives up within ten seconds{(hasty == "" ? "" : ": " + hasty)}", searches.Count > 100 && hasty == "");
-        test("Together: a page whose search ran out of time is skipped, and a cancelled reading still stops", Blueprint.Unreadable(new System.Text.RegularExpressions.RegexMatchTimeoutException())
-            && Blueprint.Unreadable(new ArgumentException()) && !Blueprint.Unreadable(new OperationCanceledException()));
 
         // Metres with three decimals: elevations, and a height only as the difference of two in a clearly metric set.
         TextPiece[] decimals = [P("U/S CEILING", 300, 260), P("24.866", 300, 265), P("LEVEL 2", 300, 300), P("22.000", 300, 305)];

@@ -18,10 +18,27 @@ public static class OcrText
     // The value is still text recognition's own: read by OCR or suggested from it, and never entered by the contractor.
     public static bool Unconfirmed(HeightNote n)=>n.Method is Method or Suggested && !Corrections.GivesValue(n);
 
-    // The page's OCR lines with every candidate correction applied, and for each corrected line what it was read as.
-    public static (List<TextPiece> Lines,Dictionary<string,(string Raw,string Why)> Changed) Corrected(IReadOnlyList<TextPiece> lines)
+    // One corrected line, what OCR read there, and why it was changed.
+    public sealed record Change(TextPiece Line,string Raw,string Why);
+
+    // What OCR really read behind a reading that appears only after the corrections. Null when no corrected line is part of it.
+    // A level's name and its value are often two lines beside or under each other, and either or both can be corrected.
+    public static string? Behind(HeightNote n,IReadOnlyList<Change> changed)
     {
-        var changed=new Dictionary<string,(string,string)>();
+        static string Bare(Change c)=>c.Line.Text.Trim().TrimEnd(':','=');
+        string line=$" {n.Line} ";
+        var parts=changed.Where(c=>line.Contains($" {Bare(c)} ",StringComparison.Ordinal)
+            // The same words elsewhere on the sheet are another reading.
+            && (n.At is not Pt at || c.Line.At.Distance(at)<=(c.Line.Text.Length+n.Line.Length)*c.Line.Size*.35+3*c.Line.Size)).ToList();
+        parts=parts.Where(c=>!parts.Any(o=>Bare(o).Length>Bare(c).Length && $" {Bare(o)} ".Contains($" {Bare(c)} ",StringComparison.Ordinal)))
+            .GroupBy(Bare).Select(g=>g.MinBy(c=>n.At is Pt at?c.Line.At.Distance(at):0)!).OrderBy(c=>line.IndexOf($" {Bare(c)} ",StringComparison.Ordinal)).ToList();
+        return parts.Count==0?null:$"OCR read {string.Join(" and ",parts.Select(c=>$"\"{c.Raw}\""))}; {string.Join(", ",parts.SelectMany(c=>c.Why.Split(", ")).Distinct())}";
+    }
+
+    // The page's OCR lines with every candidate correction applied, and each corrected line with what it was read as.
+    public static (List<TextPiece> Lines,List<Change> Changed) Corrected(IReadOnlyList<TextPiece> lines)
+    {
+        var changed=new List<Change>();
         var output=new List<TextPiece>();
         foreach(var piece in lines)
         {
@@ -36,7 +53,7 @@ public static class OcrText
                 return c.Suggested;
             });
             string text=string.Join(' ',tokens);
-            if(text!=piece.Text){changed.TryAdd(text,(piece.Text,string.Join(", ",why.Distinct())));output.Add(piece with {Text=text});}
+            if(text!=piece.Text){output.Add(piece with {Text=text});changed.Add(new(output[^1],piece.Text,string.Join(", ",why.Distinct())));}
             else output.Add(piece);
         }
         return (output,changed);

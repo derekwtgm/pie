@@ -35,6 +35,6 @@ public static class OcrCandidateChecks
             && HeightResolver.Apply(job, [asSuggested]).Traces.Single().CeilingLevel == null);
         var cleaned = OcrText.Corrected([new TextPiece("TIO PLATE 9-O", at, 2), new TextPiece("ROOM 101", at, 2)]);
         test("OCR correction list changes only lines with a candidate and records the raw text",
-            cleaned.Lines[1].Text == "ROOM 101" && cleaned.Changed.Single().Value.Raw == "TIO PLATE 9-O" && cleaned.Lines[0].Text == "T/O PLATE 9'-0\"");
+            cleaned.Lines[1].Text == "ROOM 101" && cleaned.Changed.Single().Raw == "TIO PLATE 9-O" && cleaned.Lines[0].Text == "T/O PLATE 9'-0\"");
     }
 }

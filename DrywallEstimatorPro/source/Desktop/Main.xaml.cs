@@ -486,6 +486,7 @@ public partial class Main : Window
         var jobs = Environment.GetEnvironmentVariable("DEP_OCR_JOBS");
         var target = Path.Combine(Path.GetTempPath(), "DrywallEstimatorPro-ocr-validation.tsv");
         if (string.IsNullOrEmpty(jobs)) return;
+        if (double.TryParse(Environment.GetEnvironmentVariable("DEP_OCR_DPI"), NumberStyles.Float, CultureInfo.InvariantCulture, out var dpi)) Blueprint.OcrDpi = dpi;
         var output = new List<string>();
         foreach (var job in jobs.Split(';', StringSplitOptions.RemoveEmptyEntries))
         {

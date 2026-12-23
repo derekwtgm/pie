@@ -102,6 +102,8 @@ public sealed partial class Blueprint
     readonly System.Collections.Concurrent.ConcurrentDictionary<string,long> stages=new();
     void Stage(string name,long ticks)=>stages.AddOrUpdate(name,ticks,(_,v)=>v+ticks);
     public IReadOnlyDictionary<string,double> StageSeconds=>stages.OrderBy(x=>x.Key).ToDictionary(x=>x.Key,x=>(double)x.Value/System.Diagnostics.Stopwatch.Frequency);
+    // Called as each page is started. The checks use it to make one page fail.
+    public Action<int>? PageStarted { get; set; }
     // A page that cannot be read, or on which a text search runs out of time, is listed as skipped. The other pages go on.
     public static bool Unreadable(Exception e)=>e is ArgumentException or System.Text.RegularExpressions.RegexMatchTimeoutException;
     sealed record PageWork(PageQuality.Result? Quality,bool Skip,HeightCollector.PageRead? Page,List<HeightNote>? Dimensions);
@@ -118,6 +120,7 @@ public sealed partial class Blueprint
         {
             try
             {
+                PageStarted?.Invoke(p);
                 long t0=System.Diagnostics.Stopwatch.GetTimestamp();
                 var (lines,text)=Pieces(p);
                 long t1=System.Diagnostics.Stopwatch.GetTimestamp();
@@ -269,8 +272,8 @@ public sealed class HeightCollector
             var (fixedLines,changed)=OcrText.Corrected(lines);
             if(changed.Count>0)
                 foreach(var n in Blueprint.PageHeights(p,fixedLines,string.Join("\n",fixedLines.Select(x=>x.Text))))
-                    if(changed.TryGetValue(n.Line,out var from) && !found.Any(x=>x.Feet==n.Feet && x.Surface==n.Surface && x.At is Pt a && n.At is Pt b && a.Distance(b)<3))
-                        found.Add(n with {Method=OcrText.Suggested,Line=$"{n.Line} [OCR read \"{from.Raw}\"; {from.Why}]"});
+                    if(OcrText.Behind(n,changed) is string from && !found.Any(x=>x.Feet==n.Feet && x.Surface==n.Surface && x.At is Pt a && n.At is Pt b && a.Distance(b)<3))
+                        found.Add(n with {Method=OcrText.Suggested,Line=$"{n.Line} [{from}]"});
         }
         var (m,i)=Vertical.UnitEvidence(text);
         var legend=Vertical.Legend(lines) is {Count:>0} l?l:null;
