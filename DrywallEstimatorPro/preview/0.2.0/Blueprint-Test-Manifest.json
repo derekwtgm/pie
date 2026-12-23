@@ -1464,7 +1464,8 @@
   "category": "apartment",
   "units": "",
   "details": "PLDP20240280 MHCHS Affordable Housing Building B, plans for viewing (FWBA Architects)",
-  "review": "Reserved before any recognizer run; blind manual answer key. Rights: City of Medicine Hat public DP 'plans for viewing'. Architect copyright applies."
+  "review": "Reserved before any recognizer run; blind manual answer key. Rights: City of Medicine Hat public DP 'plans for viewing'. Architect copyright applies.",
+  "withdrawn": "Withdrawn 23 December 2026: the City of Medicine Hat terms of use do not allow this use. The files and everything made from them were deleted. They are no longer used for development or testing."
  },
  {
   "file": "new/n01.pdf",
@@ -1784,7 +1785,8 @@
   "category": "apartment",
   "units": "",
   "details": "849 2 Street SE, 2 x 38-suite 5-storey apartment, plans for viewing (DP, 2025-02-19)",
-  "review": "Development; recognizer output inspected, no answer key. Rights: City of Medicine Hat public DP 'plans for viewing'."
+  "review": "Development; recognizer output inspected, no answer key. Rights: City of Medicine Hat public DP 'plans for viewing'.",
+  "withdrawn": "Withdrawn 23 December 2026: the City of Medicine Hat terms of use do not allow this use. The files and everything made from them were deleted. They are no longer used for development or testing."
  },
  {
   "file": "new/n29.pdf",

@@ -1,3 +1,49 @@
+## 0.2.3.7 development preview • 23 December 2026
+
+**New**
+- Floor heights: type the wall and ceiling height of a drawing page once. It changes every measurement on the page that still needs a height, says what stays and why, and shows the area, sheets and price before and after. Locked, sloped, vaulted and bulkhead measurements, and those that Auto heights marked as Conflict or Ambiguous, are never changed. One Undo reverses it.
+- Scan review: a button that selects every room except the red, gold and doubtful ones you have not ticked. A bathroom board chosen before the scan goes to all rooms with a bathroom name printed in them as text, and the window lists them.
+
+**Rooms**
+- Find room chooses between three readings of the same room (heavy lines, heavy and pale lines, and the page scan) by how much of each outline follows walls. It counts tubs, counters and shelves along a wall as part of the room, leaves built-in closets out of bedrooms (the window reminds you to measure closets separately, but does not say which one was left out), and no longer takes floor tile, boards or stair treads for walls.
+- It asks about outlines under 15 sq ft and refuses anything under 4 sq ft or narrower than 1.5 ft.
+- Scan building's outlines have not changed. Its reasons name what is left out or included, with the size.
+
+**Heights**
+- Elevations and sections: more names are read, such as T/O STEEL, U/S SOFFIT, and plates and floors with names of their own. A ceiling, plate, soffit or underside above a floor line also gives the height between them. That height is always Low and starts unticked.
+- Low walls: notes such as 42" HIGH PONY WALL are listed as short walls to trace separately. They never become a room's wall height.
+- Dimension lines: metres and feet with decimals (2.46 m) and fractions lettered apart (10'-1 5/8") are read. A line is left out when the elevations printed at its ends give another height.
+- Scanned pages: level names with their elevations are listed as suggestions again. Since 0.2.3.5 most of them were dropped.
+- Ceiling heights: more notes on ceiling plans, heights over or under their label, lists of ceiling types, room schedules, and heights in inches (ACT @ 96").
+- A bare height on a ceiling plan (9'-0" AFF alone), or a ceiling named as concrete, wood or metal, is Low and starts unticked. It was taken for drywall before. A note such as 9'-0" CLG names no finish either, but it is still taken for drywall and starts ticked.
+- One height in a room that the drawing marks OPEN TO ABOVE, C.H. VARIES, or vaulted with no slope printed, is Low and starts unticked. So is a ceiling plan tag with an arrow to another place, such as a beam. With a slope printed (6:12 VAULTED CLG) the height can start ticked: check that it is the low side and not the peak.
+- A label and a number lettered at a right angle to each other are no longer read as one note.
+- Refused now: heights that run past a whole storey, tops of site walls, limits (PROVIDE MIN. 7'-0" CLG), clearances (STAIR HEADROOM 6'-8" CLEAR), legend samples, and flat heights for vaulted ceilings.
+- SUSPENDED CEILING with no tile named can be tile or drywall. Its height is not used, and the row says so.
+- Notes that name a room now reach rooms from Scan building.
+- Fixed: Auto heights could stop with an error on a busy computer, because a text search was cut off after a quarter of a second. This is the likely cause of the unexplained stop listed under 0.2.3.6. One page that cannot be read is now skipped instead of ending the reading.
+
+**Checked against the manual**
+- The manual, help texts and messages were compared with what the app does. 78 places did not match, and each was corrected in the app or in the text. The ones that matter most:
+  - The 3D model was drawn mirrored. Areas and prices were not affected.
+  - The customer PDF and the quotation name the supplies, expenses and other job items that are in the price. A high work allowance is not named.
+  - The readiness check counts, for each page, the rooms that still use the wall height typed for the scan. It also lists bulkhead sides that are not in the high work allowance.
+  - The Heights window refuses notes that cannot give a height, and says why.
+  - Text that a scanner added to a page counts as OCR: Low and unticked.
+
+**Saved jobs**
+- Fixed: in a job with bulkheads and rooms of several heights, a change could be refused with "Surface types do not add up to the installed area", more often with metric heights. The areas were right: a check on them was too strict about the last of 28 digits. 0.2.3.2 to 0.2.3.6 have this fault.
+- Project files of the test builds 0.2.1, 0.3.0 and 0.4.0 of 11 December can now be opened. Their jobs keep their areas, sheets and prices, except for a job with several PDFs. It becomes one job per PDF with the sheets rounded up in each, so together they can need more sheets and cost more. A job this version cannot calculate, such as one with a separate scale for a part of a page, is not converted: the app names it and keeps it in an untouched copy of the file.
+- Area, sheets, tax and price of jobs saved with 0.2.0 to 0.2.3.6 do not change. This was compared on 200 random jobs and on databases from 0.2.0, 0.2.3 and 0.2.3.2.
+- The readiness check can list more open items on an old job, and an item you accepted earlier can come back.
+- The database layout is unchanged (version 3). The worked example still gives 451 sq ft, 16 sheets and $383.35.
+
+**Test on new drawings** (39 projects, 91 rooms, scored once with the code locked)
+- Printed heights found: 190 of 462 (0.2.3.6: 162). Most of the gain is levels and structure. Only 3 more ceiling heights were found, and wall heights stay at 2 of 35.
+- Find room within 5%: 47 rooms (40). More than 25% off with no warning: 2 (6). Two rooms that 0.2.3.6 had right, with a needless warning, are now 12% and 38% too small with none.
+- Scan building: the same outlines, 27 within 5%. One area more than 25% off has no mark (2).
+- Checks: 2,441, up from 1,567.
+
 ## 0.2.3.6 development preview • 23 December 2026
 
 - Scan building now warns. An outline is marked doubtful when a wall runs across it, a side has no wall, much of it does not follow walls, a small corner is left out, or Find room gives a different answer. Doubtful outlines are dashed and labelled "check" in red, the reason is in the room list, and each needs its own tick before it can be saved.

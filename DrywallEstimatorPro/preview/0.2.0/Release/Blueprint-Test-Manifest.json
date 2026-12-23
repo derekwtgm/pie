@@ -1,5 +1,5 @@
 {
- "version": "0.2.3.6",
+ "version": "0.2.3.7",
  "description": "Drawing packages used to develop and test Drywall Estimator Pro. Third-party drawings are not stored in the public repository: each entry gives the public source URL and SHA-256 so the exact file can be fetched and checked.",
  "split_method_0233": "Within each category, projects ordered by SHA-256 of the project name; the first ceil(35%) are validation. Fixed before any recognizer run on these files.",
  "summary_0233": {
@@ -4811,7 +4811,8 @@
    "details": "PLDP20240280 MHCHS Affordable Housing Building B, plans for viewing (FWBA Architects)",
    "review": "Reserved before any recognizer run; blind manual answer key. Rights: City of Medicine Hat public DP 'plans for viewing'. Architect copyright applies.",
    "split_0231": "reserved",
-   "reclassified": "0.2.3.2: held back in 0.2.3.1, then used to improve recognition, so moved to development"
+   "reclassified": "0.2.3.2: held back in 0.2.3.1, then used to improve recognition, so moved to development",
+   "withdrawn": "Withdrawn 23 December 2026: the City of Medicine Hat terms of use do not allow this use. The files and everything made from them were deleted. They are no longer used for development or testing."
   },
   {
    "file": "new/n01.pdf",
@@ -5141,7 +5142,8 @@
    "category": "apartment",
    "units": "",
    "details": "849 2 Street SE, 2 x 38-suite 5-storey apartment, plans for viewing (DP, 2025-02-19)",
-   "review": "Development; recognizer output inspected, no answer key. Rights: City of Medicine Hat public DP 'plans for viewing'."
+   "review": "Development; recognizer output inspected, no answer key. Rights: City of Medicine Hat public DP 'plans for viewing'.",
+   "withdrawn": "Withdrawn 23 December 2026: the City of Medicine Hat terms of use do not allow this use. The files and everything made from them were deleted. They are no longer used for development or testing."
   },
   {
    "file": "new/n29.pdf",
@@ -7725,6 +7727,1218 @@
     ],
     "url": "https://legacy.winnipeg.ca/finance/findata/matmgt/documents/2014/824-2014/824-2014_Drawing_A-7-2_R0.pdf",
     "sha256": "ac6ddcdee26b9bb690490fa89282f861c072dac9c0d787aed98db3c659ee1279"
+   }
+  ]
+ },
+ "held_out_0237": {
+  "reference_level": "C (AI-prepared, AI-checked; not verified by an estimator)",
+  "projects": 39,
+  "files": 78,
+  "keyed_pages": 284,
+  "statements": 1133,
+  "rooms": 91,
+  "rule": "Per project, the 8 pages with the lowest SHA-256 of \"<file sha256>:<page>\" over all its files (all pages if 8 or fewer). Same rule as 0.2.3.5 and 0.2.3.6. Where a file is a committee agenda that also holds other projects, only the pages of the listed project take part. Every project is held out. Fixed before any recognizer run on this collection.",
+  "order": "pages fixed, answer keys and room measurements locked, code locked (SHA-256), then both versions scored once",
+  "results": [
+   "Held-Out-Heights-0237.csv",
+   "Held-Out-Rooms-0237.csv"
+  ],
+  "status_change": "these projects are development data from now on",
+  "packages": [
+   {
+    "file": "d1-1013.pdf",
+    "project": "Christine Ho Residence, 100 Meernaa Avenue, Fairfax",
+    "location": "Fairfax, California, USA",
+    "category": "vaulted custom home",
+    "units": "imperial",
+    "pages": 48,
+    "keyed_pages": [
+     11,
+     14,
+     22,
+     31,
+     34,
+     36,
+     39,
+     43
+    ],
+    "url": "https://storage.googleapis.com/proudcity/fairfaxca/2024/11/Item-1-100-Meernaa.pdf",
+    "sha256": "a784f6d527b6e8dc1d615be0eac4385f14c94ddf3c35b6254040b305b9072f66"
+   },
+   {
+    "file": "d1-1014.pdf",
+    "project": "New single family residence, 287 Mountain View Avenue, San Rafael",
+    "location": "San Rafael, California, USA",
+    "category": "single-family",
+    "units": "imperial",
+    "pages": 37,
+    "keyed_pages": [
+     5,
+     6,
+     7,
+     10,
+     18,
+     20,
+     22,
+     32
+    ],
+    "url": "https://storage.googleapis.com/proudcity/sanrafaelca/2025/04/6.a-Hillside-Single-Family-Home.pdf",
+    "sha256": "6ee29d5ab21cb4cb947c7f3ab987e6e51e743f9f2e2b7be80ebaa6c76ddc0580"
+   },
+   {
+    "file": "d1-1022.pdf",
+    "project": "717 and 719 Consol Avenue, Winnipeg (DAV 23-176009)",
+    "location": "Winnipeg, Manitoba, Canada",
+    "category": "single-family",
+    "units": "imperial",
+    "pages": 16,
+    "keyed_pages": [
+     1,
+     3,
+     6,
+     8,
+     10,
+     11,
+     13,
+     16
+    ],
+    "url": "https://legacy.winnipeg.ca/PPD/Documents/CityPlanning/Reports/23-176009-VC.pdf",
+    "sha256": "0e2d841f22d43c9a00bdbcdb977ff1a21af93ca69db9ba2e8ecde3d53d8dc50d"
+   },
+   {
+    "file": "d1-1026.pdf",
+    "project": "120 and 120.5 Imperial Avenue, Winnipeg (DAV 22-122593)",
+    "location": "Winnipeg, Manitoba, Canada",
+    "category": "single-family",
+    "units": "imperial",
+    "pages": 27,
+    "keyed_pages": [
+     1,
+     6,
+     12,
+     13,
+     18,
+     19,
+     22,
+     26
+    ],
+    "url": "https://legacy.winnipeg.ca/PPD/Documents/CityPlanning/Reports/22-122593-VC.pdf",
+    "sha256": "764a5a468b683247959467e2786938df9830d1e87089ad275f3abf158eef68c1"
+   },
+   {
+    "file": "d1-3000.pdf",
+    "project": "Bernard Residence basement suite, 870 10 Street NE, Salmon Arm (VP-544)",
+    "location": "Salmon Arm, British Columbia, Canada",
+    "category": "basement development",
+    "units": "imperial",
+    "pages": 54,
+    "keyed_pages": [
+     19,
+     20,
+     21,
+     22,
+     23
+    ],
+    "url": "https://salmonarm.ca/AgendaCenter/ViewFile/Agenda/_01172022-694",
+    "sha256": "62dba6c9b86b202c7ddf1c7c3159d65dd9711a8aa590d3c7d131893d70bb7dcc"
+   },
+   {
+    "file": "d1-3001.pdf",
+    "project": "2091 20 Street NE residence addition, Salmon Arm (VP-572)",
+    "location": "Salmon Arm, British Columbia, Canada",
+    "category": "single-family",
+    "units": "imperial",
+    "pages": 108,
+    "keyed_pages": [
+     96,
+     97,
+     98,
+     99,
+     100
+    ],
+    "url": "https://salmonarm.ca/AgendaCenter/ViewFile/Agenda/_02062023-744",
+    "sha256": "e4bd1dd50f866f6343b89354f3127095d3d1b08198b6f5f11a0ee5bd34c55d92"
+   },
+   {
+    "file": "d1-3020.pdf",
+    "project": "1020 17 Avenue SE house with lower-level suite, Salmon Arm (ZON-1226)",
+    "location": "Salmon Arm, British Columbia, Canada",
+    "category": "single-family",
+    "units": "imperial",
+    "pages": 44,
+    "keyed_pages": [
+     39,
+     40,
+     41,
+     42,
+     43
+    ],
+    "url": "https://salmonarm.ca/AgendaCenter/ViewFile/Agenda/_12062021-690",
+    "sha256": "40fd343d8466a9298359ebb399ba51bac0b2e3a0b6a5ee686c5b4e395ba1d8ee"
+   },
+   {
+    "file": "d1-920.pdf",
+    "project": "302 Laval Boulevard W music studio addition, Lethbridge",
+    "location": "Lethbridge, Alberta, Canada",
+    "category": "single-family",
+    "units": "imperial",
+    "pages": 45,
+    "keyed_pages": [
+     3,
+     6,
+     20,
+     21,
+     22,
+     28,
+     38,
+     39
+    ],
+    "url": "https://lethbridge-001-ca.govstack.com/media/ccrjvkuh/2024-01-sdab-agenda.pdf",
+    "sha256": "ce64f35bbfca7404426535653e137c2ee9b932ac5b4167afaad493c91429de7f"
+   },
+   {
+    "file": "d1-934.pdf",
+    "project": "5 Loyola Place West garage addition with secondary suite, Lethbridge (DEV15540)",
+    "location": "Lethbridge, Alberta, Canada",
+    "category": "single-family",
+    "units": "imperial",
+    "pages": 63,
+    "keyed_pages": [
+     3,
+     11,
+     26,
+     43,
+     48,
+     56,
+     59,
+     61
+    ],
+    "url": "https://lethbridge-001-ca.govstack.com/media/2n5lt14m/notice-of-hearing-sdab-2025-01.pdf",
+    "sha256": "8abd4f5a19774744158c3323acce12bdb44804b9a39d877b1c8c7a453280802d"
+   },
+   {
+    "file": "d1-938.pdf",
+    "project": "Nyrose Residence, 237 Dieppe Blvd S, Lethbridge",
+    "location": "Lethbridge, Alberta, Canada",
+    "category": "single-family",
+    "units": "imperial",
+    "pages": 33,
+    "keyed_pages": [
+     2,
+     13,
+     15,
+     21,
+     26,
+     30,
+     32,
+     33
+    ],
+    "url": "https://lethbridge-001-ca.govstack.com/media/jo4bzfud/notice-of-hearing-2024-03-237-dieppe-blvd-s.pdf",
+    "sha256": "428d8b361b6b126329f33f31b79d90b31bc98e314e604d587280da6d13925a6c"
+   },
+   {
+    "file": "d1-960.pdf",
+    "project": "Mapleview Suite Prototype, Saugeen Shores",
+    "location": "Saugeen Shores, Ontario, Canada",
+    "category": "vaulted custom home",
+    "units": "both",
+    "pages": 2,
+    "keyed_pages": [
+     1,
+     2
+    ],
+    "url": "https://hdp-ca-prod-app-saug-engage-files.s3.ca-central-1.amazonaws.com/3617/4533/5009/Mapleview_Suite_Prototype.pdf",
+    "sha256": "dd116809062cc9b756d49db1c45dd97cbdc381ab749642c6f81756d2634685ef"
+   },
+   {
+    "file": "d2-010.pdf",
+    "project": "Jasper Staff Housing 5-plex, 902 Patricia Street, Jasper AB (PSPC R.100429.001)",
+    "location": "Jasper, Alberta",
+    "category": "apartment",
+    "units": "metric",
+    "pages": 18,
+    "keyed_pages": [
+     5,
+     7,
+     8,
+     10,
+     11,
+     12,
+     14,
+     17
+    ],
+    "url": "https://canadabuys.canada.ca/documents/pub/att/2019/11/15/de2e8730ea2281e264cd952c66166435/project_r.100429.001.zip",
+    "sha256": "f670c8ce64537ac9ce1e8310b01d3dc86a43f125425a5ad785e03781d6416fee"
+   },
+   {
+    "file": "d2-011.pdf",
+    "project": "Jasper Park Staff Housing, 910/918 Patricia Street, Jasper AB (Parks Canada 5P420-17-5294)",
+    "location": "Jasper, Alberta",
+    "category": "apartment",
+    "units": "metric",
+    "pages": 17,
+    "keyed_pages": [
+     2,
+     3,
+     8,
+     9,
+     10,
+     13,
+     15,
+     17
+    ],
+    "url": "https://canadabuys.canada.ca/documents/pub/att/2017/10/23/76ff03945c42aa708e9f4dc0dc70dbc1/dsp2_17-5294.zip",
+    "sha256": "ee229d336242665e67011e83d49165651be3f4b405ce2e96c3b442fe8a6fbde4"
+   },
+   {
+    "file": "d2-012.pdf",
+    "project": "Staff Housing Phase 1, Waterton Lakes National Park AB (Parks Canada 5P420-16-5023)",
+    "location": "Waterton Lakes National Park, Alberta",
+    "category": "apartment",
+    "units": "both",
+    "pages": 40,
+    "keyed_pages": [
+     10,
+     11,
+     16,
+     17,
+     19,
+     22,
+     29,
+     31
+    ],
+    "url": "https://canadabuys.canada.ca/documents/pub/att/2016/04/05/57d299cec9b7c74c7fde054a8fc99340/dsp.zip",
+    "sha256": "8e117354d20a9c1952da30148e7552584ffcffebab8a691c0b53e75a5fc9db0b"
+   },
+   {
+    "file": "d2-022.pdf",
+    "project": "RCMP duplex, Sandy Bay SK (M5000-18-4676)",
+    "location": "Sandy Bay, Saskatchewan",
+    "category": "apartment",
+    "units": "imperial",
+    "pages": 13,
+    "keyed_pages": [
+     2,
+     3,
+     5,
+     6,
+     7,
+     8,
+     10,
+     11
+    ],
+    "url": "https://canadabuys.canada.ca/documents/pub/att/2017/12/22/d192d0482595462dd1b6b5d9b18fe2fe/sealed_set_-_sandy_bay_duplex_-_dec._21_2016.pdf",
+    "sha256": "c02e76c03793de010706983eaa7bc39b2ea8711923e49d536fff625064cfc82d"
+   },
+   {
+    "file": "d2-025.pdf",
+    "project": "RCMP Duplex Conversion (duplex to four-plex), Norway House MB (201701986)",
+    "location": "Norway House, Manitoba",
+    "category": "apartment",
+    "units": "both",
+    "pages": 14,
+    "keyed_pages": [
+     1,
+     3,
+     6,
+     7,
+     8,
+     10,
+     13,
+     14
+    ],
+    "url": "https://canadabuys.canada.ca/documents/pub/att/2016/07/11/0e400b26559c2dfb182b6cf3d54518f1/architectural.pdf",
+    "sha256": "283ed93c6d89ffd8ebfc89621c49558d5ef4788686cb081e43116cdd185ca8c3"
+   },
+   {
+    "file": "d2-028.pdf",
+    "project": "New Police Building and four-plex residence, Pelican Narrows SK (RCMP 201903938, R-10-2017)",
+    "location": "Pelican Narrows, Saskatchewan",
+    "category": "apartment",
+    "units": "metric",
+    "pages": 128,
+    "keyed_pages": [
+     10,
+     13,
+     24,
+     26,
+     89,
+     96,
+     111,
+     115
+    ],
+    "url": "https://canadabuys.canada.ca/documents/pub/att/2019/03/13/71e2c0289b25b0db26d6c7d72c6c6531/drawings_-_all_disciplines_combined.pdf",
+    "sha256": "5ce2e2baa68e9eb8f55a8fc545f5237a4c94d9ae01306658e51ea8d6ba267145"
+   },
+   {
+    "file": "d2-052.pdf",
+    "project": "1073 Colville Road, Esquimalt BC (6 townhouses on two lots, DVP00187)",
+    "location": "Esquimalt, British Columbia",
+    "category": "townhouse",
+    "units": "both",
+    "pages": 3,
+    "keyed_pages": [
+     1,
+     2,
+     3
+    ],
+    "url": "https://www.esquimalt.ca/sites/default/files/docs/business-development/developments/DVP00187.pdf",
+    "sha256": "47ff6c0ac415048580dd120be955e5a7195b82a1acc042fdcf20c6da714a81cf"
+   },
+   {
+    "file": "d2-080.pdf",
+    "project": "Webber House, UBC Wesbrook Place Lot 3, Vancouver BC (DP14010)",
+    "location": "University of British Columbia, Vancouver, British Columbia",
+    "category": "apartment",
+    "units": "both",
+    "pages": 36,
+    "keyed_pages": [
+     8,
+     12,
+     13,
+     14,
+     20,
+     22,
+     27,
+     33
+    ],
+    "url": "https://planning.ubc.ca/sites/default/files/2019-12/DP14010%20June%202015%20Resubmission_WesbrookPlaceLot3Webber.pdf",
+    "sha256": "abe4ba6589b8204b98b1363f4c34a6c317ed61e268ab4d9092ff4c3fd895ba8a"
+   },
+   {
+    "file": "d2-164.pdf",
+    "project": "371 St Anne's Road, 3-unit row building, Winnipeg MB (DAV 21-217547/C)",
+    "location": "Winnipeg, Manitoba",
+    "category": "townhouse",
+    "units": "imperial",
+    "pages": 18,
+    "keyed_pages": [
+     2,
+     5,
+     9,
+     10,
+     13,
+     15,
+     16,
+     17
+    ],
+    "url": "https://legacy.winnipeg.ca/PPD/Documents/CityPlanning/Reports/21-217547-VC.pdf",
+    "sha256": "a26aa16a62c0f2370612c47043444385385cb52fe50efd31574e9bfd2824f2bd"
+   },
+   {
+    "file": "d2-182.pdf",
+    "project": "18-unit townhouse development, 1430 and 1444 King George Boulevard, Surrey BC (7915-0258-00)",
+    "location": "Surrey, British Columbia",
+    "category": "townhouse",
+    "units": "both",
+    "pages": 44,
+    "keyed_pages": [
+     16,
+     21,
+     22,
+     24,
+     27,
+     28,
+     32,
+     35
+    ],
+    "url": "https://www.surrey.ca/sites/default/files/planning-reports/PLR_7915-0258-00.pdf",
+    "sha256": "1e7f22b4b462de3db9b7a5e7c3ba6b090338709345fcfa8a4f128383fbbc0cfd"
+   },
+   {
+    "file": "d3-002.pdf",
+    "project": "Fairfield Inn & Suites by Marriott, 790 16 Street NE, Salmon Arm (DP-416)",
+    "location": "Salmon Arm, British Columbia",
+    "category": "hotel",
+    "units": "imperial",
+    "pages": 96,
+    "keyed_pages": [
+     27,
+     28,
+     29,
+     30,
+     31,
+     32,
+     33
+    ],
+    "url": "https://salmonarm.ca/AgendaCenter/ViewFile/Agenda/_12042017-412",
+    "sha256": "3c434463a73bc73d21838babf5a8f0742e7f766fefa244675568779cdae26ac3"
+   },
+   {
+    "file": "d3-003.pdf",
+    "project": "RCMP FIS fit-up, interior alterations, 1091 Portage Avenue, Winnipeg (PWGSC R.073107)",
+    "location": "Winnipeg, Manitoba",
+    "category": "commercial office",
+    "units": "metric",
+    "pages": 25,
+    "keyed_pages": [
+     3,
+     7,
+     8,
+     14,
+     16,
+     19,
+     23,
+     24
+    ],
+    "url": "https://canadabuys.canada.ca/documents/pub/att/2016/05/12/ac384735fcbc5dce6f01f0645271e855/attachments_-_et025-162743_-_dsp.zip",
+    "sha256": "5940c75eb9d4a2b5229121eaa3c6ad919e4af0546ef9562969a2ac1397f89396"
+   },
+   {
+    "file": "d3-004-A0.1.pdf",
+    "project": "RCMP F Division Headquarters office renovation, Regina (PWGSC R.050172.002)",
+    "location": "Regina, Saskatchewan",
+    "category": "commercial office",
+    "units": "metric",
+    "pages": 1,
+    "keyed_pages": [],
+    "url": "https://canadabuys.canada.ca/documents/pub/att/2013/08/13/1565460e4801cb49fe271d3607f450ab/140711_dsp_construction.zip",
+    "sha256": "dcae0113df5c302939f07e68f42d70d0dfb932aa71fbc92efceff31c18ca7567"
+   },
+   {
+    "file": "d3-004-A0.2.pdf",
+    "project": "RCMP F Division Headquarters office renovation, Regina (PWGSC R.050172.002)",
+    "location": "Regina, Saskatchewan",
+    "category": "commercial office",
+    "units": "metric",
+    "pages": 1,
+    "keyed_pages": [
+     1
+    ],
+    "url": "https://canadabuys.canada.ca/documents/pub/att/2013/08/13/1565460e4801cb49fe271d3607f450ab/140711_dsp_construction.zip",
+    "sha256": "01d3017eef492aa877ebab267dd58f5aad3a1279afc70bde966fb563d616d0d4"
+   },
+   {
+    "file": "d3-004-A1.1.pdf",
+    "project": "RCMP F Division Headquarters office renovation, Regina (PWGSC R.050172.002)",
+    "location": "Regina, Saskatchewan",
+    "category": "commercial office",
+    "units": "metric",
+    "pages": 1,
+    "keyed_pages": [
+     1
+    ],
+    "url": "https://canadabuys.canada.ca/documents/pub/att/2013/08/13/1565460e4801cb49fe271d3607f450ab/140711_dsp_construction.zip",
+    "sha256": "cfced03cd57c9ddccbdb10f5f48b298b079b6d2890ea54514876b975d99406be"
+   },
+   {
+    "file": "d3-004-A1.2.pdf",
+    "project": "RCMP F Division Headquarters office renovation, Regina (PWGSC R.050172.002)",
+    "location": "Regina, Saskatchewan",
+    "category": "commercial office",
+    "units": "metric",
+    "pages": 1,
+    "keyed_pages": [],
+    "url": "https://canadabuys.canada.ca/documents/pub/att/2013/08/13/1565460e4801cb49fe271d3607f450ab/140711_dsp_construction.zip",
+    "sha256": "67e5f9d65d0053b14a5a3bf50833b014accb82cb06fde48e29650aeabba14bf2"
+   },
+   {
+    "file": "d3-004-A1.3.pdf",
+    "project": "RCMP F Division Headquarters office renovation, Regina (PWGSC R.050172.002)",
+    "location": "Regina, Saskatchewan",
+    "category": "commercial office",
+    "units": "metric",
+    "pages": 1,
+    "keyed_pages": [
+     1
+    ],
+    "url": "https://canadabuys.canada.ca/documents/pub/att/2013/08/13/1565460e4801cb49fe271d3607f450ab/140711_dsp_construction.zip",
+    "sha256": "f451819fda14ac09392e02281fe7496252f29814dd92aa231b9b636f07a119ad"
+   },
+   {
+    "file": "d3-004-A1.4.pdf",
+    "project": "RCMP F Division Headquarters office renovation, Regina (PWGSC R.050172.002)",
+    "location": "Regina, Saskatchewan",
+    "category": "commercial office",
+    "units": "metric",
+    "pages": 1,
+    "keyed_pages": [
+     1
+    ],
+    "url": "https://canadabuys.canada.ca/documents/pub/att/2013/08/13/1565460e4801cb49fe271d3607f450ab/140711_dsp_construction.zip",
+    "sha256": "49b11f26977cf05837dacd1e3dae1de8d47113f1ca7865b5b19c27138fe0f07e"
+   },
+   {
+    "file": "d3-004-A1.5.pdf",
+    "project": "RCMP F Division Headquarters office renovation, Regina (PWGSC R.050172.002)",
+    "location": "Regina, Saskatchewan",
+    "category": "commercial office",
+    "units": "metric",
+    "pages": 1,
+    "keyed_pages": [
+     1
+    ],
+    "url": "https://canadabuys.canada.ca/documents/pub/att/2013/08/13/1565460e4801cb49fe271d3607f450ab/140711_dsp_construction.zip",
+    "sha256": "e5b3b0bee6e06237eb8b1f0f38b2981443399012eb24cf153e5345576bb5b541"
+   },
+   {
+    "file": "d3-004-A1.6.pdf",
+    "project": "RCMP F Division Headquarters office renovation, Regina (PWGSC R.050172.002)",
+    "location": "Regina, Saskatchewan",
+    "category": "commercial office",
+    "units": "metric",
+    "pages": 1,
+    "keyed_pages": [],
+    "url": "https://canadabuys.canada.ca/documents/pub/att/2013/08/13/1565460e4801cb49fe271d3607f450ab/140711_dsp_construction.zip",
+    "sha256": "784342708e79ec22abd4eca65ab670bf1df12844effaf98383b0e5090fdc0a05"
+   },
+   {
+    "file": "d3-004-A1.7.pdf",
+    "project": "RCMP F Division Headquarters office renovation, Regina (PWGSC R.050172.002)",
+    "location": "Regina, Saskatchewan",
+    "category": "commercial office",
+    "units": "metric",
+    "pages": 1,
+    "keyed_pages": [
+     1
+    ],
+    "url": "https://canadabuys.canada.ca/documents/pub/att/2013/08/13/1565460e4801cb49fe271d3607f450ab/140711_dsp_construction.zip",
+    "sha256": "0ff92ef2336d00e3d4b5e20caee066dfc6dfdde757491ea1f631f8193d54e87a"
+   },
+   {
+    "file": "d3-004-A2.1.pdf",
+    "project": "RCMP F Division Headquarters office renovation, Regina (PWGSC R.050172.002)",
+    "location": "Regina, Saskatchewan",
+    "category": "commercial office",
+    "units": "metric",
+    "pages": 1,
+    "keyed_pages": [],
+    "url": "https://canadabuys.canada.ca/documents/pub/att/2013/08/13/1565460e4801cb49fe271d3607f450ab/140711_dsp_construction.zip",
+    "sha256": "1b45bc1d9e050bbeeb9aee7dcf9a7ab4719c8736a914c99182ecea8b42002160"
+   },
+   {
+    "file": "d3-004-A2.2.pdf",
+    "project": "RCMP F Division Headquarters office renovation, Regina (PWGSC R.050172.002)",
+    "location": "Regina, Saskatchewan",
+    "category": "commercial office",
+    "units": "metric",
+    "pages": 1,
+    "keyed_pages": [],
+    "url": "https://canadabuys.canada.ca/documents/pub/att/2013/08/13/1565460e4801cb49fe271d3607f450ab/140711_dsp_construction.zip",
+    "sha256": "44641062562092558e85d709b9abd7d4c185719aeaf6619a3ec3c2c99937f2d6"
+   },
+   {
+    "file": "d3-004-A2.3.pdf",
+    "project": "RCMP F Division Headquarters office renovation, Regina (PWGSC R.050172.002)",
+    "location": "Regina, Saskatchewan",
+    "category": "commercial office",
+    "units": "metric",
+    "pages": 1,
+    "keyed_pages": [
+     1
+    ],
+    "url": "https://canadabuys.canada.ca/documents/pub/att/2013/08/13/1565460e4801cb49fe271d3607f450ab/140711_dsp_construction.zip",
+    "sha256": "9340db6c43f4bc6e64ad1d32367e9be278658749a218039a687c7f358daf8031"
+   },
+   {
+    "file": "d3-004-A2.4.pdf",
+    "project": "RCMP F Division Headquarters office renovation, Regina (PWGSC R.050172.002)",
+    "location": "Regina, Saskatchewan",
+    "category": "commercial office",
+    "units": "metric",
+    "pages": 1,
+    "keyed_pages": [
+     1
+    ],
+    "url": "https://canadabuys.canada.ca/documents/pub/att/2013/08/13/1565460e4801cb49fe271d3607f450ab/140711_dsp_construction.zip",
+    "sha256": "207c0851c0c39b531814fff3b6302f8eba01b6aadf68b2e405e97337bc6686c5"
+   },
+   {
+    "file": "d3-004-A2.5.pdf",
+    "project": "RCMP F Division Headquarters office renovation, Regina (PWGSC R.050172.002)",
+    "location": "Regina, Saskatchewan",
+    "category": "commercial office",
+    "units": "metric",
+    "pages": 1,
+    "keyed_pages": [],
+    "url": "https://canadabuys.canada.ca/documents/pub/att/2013/08/13/1565460e4801cb49fe271d3607f450ab/140711_dsp_construction.zip",
+    "sha256": "feaa7c7389a0b3b2866fd306574490f37cc4578be101ff828f29e81c3df60ae9"
+   },
+   {
+    "file": "d3-005-A0-1.pdf",
+    "project": "Peguis Pavilion Upgrades and Entry Addition, Kildonan Park, 2021 Main Street, Winnipeg (Bid 913-2011)",
+    "location": "Winnipeg, Manitoba",
+    "category": "retail/restaurant",
+    "units": "imperial",
+    "pages": 1,
+    "keyed_pages": [],
+    "url": "https://legacy.winnipeg.ca/finance/findata/matmgt/documents/2011/913-2011/913-2011_Drawing_A0-1-R0_Site_Plans_and%20Legends.pdf",
+    "sha256": "e74f0e344fa73aa991f96c343bfe2af02941b47f81b91a3f3a70ace32f403dd7"
+   },
+   {
+    "file": "d3-005-A1-1.pdf",
+    "project": "Peguis Pavilion Upgrades and Entry Addition, Kildonan Park, 2021 Main Street, Winnipeg (Bid 913-2011)",
+    "location": "Winnipeg, Manitoba",
+    "category": "retail/restaurant",
+    "units": "imperial",
+    "pages": 1,
+    "keyed_pages": [],
+    "url": "https://legacy.winnipeg.ca/finance/findata/matmgt/documents/2011/913-2011/913-2011_Drawing_A1-1-R0_Building_Demolition_Plan.pdf",
+    "sha256": "0280ea504ca700c5ae759c68fd5d2564b029ea6e49942034e4d6c320a496410a"
+   },
+   {
+    "file": "d3-005-A1-2.pdf",
+    "project": "Peguis Pavilion Upgrades and Entry Addition, Kildonan Park, 2021 Main Street, Winnipeg (Bid 913-2011)",
+    "location": "Winnipeg, Manitoba",
+    "category": "retail/restaurant",
+    "units": "imperial",
+    "pages": 1,
+    "keyed_pages": [],
+    "url": "https://legacy.winnipeg.ca/finance/findata/matmgt/documents/2011/913-2011/913-2011_Drawing_A1-2-R0_Lower_Level_Floor_Plan.pdf",
+    "sha256": "5771e051b728d2a7eb1c7aba4b1d479630b171a4aa05e6b20b0bbffcb2d9fdf7"
+   },
+   {
+    "file": "d3-005-A1-3.pdf",
+    "project": "Peguis Pavilion Upgrades and Entry Addition, Kildonan Park, 2021 Main Street, Winnipeg (Bid 913-2011)",
+    "location": "Winnipeg, Manitoba",
+    "category": "retail/restaurant",
+    "units": "imperial",
+    "pages": 1,
+    "keyed_pages": [],
+    "url": "https://legacy.winnipeg.ca/finance/findata/matmgt/documents//2011/913-2011//913-2011_ADDENDUM_4/913-2011_Addendum_4-Drawing_A1-3-R1.pdf",
+    "sha256": "8a9e4e024a6e344d24fdd1f4f8a5ed7681c5fbdc76a279291dbe9de79bfa9932"
+   },
+   {
+    "file": "d3-005-A1-4.pdf",
+    "project": "Peguis Pavilion Upgrades and Entry Addition, Kildonan Park, 2021 Main Street, Winnipeg (Bid 913-2011)",
+    "location": "Winnipeg, Manitoba",
+    "category": "retail/restaurant",
+    "units": "imperial",
+    "pages": 1,
+    "keyed_pages": [],
+    "url": "https://legacy.winnipeg.ca/finance/findata/matmgt/documents//2011/913-2011//913-2011_ADDENDUM_4/913-2011_Addendum_4-Drawing_A1-4-R1.pdf",
+    "sha256": "385b33f24809cbb088aef47203f044762eaead2b2fc8eb5c233800f506745b1a"
+   },
+   {
+    "file": "d3-005-A1-5.pdf",
+    "project": "Peguis Pavilion Upgrades and Entry Addition, Kildonan Park, 2021 Main Street, Winnipeg (Bid 913-2011)",
+    "location": "Winnipeg, Manitoba",
+    "category": "retail/restaurant",
+    "units": "imperial",
+    "pages": 1,
+    "keyed_pages": [],
+    "url": "https://legacy.winnipeg.ca/finance/findata/matmgt/documents//2011/913-2011//913-2011_ADDENDUM_4/913-2011_Addendum_4-Drawing_A1-5-R1.pdf",
+    "sha256": "3ef55ef3fc27ccd90322aaa9de759f9ff8843bb67ee0473a2a739e6d84237476"
+   },
+   {
+    "file": "d3-005-A1-6.pdf",
+    "project": "Peguis Pavilion Upgrades and Entry Addition, Kildonan Park, 2021 Main Street, Winnipeg (Bid 913-2011)",
+    "location": "Winnipeg, Manitoba",
+    "category": "retail/restaurant",
+    "units": "imperial",
+    "pages": 1,
+    "keyed_pages": [],
+    "url": "https://legacy.winnipeg.ca/finance/findata/matmgt/documents//2011/913-2011//913-2011_ADDENDUM_4/913-2011_Addendum_4-Drawing_A1-6-R1.pdf",
+    "sha256": "5409bf5dd1bb53600a755d75eb039dea912a73700138fa60ac080be2f3b621b3"
+   },
+   {
+    "file": "d3-005-A1-7.pdf",
+    "project": "Peguis Pavilion Upgrades and Entry Addition, Kildonan Park, 2021 Main Street, Winnipeg (Bid 913-2011)",
+    "location": "Winnipeg, Manitoba",
+    "category": "retail/restaurant",
+    "units": "imperial",
+    "pages": 1,
+    "keyed_pages": [],
+    "url": "https://legacy.winnipeg.ca/finance/findata/matmgt/documents//2011/913-2011//913-2011_ADDENDUM_4/913-2011_Addendum_4-Drawing_A1-7-R1.pdf",
+    "sha256": "ffa16e32549fcc56423e625dfd59fc253303afd04f52130bb41aa5b8a41e1691"
+   },
+   {
+    "file": "d3-005-A1-8.pdf",
+    "project": "Peguis Pavilion Upgrades and Entry Addition, Kildonan Park, 2021 Main Street, Winnipeg (Bid 913-2011)",
+    "location": "Winnipeg, Manitoba",
+    "category": "retail/restaurant",
+    "units": "imperial",
+    "pages": 1,
+    "keyed_pages": [
+     1
+    ],
+    "url": "https://legacy.winnipeg.ca/finance/findata/matmgt/documents/2011/913-2011/913-2011_Drawing_A1-8-R0_Roof_Plan.pdf",
+    "sha256": "217bec9f68b8e1035d207a79900c0e7e38e4a35957d32fcc293505cbe347190a"
+   },
+   {
+    "file": "d3-005-A2-0.pdf",
+    "project": "Peguis Pavilion Upgrades and Entry Addition, Kildonan Park, 2021 Main Street, Winnipeg (Bid 913-2011)",
+    "location": "Winnipeg, Manitoba",
+    "category": "retail/restaurant",
+    "units": "imperial",
+    "pages": 1,
+    "keyed_pages": [],
+    "url": "https://legacy.winnipeg.ca/finance/findata/matmgt/documents/2011/913-2011/913-2011_Drawing_A2-0-R0_Building_Elevations.pdf",
+    "sha256": "92fe76fa3c5305ac17f07520e2e488fe9850f64875a9aeb44911332eb9e12d71"
+   },
+   {
+    "file": "d3-005-A3-1.pdf",
+    "project": "Peguis Pavilion Upgrades and Entry Addition, Kildonan Park, 2021 Main Street, Winnipeg (Bid 913-2011)",
+    "location": "Winnipeg, Manitoba",
+    "category": "retail/restaurant",
+    "units": "imperial",
+    "pages": 1,
+    "keyed_pages": [],
+    "url": "https://legacy.winnipeg.ca/finance/findata/matmgt/documents/2011/913-2011/913-2011_Drawing_A3-1-R0_Building_Sections.pdf",
+    "sha256": "18522cb0c44cc95a013fc4bd9df7bbced7da84dfeacdd47e02f58c55d6d8496a"
+   },
+   {
+    "file": "d3-005-A3-2.pdf",
+    "project": "Peguis Pavilion Upgrades and Entry Addition, Kildonan Park, 2021 Main Street, Winnipeg (Bid 913-2011)",
+    "location": "Winnipeg, Manitoba",
+    "category": "retail/restaurant",
+    "units": "imperial",
+    "pages": 1,
+    "keyed_pages": [],
+    "url": "https://legacy.winnipeg.ca/finance/findata/matmgt/documents/2011/913-2011/913-2011_Drawing_A3-2-R0_Building_Sections.pdf",
+    "sha256": "88f2f538a0e1033108ac896e0a629284b5380397179618dd8f747304eacd9c45"
+   },
+   {
+    "file": "d3-005-A4-1.pdf",
+    "project": "Peguis Pavilion Upgrades and Entry Addition, Kildonan Park, 2021 Main Street, Winnipeg (Bid 913-2011)",
+    "location": "Winnipeg, Manitoba",
+    "category": "retail/restaurant",
+    "units": "imperial",
+    "pages": 1,
+    "keyed_pages": [],
+    "url": "https://legacy.winnipeg.ca/finance/findata/matmgt/documents/2011/913-2011/913-2011_Drawing_A4-1-R0_Enlarged_Plans.pdf",
+    "sha256": "7ceb925ef7f31f101f0fd8f4f9fbcaedd212129dbce3aa271e16c3096ee01786"
+   },
+   {
+    "file": "d3-005-A4-2-1.pdf",
+    "project": "Peguis Pavilion Upgrades and Entry Addition, Kildonan Park, 2021 Main Street, Winnipeg (Bid 913-2011)",
+    "location": "Winnipeg, Manitoba",
+    "category": "retail/restaurant",
+    "units": "imperial",
+    "pages": 1,
+    "keyed_pages": [],
+    "url": "https://legacy.winnipeg.ca/finance/findata/matmgt/documents/2011/913-2011/913-2011_Drawing_A4-2-1-R0_Vertical_Circulation-Stair_Plans_Sections_and_Details.pdf",
+    "sha256": "42b1294f5ee3d31f03e83bd58bac47b2e2eec9296036ed341185be0b51497779"
+   },
+   {
+    "file": "d3-005-A4-2-2.pdf",
+    "project": "Peguis Pavilion Upgrades and Entry Addition, Kildonan Park, 2021 Main Street, Winnipeg (Bid 913-2011)",
+    "location": "Winnipeg, Manitoba",
+    "category": "retail/restaurant",
+    "units": "imperial",
+    "pages": 1,
+    "keyed_pages": [
+     1
+    ],
+    "url": "https://legacy.winnipeg.ca/finance/findata/matmgt/documents/2011/913-2011/913-2011_Drawing_A4-2-2-R0_Vertical_Circulation-Stairs_and_Railing_Details.pdf",
+    "sha256": "fe80c03ed91d1e84a74f187e9fccb771dc87e761da27ba902de13543eab507e8"
+   },
+   {
+    "file": "d3-005-A4-2-3.pdf",
+    "project": "Peguis Pavilion Upgrades and Entry Addition, Kildonan Park, 2021 Main Street, Winnipeg (Bid 913-2011)",
+    "location": "Winnipeg, Manitoba",
+    "category": "retail/restaurant",
+    "units": "imperial",
+    "pages": 1,
+    "keyed_pages": [],
+    "url": "https://legacy.winnipeg.ca/finance/findata/matmgt/documents/2011/913-2011/913-2011_Drawing_A4-2-3-R0_Vertical_Circulation-Elevator_Plans_Sections_and_Details.pdf",
+    "sha256": "a37e78b5269fd1881f43ba3616c87a71b9c354b68a0322e18cdddce5477fc7c0"
+   },
+   {
+    "file": "d3-005-A4-2-4.pdf",
+    "project": "Peguis Pavilion Upgrades and Entry Addition, Kildonan Park, 2021 Main Street, Winnipeg (Bid 913-2011)",
+    "location": "Winnipeg, Manitoba",
+    "category": "retail/restaurant",
+    "units": "imperial",
+    "pages": 1,
+    "keyed_pages": [],
+    "url": "https://legacy.winnipeg.ca/finance/findata/matmgt/documents/2011/913-2011/913-2011_Drawing_A4-2-4-R0_Wall_Sections_and_Details.pdf",
+    "sha256": "403f0926e640dcf8e2fcac305d8bd646a110f75fdf1ab373be7d5528afddbf61"
+   },
+   {
+    "file": "d3-005-A4-3.pdf",
+    "project": "Peguis Pavilion Upgrades and Entry Addition, Kildonan Park, 2021 Main Street, Winnipeg (Bid 913-2011)",
+    "location": "Winnipeg, Manitoba",
+    "category": "retail/restaurant",
+    "units": "imperial",
+    "pages": 1,
+    "keyed_pages": [
+     1
+    ],
+    "url": "https://legacy.winnipeg.ca/finance/findata/matmgt/documents//2011/913-2011//913-2011_ADDENDUM_4/913-2011_Addendum_4-Drawing_A4-3-R1.pdf",
+    "sha256": "6384030f3fb0a9d81809d3d8a75b39c5e7b1bf014ec4238eb112e1bcd5375dd4"
+   },
+   {
+    "file": "d3-005-A4-4.pdf",
+    "project": "Peguis Pavilion Upgrades and Entry Addition, Kildonan Park, 2021 Main Street, Winnipeg (Bid 913-2011)",
+    "location": "Winnipeg, Manitoba",
+    "category": "retail/restaurant",
+    "units": "imperial",
+    "pages": 1,
+    "keyed_pages": [
+     1
+    ],
+    "url": "https://legacy.winnipeg.ca/finance/findata/matmgt/documents/2011/913-2011/913-2011_Drawing_A4-4-R0_Interior_Details.pdf",
+    "sha256": "71d5d2b85e4260c740ff6b3ac5c5bc0752bd50f13198be7495e09be2493f65e4"
+   },
+   {
+    "file": "d3-005-A5-1.pdf",
+    "project": "Peguis Pavilion Upgrades and Entry Addition, Kildonan Park, 2021 Main Street, Winnipeg (Bid 913-2011)",
+    "location": "Winnipeg, Manitoba",
+    "category": "retail/restaurant",
+    "units": "imperial",
+    "pages": 1,
+    "keyed_pages": [],
+    "url": "https://legacy.winnipeg.ca/finance/findata/matmgt/documents/2011/913-2011/913-2011_Drawing_A5-1-R0_Wall_Sections_and_Details.pdf",
+    "sha256": "4cf638e920ea4be42af88122718f5c0d691a0fa8aecc852ab6ac919aa70e0c4e"
+   },
+   {
+    "file": "d3-005-A5-2.pdf",
+    "project": "Peguis Pavilion Upgrades and Entry Addition, Kildonan Park, 2021 Main Street, Winnipeg (Bid 913-2011)",
+    "location": "Winnipeg, Manitoba",
+    "category": "retail/restaurant",
+    "units": "imperial",
+    "pages": 1,
+    "keyed_pages": [
+     1
+    ],
+    "url": "https://legacy.winnipeg.ca/finance/findata/matmgt/documents/2011/913-2011/913-2011_Drawing_A5-2-R0_Wall_Sections_and_Detials.pdf",
+    "sha256": "1c02424f567f5700a31f8cdbebef50faa77735cadc5a50e2d9064c41cbe5d340"
+   },
+   {
+    "file": "d3-005-A5-3.pdf",
+    "project": "Peguis Pavilion Upgrades and Entry Addition, Kildonan Park, 2021 Main Street, Winnipeg (Bid 913-2011)",
+    "location": "Winnipeg, Manitoba",
+    "category": "retail/restaurant",
+    "units": "imperial",
+    "pages": 1,
+    "keyed_pages": [],
+    "url": "https://legacy.winnipeg.ca/finance/findata/matmgt/documents/2011/913-2011/913-2011_Drawing_A5-3-R0_Wall_Sections_and_Details.pdf",
+    "sha256": "b2c8157a688c84c14116116f4e7fa210d6305f1914214970fe540de83e615f9b"
+   },
+   {
+    "file": "d3-005-A5-4.pdf",
+    "project": "Peguis Pavilion Upgrades and Entry Addition, Kildonan Park, 2021 Main Street, Winnipeg (Bid 913-2011)",
+    "location": "Winnipeg, Manitoba",
+    "category": "retail/restaurant",
+    "units": "imperial",
+    "pages": 1,
+    "keyed_pages": [],
+    "url": "https://legacy.winnipeg.ca/finance/findata/matmgt/documents/2011/913-2011/913-2011_Drawing_A5-4-R0_Wall_Sections_and_Details.pdf",
+    "sha256": "c83aba818b8ed5623e420cd06636529fb83ef484dc2f6a8c7eda906b77c202e2"
+   },
+   {
+    "file": "d3-005-A5-5.pdf",
+    "project": "Peguis Pavilion Upgrades and Entry Addition, Kildonan Park, 2021 Main Street, Winnipeg (Bid 913-2011)",
+    "location": "Winnipeg, Manitoba",
+    "category": "retail/restaurant",
+    "units": "imperial",
+    "pages": 1,
+    "keyed_pages": [],
+    "url": "https://legacy.winnipeg.ca/finance/findata/matmgt/documents/2011/913-2011/913-2011_Drawing_A5-5-R0_Roof_Details.pdf",
+    "sha256": "e9f7221ff882a004593e5f25ca477af80513da3c85447500b78bb5f6f24ffb88"
+   },
+   {
+    "file": "d3-005-A8-1.pdf",
+    "project": "Peguis Pavilion Upgrades and Entry Addition, Kildonan Park, 2021 Main Street, Winnipeg (Bid 913-2011)",
+    "location": "Winnipeg, Manitoba",
+    "category": "retail/restaurant",
+    "units": "imperial",
+    "pages": 1,
+    "keyed_pages": [
+     1
+    ],
+    "url": "https://legacy.winnipeg.ca/finance/findata/matmgt/documents//2011/913-2011//913-2011_ADDENDUM_4/913-2011_Addendum_4-Drawing_A8-1-R1.pdf",
+    "sha256": "8832f39725672525e435c897c4ea267639767f9ba51da099a4ae0d36b2bc9c56"
+   },
+   {
+    "file": "d3-005-A9-1.pdf",
+    "project": "Peguis Pavilion Upgrades and Entry Addition, Kildonan Park, 2021 Main Street, Winnipeg (Bid 913-2011)",
+    "location": "Winnipeg, Manitoba",
+    "category": "retail/restaurant",
+    "units": "imperial",
+    "pages": 1,
+    "keyed_pages": [
+     1
+    ],
+    "url": "https://legacy.winnipeg.ca/finance/findata/matmgt/documents/2011/913-2011/913-2011_Drawing_A9-1-R0_Plan_Details.pdf",
+    "sha256": "b75606198f471a2754d883a814f5e8aa9b14f6a78ec8e57458e8c3c225cb40b9"
+   },
+   {
+    "file": "d3-005-CS.pdf",
+    "project": "Peguis Pavilion Upgrades and Entry Addition, Kildonan Park, 2021 Main Street, Winnipeg (Bid 913-2011)",
+    "location": "Winnipeg, Manitoba",
+    "category": "retail/restaurant",
+    "units": "imperial",
+    "pages": 1,
+    "keyed_pages": [
+     1
+    ],
+    "url": "https://legacy.winnipeg.ca/finance/findata/matmgt/documents/2011/913-2011/913-2011_Drawing_CS-R0_Cover_Sheet.pdf",
+    "sha256": "f29d431a747eacc409bc98bcebe7c892c9f221cb447cef7033447925f9a5548a"
+   },
+   {
+    "file": "d3-006.pdf",
+    "project": "Revival Cafe, 197 Elm Street, Somerville MA",
+    "location": "Somerville, Massachusetts, USA",
+    "category": "retail/restaurant",
+    "units": "imperial",
+    "pages": 8,
+    "keyed_pages": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "url": "https://s3.amazonaws.com/somervillema-live/s3fs-public/Plan%20Set%2011-30-17.pdf",
+    "sha256": "1cd23db122e677d60502fd21858b6d4dc9d988b40fcebcf6bad49a967db41697"
+   },
+   {
+    "file": "d3-007.pdf",
+    "project": "Cambria Hotel, 515 Somerville Avenue, Somerville MA",
+    "location": "Somerville, Massachusetts, USA",
+    "category": "hotel",
+    "units": "imperial",
+    "pages": 10,
+    "keyed_pages": [
+     2,
+     3,
+     4,
+     5,
+     7,
+     8,
+     9,
+     10
+    ],
+    "url": "https://s3.amazonaws.com/somervillema-live/s3fs-public/SomervilleAve515_RemandAppeal_YEM.pdf",
+    "sha256": "1305229ae9aa79a3d13728ff55d91fbbbd5b8530a1255461e921426d7bd11163"
+   },
+   {
+    "file": "d3-008.pdf",
+    "project": "Surrey Office Building, 15550 32 Avenue, Surrey (7922-0376-00)",
+    "location": "Surrey, British Columbia",
+    "category": "commercial office",
+    "units": "both",
+    "pages": 43,
+    "keyed_pages": [
+     1,
+     8,
+     17,
+     19,
+     20,
+     34,
+     37,
+     40
+    ],
+    "url": "https://www.surrey.ca/sites/default/files/planning-reports/PLR_7922-0376-00.pdf",
+    "sha256": "18ad58e737af611a7ff9d82b4a5c3be13c48239527e4fac8f52a64c9f42e33a0"
+   },
+   {
+    "file": "d3-904.pdf",
+    "project": "NRC Building M-19 Room 340 office accommodation, Montreal Road Campus",
+    "location": "Ottawa, Ontario",
+    "category": "commercial office",
+    "units": "metric",
+    "pages": 14,
+    "keyed_pages": [
+     1,
+     2,
+     4,
+     6,
+     7,
+     9,
+     11,
+     12
+    ],
+    "url": "https://canadabuys.canada.ca/documents/pub/att/2022/06/13/87fdb72e2a909f2ea7daf35a777ff9c1/6009_drawings.pdf",
+    "sha256": "b315e1f99b371d0ad0dcf41e01afddacaf3fb907d3df0cdf6907ca6533b59613"
+   },
+   {
+    "file": "d3-911.pdf",
+    "project": "Teaja Organics cafe, Westbrook Library, 3406 Westbrook Avenue SW, Calgary",
+    "location": "Calgary, Alberta",
+    "category": "retail/restaurant",
+    "units": "imperial",
+    "pages": 1,
+    "keyed_pages": [
+     1
+    ],
+    "url": "https://www.calgary.ca/content/dam/www/realestate/documents/3406westbrookavsw/plan1-layout.pdf",
+    "sha256": "421bf7195edec2e1646be962218a1a6f4b474b97c5de564da19d3653b3a6f463"
+   },
+   {
+    "file": "d4-025.pdf",
+    "project": "Innisfail PDSTC Lunchroom Expansion (RCMP, NCCA17-0228)",
+    "location": "Innisfail, Alberta",
+    "category": "school/institutional",
+    "units": "metric",
+    "pages": 25,
+    "keyed_pages": [
+     2,
+     6,
+     10,
+     12,
+     15,
+     17,
+     20,
+     24
+    ],
+    "url": "https://canadabuys.canada.ca/documents/pub/att/2018/05/24/35e6ef55c32770672b659eaa2cce3981/drawings_final.pdf",
+    "sha256": "e17424deaed261d7c5c6f798ae70be989654a1e3c8177cb1ea85278ddf6fe95e"
+   },
+   {
+    "file": "d4-051.pdf",
+    "project": "Works Building Mechanical Upgrade, Regina",
+    "location": "Regina, Saskatchewan (no street address seen on the sheets read)",
+    "category": "industrial",
+    "units": "metric",
+    "pages": 18,
+    "keyed_pages": [
+     1,
+     3,
+     8,
+     9,
+     11,
+     13,
+     15,
+     16
+    ],
+    "url": "https://canadabuys.canada.ca/documents/pub/att/2015/11/13/5acbcffd29c291110264e1b2bd69a8d2/works_building-tender_package_1-combined_drawings.pdf",
+    "sha256": "651679b720ab9eb960e666717b9e19b0e0af0c929e3c67c1ce25e56e70fbb5ae"
+   },
+   {
+    "file": "d4-057.pdf",
+    "project": "New Modular Police Building and Employee Housing, Black Lake",
+    "location": "Lot 20, Black Lake Drive, Black Lake, Saskatchewan",
+    "category": "school/institutional",
+    "units": "metric",
+    "pages": 43,
+    "keyed_pages": [
+     7,
+     19,
+     22,
+     26,
+     30,
+     38,
+     41,
+     43
+    ],
+    "url": "https://canadabuys.canada.ca/documents/pub/att/2016/02/16/5e1417f718b7a05ae04116ed105274fc/architectural.pdf",
+    "sha256": "eb87aac9ab4c2ca2e95c868cb72841864980046d5e3d7ada2119f6634c5c13f5"
+   },
+   {
+    "file": "d4-090.pdf",
+    "project": "Tunnel Mountain Garage 'E' (Parks Canada maintenance garage)",
+    "location": "Tunnel Mountain Village Two operations compound, Banff National Park, Alberta",
+    "category": "industrial",
+    "units": "imperial",
+    "pages": 131,
+    "keyed_pages": [
+     8,
+     47,
+     51,
+     56,
+     59,
+     85,
+     100,
+     110
+    ],
+    "url": "https://canadabuys.canada.ca/documents/pub/att/2018/10/11/85dc1cb1cb91d5261c7d5689901d472f/dsp_5p421-18-1030a_specs_and_drawings.pdf",
+    "sha256": "5fe91591063d37482a2c2e75308aa937e12dfe1041834190651893c110d1b855"
+   },
+   {
+    "file": "d4-111.pdf",
+    "project": "Esquimalt Temporary Fire Hall, 1151 Esquimalt Road",
+    "location": "1151 Esquimalt Road, Esquimalt, British Columbia",
+    "category": "school/institutional",
+    "units": "metric",
+    "pages": 34,
+    "keyed_pages": [
+     8,
+     13,
+     18,
+     20,
+     24,
+     27,
+     28,
+     29
+    ],
+    "url": "https://www.esquimalt.ca/media/file/temporary-fire-hall-builtspdf",
+    "sha256": "218c984999a9c3dc4ffcbbc91df35e6ab3996ca7b0b2789896c65e9e83eb5051"
+   },
+   {
+    "file": "d4-180.pdf",
+    "project": "Binning Mixed-Use Development, 12767/12769 76 Avenue and 7615/7631 128 Street",
+    "location": "Surrey, British Columbia",
+    "category": "mixed-use",
+    "units": "both",
+    "pages": 69,
+    "keyed_pages": [
+     6,
+     19,
+     21,
+     27,
+     33,
+     47,
+     50,
+     54
+    ],
+    "url": "https://www.surrey.ca/sites/default/files/planning-reports/PLR_7920-0041-00.pdf",
+    "sha256": "f924082f26bd1df7209dc34c02a06c0d2ce22570aaab30f0baa06390bca1647f"
+   },
+   {
+    "file": "d4-191.pdf",
+    "project": "Chuck Bailey Recreation Centre Expansion, Phase 2, 13458 107A Avenue",
+    "location": "Surrey, British Columbia",
+    "category": "school/institutional",
+    "units": "metric",
+    "pages": 70,
+    "keyed_pages": [
+     9,
+     12,
+     42,
+     44,
+     48,
+     51,
+     69,
+     70
+    ],
+    "url": "https://www.surrey.ca/sites/default/files/media/tender_docs/221028_CBRCE_Phase_2_-_Issued_for_Review_-_Architectural.pdf",
+    "sha256": "fa10c0409a6df2eac41f518866ec3c4b5005c013dabcc7c75045a01ec378f97e"
+   },
+   {
+    "file": "d4-213.pdf",
+    "project": "Skyline K-8 School, Landover Drive and Castlebrook Drive",
+    "location": "Winnipeg, Manitoba",
+    "category": "school/institutional",
+    "units": "metric",
+    "pages": 14,
+    "keyed_pages": [
+     1,
+     2,
+     4,
+     8,
+     9,
+     10,
+     11,
+     14
+    ],
+    "url": "https://legacy.winnipeg.ca/PPD/Documents/CityPlanning/Reports/25-190809-VC.pdf",
+    "sha256": "4869ec987607e3c709e1669a67cfa22898defe8d4a2993a84af08ed0c68d8b10"
+   },
+   {
+    "file": "d4-251.pdf",
+    "project": "661 Broadway Avenue, Winnipeg",
+    "location": "661 Broadway Avenue, Winnipeg, Manitoba",
+    "category": "mixed-use",
+    "units": "imperial",
+    "pages": 16,
+    "keyed_pages": [
+     1,
+     2,
+     3,
+     4,
+     6,
+     7,
+     10,
+     16
+    ],
+    "url": "https://legacy.winnipeg.ca/PPD/Documents/CityPlanning/Reports/25-131982-VC.pdf",
+    "sha256": "990116455456ab767b6f8fd2e0dd26cbe8af734ab8cff9c3f1a03e6599a6e3ea"
    }
   ]
  }

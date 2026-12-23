@@ -2,6 +2,67 @@
 
 Read this before using automatic heights on a real job. Newest version first; earlier limits still apply unless a later section says otherwise.
 
+## 0.2.3.7
+
+These figures come from 39 projects and 91 rooms the app had never seen (Blueprint-Validation-Report.pdf). The answer keys were made and checked by AI, not by an estimator.
+
+**Heights: what the test showed**
+- 190 of 462 printed heights were found. Room ceilings: 23 of 79, 20 of them in one project. Wall heights: 2 of 35. Plates: 3 of 24. Bulkheads: 0 of 13. **Enter wall heights by hand and look at the ceiling plan yourself.**
+- **A ceiling height on one line with GWB, like "2750 mm GWB", is read but not offered.** The app files it as a board note, and says that no drawing note applies to the room.
+- **A ticked ceiling height can be wrong.** "CEILING HEIGHT = 9'-7" UNDER RIDGE BEAM" was ticked as a flat ceiling, and a 2100 mm lowered strip over kitchen cabinets can be ticked for the whole living space. 0.2.3.6 does the same.
+- Elevations in metres with no unit, on a sheet dimensioned in feet, are taken as feet (T/O WALL 19.15). They start unticked.
+- A top of plate is measured from the floor it is drawn from. TOP OF PLATE 19'-0", measured from the first floor, is offered unticked for an upper floor wall of 8'-0".
+
+**Heights: limits to know about**
+- The top of a wall printed as an elevation (T.O. WALL EL. 109'-0") gives no height, even beside a floor line. Type the wall height yourself.
+- A length lettered in two units on a dimension line (4.1 m [13'-6"]) is not read.
+- **Dimension lines on a scanned page are not read when Windows OCR has to read the page.** Look at those sections yourself.
+- A low wall with no height printed beside it (PONY WALL alone) is not flagged.
+- The list of readings is longer than in 0.2.3.6. Most of the extra lines repeat a value or give an elevation.
+- **More ceiling heights need a tick by hand.** A bare height on a ceiling plan (9'-0" AFF alone) is Low and starts unticked, even where the ceiling really is drywall.
+- **A note such as 9'-0" CLG with no finish is taken for drywall and starts ticked,** even where the ceiling is tile. Check the finish.
+- With the slope printed too (6:12 VAULTED CLG), a ceiling height in a vaulted room can start ticked. Check that it is the low side and not the peak.
+- The words SUSPENDED CEILING with no tile named give no height, because the ceiling can be tile or drywall.
+- A height followed by CLEAR after a name (LOBBY 9'-0" CLEAR) is no longer read. It is refused so that driveway and headroom clearances are not taken for ceilings.
+- **A ceiling note printed over three or more lines is not read.** If the lower parts of that ceiling have notes that are read, their height can start ticked for the whole room. This happened on 1 of 59 development drawing sets.
+- A tag in a narrow strip along a wall can be taken for the whole room, and the row can start ticked (1 of 59 sets). Only arrows with a filled head show the app that a tag belongs to another place.
+- A drywall ceiling note marked TYP is also offered, Low and unticked, to rooms whose own tag names another ceiling.
+- Reading the heights takes about 20% more computer time than in 0.2.3.6 (six larger development sets: 58 seconds against 48).
+- VAULTED ACT CEILING 12'-0" is shown as an acoustic ceiling only. The vault is not flagged.
+- A ceiling height in a room schedule reaches a room only when the room name matches, on the same page or the same storey.
+- A height worked out from two elevations is wrong if the two are measured from different levels. It is always Low and unticked.
+
+**Rooms: what the test showed**
+- Find room: 47 of 91 rooms within 5%, 58 within 10%. With no warning, 2 rooms were more than 25% off and 5 more were 10 to 25% off. Three others had the right area but 11 to 12% too little wall.
+- Without a warning it took dimension lines and coloured pipe lines drawn over the plan for walls, left out a shower, counted a closet with its own walls, stopped at built-in storage, and left out the strip in front of a bedroom door.
+- **Two rooms that 0.2.3.6 had right, with a needless warning, are now too small without one:** a washroom by 38% and a laundry by 12%.
+- Scan building: 27 of 91 rooms within 5%, 25 more than 25% off, no outline for 19. **One of the 25 has no mark:** a bathroom joined with the kitchen and living room. The button that selects all rooms except red, gold and doubtful ones ticks it too. Look at every outline first.
+
+**Rooms: limits to know about**
+- Find room leaves closets and walled-off corners out of a room where it recognizes them. The review window reminds you to measure them separately. A closet across the full width of a room can still be counted in the room without a warning.
+- All limits in the room code were chosen on 71 development plans, so they fit those plans better than yours.
+- Scan building with its review takes about 1.4 to 2 times as long as in 0.2.3.6. The slowest development page took 9.4 seconds on a busy computer (4.7 before).
+- The bathroom board needs a bathroom name printed as text inside the room. A scanned page without text gets none, and the review says so. MEN'S, WOMEN'S, UNISEX, WR and PR are not taken for bathroom names. If an outline wrongly joins a bathroom to other rooms, all its walls get that board. "W/C" written for a wheelchair turning space counts as a bathroom. The window lists the rooms: read that list.
+
+**Floor heights**
+- One row is one drawing page, not one storey. A page with two floor plans gets one wall height for both. Set the other plan in **Heights**.
+- It knows that the drawings disagree about a room only after Auto heights was applied. Until then it changes that room like any other.
+- Pages scanned before 0.2.3.7 do not record that you typed a room's height in the scan's room list. If every scanned wall left on such a page has the same typed height, Floor heights can still replace it without the replace tick. The preview shows the height being replaced.
+- On a page scanned before 0.2.3.7 where one room was given its own height, no scanned wall changes by default. Set that room in **Heights** first. The replace tick would overwrite its height too.
+- A wall marked as a gable-end wall but drawn with one height takes the page height like any other wall.
+- Changing a height removes the measurement's "checked" mark.
+
+**Old jobs**
+- Area, sheets and price stay the same. The readiness check can list more open items than before, and a problem you accepted earlier can come back for another look, such as unplaced openings or a possible duplicate.
+- A height that was applied from a note the app no longer reads the same way is listed as Missing. The number stays.
+- A job from the 0.2.1, 0.3.0 or 0.4.0 test build that has several PDFs becomes one job per PDF. The sheets are rounded up in each, so together they can need more sheets and cost more. A job this version cannot calculate is left out and named. It stays in the untouched copy of the file.
+- The customer PDF and the quotation do not name a high work allowance, although it is in the price.
+
+**Testing**
+- The Windows build runs the checks and an automatic test of the installed app, which now also opens the Floor heights window. Nobody has worked through these changes by hand on Windows.
+- Scanned pages were tested with real Windows OCR on 32 pages of two drawing sets: 9 of 72 heights are found (3 in 0.2.3.6), all as suggestions, and none is a ceiling or wall height. Reading them took 73 seconds on the build computer (48 before). The size of the page picture was chosen on these same pages.
+- About 25 smaller rules have no check that fails when they are changed.
+
 ## 0.2.3.6
 
 **How well it works on drawings it has never seen.** 39 projects (Canada 26, US 13) were held back until the code was locked, then scored once. Answer keys and room measurements are Level C: prepared by AI and checked by a second AI pass, not verified by an estimator. 15 of the projects are from Winnipeg and none are from Alberta.

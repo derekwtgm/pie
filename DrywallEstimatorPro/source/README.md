@@ -1,8 +1,10 @@
-# Drywall Estimator Pro 0.2.3.6
+# Drywall Estimator Pro 0.2.3.7
 
 Development preview for Windows 11 x64 • 23 December 2026 • unsigned
 
-**Scan building warnings and ceiling-plan heights.** 0.2.3.6 marks doubtful outlines in Scan building and asks for a tick on each one before it can be saved. Auto heights reads tags on ceiling plans and no longer takes a dimension lettered as a window, door or guard for a wall height. On 39 projects the app had never seen, it found 111 of 383 heights printed as text, but no printed wall heights. Find room was more than 25% off with no warning on 7 of 91 rooms. Check every room and enter wall heights by hand.
+**Floor heights, and safer rooms and heights.** 0.2.3.7 lets you type the wall and ceiling height of a drawing page once, and shows the effect on area, sheets and price before you apply it. Find room compares several readings of a room and warns when it cannot settle which is right. No warning does not mean that they agreed. Auto heights reads more wall, ceiling and level notes, and starts more of the uncertain ones unticked. A ticked height can still be wrong. The manual was compared with the app, and 78 places that did not match were corrected. On 39 projects the app had never seen, it found 190 of 462 heights printed as text (0.2.3.6: 162), but only 2 of 35 wall heights. Find room was more than 25% off with no warning on 2 of 91 rooms (0.2.3.6: 6). Check every room and every height against the drawing.
+
+**From 0.2.3.6.** 0.2.3.6 marked doubtful outlines in Scan building and asked for a tick on each one before it could be saved. Auto heights read tags on ceiling plans and no longer took a dimension lettered as a window, door or guard for a wall height.
 
 **From 0.2.3.5.** 0.2.3.5 gave Find room the drawing scale. A doubtful outline comes with a red warning and a box you must tick before saving. It also reads more level markers, including values printed in feet and metres together.
 

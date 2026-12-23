@@ -1,3 +1,13 @@
+0.2.3.7   /   Floor heights, safer rooms and heights
+
+Back up projects before opening them. 0.2.3.7 uses the same project database as 0.2.3.3 to 0.2.3.6 (version 3). Coming from 0.2.3.2 or older, the first start upgrades the database and keeps an untouched copy beside it (projects.db.before-v3-...depbackup). A project file from the test builds 0.2.1, 0.3.0 or 0.4.0 of 11 December is converted, after keeping a copy, and the app lists what it did. The area, sheets and price of saved jobs do not change, with one exception: a test-build job with several PDFs becomes one job per PDF, with the sheets rounded up in each.
+
+Fixed: in a job with bulkheads and rooms of several heights, a change could be refused with "Surface types do not add up to the installed area". 0.2.3.2 to 0.2.3.6 have this fault.
+
+New: Floor heights, beside Auto heights on the toolbar. Type the wall and ceiling height of a drawing page once; it shows what changes, what stays and why, and the price before and after. One Undo puts everything back. Find room compares several readings of a room and warns when it cannot settle which is right. No warning does not mean that they agreed. Bare heights on ceiling plans (9'-0" AFF alone), and heights worked out from two elevations, start unticked. A note such as 9'-0" CLG still starts ticked: check that the ceiling is drywall and not tile.
+
+IMPORTANT: compare every room's area with the plan, warned or not. On 91 rooms from new drawings, Find room was within 5% on 47, and more than 25% off with no warning on 2. Enter wall heights by hand: only 2 of 35 printed wall heights were found. Check every ticked ceiling height, above all in vaulted rooms and kitchens.
+
 0.2.3.6   /   Scan building warnings, ceiling-plan heights
 
 Back up projects before opening them. 0.2.3.6 uses the same project database as 0.2.3.3, 0.2.3.4 and 0.2.3.5 (version 3). Coming from 0.2.3.2 or older, the first start upgrades the database and keeps an untouched copy beside it (projects.db.before-v3-...depbackup).

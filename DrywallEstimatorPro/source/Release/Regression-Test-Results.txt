@@ -1,3 +1,63 @@
+Drywall Estimator Pro 0.2.3.7 - regression test results
+=======================================================
+
+1. Automated checks
+   Linux build container:            2441 checks passed, 0 failed. 0.2.3.6 had 1567.
+   Windows CI (commit 13dd17a):      2441 checks passed, 0 failed.
+   The release build runs them again: see Windows-Validation-Results.txt.
+
+2. Worked example: 451 sq ft, 16 sheets, $383.35, also after upgrading 0.2.0 and 0.2.3.2 databases.  PASS
+
+3. Saved jobs: the database is unchanged (version 3). The same upgrade checks pass.
+   200 random jobs saved with 0.2.3.6 (4,107 measurements), and the sample databases from 0.2.0, 0.2.3 and 0.2.3.2,
+   were opened and saved again with the locked code: areas, sheets, board orders, labour, boards, subtotal, tax and
+   total were identical. 70 of the 200 quotations changed, only in the list of what else is included in the price.
+   The readiness lists are longer: 262 more open items over the 200 jobs, and 59 accepted notes that ask again
+   (55 possible duplicates, 4 about openings).
+   An independent review made the same comparison on 80 other random jobs (1,721 measurements): 0 differences.
+   Project files of the December test builds: 300 random jobs were written by the real 0.4.0 build and converted.
+   209 jobs with one PDF or none kept every area, sheet count and price (in 20 of them nothing was measured; a price
+   that was blank there now shows 0). 47 jobs with several PDFs became one job per PDF with the same areas in total
+   (sheets are rounded up in each).
+   44 jobs with a separate scale for a part of a page were left out and named. 0 wrong.
+
+4. Mutation testing (a rule is removed or changed on purpose; a check must fail)
+   Floor heights:    62 changes, 61 noticed. The last one showed a wrong rule, which was removed.
+   Rooms:            about 57 changes. 3 rules had no check and got one. 8 smaller ones still have none; 1 was not tried.
+   Walls and levels: 102 changes. 26 rules had no check: 13 got one, 13 smaller ones still have none.
+   Ceilings:         113 changes. About 25 rules had no check and got one. 5 smaller ones still have none.
+   Joining the work: 68 changes, all noticed.
+   Heights, final review: 12 changes, 11 noticed. The last rule had no check and got one.
+
+5. Earlier drawings (all development data), heights in the text with a value, found / not in the key
+                                   0.2.3.6          0.2.3.7
+   0.2.3.2 benchmark (960)         515 / 569        541 / 613
+   0.2.3.3 validation (812)        604 / 213        611 / 251
+   0.2.3.5 test drawings (286)     126 / 180        162 / 270
+   0.2.3.6 test drawings (383)     111 / 52         219 / 123
+   Other development files (224)   119 / 306        124 / 335
+   All (2,665)                     1475 / 1320      1657 / 1592
+   Three statements 0.2.3.6 found are no longer read, and that is right: one is a row in a floor-area table, two are
+   distances between levels on one elevation sheet that 0.2.3.6 took for a floor level.
+
+   Rooms, 225 development rooms on 71 plans
+                                          0.2.3.6          0.2.3.7
+   Find room gives a result               204              214
+   Find room within 5%                    114              141
+   Find room within 10%                   135              162
+   Find room more than 25% off            43               29
+     of these with no warning             9                0
+   Find room 10 to 25% off, no warning    16               9
+   Scan building within 5%                69               69
+   Scan building more than 25% off        41               41
+     of these with no warning             2                0
+   Scan building's outlines did not change; its warnings did.
+
+6. New drawings, scored once with the code locked: see Blueprint-Validation-Report.pdf.
+
+----------------------------------------------------------------------------------------------------
+The 0.2.3.6 and earlier results follow for reference.
+
 Drywall Estimator Pro 0.2.3.6 - regression test results
 =======================================================
 
