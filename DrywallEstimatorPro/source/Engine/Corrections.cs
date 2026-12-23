@@ -11,6 +11,10 @@ public static class Corrections
     public const string Ignore = "Ignore this reading", Value = "Use a corrected value", Tag = "Finish tag meaning";
     public static readonly string[] Kinds = [Ignore, Value, Tag];
 
+    // A tag meaning supplies only the material: the digits are still the reader's own.
+    const string MeaningGiven = "contractor: ";
+    public static bool GivesValue(HeightNote n) => n.Corrected != null && n.Legend?.StartsWith(MeaningGiven, StringComparison.Ordinal) != true;
+
     // A rule with a page and position matches that one reading (within 3 page units); without
     // them it matches the same text anywhere in this project. Tag rules match the tag code.
     public static bool Matches(Correction c, HeightNote n) => c.Kind == Tag
@@ -40,17 +44,28 @@ public static class Corrections
         {
             int i = -1;
             for (int k = 0; k < rules.Count && i < 0; k++) if (Matches(rules[k], n)) i = k;
-            if (i < 0) { result.Add(n); continue; }
+            if (i < 0)
+            {
+                // A height worked out from two elevations goes when one of them was ignored or corrected.
+                if (n.From is not var (upper, floor) || !rules.Any(r => Matches(r, upper) || Matches(r, floor))) result.Add(n);
+                continue;
+            }
             used[i]++;
             var r = rules[i];
             if (r.Kind == Ignore) continue;
             string why = $"corrected by contractor ({r.Recorded:yyyy-MM-dd}): {r.Note}";
             result.Add(r.Kind == Value
-                ? n with { Feet = r.Feet!.Value, Corrected = why }
+                // The height entered is in feet above the floor: the printed unit, elevation and suggestion marks no longer apply.
+                // A tag without a legend stays unused: its value says nothing about the material.
+                ? n with
+                {
+                    Feet = r.Feet!.Value, Corrected = why, Datum = false, From = null, Unit = n.Unit?.Contains(Vertical.NoLegend) == true ? Vertical.NoLegend : null,
+                    Method = n.Method == OcrText.Suggested ? OcrText.Method : n.Method
+                }
                 : n with
                 {
                     Surface = r.Meaning switch { "Gypsum" => "Ceiling", "Acoustic" => "Acoustic", _ => "Other finish" },
-                    Legend = "contractor: " + r.Note, Unit = n.Unit?.Replace(Vertical.NoLegend, "") is { Length: > 0 } u ? u : null, Corrected = why
+                    Legend = MeaningGiven + r.Note, Unit = n.Unit?.Replace(Vertical.NoLegend, "") is { Length: > 0 } u ? u : null, Corrected = why
                 });
         }
         var log = rules.Select((r, k) => $"{r.Kind} • \"{r.Line}\"" + (r.Page is int p ? $" on p{p}" : " anywhere in this project") +

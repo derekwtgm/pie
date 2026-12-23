@@ -19,6 +19,22 @@ public record Face3(string Id, Guid Trace, int Page, string Kind, int Segment, P
     public int Strips { get; init; }
     public double Length { get; init; }
     public double[][] Cuts { get; init; } = [];
+    // Drawn from a ceiling measurement, whatever surface type was chosen for it.
+    public bool Ceiling { get; init; }
+}
+
+// How the 3D window looks at the model. The page runs right and down and heights go up; the window's
+// space runs right, up and toward the viewer. So down the page becomes toward the viewer: the other sign
+// would show the building as its mirror image.
+public static class SceneView
+{
+    public static P3 World(P3 p) => new(p.X, p.Z, p.Y);
+    // From the building toward the camera, for a turn and a tilt in degrees.
+    public static P3 Toward(double yaw, double pitch)
+    {
+        double y = yaw * Math.PI / 180, t = pitch * Math.PI / 180;
+        return new(Math.Cos(t) * Math.Sin(y), Math.Sin(t), Math.Cos(t) * Math.Cos(y));
+    }
 }
 
 // Per measurement: the estimate's area, the area of the drawn 3D faces, and what the
@@ -70,7 +86,7 @@ public static class SceneBuilder
             {
                 var plane = Plane(t, traces, f, fallback, out string note);
                 double area = Area(plane);
-                faces.Add(new($"{t.Id:N}/plane", t.Id, t.Page, SurfaceKind.Of(t), 0, plane, [], 1, 0, area, t.ScannedRoom, note));
+                faces.Add(new($"{t.Id:N}/plane", t.Id, t.Page, SurfaceKind.Of(t), 0, plane, [], 1, 0, area, t.ScannedRoom, note) { Ceiling = true });
                 lines.Add(new(t.Id, SurfaceKind.Of(t), m.Ceiling, area, 0, note));
                 continue;
             }

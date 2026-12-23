@@ -47,7 +47,7 @@ public record VerticalDimension(int Page, double X, double Top, double Bottom, d
 // 1 classify strokes, 2 find terminators, 3 merge collinear vertical lines and split them at
 // terminators, 4 attach dimension text, 5 calibrate the scale per region and check consistency,
 // 6 read the end labels, 7 classify what each dimension measures.
-public static class Dimensions
+public static partial class Dimensions
 {
     public record Diagnostics(int Strokes, int Vertical, int Ticks, int Arrows, int Lines, int Spans, int WithText, int Consistent, int Inconsistent, int Labelled);
 
@@ -95,13 +95,14 @@ public static class Dimensions
         }
         m = Regex.Match(s, @"^(\d{3})(?: ?MM)$");
         if (m.Success) return decimal.Round(int.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture) / 304.8m, 6);
-        return null;
+        return OtherLength(s);
     }
 
     // Words at the end of a vertical dimension, after the construction OCR candidates
     // (T/O for TIO, U/S for IJ/S). What kind of datum it is, or null.
     public static string? EndKind(string text)
     {
+        if (LedEnd(text, out var led)) return led;
         var s = " " + Vertical.Normal(text) + " ";
         foreach (var c in OcrCandidates.Labels(s)) s = c;
         // The upper line of a name lettered on two lines ("SECOND FLOOR TOP" over "PLATE") names no floor.
@@ -169,7 +170,7 @@ public static class Dimensions
     // markers: level markers read on the page, whose value is lettered apart from the name.
     public static (List<VerticalDimension> Found, Diagnostics Stages) Find(int page, IReadOnlyList<Seg> strokes, IReadOnlyList<PlacedText> texts, IReadOnlyList<HeightNote>? markers = null)
     {
-        texts = JoinTurned(texts);
+        texts = WithFractions(JoinTurned(texts));
         // 1 Classify strokes.
         var vertical = strokes.Where(IsVertical).ToList();
         var horizontal = strokes.Where(s => IsHorizontal(s) && s.Length >= 1).ToList();
@@ -238,7 +239,7 @@ public static class Dimensions
                 pairs.Add((si, ti, off / size + mid * 4 + (t.Turned ? 0 : 1)));
             }
         var spanText = new Dictionary<int, int>(); var usedText = new HashSet<int>();
-        foreach (var p in pairs.OrderBy(p => p.Score).ThenBy(p => p.Span).ThenBy(p => p.Text))
+        foreach (var p in pairs.OrderBy(p => Rounded(lengths[p.Text].T)).ThenBy(p => p.Score).ThenBy(p => p.Span).ThenBy(p => p.Text))
             if (!spanText.ContainsKey(p.Span) && usedText.Add(p.Text)) spanText[p.Span] = p.Text;
 
         var found = new List<VerticalDimension>();
@@ -314,6 +315,8 @@ public static class Dimensions
             };
             if (f.Purpose != null && kind != DimensionKind.Unlabelled) { mismatch = $"it is lettered \"{f.Purpose}\""; kind = DimensionKind.Unlabelled; }
             ends[i] = (near.Top.FirstOrDefault(x => x.Text == top).From, near.Bottom.FirstOrDefault(x => x.Text == bottom).From);
+            if (kind == DimensionKind.FloorToStructure && NoRoomHeight(f, ends[i].Top!, ends[i].Bottom!, words.Where(w => w.K == "Floor").Select(w => w.T), Marker) is { } why) { mismatch = why; kind = DimensionKind.Unlabelled; }
+            if (kind != DimensionKind.Unlabelled && OtherEnds(f, ends[i].Top!, ends[i].Bottom!, Marker) is { } other) { mismatch = other; kind = DimensionKind.Unlabelled; }
             found[i] = f with { TopLabel = top, BottomLabel = bottom, Kind = kind, Note = mismatch ?? f.Note };
         }
         // Two dimensions between the same two labels with different values: at most one of them runs from line to
@@ -384,13 +387,14 @@ public static class Dimensions
     }
 
     // Height notes from labelled, scale-consistent dimensions: floor to ceiling sets a ceiling
-    // height, floor to plate a wall height, floor to floor a storey. Read by "Dimension line".
+    // height, floor to plate a wall height, floor to an underside the height below that structure, floor to floor a
+    // storey. Read by "Dimension line".
     public const string Method = "Dimension line";
     public static IEnumerable<HeightNote> Notes(int page, string sheet, IEnumerable<VerticalDimension> found) => found
-        .Where(f => f.Kind is DimensionKind.FloorToCeiling or DimensionKind.FloorToPlate or DimensionKind.FloorToFloor && f.Scale != "Inconsistent")
-        .Select(f => new HeightNote(page, f.Kind switch { DimensionKind.FloorToCeiling => "Ceiling", DimensionKind.FloorToPlate => "Plate", _ => "Floor to floor" },
+        .Where(f => f.Kind != DimensionKind.Unlabelled && f.Scale != "Inconsistent")
+        .Select(f => CeilingNotes.Of(new HeightNote(page, f.Kind switch { DimensionKind.FloorToCeiling => "Ceiling", DimensionKind.FloorToPlate => "Plate", DimensionKind.FloorToStructure => "Structure AFF", _ => "Floor to floor" },
             decimal.Round(f.Feet, 4), $"{f.Text} ({f.BottomLabel} to {f.TopLabel})", sheet)
-        { At = f.TextAt, Method = Method, Approximate = Tolerance.IsMatch(Vertical.Normal(f.Text)) });
+        { At = f.TextAt, Method = Method, Approximate = Tolerance.IsMatch(Vertical.Normal(f.Text)) }, f.TopLabel));
 
     // Room heights dimensioned storey over storey on a section: on one dimension line, room heights
     // stand apart by no more than a floor's thickness and at least one of them starts at a named floor. The ends
@@ -450,7 +454,6 @@ public static class OcrCandidates
         (new(@"^(\d{1,3})'-?([0-9O]{1,2})$", RegexOptions.CultureInvariant), "$1'-$2\"", "missing inch mark"),
         (new(@"^(\d{1,3})-(\d{1,2})""$", RegexOptions.CultureInvariant), "$1'-$2\"", "missing foot mark"),
         (new(@"^(?=[\dO]{4}$)(?=.*O)(?=.*\d).*$", RegexOptions.CultureInvariant), "$0", "letter O read for zero in a door or window size"),
-        (new(@"^(\d{2,3})(\d)'-(\d)""?$", RegexOptions.CultureInvariant), "$1'-$2\"", "inch mark read as a digit"),
     ];
 
     public record Candidate(string Raw, string Suggested, string Why);
@@ -489,20 +492,26 @@ public static class CeilingTags
 {
     static readonly Regex Title = new(@"\bRCP\b|\bCEILING PLANS?\b", RegexOptions.CultureInvariant), Reference = new(@"\b(?:SEE|REFER|PER|NOTES?)\b", RegexOptions.CultureInvariant);
     static readonly Regex Height = new(@"^(?<mark>\+\s*/\s*-|±|\+|@)?\s*(?:(?<ft>\d{1,2})'\s*-\s*(?<in>\d{1,2})(?:\s+(?<n>\d)/(?<d>[248]))?""|(?<mm>\d{4})(?<unit>\s?MM)?)\s*(?<after>\+\s*/\s*-|±|AFF)?$", RegexOptions.CultureInvariant);
-    static readonly Regex Around = new(@"^(?:(?:EXISTING|EXIST|EXG|EX|NEW|PROPOSED|PAINTED|PTD) )+|(?: CEILING| CLG)$|(?<=[A-Z]{2})-?\d{1,2}[A-Z]?$| - [A-Z]$", RegexOptions.CultureInvariant);
+    static readonly Regex Around = new(@"^(?:(?:EXISTING|EXIST|EXG|EX|XST'?G|NEW|PROPOSED|PAINTED|PTD) )+|(?: CEILING| CLG)$|(?<=[A-Z]{2})-?\d{1,2}[A-Z]?$| - [A-Z]$", RegexOptions.CultureInvariant);
     // What is hung or set at a height on the same sheets (PENDANT LIGHT over 7'-0" AFF, JOISTS @ 2400): that height is its own.
     static readonly Regex Fixture = new(@"\b(?:LIGHTS?|LIGHTING|LTG|FIXTURES?|PENDANTS?|SCONCES?|LUMINAIRES?|LAMPS?|CHANDELIERS?|EXIT|SIGNS?|SIGNAGE|SPRINKLERS?|HEADS?|DIFFUSERS?|GRILLES?|REGISTERS?|SPEAKERS?|CAMERAS?|SENSORS?|DETECTORS?|THERMOSTATS?|FANS?|HEATERS?|TRACKS?|CURTAINS?|DRAPERY|BLINDS?|VALANCE|MIRRORS?|SCREENS?|PROJECTORS?|DUCTS?|PIPES?|CONDUITS?|BEAMS?|HEADERS?|LINTELS?|JOISTS?|DOORS?|WINDOWS?|OPENINGS?|SILLS?|GLAZING|CABINETS?|MILLWORK|UPPERS|SHEL(?:F|VES|VING)|RAILS?|TILES?|PARTITIONS?|SPAC(?:ED|ING)|OC|O/C|CENTRES?|CENTERS?|MTD|MOUNT(?:ED|ING)?|HUNG|HANGERS?)\b", RegexOptions.NonBacktracking);
     // A type code (C1, GWB-1) means what the set's own legend says; without a legend entry its height is never applied.
     static readonly Regex Code = new(@"^(?:C-?\d{1,2}|[A-Z]{2,5}-\d{1,2}[A-Z]?)$", RegexOptions.CultureInvariant);
-    static string? Finish(string text)
+    internal static bool Hung(string line) => Fixture.IsMatch(line);
+    // Other is the material when the text names one that is not drywall (CONC., WOOD): a ceiling, but not one to board.
+    internal static string? Finish(string text, out string? other)
     {
-        var s = Vertical.Normal(text);
+        other = null;
+        var s = Vertical.Normal(text).Trim('.', ',', '*', ' ');
         for (int i = 0; i < 3; i++) s = Around.Replace(s, "").Trim();
-        if (Regex.IsMatch(s, @"^(?:GB|GWB|GYP(?:SUM)?(?: ?(?:BD|BOARD))?|DRYWALL|PLASTER|CONC(?:RETE)?(?: CAP)?|SLAB|PLY(?:WOOD)?|C-?\d{1,2})$")) return "Ceiling"; // C1: a ceiling type of the sheet's own list
-        if (Regex.IsMatch(s, @"^(?:ACT|ACP|ACS|APC|APS|AP|T-?BAR|ACOUSTIC(?: TILE| PANEL)?)$")) return "Acoustic";
+        if (Regex.IsMatch(s, @"^(?:GB|GWB|GYP(?:SUM)?(?: ?(?:BD|BOARD))?|DRYWALL|DW|PLASTER|C-?\d{1,2})$")) return "Ceiling"; // C1: a ceiling type of the sheet's own list
+        if (Regex.IsMatch(s, @"^(?:CONC(?:RETE)?(?: CAP)?|SLAB|PLY(?:WOOD)?|WOOD|WD|METAL|MTL)$")) { other = CeilingNotes.Other(s); return "Ceiling"; }
+        // The underside of a bare deck or structure: no ceiling at all.
+        if (Regex.IsMatch(s, @"^(?:(?:MTL|METAL|STEEL|EXPOSED|EXP) DECK|(?:EXPOSED|EXP|OPEN TO) STRUCT(?:URE)?|EXPOSED)$")) return "Structure AFF";
+        if (Regex.IsMatch(s, @"^(?:ACT|ATC|ACP|ACS|APC|APS|AP|T-?BAR|ACOUSTIC(?: TILE| PANEL)?)$")) return "Acoustic";
         // Named with other words (GWB SOFFIT, SUSPENDED T-BAR): still a bulkhead or an acoustic ceiling, never the drywall ceiling.
         if (s.Length > 30) return null;
-        return Regex.IsMatch(s, @"\b(?:B'?HD|BULKHEAD|DROPPED|SOFFIT)\b") ? "Bulkhead" : Regex.IsMatch(s, @"\b(?:ACT|T-?BAR|ACOUSTIC)\b") ? "Acoustic" : null;
+        return Regex.IsMatch(s, @"\b(?:B'?HD|BH|B/H|BULKHEAD|DROPPED|SOFFIT)\b") ? "Bulkhead" : Regex.IsMatch(s, @"\b(?:ACT|T-?BAR|ACOUSTIC)\b") ? "Acoustic" : null;
     }
     // A sheet titled as a ceiling plan in lettering larger than its ordinary text.
     public static bool Sheet(IReadOnlyList<TextPiece> lines)
@@ -511,9 +520,12 @@ public static class CeilingTags
         var sizes = lines.Select(l => l.Size).Order().ToArray();
         return lines.Any(l => l.Text.Length <= 70 && l.Size >= 1.2 * sizes[sizes.Length / 2] && Vertical.Normal(l.Text) is var t && Title.IsMatch(t) && !Reference.IsMatch(t));
     }
-    public static IEnumerable<HeightNote> Read(int page, string sheet, IReadOnlyList<TextPiece> lines, IReadOnlyList<HeightNote> known, Func<IReadOnlyList<Seg>> strokes)
+    public static IEnumerable<HeightNote> Read(int page, string sheet, IReadOnlyList<TextPiece> lines, IReadOnlyList<HeightNote> known, Func<IReadOnlyList<Seg>> strokes, bool codes = false)
     {
         (List<Seg> Horizontal, List<Seg> Slanted)? drawn = null;
+        HashSet<Pt>? placed = null;
+        foreach (var l in lines)
+            if (CeilingNotes.Read(page, Vertical.Normal(l.Text), sheet, l.Text.Trim(), true) is { } tag && !known.Any(n => n.Page == page && n.At == l.At) && !CeilingNotes.Explained(tag, l, lines)) yield return tag with { At = l.At };
         foreach (var v in Vertical.JoinFractions(lines))
         {
             if (v.Text.Length > 16 || v.H <= 0 || v.W <= v.H || Height.Match(Vertical.Normal(v.Text)) is not { Success: true } m) continue;
@@ -525,20 +537,25 @@ public static class CeilingTags
             double h = v.H;
             var over = lines.Where(t => v.At.Y - t.At.Y > .7 * h && v.At.Y - t.At.Y < 2.6 * h && t.W > 0
                 && (Math.Abs(t.At.X - v.At.X) <= 1.2 * h || Math.Abs(t.At.X - t.W / 2 - v.At.X + v.W / 2) <= 1.2 * h)).OrderBy(t => v.At.Y - t.At.Y).FirstOrDefault();
-            string? surface = over == null ? null : Finish(over.Text);
+            string? other = null, surface = over == null ? null : Finish(over.Text, out other);
             string mark = m.Groups["mark"].Value, after = m.Groups["after"].Value;
             // A plus alone is a level sign on metric drawings (+4879); over feet and inches it is a height above the floor.
             bool marked = mark.Length > 0 && !(mark == "+" && m.Groups["mm"].Success) || after.Length > 0 || m.Groups["unit"].Success;
-            if (surface == null && !marked) continue;
+            // Any other code over the height: only the set's own list of ceiling types can say what it is. Codes asks for these as well.
+            string? type = codes && surface == null && over != null ? CeilingNotes.TypeCode(over.Text) : null;
+            bool coded = surface == null && !marked && !(placed ??= CeilingNotes.Placed(lines, t => t.Text.Length <= 16 && t.H > 0 && t.W > t.H && Height.IsMatch(Vertical.Normal(t.Text)))).Contains(v.At);
+            if (coded && type == null) continue;
             if (surface == null && Dimensions.LetteredWith(v, lines).Any(t => Fixture.IsMatch(Vertical.Normal(t.Text)))) continue;
             if (surface == null && Dimensions.OnDimensionLine(v, (drawn ??= Dimensions.HorizontalLines(strokes())).Horizontal, drawn.Value.Slanted)) continue;
             if (known.Any(n => n.Page == page && Math.Abs(n.Feet - feet) < .001m && n.At is Pt at && at.Distance(v.At) <= 4 * h)) continue;
-            yield return new(page, surface ?? "Ceiling", feet, (surface == null ? "ceiling plan tag " : over!.Text.Trim() + " ") + v.Text.Trim(), sheet)
+            var note = new HeightNote(page, coded ? "Finish tag" : surface ?? "Ceiling", feet, (surface == null && !coded ? "ceiling plan tag " : over!.Text.Trim() + " ") + v.Text.Trim(), sheet)
             {
                 At = v.At, Unit = m.Groups["mm"].Success && !m.Groups["unit"].Success ? Vertical.MillimetresInferred : null,
-                Tag = surface != null && Vertical.Normal(over!.Text) is var code && Code.IsMatch(code) ? code : null,
-                Approximate = mark is not ("" or "+" or "@") || after is not ("" or "AFF")
+                Tag = surface != null && Vertical.Normal(over!.Text) is var code && Code.IsMatch(code) ? code : type,
+                Approximate = mark is not ("" or "+" or "@") || after is not ("" or "AFF"),
+                Finish = surface == null ? CeilingNotes.NotKnown : other
             };
+            if (!CeilingNotes.Explained(note, v, lines)) yield return note;
         }
     }
 }

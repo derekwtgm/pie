@@ -23,8 +23,67 @@ public static class DimensionChecks
     static PlacedText Turned(string text, double x, double y) => new(text, new(x, y), 1.2, 1.2, 4);
     static PlacedText Flat(string text, double x, double y) => new(text, new(x, y), 1.2, 1.2 * text.Length * .6, 1.2);
 
+    // 0.2.3.7: decimals and separate fractions on dimension lines, ends named T/O or U/S something, and the height
+    // below a structure.
+    static void OtherForms(Action<string, bool> test)
+    {
+        foreach (var (text, feet) in new (string, decimal?)[]
+        {
+            ("2.46m", 2.46m / .3048m), ("3.00 m", 3m / .3048m), ("12.00 ft", 12m), ("9.5'", 9.5m),
+            // Decimals without a unit, and lengths no room has.
+            ("2.464", null), ("0.15 m", null), ("45.0 m", null), ("0.5'", null)
+        }) test($"Dimension text {text} is {(feet is decimal f ? f.ToString("0.###", CultureInfo.InvariantCulture) + " ft" : "no length")}", Dimensions.Length(text) is var got && (got == null) == (feet == null) && Math.Abs((got ?? 0) - (feet ?? 0)) < .0001m);
+
+        // 8'-0" at 12 units to the foot, floor at y=300 and ceiling at y=204.
+        PlacedText[] ends = [Flat("MAIN FLOOR", 240, 300), Flat("U/S CLG", 240, 204)];
+        decimal? Read(IEnumerable<Seg> strokes, params PlacedText[] texts) => Dimensions.Find(3, strokes.ToList(), [.. texts, .. ends]).Found.Where(f => f.Kind == DimensionKind.FloorToCeiling).Select(f => (decimal?)f.Feet).SingleOrDefault();
+
+        // A fraction lettered as a text of its own: 7'-11 and 1/2", flat and turned, in one text and stacked.
+        test("7'-11 with a separate 1/2\" beside it is 7'-11 1/2\"", Read(Line(100, 204, 300), new("7'-11", new(95, 252), 1.2, 3, 1.2), new("1/2\"", new(97.4, 252), .9, 1.4, .9)) == 7m + 11.5m / 12);
+        test("The same turned on its side", Read(Line(100, 204, 300), new("7'-11", new(98, 252), 1.2, 1.2, 3), new("1/2\"", new(98, 249.6), .9, .9, 1.4)) == 7m + 11.5m / 12);
+        test("And turned with the fraction stacked", Read(Line(100, 204, 300), new("7'-11", new(98, 252), 1.2, 1.2, 3), new("1", new(97.7, 249.8), .7, .7, .4), new("2", new(98.5, 249.8), .7, .7, .4)) == 7m + 11.5m / 12);
+        test("A fraction farther along is another text", Read(Line(100, 204, 300), new("7'-11", new(98, 252), 1.2, 1.2, 3), new("1/2\"", new(98, 243), .9, .9, 1.4)) == 7m + 11m / 12);
+
+        test("8'-0\" on one side of the line and 2.44 m nearer on the other: the feet and inches are read", Read(Line(100, 204, 300), Turned("8'-0\"", 97, 252), Turned("2.44 m", 101.5, 252)) == 8);
+        test("2.44 m alone is read", Read(Line(100, 204, 300), Turned("2.44 m", 101.5, 252)) == decimal.Round(2.44m / .3048m, 6));
+
+        // What the ends are called.
+        foreach (var (text, kind) in new[]
+        {
+            ("T.O. CONCRETE SLAB", "Floor"), ("U/S GWB", "Ceiling"), ("U.S. TRUSS", "Structure"), ("U/S STEEL DECK", "Structure"), ("TRUSS BEARING", null), ("T/O JOISTS", "Structure"),
+            ("T/O ROOF", null), ("T/O PARAPET", null), ("U/S BEAM", null), ("T/O WINDOW", null), ("U/S SOFFIT", null)
+        }) test($"End word {text} is {kind ?? "no end of a room height"}", Dimensions.EndKind(text) == kind);
+
+        // From a floor to an underside: the height below that structure, unless a floor lies between or the elevations say otherwise.
+        (string Kind, string? Why) Deck(string deck, params PlacedText[] more) => Dimensions.Find(3, Line(100, 204, 300).ToList(), [Turned("8'-0\"", 98, 252), Flat("MAIN FLOOR 100'-0\"", 240, 300), Flat(deck, 240, 204), .. more]).Found.Select(f => (f.Kind, f.Note)).Single();
+        var deck = Dimensions.Find(3, Line(100, 204, 300).ToList(), [Turned("8'-0\"", 98, 252), Flat("MAIN FLOOR", 240, 300), Flat("U/S DECK", 240, 204)]).Found;
+        test("Floor to U/S DECK is a structure height above the floor", Dimensions.Notes(3, "S", deck).SingleOrDefault() is { Surface: "Structure AFF", Feet: 8 });
+        test("With elevations that agree as well", Deck("U/S DECK 108'-0\"").Kind == DimensionKind.FloorToStructure);
+        test("Not with elevations that disagree", Deck("U/S DECK 122'-0\"").Kind == DimensionKind.Unlabelled);
+        test("Nor with an elevation of its own that is not 8 ft over a floor without one", Dimensions.Find(3, Line(100, 204, 300).ToList(), [Turned("8'-0\"", 98, 252), Flat("MAIN FLOOR", 240, 300), Flat("U/S DECK 22'-6\"", 240, 204)]).Found.Single() is { Kind: DimensionKind.Unlabelled, Note: "the elevations at its ends are 22.5 ft apart, not 8'-0\"" });
+        test("Not past another floor", Deck("U/S DECK", Flat("SECOND FLOOR", 240, 250)) is { Kind: DimensionKind.Unlabelled, Why: "it runs past \"SECOND FLOOR\"" });
+
+        // The markers at the ends of a dimension in metres, or one word at both ends.
+        HeightNote Level(string name, decimal metres, double y) => new(3, "Level", metres / .3048m, name, "") { At = new(240, y), Datum = true, Level = name, Unit = Vertical.MetresOrFeet };
+        string Storey(string text, string low, string high, params HeightNote[] marks) => Dimensions.Find(3, Line(100, 204, 300).ToList(), [Turned(text, 98, 252), Flat(low, 240, 300), Flat(high, 240, 204)], marks).Found.Single().Kind;
+        test("11.08m beside LEVEL 1 11.07 and LEVEL 2 13.81 is an elevation, not the storey between them", Storey("11.08m", "LEVEL 1", "LEVEL 2", Level("LEVEL 1", 11.07m, 300), Level("LEVEL 2", 13.81m, 204)) == DimensionKind.Unlabelled);
+        test("2.74m between them is the storey", Storey("2.74m", "LEVEL 1", "LEVEL 2", Level("LEVEL 1", 11.07m, 300), Level("LEVEL 2", 13.81m, 204)) == DimensionKind.FloorToFloor);
+        test("So is 9'-0\" where the markers turn out to be in feet", Storey("9'-0\"", "LEVEL 1", "LEVEL 2", Level("LEVEL 1", 11.07m, 300), Level("LEVEL 2", 20.07m, 204)) == DimensionKind.FloorToFloor);
+        test("Between FLOOR and FLOOR nothing says that it is a storey", Storey("8'-0\"", "FLOOR", "FLOOR") == DimensionKind.Unlabelled && Storey("8'-0\"", "MAIN FLOOR", "UPPER FLOOR") == DimensionKind.FloorToFloor);
+
+        // 0.2.3.6, unguarded until now.
+        HeightNote roof = new(3, "Level", 8, "ROOF", "") { At = new(150, 204), Datum = true, Level = "ROOF" };
+        PlacedText[] marked = [Turned("8'-0\"", 98, 252), Flat("MAIN FLOOR", 240, 300), Flat("ROOF", 150, 204), Flat("TOP PLATE", 240, 204)];
+        test("ROOF nearer to the end than TOP PLATE is another line, but not where it is a level marker", Dimensions.Find(3, Line(100, 204, 300).ToList(), marked).Found.Single().Kind == DimensionKind.Unlabelled
+            && Dimensions.Find(3, Line(100, 204, 300).ToList(), marked, [roof]).Found.Single().Kind == DimensionKind.FloorToPlate);
+        PlacedText T(string text, double y, double h, double w = 2.7) => new(text, new(98, y), 2.7, w, h);
+        PlacedText[] split = [T("3' -", 256.5, 4.7), T("6\"", 252, 2.4)];
+        test("Separate characters of one size are one turned value; a larger figure in the column is not part of it", Dimensions.JoinTurned([.. split, T("1", 260.2, 1)]).Single().Text == "13'-6\"" && Dimensions.JoinTurned([.. split, T("1", 260.2, 1, 4)]).Count == 2);
+    }
+
     public static void Run(Action<string, bool> test)
     {
+        OtherForms(test);
         // Length lettering.
         test("Dimension text 8'-0\" is 8 ft", Dimensions.Length("8'-0\"") == 8);
         test("Dimension text 9'-1 1/2\" is 9.125 ft", Dimensions.Length("9'-1 1/2\"") == 9.125m);

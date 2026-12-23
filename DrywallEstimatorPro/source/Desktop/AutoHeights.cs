@@ -8,6 +8,7 @@ public partial class Main
 {
     List<HeightNote>? heightNotes;
     Dictionary<int,string> heightLevels=[];
+    List<int> heightUnread=[];
 
     static Brush HeightInk(Trace t)=>t.Locked?Brushes.ForestGreen:t.HeightStatus switch
     {
@@ -45,7 +46,7 @@ public partial class Main
             {
                 var problems=new List<string>();
                 var result=await pdf.Heights(new Progress<int>(i=>line.Text=$"Page {i} of {pdf.Count}"),cancel.Token,HeightOcr(pdf,x=>line.Text=x,problems));
-                heightNotes=result.Notes;heightLevels=result.Levels;
+                heightNotes=result.Notes;heightLevels=result.Levels;heightUnread=result.Skipped;
                 Status.Text=$"{result.Notes.Count} height notes on {pdf.Count-result.Skipped.Count} readable pages"+
                     (result.Ocr.Count>0?$" ({result.Ocr.Count} scanned pages read by OCR: check those digits)":"")+
                     $" • {result.Skipped.Count} pages without usable text"+
@@ -61,7 +62,7 @@ public partial class Main
         var proposals=HeightResolver.ProposeAll(current,notes,p=>heightLevels.GetValueOrDefault(p));
         var numbers=current.Traces.GroupBy(t=>t.Page).SelectMany(g=>g.Select((t,i)=>(t.Id,N:i+1))).ToDictionary(x=>x.Id,x=>x.N);
         var d=new Dialog(this,"Automatic heights","Apply ticked",900);
-        d.Note("Each row is one measurement. Ticked rows are applied. High and medium confidence rows start ticked; low confidence rows and heights entered earlier by hand start unticked. Conflicts and missing heights never change anything. Locked measurements are never changed.");
+        d.Note("Each row is one measurement. Ticked rows are applied. High and medium confidence rows start ticked; low confidence rows and heights you typed, picked or confirmed start unticked. Conflicts and missing heights never change anything. Locked measurements are never changed.");
         int kept=current.Traces.Count(t=>!t.Locked && HeightResolver.Protected(t)!=null);
         if(kept>0) d.Note($"{kept} bulkhead sides, profiled faces and vault planes are not listed: edit them by hand.");
         var counts=proposals.GroupBy(p=>p.Status).ToDictionary(g=>g.Key,g=>g.Count());
@@ -83,12 +84,11 @@ public partial class Main
             var t=current.Traces.First(x=>x.Id==p.Trace);
             string now=t.Ceiling?$"ceiling level {t.CeilingLevel?.ToString("0.###")??"?"} ft":t.Tops==null?$"{t.Height:0.###} ft":"variable profile";
             string proposed=p.Feet is decimal f?$"{f:0.###} ft":"no value";
-            // A height entered by hand (including 0.2.3 confirmations, which carry no status) is never pre-ticked.
-            bool byHand=t.HeightSource!=null && t.HeightStatus==null;
-            bool usable=p.Applicable && !t.Locked && HeightResolver.Protected(t)==null;
-            var box=new CheckBox{IsEnabled=usable,IsChecked=usable && !byHand && p.Status is HeightStatus.High or HeightStatus.Medium,Margin=new(0,3,0,3),
+            // A height set by hand (including 0.2.3 confirmations, which carry no status) is never pre-ticked.
+            bool byHand=PickedNotes.SetByHand(t);
+            var box=new CheckBox{IsEnabled=PickedNotes.CanTick(p,t),IsChecked=PickedNotes.StartsTicked(p,t),Margin=new(0,3,0,3),
                 Content=new TextBlock{TextWrapping=TextWrapping.Wrap,Width=800,Foreground=p.Status switch{HeightStatus.Conflict=>Brushes.Magenta,HeightStatus.Missing=>Brushes.Crimson,HeightStatus.Low=>Brushes.DarkGoldenrod,_=>Brushes.Teal},
-                Text=$"p{t.Page} #{numbers[t.Id]} {(t.Ceiling?"Ceiling":"Wall")} {t.ScannedRoom}  •  {p.Status}{(byHand?" • current height entered by hand":"")}  •  now {now} → {proposed}{(p.Rise is decimal r && t.Ceiling?$" at {r:0.##}/12":"")}\n{p.Explanation}"+
+                Text=$"p{t.Page} #{numbers[t.Id]} {(t.Ceiling?"Ceiling":"Wall")} {t.ScannedRoom}  •  {p.Status}{(byHand?" • current height set by hand":"")}  •  now {now} → {proposed}{(p.Rise is decimal r && t.Ceiling?$" at {r:0.##}/12":"")}\n{p.Explanation}"+
                     (p.Sources.Length==0?"":"\nSources: "+string.Join(" | ",p.Sources.Select(s=>s.ToString())))}};
             boxes.Add((box,p));list.Children.Add(box);
         }
@@ -114,7 +114,7 @@ public partial class Main
         d.Run(()=>
         {
             var skipped=new List<string>();
-            var job=HeightResolver.Mark(HeightResolver.Apply(current,boxes.Where(b=>b.Box.IsChecked==true).Select(b=>b.Proposal),skipped),proposals);
+            var job=HeightResolver.Mark(HeightResolver.Apply(current,boxes.Where(b=>b.Box.IsChecked==true).Select(b=>b.Proposal),skipped),proposals,notes,raw,heightUnread);
             Commit(job);
             Status.Text=skipped.Count==0?"Heights applied. Undo reverses the whole change.":"Applied with exceptions: "+string.Join(" ",skipped);
         });

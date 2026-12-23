@@ -66,9 +66,9 @@ public static class ReviewBoard
     public static Trace WithHeight(Trace t, decimal feet)
     {
         Rules.Require(feet is > 0 and <= 500, "Enter a height between 0 and 500 ft.");
-        if (t.Ceiling) return t with { CeilingLevel = feet, HeightSource = "Manual", HeightStatus = null, Reviewed = false };
+        if (t.Ceiling) return t with { CeilingLevel = feet, HeightSource = PickedNotes.ByHand(t), HeightStatus = null, Reviewed = false };
         var tops = t.Tops?.Select(h => decimal.Round(h * feet / t.Height, 8)).ToArray();
         if (tops != null) tops[Array.IndexOf(t.Tops!, t.Tops!.Max())] = feet;
-        return t with { Height = feet, Tops = tops, HeightSource = "Manual", HeightStatus = null, Reviewed = false };
+        return t with { Height = feet, Tops = tops, HeightSource = PickedNotes.ByHand(t), HeightStatus = null, Reviewed = false };
     }
 }

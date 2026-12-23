@@ -53,7 +53,7 @@ Heights now has a Lock box. A locked height shows green and is never changed by 
 
 Vault / soffit can add the two triangular gable faces above the eave (ticked by default). For a 12 × 16 ft room with 8 ft eaves at 6 in 12, walls traced at 8 ft give 448 sq ft, the gables add 36 and the two ceiling planes 214.66.
 
-Height labels on the drawing are coloured: green locked, teal high or medium, gold low, magenta conflict, red missing, orange no source. Bold labels are over 10 ft. 3D preview draws the current page in a simple rotating view to spot a wall at the wrong height.
+Height labels on the drawing are coloured: green locked, teal high or medium, gold low, magenta conflict, red missing, orange no source. Bold labels are over 10 ft. The Sketch tab of 3D model draws the current page, without curved walls, in a simple rotating view to spot a wall at the wrong height.
 
 Labour, supplies & schedule has an optional high-work rate per sq ft of finished surface above a height you choose (gable faces count from their eave; ceilings with no level or a low eave are listed as not checked). Both are blank by default and nothing is charged unless you fill them in (markup or margin pricing only).
 
@@ -71,7 +71,7 @@ Select a rectangular ceiling and choose Vault / soffit. Choose split, select the
 
 For a soffit draw the underside as a ceiling. Select exposed edges and enter the drop. Each side becomes an editable wall. Keep the surrounding ceiling clear of the underside. Review layers and deductions on each surface. Exclude tile, voids and exposed structure manually.
 
-Orange labels indicate missing provenance. Purple flags recorded heights over 10 ft on wall vertices. Review access, lift and scaffold costs. No surcharge is applied. Check every surface before quoting.
+Orange labels indicate missing provenance. Magenta labels mean the notes on the drawings conflict. Bold labels are over 10 ft. Review access, lift and scaffold costs. No surcharge is applied. Check every surface before quoting.
 
 
 DRYWALL ESTIMATOR PRO     0.2.2   WINDOWS 11 x64
@@ -120,7 +120,7 @@ Drawing and estimating tools
   • Calibrate before measuring. Snap on uses nearby PDF line endpoints. Check for nearby dimension lines. Snap resets on page changes.
   • Guide room fits straight walls, including L-shaped rooms and angled layouts. Calibrate and turn Snap on for vector plans. Click once near each inside corner in order, then Finish. Check the purple outline. Orange edges need confirmation. Where ink support is below 40%, the tool uses the sketched edge position. Cancel to correct your sketch with Backspace.
   • For rectangles enter both printed dimensions in trace order to resize from corner 1. Check the revised area and alignment. Use only dimensions matching the intended measurement faces.
-  • Find room works on clear rectangular rooms. Click inside, away from text and doorways. Check the purple outline and dimensions before saving walls or ceiling. Count shared walls carefully. Deduct openings separately.
+  • Find room works best on clear, simple rooms. It can leave out walled-off corners. Click inside, away from text and doorways. Check the purple outline and dimensions before saving walls or ceiling. Count shared walls carefully. Deduct openings separately.
   • Search text checks embedded PDF text across pages. Read scan uses local Windows OCR for the current page and requires Windows PowerShell and an installed OCR language. Verify every recognized dimension.
   • Select a wall and + Opening. Select a segment and enter offset from its start and sill above the floor. Purple spans mark located openings. Unplaced deductions need manual overlap checks.
   • Catalogue stores project products and supplier prices. Give each size a distinct name. Select a wall or ceiling, then Layers. Set layers from framing outward. Default is one sheet layer per face. Only exposed faces receive Level 4 finishing.
@@ -141,7 +141,7 @@ Check the Windows validation results for this build. Use copies of drawings for 
 
 Scan building • Preview D
 
-Calibrate each floor plan, then choose Scan building. Select one view per level. Omit roof, reflected ceiling and alternate layouts. Set the typical height and board products. Check each proposed room against the drawing before selecting it. Review bathroom overrides and room names, especially where several labels share one outline. Embedded PDF text is optional.
+Calibrate each floor plan, then choose Scan building. Select one view per level. Omit roof, reflected ceiling and alternate layouts. Set the typical height and board products. Check each proposed room against the drawing before selecting it. Review the bathroom boards and the room names, especially where several labels share one outline. Embedded PDF text is optional.
 
 Use Gaps to check numbered orange spans against the schedule. Enter width, height and sill in feet. A blank height skips that deduction. Only enable mirroring for through-openings. Check the opposite face because nearby parallel walls within 15 inches can match. Each room contributes its own finished face. Confirm the combined estimate to save. Rescanning replaces previous scan edits on accepted pages. Manual traces lock that page against replacement.
 
@@ -153,6 +153,6 @@ Preview E • Opening schedules
 Scan building searches all sheets for embedded text. Check page numbers beside schedule sizes and specification notes. In the floor review, adjust each room's wall height in feet. Select Gaps and choose the matching door or window tag under the fields. Choices are ordered by width. Check the tag, width, offset and height on the plan. Check or enter the window sill. Clear the height to omit a deduction. Check unmatched openings manually.
 
 Development snapshot 0.2.2
-Read the field guide and Known-Limitations.md included with the release. Back up before opening a production project. Older versions can drop new fields if used to re-save projects. Review queue colours indicate measurement status only. Review every drawing before relying on the takeoff.
+Read the User Manual and Known-Limitations.md included with the release. Back up before opening a production project. Older versions can drop new fields if used to re-save projects. Review queue colours indicate measurement status only. Review every drawing before relying on the takeoff.
 
 Use Inventory after Scan building to locate tagged openings. Check for missing or repeated marks. Confirm dimensions, sill and wall before adding a deduction. See SCHEDULES.md in the source for details.

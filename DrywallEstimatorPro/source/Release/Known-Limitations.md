@@ -12,10 +12,10 @@ Read this before using automatic heights on a real job. Newest version first; ea
 - **It found no printed wall or plate height.** The five finds counted under walls are deck elevations.
 - 33 of the 49 ceiling and bulkhead finds are on one medical office ceiling plan. Most other sets gain little or nothing.
 - Levels did not improve: 43 of 123, the same as 0.2.3.5.
-- Two kinds of wrong ceiling height were seen. The sample tag in a ceiling-plan legend (ACT 8'-0") was read as a room height, and so was a 6'-8" stair headroom line. Check each ceiling height against its room.
-- Ceiling tags in inches or written "E =" (ACT @ 96"), and bare metric numbers such as 2800, are not read. Ceiling tags are not read from scanned pages.
-- A ceiling tag with no finish named is reported as a drywall ceiling even where the plan shows a tile grid.
-- A tag that gives only a type code (C1, C2) is shown but never applied by itself, because the app does not read what C1 means from the legend. Check the ceiling legend and enter the height.
+- Two kinds of wrong ceiling height were seen. The sample tag in a ceiling-plan legend (ACT 8'-0") was read as a room height, and so was a 6'-8" stair headroom line. Check each ceiling height against its room. (Both are refused since 0.2.3.7.)
+- Ceiling tags in inches or written "E =" (ACT @ 96"), and bare metric numbers such as 2800, are not read. Ceiling tags are not read from scanned pages. (Since 0.2.3.7 heights in inches or written "E =" are read when the same line names the ceiling, such as ACT @ 96". A bare number alone is still not read.)
+- A ceiling tag with no finish named is reported as a drywall ceiling even where the plan shows a tile grid. (Since 0.2.3.7 such a row is Low, starts unticked and says that the finish is not known.)
+- A tag that gives only a type code (C1, C2) is shown but never applied by itself, because the app does not read what C1 means from the legend. Check the ceiling legend and enter the height. (Since 0.2.3.7 it is used when the set prints a list of ceiling types that explains the code.)
 
 **Find room: no warning does not mean it is right**
 - On 91 rooms from the new drawings it gave 79 outlines and refused 12. 37 rooms were within 5% of the area (0.2.3.5: 33) and 47 within 10% (45).
@@ -55,7 +55,7 @@ Read this before using automatic heights on a real job. Newest version first; ea
 - It warned about 36 outlines. 14 of those were within 10%, so a warning does not mean the outline is wrong.
 - **No warning does not mean it is right.** Of 39 outlines without a warning, 6 were 10 to 25% off and 3 were more than 25% off: two bathrooms at about half size, and one where a click was refused and the test's second click, 2 to 3 ft away, outlined a small shaft beside the room.
 - Seven outlines still came out at 3.3 to 16 times the real area. All seven carry a warning.
-- It can miss a partition drawn as one heavy line or a very light grey fill, and it does not recognise double-line walls 1 ft thick or more (it then warns or refuses).
+- It can miss a partition drawn as one heavy line or a very light grey fill, and it does not recognise double-line walls 1 ft thick or more (it then warns or refuses). (Partly fixed in 0.2.3.6: double-line walls up to about 1.35 ft thick and partitions drawn as one heavy line are recognised, and a partition drawn as a pale fill gives a warning.)
 - An L-shaped room can come out as its full rectangle. Use Guide room for shapes that are not rectangles.
 - A wrong page calibration weakens these checks. Each click now takes about a second, longer on large sheets, and the window waits.
 
@@ -75,7 +75,7 @@ Read this before using automatic heights on a real job. Newest version first; ea
 - Find room now gives an outline in many places where it used to refuse. It is not given the drawing scale, so it cannot tell when an outline is too big. (Since 0.2.3.5 it is, and it warns.) **Read the area in the review window every time before accepting.**
 - On 54 reference rooms it gave 53 results (0.2.3.3: 21). The median area error is 7.1% (0.2.3.3: 52.2%), and 24 are within 5% (0.2.3.3: none).
 - Seven of the 53 came out at about twice the real area or more: two rooms on faint hotel plans at 14 and 16 times, a classroom at 4 times, a small room at 2.9 times, a mechanical room at 2.4 times and two bathrooms at about 2 times.
-- It always draws a rectangle. Use Guide room for other shapes.
+- It always draws a rectangle. Use Guide room for other shapes. (Since 0.2.3.5 it can leave out walled-off corners. An L-shaped room can still come out as its full rectangle.)
 
 **Scan building**
 - It found 39 of the 54 rooms (0.2.3.3: 33). The median area error is 3.4% (0.2.3.3: 2.8%), and 24 are within 5% (0.2.3.3: 20).
@@ -116,17 +116,17 @@ Read this before using automatic heights on a real job. Newest version first; ea
 
 **Scanned drawings (OCR)**
 - On 32 real scanned pages, Windows OCR found 8 of 72 heights (11.1%), all through the new correction suggestions, and all level markers. Expect to enter most heights from scanned sheets by hand.
-- Correction suggestions are never applied by themselves. Each keeps the raw OCR text, and you confirm it in Heights › Scan embedded text across sheets. Confirmed OCR heights are saved as Low confidence.
+- Correction suggestions are never applied by themselves. Each keeps the raw OCR text, and you confirm it in Heights › Scan embedded text across sheets. A ceiling or wall height picked there from OCR is saved as Low confidence, or as Confirmed if you lock it. (Before 0.2.3.7 it was saved as Medium, or High when picked on two sheets.) Plate, joist and EL. suggestions cannot be picked as a height: type it yourself.
 - Only Windows OCR is used. Tesseract and RapidOCR were benchmarked but are not part of the app. No machine-learning model is part of the app.
 
 **Rooms and takeoffs**
 - On 54 real rooms, Scan building found 33. The median area error of those it found was 2.8%, and 20 were within 5%.
 - Scan building can merge a room with its neighbours: one 149 sq ft room came out at 1,353 sq ft. Check every scanned room against the plan.
-- Find room stops at furniture, hatching and other ink inside the room. On the rooms Scan building missed, it was 52% off at the median. Trace those rooms by hand or use Guide room.
+- Find room stops at furniture, hatching and other ink inside the room. On the rooms Scan building missed, it was 52% off at the median. Trace those rooms by hand or use Guide room. (Improved since 0.2.3.4: furniture, dimension strings and labels are passed over. See the 0.2.3.6 section for what still stops it.)
 - No new wall or room detection was added in 0.2.3.3.
 
 **3D model and dashboard**
-- The 3D model is drawn from your measurements, not from the drawing. Openings without a position, and returns, are listed as "deducted but not drawn".
+- The 3D model is drawn from your measurements, not from the drawing. Openings without a position are listed as "deducted, no position to draw". Returns are added to the area and listed as "counted, not drawn".
 - Where a sloped ceiling has no shared ridge, the slope direction is inferred from its longest edge, and the panel says so.
 - The dashboard's correction preview uses your own rate and crew settings, and saves nothing until you apply the correction.
 
@@ -158,14 +158,14 @@ Read this before using automatic heights on a real job. Newest version first; ea
   - **Regression 100%:** met, 825 of 825 checks pass.
 
 **Reading**
-- Heights printed as outlined text (letters drawn as lines), on pages that carry any real text, are not read. OCR only runs on pages with no text at all.
+- Heights printed as outlined text (letters drawn as lines), on pages that carry any real text, are not read. OCR only runs on pages with no text at all. (Since 0.2.3.3 pages with an unreadable or very small text layer are also sent to OCR, and since 0.2.3.7 scans whose text was added invisibly by a scanner.)
   - In the held-back set, one retail package had 45 heights drawn this way (38 with a value). Across the 20 sets, 522 key heights were not in the page text at all.
   - A scanned Winnipeg set for two infill houses had a small text layer on every scanned sheet, so its 65 scanned heights and slopes were never sent to OCR.
 - **OCR on real scans did not produce usable heights.** On a GitHub Windows build machine, Windows OCR was forced on 32 real pages from two held-back sets (17 scanned pages and 15 outlined-text pages, 4 of which have no text layer; 100 heights and 3 roof slopes with a value in the key). It read 6,036 lines in 55 seconds. Not one height or slope was recognised. Typical misreadings were EL. 124-0' for EL. 124'-0", TIO ROOF for T/O ROOF, and IJ/S OF TRUSS. On these drawings, expect OCR to give you nothing, and enter heights from scanned sheets by hand.
 - OCR readings are Low and start unticked. A second OCR sheet never raises confidence. OCR uses the Windows OCR languages installed for your Windows account. Each page is read in tiles and can take several seconds.
 - Wall heights given only as dimension strings on sections are rarely read (the wall result above).
 - A storey name next to a door height on elevations (SECOND FLOOR beside 6'-8") can still be read as a level marker. It is never used as a height.
-- Finish tags such as GWB-1 2700 are used only when the set's own legend says what the tag means. Without a legend they are listed as "meaning unknown" and never applied. Acoustic tiles are never counted as drywall.
+- Finish tags such as GWB-1 2700 are used only when the set's own legend says what the tag means. Without a legend they are listed as "tag not in legend" and never applied. The height of an acoustic tile ceiling is never used for drywall.
 - An elevation printed without a unit (Top Plate EL 230.59) stays "unit unconfirmed" until the drawing set's own dimensions settle it as metric or imperial. Elevations are never used as wall or ceiling heights. This was found while scoring the held-back set and fixed afterwards. The project that showed it is counted as development, not as part of the independent result.
 
 **Using the results**
@@ -185,17 +185,17 @@ Read this before using automatic heights on a real job. Newest version first; ea
 
 ## 0.2.3.1 automatic heights
 
-- Auto heights reads vector text only. Scanned pages and outlined text are not read. Heights printed without a recognised label are not read either, even when they are text: bare numbers on section and elevation dimension strings, and level or elevation tags whose label or unit is not recognised (LEVEL 1 85000, T/O SLAB 100.000, MAIN FLOOR LEVEL 49.50').
-- A note is tied to a trace only when the note sits inside that room's outline on the same page, carries the same room name on the same storey, or is a "typical" note on the same page. Notes on a different sheet are matched only by room name. Grid lines, callout bubbles and detail references are not followed.
+- Auto heights reads vector text only. Scanned pages and outlined text are not read. Heights printed without a recognised label are not read either, even when they are text: bare numbers on section and elevation dimension strings, and level or elevation tags whose label or unit is not recognised (LEVEL 1 85000, T/O SLAB 100.000, MAIN FLOOR LEVEL 49.50'). (Changed since: 0.2.3.2 reads scanned pages with OCR and these three level markers, as evidence only, and 0.2.3.3 reads some vertical dimension strings.)
+- A note is tied to a trace only when the note sits inside that room's outline on the same page, carries the same room name on the same storey, or is a "typical" note on the same page. Notes on a different sheet are matched only by room name. (Since 0.2.3.7 the area number that Scan building puts in front of a room name is left out when names are compared; before that, notes naming a room did not reach scanned rooms. Only measured rooms are counted, so a second room of the same name that is not measured does not make the row Ambiguous.) Grid lines, callout bubbles and detail references are not followed.
 - "High confidence" means two or more different sheets agree. It does not prove the height is right for the whole room, for every face or for every revision. Always review before quoting.
-- Bare numbers with two or three decimals (for example 3.050) are treated as metres. On level, floor, plate, top-of-wall and structure notes they are flagged "m assumed" and shown as context only. On ceiling and wall notes they are not read at all. None of these, nor EL elevations, geodetic or level datums, ever become wall or ceiling heights. Auto heights does not subtract a floor elevation from a structure or top-of-wall elevation. In Height review you can select one top-of-wall note and one floor note to calculate the difference yourself.
+- Bare numbers with two or three decimals (for example 3.050) are treated as metres. On level, floor, plate, top-of-wall and structure notes they are flagged "m assumed" and shown as context only. On ceiling and wall notes they are not read at all. (Since 0.2.3.2, on a set that is clearly metric or imperial, a bare plate, top-of-wall or structure value with two decimals can be proposed as a Low wall height: check that it is a height above this floor.) Apart from that, none of these, nor EL elevations, geodetic or level datums, ever become wall or ceiling heights. Auto heights does not subtract a floor elevation from a structure or top-of-wall elevation. In Height review you can select one top-of-wall note and one floor note to calculate the difference yourself. (Since 0.2.3.7 both must be on the same sheet and in the same unit system, and Auto heights itself subtracts the floor marker from a structure, plate, ceiling or bulkhead elevation printed above it in the same column. Those heights are Low and start unticked.)
 - A note joins the smallest traced outline around it. If only an outer perimeter is traced, every note inside it is compared, and disagreements become Conflicts.
 - Plan titles give a page its storey. Pages without a recognised plan title (for example sections and schedules) give none, so room-name notes there match only on their own page.
-- Plate, top of wall (without AFF) and structure notes can only give a Low confidence wall height, and only for values from 3 to 40 ft written in feet-inches or with a printed unit. A top-of-wall note marked AFF is used directly. Bulkheads, acoustic ceilings, open-to-below and vault notes produce warnings, not heights.
+- Plate, top of wall (without AFF) and structure notes can only give a Low confidence wall height, and only for values from 3 to 40 ft written in feet-inches, with a printed unit, or as a bare number when the set is clearly metric or imperial. A top-of-wall note marked AFF is used directly. Bulkheads, acoustic ceilings, open-to-below and vault notes produce warnings, not heights.
 - The resolver never fills in a height that the drawings do not state. Traces with no evidence keep their current height and are marked Missing only if they have no recorded source.
 - Conflicts are not applied. Locked and sloped-profile traces are never changed by Auto heights.
 - The gable tool needs a rectangular vault outline with equal eaves. Hips, dormers, unequal eaves and clipped gables must be drawn by hand.
-- The 3D preview is a simple isometric sketch for checking. It does not show openings, layers or finishes, and you cannot edit in it.
+- The 3D preview is a simple isometric sketch for checking. It does not show openings, layers or finishes, and you cannot edit in it. (Since 0.2.3.3 this is the Sketch tab. The 3D model tab beside it shows openings cut out.)
 - The high-work allowance is off until you enter both a rate and a height. No rate is supplied. It is charged per sq ft of finished surface, not per board layer. It applies to the whole net face (after openings) of a wall whose highest point is above the height, and to the whole ceiling above it, not just the part above that height. A sloped ceiling's ridge is not stored, so sloped ceilings with the eave below the height, and ceilings with no level, are counted as "not checked" for you to add by hand.
 - Scan building refuses to save over pages that hold locked heights.
 - On nine Canadian drawing files held back for testing, Auto heights found 44 of 564 printed height statements (7.8%): 10% of ceiling notes, 9% of level markers and 2% of wall, plate and structure notes. On the drawings used during development it found 44%. Expect most heights on a new drawing set to be Missing and entered by hand. See Blueprint-Validation-Report.pdf and Height-Recognition-Results.csv.
@@ -205,10 +205,10 @@ Read this before using automatic heights on a real job. Newest version first; ea
 
 ## 0.2.3 height preview
 
-- Contractors select applicable notes and verify scope, revisions, datum and finish. No automatic building or room matching, callout resolution, scan OCR integration into Heights, complete RCP segmentation or guaranteed conflict detection. Page type is a keyword hint. Confidence describes selected text agreement only.
-- Ceiling level is descriptive. Enter pitch separately. Vault splitting requires a precise rectangle and equal eave heights. Check moved edges, discontinuities, ridge lines and slopes manually. Planes and soffit sides become independent traces. No linked editing, automatic holes, 3D display or automatic gable creation.
+- Contractors select applicable notes and verify scope, revisions, datum and finish. No automatic building or room matching, callout resolution, scan OCR integration into Heights, complete RCP segmentation or guaranteed conflict detection. (Changed since: Heights can read scanned pages with OCR.) Page type is a keyword hint. Confidence describes selected text agreement only.
+- Ceiling level is descriptive. Enter pitch separately. Vault splitting requires a rectangle, square to within one degree, and equal eave heights. Check moved edges, discontinuities, ridge lines and slopes manually. Planes and soffit sides become independent traces. No linked editing or automatic holes. (Changed since: there is a 3D model, and Vault / soffit can add the two gable faces.)
 - Use a single profile for both faces. Split opposing finishes into distinct face paths where required. Openings need positions and conservative rectangular clearance. Layout and seam allowances use segment peak heights. Inspect them manually. No automatic access premiums.
-- Source notes can be replaced by explicit edits. No hard lock or persistent conflict register. A review flag does not certify completeness. Keep a backup and avoid opening these projects in older builds.
+- Source notes can be replaced by explicit edits. (Changed since: heights can be locked, and an open conflict is kept with its measurement.) A review flag does not certify completeness. Keep a backup and avoid opening these projects in older builds.
 
 
 # Development build limitations

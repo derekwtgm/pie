@@ -30,7 +30,7 @@ public sealed partial class Blueprint
                     contents.Append(code <= 65535 ? (char)code : ' ');
                 }
                 var matches = Regex.Matches(contents.ToString(),
-                    @"\b(?:BEDROOM|BATHROOM|BATH|KITCHEN|LIVING|DINING|GARAGE|LAUNDRY|OFFICE|CLOSET|HALL|FOYER|FAMILY|ENSUITE|PANTRY)\b(?: *[0-9]{1,2}\b)?",
+                    @"\b(?:BEDROOM|BATHROOM|BATH|KITCHEN|LIVING|DINING|GARAGE|LAUNDRY|OFFICE|CLOSET|HALL|FOYER|FAMILY|ENSUITE|PANTRY|WASH ?ROOM|POWDER(?: ROOM)?|PDWR|PWDR|REST ?ROOM|LAVATORY|SHOWER|TOILET|WC|W/C|W\.C)\b(?: *[0-9]{1,2}\b)?",
                     RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
                 foreach (Match match in matches)
                 {
@@ -42,7 +42,8 @@ public sealed partial class Blueprint
                         if (rooms[i].Contains(new Pt(u/100.0,v/100.0))) names[i].Add(match.Value.ToUpperInvariant());
                     }
                 }
-                return names.Select(list=>string.Join(" / ",list.Distinct().OrderBy(x=>x=="CLOSET").Take(3))).ToArray();
+                // Rooms before what is printed on the fixtures in them, and closets last.
+                return names.Select(list=>string.Join(" / ",list.Distinct().OrderBy(x=>x=="CLOSET"?2:x is "SHOWER" or "TOILET" or "WC" or "W/C" or "W.C"?1:0).Take(3))).ToArray();
             }
             finally
             {

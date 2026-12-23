@@ -22,6 +22,7 @@ public partial class Main : Window
     {
         store = db; InitializeComponent(); Reset();
         VersionLabel.Text = AppVersion + "   /   OFFLINE";
+        StartVersion.Text = "DRYWALL ESTIMATOR PRO    /    " + AppVersion;
     }
     // The version shown in the header comes from the build (Directory.Build.props), never typed twice.
     internal static string AppVersion => typeof(Main).Assembly.GetName().Version is { } v ? $"{v.Major}.{v.Minor}.{v.Build}.{v.Revision}" : "?";
@@ -157,7 +158,7 @@ public partial class Main : Window
     {
         Rules.Require(draft.Count == 0, "Finish or cancel the trace before exporting.");
         var quote = current.Calculate();
-        Rules.Require(quote.Total != null, "Set tax and any missing costs under Board & pricing.");
+        Rules.Require(quote.Total != null, quote.Total == null ? Readiness.MissingPrices(current) : "");
         Rules.Require(quote.Area.Installed > 0, "Measure a wall or ceiling first.");
         Rules.Require(current.Company != "" && current.Customer != "", "Fill in your business and customer names under Project details.");
         var purpose = ExportPurpose.Customer;
@@ -268,7 +269,7 @@ public partial class Main : Window
         if (job.Included)
             Stat(Costs, "Added costs", Cash(job.Additional(a.Installed, q.Materials.Sum(x => x.Area), q.HighArea, current.Profile.FinishRate)));
         if (job.HighAbove is decimal above)
-            Stat(Costs, $"  High work above {above:G29} ft • {HighWork.Mode(job)}", $"{q.HighArea:N1} sf"+(q.HighUnchecked>0?$" • {q.HighUnchecked} ceiling(s) not checked (no level, or sloped with the eave below)":""));
+            Stat(Costs, $"  High work above {above:G29} ft • {HighWork.Mode(job)}", $"{q.HighArea:N1} sf"+(q.HighUnchecked>0?$" • {q.HighUnchecked} ceiling(s) not checked (no level, or sloped with the eave below)":"")+(q.HighSides>0?$" • {q.HighSides} bulkhead or soffit side(s) not included":""));
         foreach(var expense in job.Expenses) Stat(Costs,"  "+expense.Name,Cash(expense.Amount));
         foreach (var supply in job.Supplies)
             Stat(Costs, supply.Name, $"{supply.Quantity(a.Installed):N0} packages");
@@ -356,7 +357,7 @@ public partial class Main : Window
             {
                 Shot("10-room-warning", (FrameworkElement)d.Content);
                 Shot("11-room-warning-plan");
-                failure = candidate.Warning == null || candidate.Unconfirmed.Length == 0 ? "The doubtful room edge was not reported."
+                failure = candidate.Warning?.Contains("edges in orange") != true || candidate.Unconfirmed.Length == 0 ? "The doubtful room edge was not reported."
                     : tick.Parent == null || tick.IsChecked == true ? "The tick box for a doubtful room is missing or already ticked."
                     : !d.Shows(tick) ? "The tick box is hidden until the window is scrolled."
                     : !Overlay.Children.OfType<System.Windows.Shapes.Polyline>().Any(l => l.Stroke == FlaggedInk && l.StrokeThickness >= 8) ? "The doubtful edge is not marked on the plan."
@@ -407,7 +408,7 @@ public partial class Main : Window
         var survey = OpeningSurvey.Inspect(spaces, scale, 9, [], [], raster);
         int traces = current.Traces.Length;
         string failure = "The scan review window did not open.";
-        reviewingFloor = (d, rooms, alarm) =>
+        reviewingFloor = (d, rooms, alarm, good, picked) =>
         {
             try
             {
@@ -416,23 +417,66 @@ public partial class Main : Window
                 failure = alarm == null || !alarm.Text.StartsWith("1 of 2 ") || !d.Shows(alarm) ? "The scan review does not show the warning at the top."
                     : tick == null || tick.IsChecked == true || rooms[0].Checked != null ? "The tick for a doubtful scanned room is missing, already ticked or on the wrong room."
                     : tick.Content is not TextBlock { Text: var reason } || !reason.Contains("wall about 6 ft") ? "The reason for the doubt is not beside the room."
+                    : rooms[1].Wall.SelectedIndex != 2 || rooms[0].Wall.SelectedIndex != 1 ? "The bathroom board did not reach the washroom, or reached another room."
                     : rooms.Any(r => r.Include.IsChecked == true) ? "A scanned room starts selected." : "";
                 if (failure != "") return;
                 tick!.BringIntoView(); d.UpdateLayout();
                 Shot("13-scan-review-list", (FrameworkElement)d.Content);
                 if (!d.Shows(tick)) { failure = "The tick for a doubtful scanned room cannot be scrolled into view."; return; }
+                // The button takes the sound room only, also when the doubtful one had been selected.
+                rooms[1].Include.IsChecked = true;
+                good.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); d.UpdateLayout();
+                if (rooms[0].Include.IsChecked != true || rooms[1].Include.IsChecked == true || !picked.Text.Contains("Left out as doubtful: 2.")) { failure = "Selecting the good rooms took a doubtful one, or did not say which was left out."; return; }
+                good.BringIntoView(); d.UpdateLayout();
+                Shot("14-scan-review-select", (FrameworkElement)d.Content);
                 rooms[1].Include.IsChecked = true;
                 if (!d.Press().Contains("tick its red line") || !d.IsVisible) { failure = "A doubtful scanned room could be saved without its tick."; return; }
                 tick!.IsChecked = true;
+                good.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                if (rooms.Any(r => r.Include.IsChecked != true)) { failure = "A doubtful room that was ticked as checked is not selected with the others."; return; }
                 // This page holds other measurements, so the window may still refuse the room, but no longer for the tick.
                 if (d.Press().Contains("tick its red line")) failure = "A doubtful scanned room is refused after its tick.";
             }
             finally { if (d.IsVisible) d.Close(); }
         };
-        try { ReviewFloor(page, raster, spaces, ["Sound", "Doubtful"], new([page], 9, 0, 0, 0, false, false), [], [], [], survey, [], doubts); }
+        try { ReviewFloor(page, raster, spaces, ["Sound", "Washroom"], new([page], 9, 0, 0, 1, false, false), [], [], [], survey, [], doubts); }
         finally { reviewingFloor = null; }
         Rules.Require(failure == "", failure);
         Rules.Require(current.Traces.Length == traces, "The scan review saved a room by itself.");
+    }
+    // Floor heights in the real window. The practice wall has a typed height, so 9 ft typed for its page changes
+    // it only with the replace tick, and the locked ceiling never. One undo puts the saved project back.
+    void SmokeFloorHeights()
+    {
+        ClearDraft();
+        string Stored() => System.Text.Json.JsonSerializer.Serialize(store.Load(current.Id));
+        string before = Stored();
+        var wall = current.Traces.First(t => t.Page == 1 && !t.Ceiling && t.Tops == null);
+        string failure = "The floor heights window did not open.";
+        enteringHeights = (d, rows, replace, total) =>
+        {
+            try
+            {
+                var row = rows.Single(r => r.Page == 1);
+                row.Wall.Text = "9";
+                if (!row.Result.Text.Contains("1 wall stays: entered earlier (8 ft).")) { failure = "A typed wall height is not kept without the tick: " + row.Result.Text; return; }
+                replace.IsChecked = true;
+                var locked = rows.Single(r => r.Page == 2);
+                locked.Ceiling.Text = "9";
+                if (!row.Result.Text.Contains("1 wall will be 9 ft (now 8 ft).") || locked.Result.Text != "1 ceiling stays: locked." || !total.Text.Contains("With these heights: "))
+                { failure = $"The floor heights preview is wrong: {row.Result.Text} {locked.Result.Text} {total.Text}"; return; }
+                Shot("14-floor-heights", (FrameworkElement)d.Content);
+                failure = d.Shows(total) ? d.Press() : "The estimate is hidden until the floor heights window is scrolled.";
+            }
+            finally { if (d.IsVisible) d.Close(); }
+        };
+        try { EnterFloorHeights(this, new RoutedEventArgs()); }
+        finally { enteringHeights = null; }
+        Rules.Require(failure == "", failure);
+        Rules.Require(store.Load(current.Id).Traces.Single(t => t.Id == wall.Id) is { Height: 9 } saved && saved.HeightSource == FloorHeights.Source(1)
+            && Status.Text.StartsWith("Heights saved for 1 wall."), "The floor height was not saved.");
+        MoveHistory(false);
+        Rules.Require(Stored() == before, "Undo did not put the floor heights back.");
     }
     // Measurement only (CI): DEP_OCR_JOBS lists downloaded drawings and pages ("path|1,2,3;path|4").
     // Every listed page is read with Windows OCR, whether or not it has a text layer, and the height
@@ -475,7 +519,8 @@ public partial class Main : Window
         if (Testing) { Width = 1366; Height = 820; }
         await LoadProject(Documents.Sample(true), s => { using var f = App.SampleStream(); f.CopyTo(s); });
         Rules.Require(Plan.Source != null && Rows.Items.Count == 1 && current.Calculate().Area.Installed == 451, "First page smoke failed.");
-        Rules.Require(VersionLabel.Text.StartsWith("0.2.3.6 "), "Header shows the wrong version: " + VersionLabel.Text);
+        Rules.Require(VersionLabel.Text.StartsWith("0.2.3.7 "), "Header shows the wrong version: " + VersionLabel.Text);
+        Rules.Require(StartVersion.Text.EndsWith("    " + AppVersion), "Start page shows the wrong version: " + StartVersion.Text);
         await Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
         Shot("01-worked-example");
         var testImage = (BitmapSource)Plan.Source!;
@@ -528,7 +573,16 @@ public partial class Main : Window
                 : $"REVIEW Windows OCR heights read: {string.Join(" | ", lines.Select(l => l.Text))} -> {string.Join(" | ", found)}";
         }
         catch (Exception ex) { ocrHeights = "UNVERIFIED Windows OCR heights " + ex.Message; }
-        File.WriteAllLines(Path.Combine(Path.GetTempPath(), "DrywallEstimatorPro-ocr.log"), [ocrStatus, ocrHeights]);
+        // A PDF page drawn in strips, the way Auto heights reads a scanned page.
+        string ocrPage;
+        try
+        {
+            var read = await RecognizeLines(drawing!, 1, default);
+            ocrPage = read.Any(x => x.Text.Contains("Floor", StringComparison.OrdinalIgnoreCase))
+                ? $"PASS Windows OCR PDF page in strips ({read.Count} lines)" : "REVIEW Windows OCR missed the practice title in strips";
+        }
+        catch (Exception ex) { ocrPage = "UNVERIFIED Windows OCR PDF page " + ex.Message; }
+        File.WriteAllLines(Path.Combine(Path.GetTempPath(), "DrywallEstimatorPro-ocr.log"), [ocrStatus, ocrHeights, ocrPage]);
         Commit(current with { Terms = current.Terms with { Tax = 0 } });
         var id = current.Id; Reset();
         await LoadProject(store.Load(id));
@@ -699,5 +753,6 @@ public partial class Main : Window
         results.Close();
         SmokeRoomWarning();
         SmokeScanReview();
+        SmokeFloorHeights();
     }
 }

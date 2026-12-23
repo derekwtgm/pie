@@ -44,7 +44,7 @@ public partial class Main
         var head = new StackPanel(); DockPanel.SetDock(head, Dock.Top); root.Children.Add(head);
         var prof = current.Profile;
         head.Children.Add(new TextBlock { TextWrapping = TextWrapping.Wrap, Foreground = Brushes.DimGray,
-            Text = $"Level 4 rate {prof.FinishRate:C2}/sq ft • {prof.Crew}-person crew at {prof.Low:N0}–{prof.High:N0} sq ft/week (change them under Rates). Computed on this computer from the saved project; nothing is uploaded." });
+            Text = $"Level 4 rate {prof.FinishRate:C2}/sq ft • {prof.Crew}-person crew at {prof.Low:N0}–{prof.High:N0} sq ft/week (change them under Board & pricing). Computed on this computer from the saved project; nothing is uploaded." });
         var counts = new WrapPanel { Margin = new(0, 6, 0, 6) }; head.Children.Add(counts);
         var filters = new WrapPanel(); head.Children.Add(filters);
         var state = new ComboBox { Width = 170, Margin = new(0, 0, 6, 0) };

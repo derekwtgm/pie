@@ -62,6 +62,89 @@ public static class ReadingTableChecks
             ("±2674", null, 0, null, null, false),
             ("CEILING 983' - 5\"", null, 0, null, null, false),
             ("CH: 5'-0\" +/-", null, 0, null, null, false),
+            // 0.2.3.7: ceiling notes. A dash between label and height, words around a named ceiling, inches and E = values.
+            ("CEILING - 9'-0\"", "Ceiling", 9m, null, null, false),
+            ("U/S CONC. CEILING - 112'-11\"", "Ceiling datum", 112m + 11m / 12, null, null, false),
+            ("U/S GB BULKHEAD - 109'-0\"", "Bulkhead", 109m, null, null, false),
+            ("LOWER FLOOR -10'-6\"", "Level", -10.5m, null, "LOWER FLOOR", false),
+            ("MFE -86.40", "Floor", 86.4m / .3048m, null, null, false),
+            ("MAIN FLOOR LEVEL - 230.85m", "Level", 230.85m / .3048m, null, "MAIN FLOOR LEVEL", false),
+            ("CEILING HEIGHT OF ±9'-0\"", "Ceiling", 9m, null, null, true),
+            ("EXISTING CEILING AT 2845 (SITE CONFIRM)", "Ceiling", 2845m / 304.8m, null, null, false),
+            ("7'-6\" EXIST CLG HT)", "Ceiling", 7.5m, null, null, false),
+            ("CH: 7'-10\"+/- EX", "Ceiling", 7m + 10m / 12, null, null, true),
+            ("7'-0\" TO B.H.", "Bulkhead", 7m, null, null, false),
+            ("9'-1 1/2\" GYPSUM BOARD CEILING", "Ceiling", 9.125m, null, null, false),
+            ("1 HOUR F.R.R. GYPSUM BOARD CEILING @ 2440mm", "Ceiling", 2440m / 304.8m, null, null, false),
+            ("GYPSUM BOARD SUSPENDED CEILING 9'-0\"", "Ceiling", 9m, null, null, false),
+            ("SUSPENDED CEILING 9'-0\"", "Acoustic", 9m, null, null, false),
+            ("ACT CEILING HEIGHT 9'-0\"", "Acoustic", 9m, null, null, false),
+            ("SUSPENDED 9'-0\" CEILING HEIGHT", "Acoustic", 9m, null, null, false),
+            ("GWB SUSPENDED CEILING HEIGHT 9'-0\"", "Ceiling", 9m, null, null, false),
+            ("ACT @ 96 1/2\"", "Acoustic", 96.5m / 12, null, null, false),
+            ("G.B. BULKHEAD @ 106\"", "Bulkhead", 106m / 12, null, null, false),
+            ("GB BULKHEAD - E = 108\"", "Bulkhead", 9m, null, null, false),
+            ("BULKHEAD @ E = 7' 2\"", "Bulkhead", 7m + 2m / 12, null, null, false),
+            ("8'-6\" CLEAR", "Ceiling", 8.5m, null, null, false),
+            // A sloped ceiling with one height stays a flag. An acoustic ceiling is one without a height too.
+            ("VAULTED CEILING 12'-0\"", "Vault", 12m, null, null, false),
+            ("VAULT CLG 12'-0\"", "Vault", 12m, null, null, false),
+            ("CATHEDRAL CEILING 14'-0\"", "Vault", 14m, null, null, false),
+            ("SLOPED CEILING 9'-0\"", "Vault", 9m, null, null, false),
+            ("SCISSOR CEILING 9'-0\"", "Vault", 9m, null, null, false),
+            ("GREAT ROOM VAULTED CEILING 14'-0\"", "Vault", 14m, "GREAT ROOM", null, false),
+            ("ACT CLG", "Acoustic", 0, null, null, false),
+            ("SUSP. CLG", "Acoustic", 0, null, null, false),
+            ("T-BAR", "Acoustic", 0, null, null, false),
+            ("ACOUSTICAL CLG", "Acoustic", 0, null, null, false),
+            ("EXISTING ACOUSTIC TILE CEILING", "Acoustic", 0, null, null, false),
+            // Must still be refused: limits and clearances wherever the word stands.
+            ("PROVIDE MIN. 7'-0\" CLG", null, 0, null, null, false),
+            ("BSMT MIN 7'-0\" CLG", null, 0, null, null, false),
+            ("NOT LESS THAN 7'-0\" CLG", null, 0, null, null, false),
+            ("AT LEAST 7'-0\" CLG", null, 0, null, null, false),
+            ("ALLOW MAX 12'-0\" CLG", null, 0, null, null, false),
+            ("MAINTAIN MIN. 6'-8\" CLEAR", null, 0, null, null, false),
+            ("STAIR HEADROOM 6'-8\" CLEAR", null, 0, null, null, false),
+            ("OPENING 7'-0\" CLEAR", null, 0, null, null, false),
+            ("DRIVEWAY 20'-0\" CLEAR", null, 0, null, null, false),
+            ("OVERHEAD DOOR CLEAR HEIGHT 12'-0\"", null, 0, null, null, false),
+            ("CEILING HEIGHT OVER 14'-4\"", null, 0, null, null, false),
+            ("10'+ CEILINGS", null, 0, null, null, false),
+            ("LOW CEILING HEIGHT (<2.1m)", null, 0, null, null, false),
+            ("CEILING HEIGHT VARIES 9'-0\" TO 12'-0\"", null, 0, null, null, false),
+            // Must still be refused: the height of something else, sizes, spacings and specification numbers.
+            ("CEILING FAN, 9' AFF", null, 0, null, null, false),
+            ("94\" AFF OR ABOVE CEILING", null, 0, null, null, false),
+            ("DOME LIGHT AT +90\" OR CEILING MOUNTED", null, 0, null, null, false),
+            ("PIPE AT CEILING 7'-0\"", null, 0, null, null, false),
+            ("DOOR HEAD TO U/S CEILING 7'-0\"", null, 0, null, null, false),
+            ("CROWN MOULDING AT CEILING 9'-0\"", null, 0, null, null, false),
+            ("SPRINKLER CEILING AT 2845 (SITE CONFIRM)", null, 0, null, null, false),
+            ("COLOUR SCHEME FOR DINING CEILING AT 2845 (SITE CONFIRM)", null, 0, null, null, false),
+            ("EXISTING CEILING EL 32'-0\" (SITE CONFIRM)", null, 0, null, null, false),
+            ("NEW CEILING AT 45'-0\" (SITE CONFIRM)", null, 0, null, null, false),
+            ("ACT @ 276\"", null, 0, null, null, false),
+            ("EXISTING CEILING AT APPROX 2845 (SITE CONFIRM)", "Ceiling", 2845m / 304.8m, null, null, true),
+            ("ROOM 2105 CEILING", null, 0, null, null, false),
+            ("10'x1' PERFORATED ALUMINUM SOFFIT", null, 0, null, null, false),
+            ("14.4' CEILING OUTLINE", null, 0, null, null, false),
+            ("ACT 24\" X 48\"", null, 0, null, null, false),
+            ("ACT @ 48\" O.C.", null, 0, null, null, false),
+            ("BULKHEAD 1'-0\" BELOW CEILING", null, 0, null, null, false),
+            ("16MM GWB CEILING @ 400", null, 0, null, null, false),
+            ("GWB - 16MM", null, 0, null, null, false),
+            ("NEW BULKHEAD AT 4'-0\" (SITE CONFIRM)", null, 0, null, null, false),
+            ("GB - P @ 3000", null, 0, null, null, false),
+            ("09 2900 GYPSUM BOARD CEILING", null, 0, null, null, false),
+            ("LEVEL 2 - 2.40", null, 0, null, null, false),
+            ("CEILING -2'-0\"", null, 0, null, null, false),
+            // Must still be refused as acoustic: a removed ceiling, a wall panel, a statute, tile that is not a ceiling.
+            ("REMOVE ACT CLG", null, 0, null, null, false),
+            ("EXISTING ACT CEILING TO BE", null, 0, null, null, false),
+            ("ACOUSTIC WALL PANEL", null, 0, null, null, false),
+            ("BUILDING CODE ACT", null, 0, null, null, false),
+            ("GWB SUSPENDED CEILING", null, 0, null, null, false),
         ];
         foreach (var (text, surface, feet, room, level, approx) in rows)
         {
@@ -73,6 +156,9 @@ public static class ReadingTableChecks
         }
 
         Markers(test);
+        Ceilings(test);
+        OtherNames(test);
+        LowWalls(test);
 
         // An approximate note can set a height but never at High confidence, and says to measure on site.
         var room1 = new Trace(Guid.NewGuid(), 1, true, [new(200, 200), new(400, 200), new(400, 400), new(200, 400)], 0, 1, []) { ScannedRoom = "BEDROOM 2" };
@@ -144,7 +230,7 @@ public static class ReadingTableChecks
         Is("a bracket on its own line under the name", Read(P("LVL 3 (NORTH)", 300, 295), P("(EXG)", 300, 300), P("28' - 3\"", 300, 306), P("LVL 2 (EXG)", 300, 335), P("22' - 3\"", 300, 341)), "Level 28.25; Level 22.25");
         Is("a plate named on two lines", Read(P("SECOND FLOOR TOP", 300, 295), P("PLATE", 300, 299), P("18' - 2 7/8\"", 300, 303), P("MAIN FLOOR", 300, 360), P("0' - 0\"", 300, 364)), "Plate 18.24; Level 0");
         Is("the kind of ceiling in its name", Read(Two("U/S SUSPENDED CEILING", "103962", "MAIN FLOOR", "100000")), "Ceiling datum 341.08 mm; Level 328.08 mm");
-        Is("a bulkhead's ceiling is another one", Read(Two("U/S BULKHEAD CEILING", "103962", "MAIN FLOOR", "100000")), "Level 328.08 mm (not a marker)");
+        Is("a bulkhead's ceiling is another one", Read(Two("U/S BULKHEAD CEILING", "103962", "MAIN FLOOR", "100000")), "Bulkhead 341.08 mm; Level 328.08 mm");
         Is("two names one under the other stay two", Read(P("UPPER FLOOR", 300, 300), P("984' - 9\"", 306, 304.4), P("CEILING", 300, 340), P("MAIN FLOOR", 300, 344), P("975' - 2\"", 306, 348.4)), "Level 984.75; Level 975.17");
         Is("a storey right over a word for a ceiling", Read(P("UPPER FLOOR", 300, 300), P("984' - 9\"", 330, 300), P("CEILING", 300, 304), P("MAIN FLOOR", 300, 344), P("975' - 2\"", 330, 344)), "Level 984.75; Level 975.17");
         Is("a keynote about a roof", Read(P("6 SKIRT ROOF", 300, 300), P("10'-0\"", 300, 305), P("2 CAR GARAGE", 300, 340), P("0'-0\"", 300, 345)), "");
@@ -302,5 +388,320 @@ public static class ReadingTableChecks
         test("Ceiling plan: GWB-1 follows the legend", Applied(Coded("GWB-1"), new() { ["GWB-1"] = "GYPSUM BOARD CEILING" }) == 9
             && Vertical.Meaning(Coded("GWB-1"), new Dictionary<string, string> { ["GWB-1"] = "SUSPENDED ACOUSTIC TILE" }, new Dictionary<string, string>()).Surface == "Acoustic");
         test("A tag already read by its label is not read twice", !CeilingTags.Read(1, "", [title, P("ACT", 300, 300), P("2440", 300, 304.5)], [new(1, "Acoustic", 2440m / 304.8m, "ACT 2440", "") { At = new(300, 300) }], () => []).Any());
+    }
+
+    // 0.2.3.7: ceiling notes that need their place on the sheet, the set's own lists, and what the contractor is told about them.
+    static TextPiece L(string text, double left, double y) => new(text, new(left + text.Length * .8, y), 3) { W = text.Length * 1.6, H = 3 };
+    static void Ceilings(Action<string, bool> test)
+    {
+        TextPiece title = new("REFLECTED CEILING PLAN", new(500, 650), 6) { W = 90, H = 6 };
+        TextPiece[] filler = [P("CORRIDOR", 100, 600), P("OFFICE", 100, 560)];
+        string One(HeightNote n) => $"{n.Surface} {n.Feet.ToString("0.##", CultureInfo.InvariantCulture)}{(n.Room == null ? "" : " in " + n.Room)}{(n.Datum ? " elevation" : "")}{(n.Finish == null ? "" : " [" + n.Finish + "]")}{(n.Tag == null ? "" : " tag " + n.Tag)}{(n.Unit?.EndsWith(Vertical.NoLegend) == true ? " no legend" : "")}";
+        string All(IEnumerable<HeightNote> notes) => string.Join("; ", notes.OrderBy(n => n.At?.Y).ThenBy(n => n.At?.X).Select(One));
+        void Is(string label, string got, string expected) => test($"Ceilings: {label}: {(expected.Length == 0 ? "nothing" : expected)}{(got == expected ? "" : " but read " + got)}", got == expected);
+        // One page read the way a drawing set is: its notes, its ceiling plan tags and its own lists.
+        List<HeightNote> Set(bool plan, params TextPiece[] pieces)
+        {
+            List<TextPiece> lines = [.. pieces, .. filler];
+            if (plan) lines.Add(title);
+            var set = new HeightCollector();
+            var page = HeightCollector.Read(1, lines, "", null);
+            set.Merge(page);
+            if (plan) set.AddDimensions(1, CeilingTags.Read(1, "", lines, page.Notes, () => [], true));
+            return set.Finish().Notes;
+        }
+
+        // An underside far above 60 ft is an elevation, a negative floor stays negative, and materials are named.
+        foreach (var (text, expected) in new[]
+        {
+            ("U/S CONC. CEILING - 112'-11\"", "Ceiling datum 112.92 elevation"), ("U/S GB BULKHEAD - 109'-0\"", "Bulkhead 109 elevation"),
+            ("CONCRETE CEILING @ 2900", "Ceiling 9.51 [concrete, not drywall]"), ("LOBBY WOOD CEILING 10'-0\"", "Ceiling 10 in LOBBY WOOD [wood, not drywall]"),
+            ("METAL CEILING 9'-0\"", "Ceiling 9 [metal, not drywall]"), ("WOOD SHOP CEILING 10'-0\"", "Ceiling 10 in WOOD SHOP"), ("U/S GWB CEILING 9'-0\"", "Ceiling 9")
+        }) Is(text, All(Vertical.Read(1, text)), expected);
+
+        // One line with finish and height is a ceiling only on a ceiling plan: elsewhere GB is as often the board of a wall.
+        foreach (var (text, expected) in new[]
+        {
+            ("GB - P @ 3000", "Ceiling 9.84"), ("GB @ 108\"", "Ceiling 9"), ("GB - BH @ 2970±", "Bulkhead 9.74"), ("ACS1 @ 3450", "Acoustic 11.32"), ("GB @ 16\" O.C.", ""), ("GB 3000", ""), ("GB LIGHT COVE @ 3000", ""), ("GB @ 1200", "")
+        }) { Is(text + " on a ceiling plan", All(Set(true, P(text, 300, 300))), expected); if (text.StartsWith("GB") && !text.Contains("BH")) Is(text + " elsewhere", All(Set(false, P(text, 300, 300))), ""); }
+
+        // Tags over a height: finishes that are no drywall ceiling, and marks with no finish at all.
+        foreach (var (finish, height, expected) in new[]
+        {
+            ("CONC.", "2900", "Ceiling 9.51 [concrete, not drywall]"), ("PLYWOOD", "2900", "Ceiling 9.51 [wood, not drywall]"), (". GB", "2900", "Ceiling 9.51"), ("XST'G GWB", "2900", "Ceiling 9.51"), ("MTL DECK", "4355", "Structure AFF 14.29"),
+            ("EXPOSED", "4355", "Structure AFF 14.29"), ("ATC", "2900", "Acoustic 9.51"), ("GB - BH", "2900", "Bulkhead 9.51"), ("OFFICE", "±9'-0\"", "Ceiling 9 [" + CeilingNotes.NotKnown + "]"), ("CC", "3000", "")
+        }) Is($"{finish} over {height}", All(Set(true, P(finish, 300, 300), P(height, 300, 304.5))), expected);
+
+        Is("AB1 over ±9'-0\", a code the set does not explain", All(Set(true, P("AB1", 300, 300), P("±9'-0\"", 300, 304.5))), "Ceiling 9 [" + CeilingNotes.NotKnown + "]");
+
+        // A label over or beside its height.
+        Is("U/S SOFFIT over 103 050", All(Set(false, P("U/S SOFFIT", 300, 300), P("103 050", 300, 304.5))), "Bulkhead 338.09 elevation");
+        Is("ACOUSTIC TILE CEILING over AT 2743mm AFF", All(Set(false, P("ACOUSTIC TILE CEILING", 300, 300), P("AT 2743mm AFF", 300, 304.5))), "Acoustic 9");
+        Is("EXISTING BULKHEAD: over E = 106\"", All(Set(false, P("EXISTING BULKHEAD:", 300, 300), P("E = 106\"", 300, 304.5))), "Bulkhead 8.83");
+        Is("a height far under the label", All(Set(false, P("U/S SOFFIT", 300, 300), P("AT 2743mm AFF", 300, 312))), "");
+        Is("one height between two labels", All(Set(false, P("U/S SOFFIT", 300, 300), P("AT 2743mm AFF", 300, 304.5), P("EX. CEILING LEVEL", 300, 300.5))), "");
+        Is("PENDANT AT CEILING over @ 2400", All(Set(false, P("PENDANT AT CEILING", 300, 300), P("@ 2400", 300, 304.5))), "");
+        Is("one height between a label and words for another height", All(Set(false, P("U/S SOFFIT", 300, 300), P("AT 2743mm AFF", 300, 304.5), P("SILL HEIGHT", 300, 309))), "");
+        Is("a height in much larger lettering", All(Set(false, P("U/S SOFFIT", 300, 300), P("AT 2743mm AFF", 300, 306) with { Size = 6 })), "");
+        Is("a height right after the label", All(Set(false, L("U/S SOFFIT", 300, 300), L("AT 2743mm AFF", 319, 300))), "Bulkhead 9");
+        Is("a height far right of the label", All(Set(false, L("U/S SOFFIT", 300, 300), L("AT 2743mm AFF", 340, 300))), "");
+        Is("turned sideways, 4370 beside CLEAR TO CEILING", All(Set(false, new TextPiece("CLEAR TO CEILING", new(300, 300), 3) { W = 3, H = 25 }, new TextPiece("4370", new(305, 300), 3) { W = 3, H = 6 })), "Ceiling 14.34");
+        Is("turned sideways, 4370 beside CEILING", All(Set(false, new TextPiece("EXISTING CEILING", new(300, 300), 3) { W = 3, H = 25 }, new TextPiece("4370", new(305, 300), 3) { W = 3, H = 6 })), "");
+
+        // CLEAR beside a dimension is a width; a height over HEADROOM LINE belongs to the stair.
+        Is("7'-0\" over CLEAR", All(Set(false, P("7'-0\"", 300, 300), P("CLEAR", 300, 304.5))), "");
+        Is("7'-0\" CLEAR over HEADROOM LINE", All(Set(false, P("7'-0\" CLEAR", 300, 300), P("HEADROOM LINE", 300, 304.5))), "");
+        Is("7'-0\" CLEAR over OFFICE", All(Set(false, P("7'-0\" CLEAR", 300, 300), P("OFFICE", 300, 304.5))), "Ceiling 7");
+
+        // A legend's sample tag and the lines of an abbreviation list explain signs; the same texts elsewhere are notes.
+        TextPiece[] sample = [L("ACT", 104, 113), L("8'-0\"", 104, 116)], explained = [L("CEILING MATERIAL", 122, 111), L("HEIGHT A.F.F.", 122, 118), L("RECESSED LIGHT FIXTURE", 122, 126), L("SMOKE DETECTOR", 122, 134)];
+        Is("ACT over 8'-0\" as the sample under LEGEND", All(Set(true, [L("LEGEND:", 100, 101), .. sample, .. explained])), "");
+        Is("the same under another word", All(Set(true, [L("PANTRY", 100, 101), .. sample, .. explained])), "Acoustic 8");
+        Is("the same without the explanations", All(Set(true, [L("LEGEND:", 100, 101), .. sample])), "Acoustic 8");
+        Is("a tag far from the legend", All(Set(true, [L("LEGEND:", 100, 101), .. explained, P("ACT", 400, 300), P("8'-0\"", 400, 304.5)])), "Acoustic 8");
+        TextPiece[] list = [L("O/H", 100, 100), L("OVERHEAD", 121, 100), L("OTA", 100, 105), L("OPEN TO ABOVE", 121, 105), L("OTB", 100, 110), L("OPEN TO BELOW", 121, 110), L("OWSJ", 100, 115), L("OPEN WEB STEEL JOIST", 121, 115)];
+        Is("OPEN TO ABOVE and OPEN TO BELOW in a list of abbreviations", All(Set(false, list)), "");
+        Is("OPEN TO ABOVE beside a room number", All(Set(false, L("M106", 100, 105), L("OPEN TO ABOVE", 121, 105))), "Open to above 0");
+
+        // Heights right under the numbers of three rooms, all placed alike.
+        TextPiece[] rooms = [P("M102", 200, 300), P("8'-6\"", 200, 304.5), P("M103", 300, 340), P("9'-0\"", 300, 344.5), P("M104", 400, 380), P("8'-0\"", 400, 384.5)];
+        string unknown = " [" + CeilingNotes.NotKnown + "]";
+        Is("heights under three room numbers", All(Set(true, rooms)), $"Ceiling 8.5{unknown}; Ceiling 9{unknown}; Ceiling 8{unknown}");
+        Is("heights under two room numbers", All(Set(true, rooms[..4])), "");
+        Is("heights under three room numbers, each placed differently", All(Set(true, [.. rooms.Select((r, i) => r with { At = new(r.At.X, r.At.Y + (i % 2) * (i - 3) * .6) })])), "");
+        Is("the same on another sheet", All(Set(false, rooms)), "");
+        Is("heights under each other, as in a schedule", All(Set(true, [.. rooms, .. rooms.Where(r => r.Text.Contains('"')).Select(r => r with { Text = "7'-0\"", At = new(r.At.X, r.At.Y + 5) })])), "");
+
+        // The set's own list of ceiling types.
+        TextPiece[] tag = [P("C1", 500, 300), P("9'-0\"", 500, 304.5)];
+        TextPiece[] Types(string heading, string first, string second) => [L(heading, 100, 100), L("C1", 100, 108), L(first, 115, 108), L("C2", 100, 114), L(second, 115, 114)];
+        string Under(bool plan, string heading, string first, string second = "PAINTED GYPSUM BOARD") => All(Set(plan, [.. tag, .. Types(heading, first, second)]));
+        Is("C1 is tile in the list", Under(true, "CEILING TYPES", "2X4 LAY-IN ACOUSTIC CEILING TILE"), "Acoustic 9 tag C1");
+        Is("C1 is gypsum board with acoustic insulation", Under(true, "CEILING TYPES", "GYPSUM BOARD C/W ACOUSTIC INSULATION"), "Ceiling 9 tag C1");
+        Is("C1 is something else", Under(true, "CEILING TYPES", "STRETCHED FABRIC"), "Other finish 9 tag C1");
+        Is("C1 is a wall in the list", Under(true, "ASSEMBLY TYPES", "GYPSUM BOARD PARTITION"), "Ceiling 9 tag C1 no legend");
+        Is("C1 has its meaning under it", All(Set(true, [.. tag, L("CEILING TYPES", 100, 100), L("C1", 100, 108), L("ACOUSTIC TILE", 100, 112), L("C2", 100, 120), L("PAINTED GYPSUM BOARD", 100, 124)])), "Acoustic 9 tag C1");
+        Is("C1 beside one text, not in a list", All(Set(true, [.. tag, .. Types("CEILING TYPES", "ACOUSTIC TILE", "")[..3]])), "Ceiling 9 tag C1 no legend");
+        Is("C1 far from the heading", All(Set(true, [.. tag, L("CEILING TYPES", 700, 100), .. Types("", "ACOUSTIC TILE", "PAINTED GYPSUM BOARD")[1..]])), "Ceiling 9 tag C1 no legend");
+        Is("C1 in a list with no heading", All(Set(true, [.. tag, L("CORRIDOR", 100, 100), .. Types("CEILING TYPES", "GYPSUM BOARD", "PLASTER ON LATH")[1..]])), "Ceiling 9 tag C1 no legend");
+        Is("C1 defined twice", All(Set(true, [.. tag, .. Types("CEILING TYPES", "GYPSUM BOARD", "PLASTER ON LATH"), .. Types("CEILING TYPES", "ACOUSTIC TILE", "PLASTER ON LATH").Select(t => t with { At = new(t.At.X + 200, t.At.Y) })])), "Ceiling 9 tag C1 no legend");
+        // The older kind of legend entry on another sheet contradicts the list: neither is used.
+        var sheets = new HeightCollector();
+        foreach (var (p, lines) in new List<TextPiece>[] { [.. Types("CEILING TYPES", "GYPSUM BOARD", "PLASTER ON LATH").Select(t => t.Text.Length == 2 ? L("GWB-" + t.Text[1], 100, t.At.Y) : t)], [L("GWB-1", 100, 100), L("ACOUSTIC PANEL CEILING", 130, 100)], [P("GWB-1 2800", 300, 300)] }.Select((l, i) => (i + 1, l)))
+            sheets.Merge(HeightCollector.Read(p, lines, "", null));
+        Is("GWB-1 defined differently on two sheets", All(sheets.Finish().Notes.Where(n => n.Page == 3)), "Board note 9.19 tag GWB-1 no legend");
+        TextPiece[] cc = [P("CC", 500, 300), P("3000", 500, 304.5)];
+        Is("CC over 3000 with CC in the list", All(Set(true, [.. cc, L("CEILING LEGEND", 100, 100), L("CC", 100, 108), L("ACOUSTIC CLOUD CEILING", 115, 108), L("FB", 100, 114), L("FABRIC PANEL", 115, 114)])), "Acoustic 9.84 tag CC");
+        test("Ceilings: a list of wall types gives no ceiling type", CeilingNotes.Types(Types("WALL TYPES", "GYPSUM BOARD", "GYPSUM BOARD ON FURRING")).Count == 0 && CeilingNotes.Types(Types("CEILING TYPES", "GYPSUM BOARD", "GYPSUM BOARD ON FURRING")).Count == 2);
+
+        // A room finish schedule with a ceiling height column.
+        TextPiece[] Schedule(string column, string firstHeight) => [L("NO.", 100, 100), L("ROOM NAME", 115, 100), L("FLOOR", 145, 100), L("CEILING", 170, 100), L(column, 200, 100),
+            L("104", 100, 108), L("LOBBY", 115, 108), L("CONC", 145, 108), L("PLASTER", 170, 108), L(firstHeight, 200, 108),
+            L("106", 100, 114), L("CLASSROOM", 115, 114), L("VCT", 145, 114), L("ACT", 170, 114), L("2700", 200, 114),
+            L("107", 100, 120), L("STORAGE", 115, 120), L("VCT", 145, 120), L("VARIES", 170, 120), L("2600", 200, 120)];
+        Is("a room schedule", All(Set(false, Schedule("HEIGHT (mm)", "3200 EX."))), $"Ceiling 10.5 in LOBBY; Acoustic 8.86 in CLASSROOM; Ceiling 8.53 in STORAGE{unknown}");
+        Is("a schedule cell with two heights", All(Set(false, Schedule("HEIGHT (mm)", "7000 & 2750"))), $"Acoustic 8.86 in CLASSROOM; Ceiling 8.53 in STORAGE{unknown}");
+        Is("the same table with a WIDTH column", All(Set(false, [.. Schedule("HEIGHT (mm)", "3200"), L("WIDTH", 230, 100)])), "");
+        Is("a schedule cell too low for a ceiling", All(Set(false, Schedule("HEIGHT (mm)", "1200"))), $"Acoustic 8.86 in CLASSROOM; Ceiling 8.53 in STORAGE{unknown}");
+        Is("one line under a heading", All(Set(false, Schedule("HEIGHT (mm)", "3200")[..10])), "");
+        TextPiece[] material = Schedule("HEIGHT (mm)", "3200").Select(t => t.Text == "CEILING" ? t with { Text = "MATERIAL" } : t).ToArray();
+        Is("a table with MATERIAL and HEIGHT", All(Set(false, material)), "");
+        Is("the same titled for ceilings", All(Set(false, [L("RCP - OFFICE", 140, 90), .. material])), $"Ceiling 10.5 in LOBBY; Acoustic 8.86 in CLASSROOM; Ceiling 8.53 in STORAGE{unknown}");
+        Is("a schedule row that also reads as a note", All(Set(false, Schedule("HEIGHT (mm)", "3200").Select(t => t.Text == "PLASTER" ? L("DROPPED CEILING", 170, 108) : t).ToArray())), $"Bulkhead 10.5 in LOBBY; Acoustic 8.86 in CLASSROOM; Ceiling 8.53 in STORAGE{unknown}");
+        Is("the height column of the next table", All(Set(false, L("ROOM NAME", 100, 100), L("CEILING", 120, 100), L("HEIGHT", 140, 100), L("HEIGHT", 175, 100), L("LOBBY", 100, 116), L("ACT", 120, 116), L("2700", 140, 116), L("3300", 175, 116),
+            L("CLASSROOM", 100, 124), L("ACT", 120, 124), L("2600", 140, 124), L("3400", 175, 124))), "Acoustic 8.86 in LOBBY; Acoustic 8.53 in CLASSROOM");
+        Is("a table with no height column", All(Set(false, Schedule("REMARKS", "3200"))), "");
+        Is("a table with no ceiling column", All(Set(false, Schedule("HEIGHT", "3200").Where(t => t.Text != "CEILING").ToArray())), "");
+
+        // What the contractor is told. The room is 20 x 15 ft; every note stands inside it.
+        Trace ceiling = ReliabilityChecks.Room(), wall = ReliabilityChecks.Room(false);
+        HeightNote[] In(params string[] texts) => texts.SelectMany((t, i) => Vertical.Read(1, t).Select(n => n with { At = new(300, 300 + 20 * i) })).ToArray();
+        HeightProposal For(Trace t, params HeightNote[] notes) => HeightResolver.Propose(t, [ceiling, wall], notes, _ => null);
+        void Told(string label, HeightProposal p, string status, decimal? feet, string sentence) => test($"Ceilings: {label}: {status}{(feet is decimal f ? $" {f.ToString("0.##", CultureInfo.InvariantCulture)} ft" : "")}, \"{sentence}\"{(p.Status == status && p.Feet == feet && p.Explanation.Contains(sentence, StringComparison.Ordinal) ? "" : $" but {p.Status} {p.Feet}: {p.Explanation}")}",
+            p.Status == status && p.Feet == feet && p.Explanation.Contains(sentence, StringComparison.Ordinal));
+        void Silent(string label, HeightProposal p, string words) => test($"Ceilings: {label}: \"{words}\" is not said", !p.Explanation.Contains(words, StringComparison.Ordinal));
+        HeightNote mark = new(1, "Ceiling", 9, "ceiling plan tag ±9'-0\"", "") { At = new(300, 300), Finish = CeilingNotes.NotKnown };
+        const string May = "The app does not know what this ceiling is made of. It may be acoustic tile, not drywall: check the drawing before you use this height.";
+        Told("a height with no finish", For(ceiling, mark), HeightStatus.Low, 9, May);
+        Told("a height with no finish, for a wall", For(wall, mark), HeightStatus.Low, 9, May);
+        Silent("a height with no finish, for a wall", For(wall, mark), "drywall ceiling");
+        Told("a drywall ceiling at the same height", For(ceiling, mark, In("CLG 9'-0\"")[0] with { At = new(320, 320) }), HeightStatus.Medium, 9, "inside the room.");
+        test("Ceilings: a height with no finish says so in the list of notes", mark.ToString().Contains(" • finish not known • "));
+        var bedroom = ceiling with { ScannedRoom = "BEDROOM 2" };
+        HeightNote second = In("BEDROOM 2 CLG 9'-0\"")[0] with { Page = 2, Level = "LEVEL 2", At = null };
+        string Two(HeightNote other) => HeightResolver.Propose(bedroom, [bedroom], [In("CLG 9'-0\"")[0], other], _ => "LEVEL 2").Status;
+        test("Ceilings: a second sheet confirms a height, but not when the ceiling there is not known", Two(second) == HeightStatus.High && Two(second with { Finish = CeilingNotes.NotKnown }) == HeightStatus.Medium);
+        Told("a concrete ceiling", For(ceiling, In("CONCRETE CEILING 9'-0\"")), HeightStatus.Low, 9, "The drawing gives this ceiling as concrete, not drywall.");
+        Told("a drywall ceiling", For(ceiling, In("GWB CEILING 9'-0\"")), HeightStatus.Medium, 9, "inside the room.");
+        Told("a vaulted ceiling with a height", For(ceiling, In("VAULTED CEILING 12'-0\"")), HeightStatus.Missing, null, "Vaulted or sloped ceiling noted (VAULTED CEILING 12'-0\"). Enter slope and ridge.");
+        Told("a bulkhead", For(ceiling, In("BULKHEAD @ 7'-0\"")), HeightStatus.Missing, null, "Bulkhead at 7 ft (BULKHEAD @ 7'-0\"). Trace it separately.");
+        Told("a bulkhead's elevation", For(ceiling, In("U/S GB BULKHEAD - 109'-0\"")), HeightStatus.Missing, null, "Bulkhead noted (U/S GB BULKHEAD - 109'-0\"): an elevation from the project datum, not a height above this floor. Trace it separately.");
+        Told("a bulkhead in an unsettled unit", For(ceiling, In("BULKHEAD @ 2400")), HeightStatus.Missing, null, "Bulkhead noted (BULKHEAD @ 2400): unit not printed and the drawing set does not settle it. Trace it separately.");
+        Told("a ceiling's elevation", For(wall, In("U/S CONC. CEILING - 112'-11\"")), HeightStatus.Missing, null, "Not used: U/S CONC. CEILING - 112'-11\" (an elevation from the project datum, not a height above this floor).");
+        Told("an acoustic ceiling with no height, traced", For(ceiling, In("ACT CLG")), HeightStatus.Missing, null, "Acoustic ceiling noted (ACT CLG). Not drywall and not a wall height. If this ceiling is traced for drywall, it stays in the estimate until you delete it.");
+        Told("an acoustic ceiling beside a ceiling note, for a wall", For(wall, In("ACT CLG", "10'-0\" CLG")), HeightStatus.Missing, null, "Ceiling notes are not used for walls because an acoustic or suspended ceiling is noted here.");
+        Silent("an acoustic ceiling, for a wall", For(wall, In("ACT CLG")), "stays in the estimate");
+        test("Ceilings: a note with TYP among other words is typical", Vertical.Read(1, "TYP EXISTING CEILING AT 2845 (SITE CONFIRM)").Single().General);
+        Told("a typical acoustic ceiling inside the room", For(wall, In("ACT CLG 9'-0\" TYP", "10'-0\" CLG")), HeightStatus.Missing, null, "Ceiling notes are not used for walls because an acoustic or suspended ceiling is noted here.");
+        HeightNote[] outside = In("ACT CLG 9'-0\" TYP").Select(n => n with { At = new(900, 700) }).ToArray();
+        Told("a typical acoustic ceiling elsewhere on the page", For(wall, [.. outside, .. In("10'-0\" CLG")]), HeightStatus.Low, 10, "wall assumed to stop at the drywall ceiling");
+        const string Page = "Typical ceiling notes are not used for walls because this page has a typical acoustic or suspended ceiling note.";
+        Told("typical notes for both", For(wall, [.. outside, .. In("10'-0\" CLG TYP")]), HeightStatus.Missing, null, Page);
+        HeightNote[] both = [.. outside, .. In("10'-0\" CLG TYP", "9'-0\" CLG")];
+        Told("typical notes for both and a ceiling note in the room", For(wall, both), HeightStatus.Low, 9, Page);
+        Silent("a wall height taken from a ceiling note", For(wall, both), "Ceiling notes are not used for walls");
+        HeightNote scan = In("CLG 9'-0\"")[0] with { At = new(320, 320), Method = OcrText.Method };
+        Told("a height read by OCR and one with no finish", For(ceiling, mark, scan), HeightStatus.Low, 9, "Part of this was read by OCR from a scanned page, and the rest does not say that the ceiling is drywall: check the drawing before you use this height.");
+        Told("the same with the OCR reading corrected by hand", For(ceiling, mark, scan with { Corrected = "corrected" }), HeightStatus.Medium, 9, "inside the room.");
+        Told("another finish by the set's list", For(ceiling, mark with { Surface = "Other finish", Line = "C1 9'-0\"", Finish = null, Tag = "C1", Legend = "STRETCHED FABRIC" }), HeightStatus.Missing, null, "Another ceiling finish noted (C1 9'-0\"; C1 = STRETCHED FABRIC). Its height is not used for drywall.");
+        Told("a code with no legend", For(ceiling, Vertical.Read(1, "ACP-1 2743").Select(n => Vertical.Meaning(n, null, new Dictionary<string, string>()) with { At = new(300, 300) }).ToArray()), HeightStatus.Missing, null, "Not used: ACP-1 2743 (tag not in legend).");
+    }
+
+    // 0.2.3.7: level lines with other names (T/O STEEL, U/S SOFFIT, PROPOSED ADDITION PLATE), the heights that follow
+    // from two of them, and dimensions in other ways of lettering between two of them.
+    static void OtherNames(Action<string, bool> test)
+    {
+        void Is(string label, string got, string expected) => test($"Other names: {label}: {(expected.Length == 0 ? "nothing" : expected)}{(got == expected ? "" : " but read " + got)}", got == expected);
+        TextPiece[] Two(string upper, string high, string lower, string low, double up = 5, double rise = 40) =>
+            [P(upper, 300, 300), P(high, 300, 300 + up), P(lower, 300, 300 + rise), P(low, 300, 300 + rise + up)];
+        // Every name stands over two levels on one scale, which prove that its value is an elevation.
+        foreach (var (name, expected) in new[]
+        {
+            ("T.O. STEEL", "Structure 112"), ("T/O STEEL", "Structure 112"), ("T/STEEL", "Structure 112"), ("TOP OF STEEL", "Structure 112"), ("U.S. OF DECK", "Structure 112"), ("U/S ROOF JOISTS", "Structure 112"),
+            ("B.O. TRUSS", "Structure 112"), ("UNDERSIDE OF CONCRETE", "Structure 112"), ("T.O. BLOCK", "Structure 112"), ("JOIST BEARING", "Structure 112"), ("HERITAGE - U/S TRUSS", "Structure 112"), ("T/O STEEL (HIGH)", "Structure 112"),
+            ("U/S SOFFIT", "Bulkhead 112"), ("U/S GWB BULKHEAD", "Bulkhead 112"), ("U/S GYPSUM BOARD", "Ceiling datum 112"), ("U/S T-BAR CEILING", "Ceiling datum 112"), ("NEW BEDROOM CEILING", "Ceiling datum 112"),
+            ("PROPOSED ADDITION PLATE", "Plate 112"), ("TRUSS BEARING", "Plate 112"), ("T/O WALL", "Top 112"), ("T/O WALL (HIGH)", "Top 112"), ("INTERIOR WALL HT", "Top 112"), ("T/O SHOP SLAB", "Level 112"), ("PLAYROOM FLOOR", "Level 112"),
+            // Lines the app has no use for, plates that are no wall's top, titles, limits and instructions.
+            ("T.O. PARAPET", ""), ("T.O. WINDOW", ""), ("T.O. GUARD", ""), ("T.O. RIDGE", ""), ("T.O. FOUNDATION WALL", ""), ("U/S FOOTING", ""), ("TOP OF CAP", ""), ("BASE PLATE", ""), ("BEARING PLATE", ""),
+            ("BEDROOM CEILING PLAN", ""), ("MAX. U/S CEILING", ""), ("SEE U/S SOFFIT", ""), ("LINE OF U/S SOFFIT", "Bulkhead 112"), ("AVERAGE GRADE LEVEL", ""), ("T.O. FINISHED GRADE", ""), ("TOP", ""), ("STEEL", "")
+        }) Is($"{name} 112'-0\" over two levels", Read([.. Two(name, "112'-0\"", "MAIN FLOOR", "100'-0\"", 5, 48), P("BASEMENT", 300, 388), P("90'-0\"", 300, 393)]), (expected == "" ? "" : expected + "; ") + "Level 100; Level 90");
+        Is("T.O.C. and T.O.P. are abbreviations, no T/O of something", Read(P("T.O.C. SHOWROOM EL. 112'-0\"", 300, 300)), "");
+        Is("a name on three lines", Read(P("T/O MAIN LEVEL", 300, 296), P("READING ROOM", 300, 300), P("CONCRETE FLOOR", 300, 304), P("112'-0\"", 300, 308), P("U/S DECK", 300, 260), P("122'-0\"", 300, 264)), "Structure 122; Level 112");
+
+        // The proof that a number is an elevation: the word, a number no room reaches, or a level in the column.
+        Is("the word proves it", Read(P("U/S DECK", 300, 300), P("EL. 25'-0\"", 300, 305)), "Structure 25");
+        Is("so does a number over 60 ft", Read(P("U/S DECK", 300, 300), P("112'-0\"", 300, 305)), "Structure 112");
+        Is("a small number alone is no elevation", Read(P("U/S CONCRETE", 300, 300), P("12'-0\"", 300, 305)), "");
+        Is("one level is enough beside T/O or U/S, not beside a name that rooms and notes share", Read(Two("U/S CONCRETE", "12'-0\"", "GROUND FLOOR", "0'-0\"", 5, 48)) + " | " + Read(Two("PLAYROOM FLOOR", "12'-0\"", "L1", "0'-0\"", 5, 48)), "Structure 12; Level 0 | ");
+        Is("a room's name beside a large number is none either", Read(P("PLAYROOM FLOOR", 300, 300), P("112'-0\"", 300, 305)), "");
+        Is("commas and spread figures", Read(P("U/S DECK", 300, 300), P("105,600", 300, 305), P("T/O STEEL", 300, 340), P("1 02 400", 300, 345)), "Structure 346.46 mm; Structure 335.96 mm");
+        Is("a floor's area is no level", Read(Two("LEVEL 12", "10,612", "LEVEL 11", "9,812")), "");
+        Is("a dash before a value lettered apart is none either", Read(P("U/S DECK", 300, 300), P("EL - 112'-0\"", 300, 305)), "Structure 112");
+        Is("a dash is no minus sign", Read(P("U/S CEILING - 112'-11\"", 300, 300)), "Ceiling datum 112.92");
+        Is("three on one scale prove each other", Read(P("U/S CONCRETE", 300, 300), P("30'-0\"", 300, 305), P("T/O STEEL", 300, 340), P("20'-0\"", 300, 345), P("U/S PRECAST", 300, 380), P("10'-0\"", 300, 385)), "Structure 30; Structure 20; Structure 10");
+        Is("three that no scale fits do not", Read(P("U/S CONCRETE", 300, 300), P("30'-0\"", 300, 305), P("T/O STEEL", 300, 315), P("20'-0\"", 300, 320), P("U/S PRECAST", 300, 380), P("10'-0\"", 300, 385)), "");
+        Is("a plate lettered with its height above its own floor is off the scale of the levels", Read(P("T/O ADDITION PLATE", 300, 300), P("8'-1\"", 300, 305), P("UPPER FLOOR", 300, 332), P("10'-0\"", 300, 337), P("MAIN FLOOR", 300, 372), P("0'-0\"", 300, 377)), "Level 10; Level 0");
+        Is("rows of a table", Read(new[] { ("U/S CONCRETE", "12'-0\""), ("GROUND FLOOR", "10'-0\"") }.SelectMany((r, i) => new[] { P(r.Item1, 300, 300 + 5 * i), P(r.Item2, 325, 300 + 5 * i) }).ToArray()), "Level 10 (not a marker)");
+        Is("the top of a slab at zero is the floor", Read(Two("U/S DECK", "12'-0\"", "T/O CONCRETE", "0'-0\"", 5, 48)), "Structure 12; Level 0");
+        Is("a retaining wall's top with no level in its column", Read(P("TOP WALL = 132.4'", 300, 300), P("MAIN FLOOR EL. 133.2'", 500, 340)), "Level 133.2");
+
+        // The height above a floor that follows from two elevations.
+        List<HeightNote> All(params TextPiece[] pieces) { var c = new HeightCollector(); c.Merge(HeightCollector.Read(1, [.. pieces], string.Join("\n", pieces.Select(p => p.Text)), null)); return c.Finish().Notes; }
+        string Above(params TextPiece[] pieces) => string.Join("; ", All(pieces).Where(n => n.Method == Datums.Subtracted).Select(n => $"{n.Surface} {n.Feet.ToString("0.##", CultureInfo.InvariantCulture)} {n.Line}"));
+        TextPiece[] Column(params (string Name, string Value, double Y)[] marks) => marks.SelectMany(m => new[] { P(m.Name, 300, m.Y), P(m.Value, 300, m.Y + 5) }).ToArray();
+        Is("a deck above its floor", Above(Two("U/S DECK", "112'-0\"", "MAIN FLOOR", "100'-0\"", 5, 48)), "Structure AFF 12 U/S DECK 112'-0\" minus MAIN FLOOR 100'-0\"");
+        Is("a plate above its floor", Above(Two("TOP PLATE", "109'-0\"", "MAIN FLOOR", "100'-0\"", 5, 36)), "Plate 9 TOP PLATE 109'-0\" minus MAIN FLOOR 100'-0\"");
+        Is("the nearest floor below, not the lowest", Above(Column(("TOP PLATE", "119'-0\"", 264), ("UPPER FLOOR", "110'-0\"", 300), ("MAIN FLOOR", "100'-0\"", 340))), "Plate 9 TOP PLATE 119'-0\" minus UPPER FLOOR 110'-0\"");
+        Is("of two floors of a split level the one the name says", Above(Column(("PLAYROOM PLATE", "109'-5\"", 220), ("EXISTING FLOOR 1", "102'-6\"", 275), ("PLAYROOM FLOOR", "101'-1\"", 287))), "Plate 8.33 PLAYROOM PLATE 109'-5\" minus PLAYROOM FLOOR 101'-1\"");
+        Is("also where that one is the higher", Above(Column(("PLAYROOM PLATE", "111'-0\"", 220), ("PLAYROOM FLOOR", "102'-6\"", 288), ("EXISTING FLOOR 1", "101'-1\"", 300))), "Plate 8.5 PLAYROOM PLATE 111'-0\" minus PLAYROOM FLOOR 102'-6\"");
+        Is("nothing when the name says neither", Above(Column(("NEW PLATE", "110'-3\"", 213), ("EXISTING FLOOR 1", "102'-6\"", 275), ("PLAYROOM FLOOR", "101'-1\"", 287))), "");
+        Is("nothing across storeys: a second floor plate over the entry floor", Above(Column(("SECOND FLOOR WALLS TOP PLATE", "117'-6\"", 240), ("ENTRY FLOOR", "100'-0\"", 310))), "");
+        Is("nothing over a marker out of order, where the next drawing starts", Above(Column(("TOP PLATE", "109'-0\"", 264), ("ROOF", "125'-0\"", 330), ("MAIN FLOOR", "100'-0\"", 430))), "");
+        Is("nothing past a mezzanine, also when that is marked in another column", Above(P("T/O STEEL", 300, 200), P("EL. 129'-0\"", 300, 205), P("MAIN FLOOR", 300, 400), P("EL. 100'-0\"", 300, 405), P("MEZZANINE", 600, 310), P("EL. 113'-0\"", 600, 315)), "");
+        Is("nothing for a beam", Above(Two("U/S BEAM", "109'-0\"", "MAIN FLOOR", "100'-0\"", 5, 36)), "");
+        Is("nothing for the top of a block wall", Above(Two("T.O. BLOCK", "112'-0\"", "MAIN FLOOR", "100'-0\"", 5, 48)), "");
+        Is("nothing for the top of a wall, which would be used as that wall's height at once", Above(Two("T/O WALL", "109'-0\"", "MAIN FLOOR", "100'-0\"", 5, 36)), "");
+        Is("nothing under 6'-6\"", Above(Two("TOP PLATE", "105'-0\"", "MAIN FLOOR", "100'-0\"", 5, 20)), "");
+        Is("nothing in another column", Above([.. Column(("T/O STEEL", "124'-0\"", 240), ("U/S DECK", "122'-0\"", 250)), P("UPPER FLOOR", 600, 298), P("110'-0\"", 600, 303), P("MAIN FLOOR", 600, 338), P("100'-0\"", 600, 343)]), "");
+        test("Other names: a dimension that says the same is the only reading", All([.. Two("TOP PLATE", "109'-0\"", "MAIN FLOOR", "100'-0\"", 5, 36), P("9'-0\"", 330, 320)]).Where(n => n.Surface == "Plate" && n.Feet == 9m).ToList() is [{ Method: null }]);
+        test("Other names: the lines the user sees", All(Two("U/S SOFFIT", "109'-0\"", "MAIN FLOOR", "100'-0\"", 5, 36)).Select(n => n.ToString()).ToList() is [var printed, var apart, _]
+            && printed == "p1 Unclassified • Bulkhead elevation 109 ft • U/S SOFFIT 109'-0\"" && apart == "p1 Unclassified • Bulkhead 9 ft • worked out from two elevations • U/S SOFFIT 109'-0\" minus MAIN FLOOR 100'-0\"");
+
+        // A limit of a quarter of a second ended the reading of whole drawings on a busy computer.
+        var hasty = new[] { typeof(Vertical), typeof(MarkerNames), typeof(Datums), typeof(Dimensions), typeof(WallHeights) }
+            .SelectMany(t => t.GetFields(System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public))
+            .Where(f => f.GetValue(null) is System.Text.RegularExpressions.Regex r && r.MatchTimeout != System.Text.RegularExpressions.Regex.InfiniteMatchTimeout && r.MatchTimeout < TimeSpan.FromSeconds(5))
+            .Select(f => f.Name).ToList();
+        test($"No pattern of the height reader gives up because the computer is busy: {string.Join(", ", hasty)}", hasty.Count == 0);
+
+        // A spot elevation is read by OCR only where its page was, not because the page has a dimension line.
+        var spot = new HeightCollector();
+        spot.Merge(HeightCollector.Read(1, [.. Two("LEVEL 2", "103.000", "LEVEL 1", "100.000")], "LEVEL 2\n103.000\nLEVEL 1\n100.000", null));
+        spot.Merge(HeightCollector.Read(2, [P("102.450", 300, 300)], "102.450", null));
+        spot.AddDimensions(2, [new HeightNote(2, "Ceiling", 9m, "9'-0\"", "") { At = new(500, 500), Method = Dimensions.Method }]);
+        test("A spot elevation beside a dimension line is not said to be read by OCR", spot.Finish().Notes.Where(n => n.Page == 2 && n.Line.Contains("102.450")).ToList() is [{ Method: null }]);
+
+        // 0.2.3.6, unguarded until now: only lines in one lettering are one name.
+        string Plates(double size) => string.Join(";", Vertical.Read(1, [P("SECOND FLOOR TOP", 300, 295) with { Size = size, H = size }, P("PLATE", 300, 299), P("18' - 2 7/8\"", 300, 303), P("MAIN FLOOR", 300, 360), P("0' - 0\"", 300, 364)], "").Where(n => n.Surface == "Plate").Select(n => n.Line));
+        test("A name on two lines is joined in one lettering, not under a larger title", Plates(3) == "SECOND FLOOR TOP PLATE 18' - 2 7/8\"" && Plates(4.5) != Plates(3));
+
+        // Evidence only: inside a room an elevation proposes nothing, and a soffit's gives no bulkhead to trace.
+        var room = new Trace(Guid.NewGuid(), 1, false, [new(200, 200), new(400, 200), new(400, 400), new(200, 400), new(200, 200)], 0, 1, []);
+        var job = new Project { Name = "Names", Drawing = "a.pdf", Pages = 1 }.Calibrate(1, new(new(0, 0), new(100, 0), 10)).Add(room);
+        foreach (var name in new[] { "U/S SOFFIT", "T/O WALL", "U/S DECK", "NEW ADDITION PLATE" })
+        {
+            var p = HeightResolver.Propose(room, job.Traces, Vertical.Read(1, [P(name, 300, 300), P("EL. 12'-0\"", 300, 305), P("MAIN FLOOR", 300, 348), P("EL. 0'-0\"", 300, 353)], "").ToList(), _ => null);
+            test($"Other names: {name} EL. 12'-0\" in a room sets no height and is said to be an elevation", p.Status == HeightStatus.Missing && p.Explanation.Contains(name == "U/S SOFFIT"
+                ? $"Bulkhead noted ({name} EL. 12'-0\"): an elevation from the project datum, not a height above this floor. Trace it separately." : $"Not used: {name} EL. 12'-0\" (an elevation from the project datum"));
+        }
+
+        // From a floor past the next one to a plate: the dimension is right, but it is no height of one room.
+        TextPiece[] house = Column(("TOP PLATE", "119'-0\"", 224), ("UPPER FLOOR", "110'-0\"", 260), ("MAIN FLOOR", "100'-0\"", 300));
+        string Measured(string dimension, double y) => string.Join("; ", Blueprint.PageHeights(1, [.. house, P(dimension, 330, y)], "").Where(n => !n.Datum).Select(n => $"{n.Surface} {n.Feet:0.##}"));
+        Is("19'-0\" from the main floor past the upper floor to its plate", Measured("19'-0\"", 262), "");
+        Is("9'-0\" from the upper floor to its plate", Measured("9'-0\"", 242), "Plate 9");
+
+        // Dimensions between two markers in other ways of lettering.
+        string Between(string high, string low, string dimension, params TextPiece[] more) => string.Join("; ", Blueprint.PageHeights(1, [P("TOP PLATE", 300, 268), P(high, 300, 272), P("LEVEL 2", 300, 300), P(low, 300, 304), P(dimension, 330, 285), .. more], "")
+            .Where(n => !n.Datum).Select(n => $"{n.Surface} {n.Feet.ToString("0.###", CultureInfo.InvariantCulture)}{(n.Unit == Vertical.MetresOrFeet ? " open" : "")}"));
+        Is("2.464 between 19.32 and 16.86", Between("19.32", "16.86", "2.464"), "Plate 8.084 open");
+        Is("2.50 between them is another length", Between("19.32", "16.86", "2.50"), "");
+        Is("2.464 without decimal markers", Between("108'-1\"", "100'-0\"", "2.464"), "");
+        Is("2.46 m between millimetres", Between("102460", "100000", "2.46 m"), "Plate 8.071");
+        Is("8'-0\" between 108.00 and 100.00, which are feet then", Between("108.00", "100.00", "8'-0\""), "Plate 8");
+        Is("8'-0\" between 19.44 and 17.00", Between("19.44", "17.00", "8'-0\""), "");
+        Is("a value that a label ending in @ announces", Between("102460", "100000", "2460", P("EX. B'HD @", 330, 281)), "Bulkhead 8.071");
+    }
+
+    // 0.2.3.7: notes that give a low wall its height. The list is what the drawings letter, then what looks like it.
+    static void LowWalls(Action<string, bool> test)
+    {
+        string Page(params TextPiece[] pieces) => string.Join("; ", Blueprint.PageHeights(1, [.. pieces], string.Join("\n", pieces.Select(p => p.Text))).Select(n => $"{n.Surface} {n.Feet.ToString("0.##", CultureInfo.InvariantCulture)}"));
+        void Is(string label, string got, string expected) => test($"Low walls: {label}: {(expected.Length == 0 ? "nothing" : expected)}{(got == expected ? "" : " but read " + got)}", got == expected);
+        foreach (var (text, expected) in new[]
+        {
+            ("42\" HIGH PONY WALL", "Pony wall 3.5"), ("42\"H WALL", "Pony wall 3.5"), ("42\" high half wall", "Pony wall 3.5"), ("48\"H. LOW WALL", "Pony wall 4"), ("42\" HIGH STUB WALL", "Pony wall 3.5"),
+            ("24. 36\" TALL GUARD RAIL WALL w/ WOOD CAP", "Pony wall 3"), ("3'-6\" (H) WALL", "Pony wall 3.5"), ("1500mm HIGH WALL", "Pony wall 4.92"), ("1200 HIGH WALL", "Pony wall 3.94"), ("NEW 42 1/2\" HIGH PARTITION", "Pony wall 3.54"),
+            ("INTERIOR PARTIAL WALL - @ 1160MM AFF", "Pony wall 3.81"), ("NEW PARTIAL HEIGHT WALL @ 1160mm AFF", "Pony wall 3.81"), ("PARTIAL WALL - 1220 FROM FINISHED FLOOR", "Pony wall 4"), ("HALF WALL 1200mm A.F.F.", "Pony wall 3.94"),
+            // Read before 0.2.3.7, and once only.
+            ("HALF WALL @ 6' - 0\" F.F", "Pony wall 6"), ("5'-8\" PONY WALL", "Pony wall 5.67"),
+            // Limits, walls outside, what is on or in a wall, and words that only stand beside a height.
+            ("ALL WALLS OVER 3'-0\" HIGH ARE TO BE ENGINEERED", ""), ("OVER 4' HIGH RETAINING WALL", ""), ("4' HIGH RETAINING WALL", ""), ("2' TALL BOULDER WALL", ""), ("6' TALL PT PRIVACY WALL", ""), ("1.8M HIGH MASONRY WALLS", ""),
+            ("4' HIGH CONC. WALL", ""), ("42\" HIGH GUARDRAIL", ""), ("4' HIGH WALL PROTECTION", ""), ("4'-0\" HIGH PROTECTIVE WALL PANEL", ""), ("48\" HIGH WALL TILE", ""), ("110MM HIGH STAINLESS STEEL WALL BASE", ""), ("1060MM HIGH FURNITURE PARTITIONS", ""),
+            ("30\" WALL OVEN", ""), ("FASTENED TO WALL @ 1400 HIGH", ""), ("WALL @ 1400 HIGH", ""), ("LOCAL WALL DIMMER SWITCH (48\" AFF)", ""), ("WALL LUMINAIRE @ 4000 A.F.F.", ""), ("ABUTS EAST WALL X 1500 mm AFF", ""), ("WALL AT 48\" AFF. LABEL", ""),
+            ("WALL AT 8'-0\" ABOVE FINISHED FLOOR", ""), ("CONCRETE BLOCK WALL W/ 100 HIGH STARTER", ""), ("50 X 1830 WALL MOUNTED LED", ""), ("4'X4' WALL BOARD", ""), ("B/O WALL 4200mm A.F.F. TO PARAPET", ""), ("MAX. WALL HEIGHT = 1.7M", ""),
+            ("REMOVE 42\" HIGH PONY WALL", ""), ("42\" HIGH PONY WALL TO BE REMOVED", ""), ("42\" HIGH PONY WALL - REMOVE", ""), ("12\" HIGH PONY WALL", ""), ("9'-0\" HIGH WALL", ""), ("7' PARTITION WALL", ""), ("2 X 6 STUD WALL", ""), ("PARTIAL WALL 1160", "")
+        }) Is(text, Page(P(text, 300, 300)), expected);
+        Is("42\" HIGH over PONY WALL", Page(P("42\" HIGH", 300, 300), P("PONY WALL", 300, 304.5)), "Pony wall 3.5");
+        Is("HALF, WALL, 1200mm and A.F.F. on four lines", Page(P("HALF", 300, 300), P("WALL", 300, 303.6), P("1200mm", 300, 307.2), P("A.F.F.", 300, 310.8)), "Pony wall 3.94");
+        foreach (var (over, under) in new[] { ("HALF WALL", "5'-0\" AFF"), ("5'-0\" HIGH", "HALF WALL"), ("PONY WALL", "@ 5'-0\" AFF"), ("5'-0\"", "HIGH PONY WALL") })
+            Is($"{over} over {under}, once although both readers know it", Page(P(over, 300, 300), P(under, 300, 304.5)), "Pony wall 5");
+        Is("the two too far apart", Page(P("42\" HIGH", 300, 300), P("PONY WALL", 300, 312)), "");
+        Is("the two side by side in different notes", Page(P("42\" HIGH", 300, 300), P("PONY WALL", 340, 304.5)), "");
+        Is("4' HIGH WALL over PROTECTION", Page(P("4' HIGH WALL", 300, 300), P("PROTECTION", 300, 304.5)), "");
+        Is("WALLS OVER over 3'-0\" HIGH WALLS", Page(P("FOR WALLS OVER", 300, 300), P("3'-0\" HIGH WALLS", 300, 304.5)), "");
+        Is("the same words on a landscape plan", Page(P("42\" HIGH WALL", 300, 300), new TextPiece("LANDSCAPE PLAN", new(500, 650), 6) { W = 60, H = 6 }), "");
+
+        // Whatever its height, it is a warning in its room and never the height of that room's walls.
+        var room = new Trace(Guid.NewGuid(), 1, false, [new(200, 200), new(400, 200), new(400, 400), new(200, 400), new(200, 200)], 0, 1, []);
+        var job = new Project { Name = "Low", Drawing = "a.pdf", Pages = 1 }.Calibrate(1, new(new(0, 0), new(100, 0), 10)).Add(room);
+        HeightProposal Inside(string text)
+        {
+            var c = new HeightCollector(); c.Merge(HeightCollector.Read(1, [P(text, 300, 300)], text, null));
+            return HeightResolver.Propose(room, job.Traces, c.Finish().Notes, _ => null);
+        }
+        foreach (var text in new[] { "42\" HIGH PONY WALL", "PONY WALL @ 2'-7\"", "KNEE WALL 2'-6\"", "HALF WALL 1200mm AFF" })
+            test($"Low walls: {text} in a room is a warning and no wall height", Inside(text) is { Status: HeightStatus.Missing, Feet: null } p && p.Explanation.Contains($"Short wall noted ({text}). Trace it separately at that height."));
+        test("Low walls: under a foot it is a curb, and a ceiling under 3 ft stays impossible", !Inside("PONY WALL @ 0'-6\"").Explanation.Contains("Short wall") && !Inside("CEILING HEIGHT 2'-7\"").Explanation.Contains("2'-7"));
     }
 }

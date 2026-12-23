@@ -135,12 +135,19 @@ public partial class Main
         finally { if (!process.HasExited) process.Kill(true); }
     }
 
-    // A rendered page read by OCR, as positioned text in page units.
-    static async Task<List<TextPiece>> RecognizeLines(Raster page, CancellationToken token)
+    // A page read by OCR, as positioned text in page units. It is drawn strip by strip at 300 dots per inch.
+    static async Task<List<TextPiece>> RecognizeLines(Blueprint pdf, int number, CancellationToken token)
     {
-        var image = ImageOf(page);
-        var output = await RunOcr(ReadLinesScript, image, TimeSpan.FromMinutes(3), token);
-        return OcrText.Pieces(OcrText.Parse(output), page.Width);
+        var lines = new List<OcrLine>();
+        int width = 1;
+        for (int i = 0; await pdf.Strip(number, i) is { } strip; i++)
+        {
+            token.ThrowIfCancellationRequested();
+            width = strip.Width;
+            var image = BitmapSource.Create(strip.Width, strip.Height, 96, 96, PixelFormats.Gray8, null, strip.Pixels, strip.Width);
+            lines.AddRange(OcrText.Parse(await RunOcr(ReadLinesScript, image, TimeSpan.FromMinutes(3), token), strip.Top));
+        }
+        return OcrText.Pieces(lines, width);
     }
 
     // OCR for Auto heights: scanned pages only. After the first failure (no OCR language,
@@ -150,7 +157,7 @@ public partial class Main
         {
             if (problems.Count > 0) return [];
             report($"Reading scanned page {number} with OCR…");
-            try { return await RecognizeLines(await pdf.Render(number), token); }
+            try { return await RecognizeLines(pdf, number, token); }
             catch (OperationCanceledException) when (token.IsCancellationRequested) { throw; }
             catch (Exception ex) { problems.Add(ex.Message); return []; }
         };

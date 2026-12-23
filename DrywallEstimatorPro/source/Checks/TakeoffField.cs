@@ -22,6 +22,7 @@ static class TakeoffField
             foreach (var byPage in byFile.GroupBy(r => r.GetProperty("page").GetInt32()))
             {
                 var raster = await doc.Render(byPage.Key);
+                var words = RoomWords.Of(doc, byPage.Key);
                 foreach (var byScale in byPage.GroupBy(r => r.GetProperty("page_units_per_foot").GetDouble()))
                 {
                     var scale = new Calibration(new(0, 0), new(byScale.Key, 0), 1);
@@ -29,7 +30,7 @@ static class TakeoffField
                     List<Space> spaces; string scanNote = "";
                     try { spaces = BuildingScan.Detect(raster, scale); } catch (ArgumentException e) { spaces = []; scanNote = "scan refused: " + e.Message; }
                     // The reasons the scan review shows beside a doubtful room.
-                    var doubts = RoomFinder.Doubts(raster, scale, spaces);
+                    var doubts = RoomFinder.Doubts(raster, scale, spaces, words: words);
                     double seconds = timer.Elapsed.TotalSeconds;
                     foreach (var r in byScale)
                     {
@@ -46,7 +47,7 @@ static class TakeoffField
                         {
                             try
                             {
-                                var c = RoomFinder.Find(raster, new(at.X + dx, at.Y + dy), scale, spaces);
+                                var c = RoomFinder.Find(raster, new(at.X + dx, at.Y + dy), scale, spaces, words);
                                 fa = (double)Geometry.Measure(c.Corners, true, scale); fp = (double)Geometry.Measure([.. c.Corners, c.Corners[0]], false, scale);
                                 if (c.Warning != null) notes.Add("find room warned: " + c.Warning);
                                 if (dx != 0 || dy != 0) notes.Add($"find room clicked {dx},{dy} units from the reference point");

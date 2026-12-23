@@ -31,7 +31,7 @@ sealed class ModelView : DockPanel
     Point? down; Point last; bool dragged;
     public event Action<Face3>? ShowOnDrawing;
 
-    public static Point3D World(P3 p) => new(p.X, p.Z, -p.Y);
+    public static Point3D World(P3 p) { var w = SceneView.World(p); return new(w.X, w.Y, w.Z); }
 
     public ModelView(Scene scene, Func<Guid, Color> ink)
     {
@@ -90,8 +90,8 @@ sealed class ModelView : DockPanel
 
     void Place()
     {
-        double yaw = Yaw * Math.PI / 180, pitch = Pitch * Math.PI / 180;
-        var dir = new Vector3D(Math.Cos(pitch) * Math.Sin(yaw), Math.Sin(pitch), Math.Cos(pitch) * Math.Cos(yaw));
+        var toward = SceneView.Toward(Yaw, Pitch);
+        var dir = new Vector3D(toward.X, toward.Y, toward.Z);
         var centre = target + pan;
         camera.Position = centre + dir * Distance;
         camera.LookDirection = -dir * Distance;
@@ -156,8 +156,7 @@ sealed class ModelView : DockPanel
         var group = new Model3DGroup(); faces.Clear();
         foreach (var face in Scene.Faces)
         {
-            bool wall = face.Kind is SurfaceKind.Walls or SurfaceKind.Gable or SurfaceKind.BulkheadSide;
-            if (wall ? walls.IsChecked != true : ceilings.IsChecked != true) continue;
+            if (face.Ceiling ? ceilings.IsChecked != true : walls.IsChecked != true) continue;
             if (Isolated != null && !Isolated.Contains(face.Trace)) continue;
             var mesh = new MeshGeometry3D();
             foreach (var p in Mesh.Triangles(face)) { mesh.Positions.Add(World(p)); mesh.TriangleIndices.Add(mesh.Positions.Count - 1); }
@@ -219,7 +218,7 @@ public partial class Main
         var dock = new DockPanel();
         var angle = new Slider { Minimum = 0, Maximum = 360, Value = 35, Margin = new(10) };
         DockPanel.SetDock(angle, Dock.Bottom); dock.Children.Add(angle);
-        var legend = new TextBlock { Margin = new(10, 4, 10, 0), TextWrapping = TextWrapping.Wrap, Text = "Sketch: walls use their recorded heights and profiles; ceilings are drawn flat at their recorded level. Orange: no height source. Magenta: conflict. Green: locked." };
+        var legend = new TextBlock { Margin = new(10, 4, 10, 0), TextWrapping = TextWrapping.Wrap, Text = "Sketch: walls use their recorded heights and profiles; ceilings are drawn flat at their recorded level, or on the floor if they have none. Curved walls are not shown. Green: locked. Teal: medium or high confidence. Gold: low confidence. Magenta: conflict. Red: missing. Orange: no height source. Blue: entered by hand." };
         DockPanel.SetDock(legend, Dock.Top); dock.Children.Add(legend);
         var canvas = new Canvas { Background = Brushes.White, ClipToBounds = true };
         dock.Children.Add(canvas);

@@ -111,7 +111,7 @@ public partial class Main
         Mouse.OverrideCursor = Cursors.Wait;
         try
         {
-            candidate = seed.HasValue ? RoomFinder.Find(raster, seed.Value, scale)
+            candidate = seed.HasValue ? RoomFinder.Find(raster, seed.Value, scale, words: RoomWords.Of(drawing, page))
                 : forceAngles || AngledRoom.NeedsAngles(sketch.ToArray()) ? AngledRoom.Fit(raster,sketch.ToArray(),scale)
                 : GuidedRoom.Fit(raster, sketch.ToArray(), scale, vertices);
         }
@@ -137,8 +137,8 @@ public partial class Main
             d.Note("Weak edges in orange (counting from the first click): " + string.Join(", ", candidate.Unconfirmed.Select(i => i + 1))
                 + ". Edges below 40% use your sketch. Check doorways and printed dimensions.");
         if (verify) d.Add(confirm);
-        d.Note($"{corners.Length} corners • {area:N2} sq ft • {perimeter:N2} ft perimeter. Lines were found along at least {candidate.Support}% of every edge; a line is not always a wall.");
-        d.Note("Check the purple outline. Deduct openings separately. Shared walls can be counted twice.");
+        d.Note($"{corners.Length} corners • {area:N2} sq ft • {perimeter:N2} ft perimeter. {(candidate.Support > 0 ? $"Lines were found along at least {candidate.Support}% of every edge; a line is not always a wall." : "At least one edge runs where no wall was found, such as across a closet door.")}");
+        d.Note((seed.HasValue ? "Closets and walled-off corners are left out where they are recognized. Measure them separately. " : "") + "Check the purple outline. Deduct openings separately. Shared walls can be counted twice.");
         var kind = d.Choice("Save as", 0, "Closed wall run", "Flat ceiling");
         var selected = corners;
         Action validate = () => { };
@@ -406,9 +406,9 @@ public partial class Main
                 for(int i=0;i<tr.Points.Length;i++)
                 {
                     var pt=tr.Points[i];
-                    var caption=tr.Ceiling && i>0?$"Edge {i+1}":tr.Ceiling?$"1 • CLG {tr.CeilingLevel?.ToString("0.##")??"?"} ft • {tr.RisePer12}/12":$"{i+1} • {tr.At(i):0.##} ft";
+                    var caption=tr.Ceiling && i>0?$"Edge {i+1}":tr.Ceiling?$"1 • CLG {tr.CeilingLevel?.ToString("0.##")??"?"} ft • {tr.RisePer12}/12":$"{i+1} • {HeightCaption.Wall(tr,i)}";
                     if(i==0) caption+=$" • {HeightLabel(tr)}";
-                    var tag=new TextBlock{Text=caption,Background=Brushes.White,Foreground=HeightInk(tr),FontWeight=tr.At(i)>10?FontWeights.Bold:FontWeights.Normal,IsHitTestVisible=false};
+                    var tag=new TextBlock{Text=caption,Background=Brushes.White,Foreground=HeightInk(tr),FontWeight=HeightCaption.Bold(tr,i)?FontWeights.Bold:FontWeights.Normal,IsHitTestVisible=false};
                     Canvas.SetLeft(tag,pt.X*zoom); Canvas.SetTop(tag,pt.Y*zoom-20); Overlay.Children.Add(tag);
                 }
             }

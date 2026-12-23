@@ -35,6 +35,9 @@ public static class Readings
         return lines.Where(l => l.Size >= .7 * big && l.Text.Length <= 60).Any(l => Site.IsMatch(Vertical.Normal(l.Text)) && !l.Text.Contains("SEE", StringComparison.OrdinalIgnoreCase));
     }
 
+    // A room is never lower than 3 ft. A pony, knee or half wall often is: under 1 ft it is a curb.
+    static decimal Least(HeightNote n) => n.Surface == "Pony wall" ? 1 : 3;
+
     public static List<Classified> Classify(IReadOnlyList<HeightNote> notes, Func<int, bool> sitePage)
     {
         var result = new List<Classified>(notes.Count);
@@ -49,7 +52,7 @@ public static class Readings
         foreach (var n in notes)
         {
             string line = Vertical.Normal(n.Line);
-            if (RoomHeights.Contains(n.Surface) && n.HasValue && n.Rise == null && !n.Datum && !Vertical.IsElevation(n) && n.Feet < 3)
+            if (RoomHeights.Contains(n.Surface) && n.HasValue && n.Rise == null && !n.Datum && !Vertical.IsElevation(n) && n.Feet < Least(n))
                 result.Add(new(n, Rejected, $"{n.Feet:0.##} ft is not a possible {n.Surface.ToLowerInvariant()} height"));
             else if (sitePage(n.Page) && Ground.IsMatch(line))
                 result.Add(new(n, Unrelated, "site sheet: a ground grade or spot level, not part of the drywall"));

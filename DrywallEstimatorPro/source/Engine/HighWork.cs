@@ -24,14 +24,19 @@ public static class HighWork
         Rules.Require(!charged || e.HighAbove is > 0 and <= 500, "Enter the height above which the high work allowance applies.");
     }
 
-    // The premium itself. finishRate is the job's own selling rate per sq ft; the percentage
-    // method applies to the finishing (and hanging, when entered) value of the high area.
+    // The premium itself. finishRate is the Level 4 selling rate from Board & pricing, not the
+    // internal labour cost; the percentage is taken on it (plus the hanging rate, when entered).
+    // Overhead and markup or margin are then added on top, as on every direct cost.
     public static decimal Cost(JobCosts e, decimal highArea, decimal finishRate) => Mode(e) switch
     {
         Fixed => highArea > 0 ? Estimate.Money(e.HighFixed ?? 0) : 0,
         Percent => Estimate.Money(highArea * (finishRate + (e.HangingRate ?? 0)) * (e.HighPercent ?? 0) / 100),
         _ => Estimate.Money((e.HighRate ?? 0) * highArea)
     };
+
+    // A bulkhead or soffit side with no recorded level: how high it hangs is not known.
+    public static bool Unplaced(Trace t) => !t.Ceiling && t.CeilingLevel == null &&
+        (SurfaceKind.Of(t) == SurfaceKind.BulkheadSide || t.HeightSource == "Manual bulkhead side");
 
     // Wall area above a height, from the wall's own geometry: each segment's top line (sloped
     // on a profiled wall) is cut at the height, and openings deduct only their part above it.

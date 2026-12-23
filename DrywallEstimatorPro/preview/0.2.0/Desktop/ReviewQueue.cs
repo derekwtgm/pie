@@ -42,7 +42,7 @@ public partial class Main
         if (audit==null) return;
         Status.Text="Geometry review complete.";
         var d=new Dialog(this,"Review measurements","Locate",720);
-        d.Note("Red • missing assembly reference   /   Yellow • manual or uncertain   /   Blue • scanned   /   Green • checked measurement   /   Purple • openings");
+        d.Note("Red • missing assembly reference or geometry warning   /   Magenta • height conflict   /   Yellow • manual or uncertain   /   Blue • scanned   /   Green • checked measurement   /   Purple • openings");
         if (audit.Count>0)
             d.Note($"{audit.Count} measurements need geometry review. Check repeated runs and intentional overlaps. Numbers refer to traces on the same page.");
         var list=new ListBox{Height=380};

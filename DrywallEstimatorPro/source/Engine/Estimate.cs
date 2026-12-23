@@ -228,7 +228,7 @@ public record Project
         }
         Measure total = new(0, 0, 0, 0);
         decimal high = 0;
-        int unchecked_ = 0;
+        int unchecked_ = 0, sides = 0;
         HashSet<Guid> seen = new();
         HashSet<string> shapes = new();
         Dictionary<string, decimal> surfaces = new();
@@ -251,6 +251,9 @@ public record Project
             {
                 // Gable faces record the eave they stand on in CeilingLevel. A sloped ceiling's
                 // ridge is not stored, so one with its eave below the height is listed as unchecked.
+                // A bulkhead or soffit side records its drop, not how high it hangs, so it is judged as if it
+                // stood on the floor. The charge is left as it is; the side is counted and reported.
+                if (HighWork.Unplaced(t) && t.Height <= above) sides++;
                 if (t.Ceiling && (t.CeilingLevel == null || t.RisePer12 > 0 && t.CeilingLevel <= above)) unchecked_++;
                 else if (t.Ceiling ? t.CeilingLevel > above : (t.CeilingLevel ?? 0) + (t.Tops?.Max() ?? t.Height) > above)
                     // A ceiling above the height is high over its whole area. A wall counts whole, or
@@ -260,7 +263,7 @@ public record Project
         }
         var split = SurfaceKind.Order.Where(surfaces.ContainsKey).Select(k => new SurfaceArea(k, surfaces[k])).ToArray();
         Rules.Require(split.Sum(x => x.Area) == total.Installed, "Surface types do not add up to the installed area.");
-        return Estimate.For(total, Terms, Profile, takeoff.Lines(Terms.Waste), Extras, high) with { HighUnchecked = unchecked_, Surfaces = new(split) };
+        return Estimate.For(total, Terms, Profile, takeoff.Lines(Terms.Waste), Extras, high) with { HighUnchecked = unchecked_, HighSides = sides, Surfaces = new(split) };
     }
 }
 public record Estimate(Measure Area, decimal Sheets, decimal Purchase, decimal FinishSale, decimal? Labour, decimal? Boards,
@@ -275,6 +278,8 @@ public record Estimate(Measure Area, decimal Sheets, decimal Purchase, decimal F
     public decimal HighArea { get; init; }
     // Ceilings the high work allowance could not judge: no recorded level, or sloped with the eave below the height.
     public int HighUnchecked { get; init; }
+    // Bulkhead and soffit sides with no recorded level: not in the high work allowance.
+    public int HighSides { get; init; }
     // Installed area by surface type. Adds up exactly to Area.Installed.
     public SurfaceSplit Surfaces { get; init; } = new([]);
     public static Estimate For(Measure area, Terms t, Profile p, OrderLine[]? materials = null, JobCosts? extras = null, decimal highArea = 0)

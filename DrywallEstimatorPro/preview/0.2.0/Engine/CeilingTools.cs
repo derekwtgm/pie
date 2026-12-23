@@ -5,12 +5,14 @@ public static class CeilingTools
     public static Trace[] Vault(Trace lid,Calibration scale,int edge,decimal run,decimal rise,decimal eave)
     {
         Rules.Require(lid.Ceiling && lid.Points.Length==4 && edge is >=0 and <4,"Select a rectangular ceiling.");
+        Rules.Require(!PickedNotes.VaultPlane(lid),"This is already a vault plane. Undo the vault, or delete its planes and gables and trace the ceiling again.");
         Pt P(int i)=>lid.Points[(edge+i)%4];
         for(int i=0;i<4;i++)
         {
             var a=P(i);var b=P(i+1);var c=P(i+2);
             double dot=(a.X-b.X)*(c.X-b.X)+(a.Y-b.Y)*(c.Y-b.Y);
-            Rules.Require(Math.Abs(dot)<1e-6*a.Distance(b)*c.Distance(b),"Use a rectangle or trace individual planes.");
+            // Corners clicked by hand are square to within a degree (sine .0175). The outline stays as traced.
+            Rules.Require(Math.Abs(dot)<.0175*a.Distance(b)*c.Distance(b),"The corners are not square. Outline the room with Find room or Guide room, or trace each plane.");
         }
         decimal span=(decimal)P(0).Distance(P(1))*scale.Factor;
         Rules.Require(run>0 && run<span && rise>0 && eave>0 && eave+rise<=500,"Check run, rise and eave level.");

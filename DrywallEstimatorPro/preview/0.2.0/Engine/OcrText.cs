@@ -15,6 +15,9 @@ public static class OcrText
     // the contractor to pick, never proposed automatically; the raw OCR text is kept in its line.
     public const string Suggested="OCR correction candidate (unconfirmed)";
 
+    // The value is still text recognition's own: read by OCR or suggested from it, and never entered by the contractor.
+    public static bool Unconfirmed(HeightNote n)=>n.Method is Method or Suggested && !Corrections.GivesValue(n);
+
     // The page's OCR lines with every candidate correction applied, and for each corrected line what it was read as.
     public static (List<TextPiece> Lines,Dictionary<string,(string Raw,string Why)> Changed) Corrected(IReadOnlyList<TextPiece> lines)
     {
@@ -40,8 +43,8 @@ public static class OcrText
     }
 
     // Tab-separated "left top width height text" lines, numbers in invariant culture.
-    // Malformed lines are ignored rather than guessed.
-    public static List<OcrLine> Parse(string output)
+    // Malformed lines are ignored rather than guessed. Top is where the picture read starts on the whole page, in pixels.
+    public static List<OcrLine> Parse(string output,int top=0)
     {
         var lines=new List<OcrLine>();
         foreach(var raw in output.Split(['\r','\n'],StringSplitOptions.RemoveEmptyEntries))
@@ -52,12 +55,12 @@ public static class OcrText
             bool ok=true;
             for(int i=0;i<4;i++) ok&=double.TryParse(part[i],NumberStyles.Float,CultureInfo.InvariantCulture,out n[i]) && double.IsFinite(n[i]);
             if(!ok || n[2]<=0 || n[3]<=0 || string.IsNullOrWhiteSpace(part[4])) continue;
-            lines.Add(new(part[4].Trim(),n[0],n[1],n[2],n[3]));
+            lines.Add(new(part[4].Trim(),n[0],n[1]+top,n[2],n[3]));
         }
         return lines;
     }
 
-    static readonly Regex LetterO=new(@"(?<=[\d'""])[Oo](?=[\d'""-])|(?<=\d)[Oo](?=\b)|(?<=[-\s'])[Oo](?=\s?"")",RegexOptions.None,TimeSpan.FromMilliseconds(200));
+    static readonly Regex LetterO=new(@"(?<=[\d'""])[Oo](?=[\d'""-])|(?<=\d)[Oo](?=\b)|(?<=[-\s'])[Oo](?=\s?"")",RegexOptions.None,TimeSpan.FromSeconds(10));
     // Typographic quotes and primes become the plain marks the reader expects; a letter O
     // sitting inside a number is a zero. Nothing else is changed.
     public static string Clean(string text)

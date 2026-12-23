@@ -9,13 +9,13 @@ namespace Drywall;
 // walls count for the sides of a room, and partitions drawn as one heavy line or
 // a pale fill for what runs inside it. Positions along a line are kept every
 // quarter foot, packed 64 to a word.
-sealed class WallEvidence
+sealed partial class WallEvidence
 {
     // Longer than the 5 ft of a tub or shower wall, the usual short walls inside a room.
     public const double LongInside = 5.5;
     // A room is closed by walls apart from its openings. Below this share of
     // the outline on walls it is doubtful however its sides look one by one.
-    const double LeastShare = .7;
+    internal const double LeastShare = .7;
     // One stretch this long without a wall is taken for a door, in feet.
     const double Door = 3, ClosetDoor = 4.3;
     readonly int step, width, height, acrossWords, downWords;
@@ -36,8 +36,10 @@ sealed class WallEvidence
         acrossWords = (width / step >> 6) + 1;
         downWords = (height / step >> 6) + 1;
         var (rows, columns) = Strokes(image, paper - 153);
-        across = Pair(rows, height, acrossWords);
-        down = Pair(columns, width, downWords);
+        (pixels, limit) = (image.Pixels, paper - 153);
+        (acrossRepeat, downRepeat) = (Repeated(rows, height, acrossWords), Repeated(columns, width, downWords));
+        across = Pair(rows, acrossRepeat, height, acrossWords);
+        down = Pair(columns, downRepeat, width, downWords);
         acrossSide = Thick(rows, across, height, acrossWords);
         downSide = Thick(columns, down, width, downWords);
         acrossInner = (ulong[])across.Clone();
@@ -89,7 +91,7 @@ sealed class WallEvidence
         for (int c = (from + step - 1) / step; c * step < to; c++) bits[origin + (c >> 6)] |= 1UL << (c & 63);
     }
 
-    ulong[] Pair(ulong[] ink, int lines, int words)
+    ulong[] Pair(ulong[] ink, ulong[] repeat, int lines, int words)
     {
         var wall = new ulong[ink.Length];
         int near = Math.Max(3, (int)(Foot * .28)), far = Math.Max(near, (int)(Foot * .8));
@@ -98,6 +100,8 @@ sealed class WallEvidence
         for (int i = 0; i < words; i++)
         {
             ulong both = ink[line * words + i] & ink[(line + d) * words + i];
+            // Two neighbours in a row of equally spaced lines are tiles, boards or treads.
+            if (both != 0) both &= ~(repeat[line * words + i] & repeat[(line + d) * words + i]);
             if (both == 0) continue;
             wall[line * words + i] |= both;
             wall[(line + d) * words + i] |= both;
@@ -219,6 +223,8 @@ sealed class WallEvidence
             for (int line = first; line <= last; line++)
             {
                 double at = line + .5;
+                // The rim of a tub or the edge of a counter the outline was moved past is no wall.
+                var rims = moved.Where(m => m.Horizontal == horizontal && line >= m.Low && line <= m.High).ToArray();
                 var cuts = edges.Where(e => e.A.Line > at != e.B.Line > at)
                     .Select(e => e.A.Along + (at - e.A.Line) * (e.B.Along - e.A.Along) / (e.B.Line - e.A.Line)).Order().ToArray();
                 var beside = edges.Where(e => Math.Abs(e.A.Along - e.B.Along) * step > Math.Abs(e.A.Line - e.B.Line)
@@ -229,7 +235,8 @@ sealed class WallEvidence
                     for (int c = (int)Math.Ceiling(cuts[k]); c <= (int)cuts[k + 1]; c++)
                     {
                         bool wall = (bits[line * words + (c >> 6)] >> (c & 63) & 1) != 0
-                            && !beside.Any(e => c + .5 >= Math.Min(e.A.Along, e.B.Along) && c + .5 <= Math.Max(e.A.Along, e.B.Along));
+                            && !beside.Any(e => c + .5 >= Math.Min(e.A.Along, e.B.Along) && c + .5 <= Math.Max(e.A.Along, e.B.Along))
+                            && !rims.Any(m => c * step >= m.From - step && c * step <= m.To + step);
                         run = wall ? run + 1 : 0;
                         longest = Math.Max(longest, run);
                     }
@@ -240,12 +247,13 @@ sealed class WallEvidence
     }
 
     // Quarter feet of one side, how many of them lie on a wall face and the longest run that does not.
-    (int Total, int Walls, int Bare) Along(bool horizontal, int line, int from, int to)
+    (int Total, int Walls, int Bare) Along(bool horizontal, int line, int from, int to, bool drawn = false)
     {
         var bits = horizontal ? acrossSide : downSide;
         int words = horizontal ? acrossWords : downWords;
         int band = (int)Math.Max(2, Foot * .2), total = 0, walls = 0, run = 0, bare = 0;
         int low = Math.Max(0, line - band), high = Math.Min((horizontal ? height : width) - 1, line + band);
+        if (!drawn && fronts.Contains((horizontal, line, from, to))) return (1, 1, 0);
         for (int c = from / step + 1; c <= to / step - 1; c++)
         {
             total++;
@@ -255,6 +263,15 @@ sealed class WallEvidence
             else bare = Math.Max(bare, ++run);
         }
         return (total, walls, bare);
+    }
+
+    // Whether one point of a line lies on a wall face.
+    public bool On(bool horizontal, int line, int at)
+    {
+        var bits = horizontal ? across : down;
+        int words = horizontal ? acrossWords : downWords;
+        for (int k = -1; k <= 1; k++) if (Bit(bits, words, line + k, at / step)) return true;
+        return false;
     }
 
     // Share of one side that lies on a wall face.
@@ -339,9 +356,9 @@ sealed class WallEvidence
         return total == 0 ? 0 : on / total;
     }
 
-    // Percent of the least supported side that lies on wall faces.
+    // Percent of the least supported side that lies on wall faces, closet doors left out.
     public int Weakest(Pt[] corners) => (int)(100 * Enumerable.Range(0, corners.Length)
-        .Min(i => Place(corners, i) is { } e ? Side(e.Horizontal, e.Line, e.From, e.To) : 1));
+        .Min(i => Place(corners, i) is { } e && Along(e.Horizontal, e.Line, e.From, e.To, true) is { Total: > 0 } side ? (double)side.Walls / side.Total : 1));
 
     // One side in pixels. Walls are only looked up across and down the page, so a slanted side has no place here.
     (bool Horizontal, int Line, int From, int To)? Place(Pt[] corners, int i)

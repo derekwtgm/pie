@@ -8,11 +8,11 @@ Development preview for Windows 11 x64 • 23 December 2026 • unsigned
 
 **From 0.2.3.4.** 0.2.3.4 read ceiling tags marked +/-, stopped mistaking a metric set for an imperial one because of its door sizes, kept thin walls in Scan building and looked past furniture in Find room.
 
-**From 0.2.3.3.** 0.2.3.3 added a 3D model of each page whose areas are checked against the estimate, a review dashboard that shows what a corrected height would do to area, sheets and price, a project hierarchy (project, building, floor, suite, room, wall, face, layer and opening), vertical dimension lines on sections and elevations, OCR correction suggestions that you confirm, and an in-app Run Performance Test. Read Known-Limitations.md before using the quantities: most heights on a new drawing set are still not found automatically.
+**From 0.2.3.3.** 0.2.3.3 added a 3D model of each page whose areas are checked against the estimate, a review dashboard that shows what a corrected height would do to area, sheets and price, a project hierarchy (project, building, floor, suite, room, wall, face, layer and opening), vertical dimension lines on sections and elevations, OCR correction suggestions that you confirm, and an in-app Run Performance Test. Read Release/Known-Limitations.md before using the quantities: most heights on a new drawing set are still not found automatically.
 
 **Source.** DrywallEstimatorPro/source in the Git branch is the complete source tree: open DrywallPro.slnx or run `dotnet build -c Release` there. It is checked file by file on every Windows build against the older reconstruction (DrywallEstimatorPro/releases/0.1.0/DrywallEstimatorPro-0.1.0-Source.zip with DrywallEstimatorPro/preview/0.2.0 copied over it), which is kept until the new tree has been verified for a full release. The source ZIP contains the same tree. The dedicated CI workflow is .github/workflows/drywall-preview.yml at the repository root.
 
-Start with Start-Here.txt. The installer and portable ZIP are separate prerelease assets. Read Known-Limitations.md and the development field guide before use. This archive contains the complete project sources, build definitions, test fixtures and release evidence. No Git hosting is required to use the desktop app.
+Start with Start-Here.txt. The installer and portable ZIP are separate prerelease assets. Read Release/Known-Limitations.md and the User Manual in the Release folder before use. The files Known-Limitations.md and CHANGELOG.md beside this one are from 0.2.3.1; the current ones are in Release. This archive contains the complete project sources, build definitions, test fixtures and release evidence. No Git hosting is required to use the desktop app.
 
 ## Move a saved point
 
@@ -84,7 +84,7 @@ The packaged executable's --smoke option is for CI. It creates an isolated tempo
 
 ## Continuation
 
-Retain this entire archive and the published package checksums. Schema user_version 1 stores per-project JSON and immutable PDF bytes in separate SQLite tables. Run the current checks before modifying either schema or pricing. Add an explicit migration with rollback tests before changing persisted records. Keep v0.1.0 backups as compatibility fixtures after obtaining permission for any customer data.
+Retain this entire archive and the published package checksums. Schema user_version 3 stores per-project JSON and immutable PDF bytes in separate SQLite tables. Run the current checks before modifying either schema or pricing. Add an explicit migration with rollback tests before changing persisted records. Keep v0.1.0 backups as compatibility fixtures after obtaining permission for any customer data.
 
 Scan building • Calibrate each floor plan, choose Scan building and verify each proposed room and opening before saving. See BUILDING-SCAN.md for limitations and test results.
 

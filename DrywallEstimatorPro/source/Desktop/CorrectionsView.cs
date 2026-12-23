@@ -15,6 +15,8 @@ public partial class Main
         d.Note("Reading");d.Add(pick);
         var kind=d.Choice("What to do",0,Corrections.Kinds);
         var scope=d.Choice("Where",0,"This reading only (same page and position)","Every reading with this exact text in this project");
+        // A finish tag means the same on every tag of the set, so there is no place to choose.
+        kind.SelectionChanged+=(_,_)=>scope.IsEnabled=kind.SelectedIndex!=Array.IndexOf(Corrections.Kinds,Corrections.Tag);
         var feet=d.Field("Corrected height, feet (for a corrected value)");
         var meaning=d.Choice("Finish tag meaning (for a tag)",0,"Gypsum","Acoustic","Other");
         var note=d.Field("Why (required, kept with the rule)",null,500);

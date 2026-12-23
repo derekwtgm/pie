@@ -32,6 +32,21 @@ public static class Documents
         }
         g.DrawString(text, f, colour, new XPoint(x, y), right ? XStringFormats.BaseLineRight : XStringFormats.BaseLineLeft);
     }
+    // What the price covers, in the customer's words: names only, never an amount. Anything the contractor
+    // entered a cost for is in the price, so "Other materials excluded" is printed only when nothing else is.
+    public static string Scope(Project p, Estimate e)
+    {
+        var also = Included(p);
+        return (p.Terms.Supply ? $"Board: {e.Sheets:N0} sheets" : "Board excluded") +
+            (p.Extras.HangingRate.HasValue ? " • Hanging included" : " • Hanging excluded") +
+            (also.Length > 0 ? " • Also included: " + string.Join(", ", also) : " • Other materials excluded");
+    }
+    public static string[] Included(Project p) =>
+    [
+        .. p.Extras.Supplies.Select(s => s.Name),
+        .. p.Extras.Expenses.Where(x => x.Amount > 0).Select(x => x.Name),
+        .. p.Extras.Other > 0 ? new[] { "Other job items" } : []
+    ];
     // Customer estimates need every readiness item fixed or accepted with a note.
     // Internal estimates are allowed with open items, marked on every page and listed.
     public static void Export(Project p, string file, ExportPurpose purpose = ExportPurpose.Customer)
@@ -45,7 +60,7 @@ public static class Documents
         var issues = Readiness.Issues(p);
         var open = issues.Where(i => !Readiness.IsAccepted(p, i)).ToArray();
         var rows = e.Surfaces.Select(x => (Name: SurfaceKind.Label(x.Kind), x.Area)).ToArray();
-        bool split = rows.Length > 4;
+        bool split = rows.Length > 4, listed = false;
         using var pdf = new PdfDocument();
         pdf.Info.Title = (internalCopy ? "INTERNAL preliminary estimate • " : "Preliminary estimate • ") + p.Name;
         var page = pdf.AddPage(); page.Width = XUnit.FromPoint(612); page.Height = XUnit.FromPoint(792);
@@ -77,9 +92,15 @@ public static class Documents
             }
             Label(g, "Total finish area", 46, 442, 12, Ink, true); R($"{e.Area.Installed:N2} sq ft", 442, true);
             Label(g, "Level 4 finishing labour • exposed faces", 46, 482, 12, Ink, true);
-            Label(g, (p.Terms.Supply ? $"Board: {e.Sheets:N0} sheets" : "Board excluded") +
-                (p.Extras.HangingRate.HasValue ? " • Hanging included" : " • Hanging excluded") +
-                (p.Extras.Supplies.Length > 0 ? " • " + string.Join(", ", p.Extras.Supplies.Select(s => s.Name)) : " • Other materials excluded"), 46, 503, 11, Grey, false, 518);
+            // One line, or two smaller ones. A longer list goes to the second page, so many items never stop an export.
+            var scope = Wrap(g, Scope(p, e), 11, false, 518).ToArray();
+            if (scope.Length > 1) scope = Wrap(g, Scope(p, e), 9, false, 518).ToArray();
+            if (scope.Length > 2)
+            {
+                listed = true;
+                scope = [Scope(p with { Extras = p.Extras with { Supplies = [], Expenses = [], Other = 0 } }, e).Replace("Other materials excluded", "Also included: see page 2")];
+            }
+            for (int i = 0; i < scope.Length; i++) Label(g, scope[i], 46, 503 + 12 * i, scope.Length > 1 ? 9 : 11, Grey, false, 518);
             g.DrawLine(new XPen(Grey.Color, 0.7), 44, 530, 568, 530);
             Label(g, "Subtotal", 46, 560, 12, Ink); R(cash(e.Subtotal), 560);
             Label(g, $"Tax ({p.Terms.Tax:G29}%)", 46, 589, 12, Ink); R(cash(e.Tax), 589);
@@ -90,22 +111,35 @@ public static class Documents
             Label(g, "For budgeting only. This estimate does not authorize work.", 46, 728, 11, Grey);
             if (internalCopy) Mark(g, open.Length);
         }
-        if (split || internalCopy)
+        if (split || listed || internalCopy)
         {
             var more = pdf.AddPage(); more.Width = XUnit.FromPoint(612); more.Height = XUnit.FromPoint(792);
-            using var g = XGraphics.FromPdfPage(more);
+            var g = XGraphics.FromPdfPage(more);
             double y = 60;
             void Line(string text, double size = 11, XBrush? colour = null, bool bold = false, double x = 46)
             {
                 foreach (var part in Wrap(g, text, size, bold, 566 - x))
                 {
-                    if (y > 760) return;
+                    // The list goes on over as many pages as it needs, each with the red band on an internal copy.
+                    if (y > 745)
+                    {
+                        if (internalCopy) Mark(g, open.Length);
+                        g.Dispose();
+                        more = pdf.AddPage(); more.Width = XUnit.FromPoint(612); more.Height = XUnit.FromPoint(792);
+                        g = XGraphics.FromPdfPage(more); y = 60;
+                    }
                     Label(g, part, x, y, size, colour ?? Ink, bold); y += size + 5;
                 }
             }
             Line("Finish area by surface type", 15, Green, true); y += 4;
             foreach (var (name, area) in rows) { Label(g, name, 46, y, 11, Ink, false, 330); Label(g, $"{area:N2} sq ft", 566, y, 11, Ink, false, 230, true); y += 17; }
             Label(g, "Total finish area", 46, y, 11, Ink, true); Label(g, $"{e.Area.Installed:N2} sq ft", 566, y, 11, Ink, true, 230, true); y += 30;
+            if (listed)
+            {
+                Line("Also included in the price", 15, Green, true); y += 4;
+                foreach (var name in Included(p)) Line("• " + name);
+                y += 13;
+            }
             if (internalCopy)
             {
                 Line($"Readiness • {open.Length} open item{(open.Length == 1 ? "" : "s")}", 15, Green, true); y += 4;
@@ -119,6 +153,7 @@ public static class Documents
                 }
                 Mark(g, open.Length);
             }
+            g.Dispose();
         }
         using var stream = new FileStream(file, FileMode.CreateNew, FileAccess.ReadWrite);
         pdf.Save(stream, false);

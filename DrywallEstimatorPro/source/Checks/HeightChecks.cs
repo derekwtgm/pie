@@ -94,7 +94,7 @@ static class HeightChecks
         var act=HeightResolver.Propose(wall,job.Traces,[At("ACT CLG 9'-0\"",50,50)],Storey);
         test("Acoustic ceiling never sets a wall",act.Status==HeightStatus.Missing && act.Explanation.Contains("Acoustic"));
         var tile=HeightResolver.Propose(lid,job.Traces,[At("SUSP. CLG 8'-0\"",50,50)],Storey);
-        test("Acoustic ceiling flagged on ceiling",tile.Status==HeightStatus.Missing && tile.Explanation.Contains("Not drywall"));
+        test("Acoustic ceiling flagged on ceiling",tile.Status==HeightStatus.Missing && tile.Explanation.Contains("does not say whether it is acoustic tile or drywall"));
         var typical=At("9'-0\" CLG TYP.",900,900);
         test("Typical note is low",HeightResolver.Propose(lid,job.Traces,[typical],Storey) is {Status:HeightStatus.Low,Feet:9,Method:"Typical note"});
         var mixed=HeightResolver.Propose(lid,job.Traces,[typical,At("10'-0\" CLG",50,50)],Storey);
@@ -276,7 +276,7 @@ static class HeightChecks
         var office=wall with {ScannedRoom="OFFICE"};
         var ojob=job with {Traces=[..job.Traces.Where(t=>t.Id!=wall.Id),office]};
         var acoustic=HeightResolver.Propose(office,ojob.Traces,[At("ACT CLG 9'-0\"",50,50),One("OFFICE 9'-0\" CLG")! with {Page=2,Level="LEVEL 2"}],Storey);
-        test("Acoustic room never infers a wall height",acoustic.Status==HeightStatus.Missing && acoustic.Explanation.Contains("acoustic ceiling is noted"));
+        test("Acoustic room never infers a wall height",acoustic.Status==HeightStatus.Missing && acoustic.Explanation.Contains("acoustic or suspended ceiling is noted"));
         test("Typical note naming a room is not page-wide",HeightResolver.Propose(other,job.Traces,[At("BEDROOMS 9'-0\" CLG TYP",900,900)],Storey).Status==HeightStatus.Missing);
         var hidden=HeightResolver.Propose(wall,job.Traces,[At("WALL HT 8'-0\" TYP",900,900),At("12'-0\" CLG",60,60)],Storey);
         test("Typical wall note does not hide a room ceiling note",hidden.Status==HeightStatus.Conflict && hidden.Explanation.Contains("12 ft"));

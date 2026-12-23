@@ -1,0 +1,150 @@
+using System.Globalization;
+
+namespace Drywall;
+
+// 0.2.3.7: rules that hold only when level lines, ceiling notes, the Heights window, Floor heights and the documents work together.
+static class JoinChecks
+{
+    static TextPiece P(string text, double x, double y) => new(text, new(x, y), 3) { W = text.Length * 1.6, H = 3 };
+    static List<HeightNote> All(params TextPiece[] pieces) => Within("", pieces);
+    // The same page in a drawing set with this other text.
+    static List<HeightNote> Within(string set, params TextPiece[] pieces)
+    {
+        var c = new HeightCollector(); c.Merge(HeightCollector.Read(1, [.. pieces], string.Join("\n", pieces.Select(p => p.Text)) + set, null));
+        return c.Finish().Notes;
+    }
+    static string Name(HeightNote n) => $"{n.Surface} {n.Feet.ToString("0.##", CultureInfo.InvariantCulture)}{(n.Finish == null ? "" : ", " + n.Finish)}";
+
+    public static void Run(Action<string, bool> test)
+    {
+        void Is(string label, string got, string expected) => test($"Together: {label}: {expected}{(got == expected ? "" : " but got " + got)}", got == expected);
+        Trace wall = ReliabilityChecks.Room(false), ceiling = ReliabilityChecks.Room();
+        HeightProposal For(Trace t, IReadOnlyList<HeightNote> notes) => HeightResolver.Propose(t, [ceiling, wall], notes, _ => null);
+        TextPiece[] Over(string name, string high = "109'-0\"") => [P(name, 300, 260), P(high, 300, 265), P("MAIN FLOOR", 300, 340), P("100'-0\"", 300, 345)];
+        string Told(Trace t, IReadOnlyList<HeightNote> notes) => For(t, notes) is var p ? $"{p.Status} {p.Feet?.ToString("0.##", CultureInfo.InvariantCulture)}".Trim() : "";
+
+        // A height worked out between two lines is of the ceiling its upper line names.
+        foreach (var (name, high, over, under) in new[]
+        {
+            ("U/S CEILING", "Ceiling 9", "Low confidence 9", "Low confidence 9"),
+            ("U/S GWB CEILING", "Ceiling 9", "Low confidence 9", "Low confidence 9"),
+            ("U/S ACT CEILING", "Acoustic 9", "Missing", "Missing"),
+            ("U/S T-BAR CEILING", "Acoustic 9", "Missing", "Missing"),
+            ("U/S SUSPENDED CEILING", "Acoustic 9", "Missing", "Missing"),
+            ("U/S CONC. CEILING", "Ceiling 9, concrete, not drywall", "Low confidence 9", "Low confidence 9")
+        })
+        {
+            var notes = All(Over(name));
+            Is($"{name} 109'-0\" over MAIN FLOOR 100'-0\"", string.Join("; ", notes.Where(n => !n.Datum).Select(Name)), high);
+            Is($"{name} 109'-0\", offered for the ceiling and the wall", Told(ceiling, notes) + " | " + Told(wall, notes), over + " | " + under);
+            var measured = Blueprint.PageHeights(1, [.. Over(name), P("9'-0\"", 330, 302)], "").Where(n => !n.Datum && n.Feet == 9).Select(Name);
+            Is($"a dimension from MAIN FLOOR to {name}", string.Join("; ", measured), high);
+            VerticalDimension line = new(1, 330, 260, 340, 9, "9'-0\"", new(330, 300), "ticks", 0, 8.9) { TopLabel = "Ceiling: " + name, BottomLabel = "Floor: MAIN FLOOR", Kind = DimensionKind.FloorToCeiling, Scale = "Consistent" };
+            Is($"a dimension line from MAIN FLOOR to {name}", string.Join("; ", Dimensions.Notes(1, "", [line]).Select(Name)), high);
+        }
+
+        foreach (var name in new[] { "U/S CONC. SLAB", "U/S STEEL DECK" })
+            Is($"{name} over MAIN FLOOR is no ceiling of concrete or metal", string.Join("; ", All(Over(name)).Where(n => !n.Datum).Select(Name)), "Structure AFF 9");
+
+        // Said once, and why it is not certain.
+        var level = All(Over("U/S CEILING"));
+        test("Together: an elevation whose height is offered is not also listed as not used", For(ceiling, level) is var c && !c.Explanation.Contains("Not used", StringComparison.Ordinal)
+            && c.Explanation.Contains("Worked out from two elevations on the drawing: check that both are measured from the same level.", StringComparison.Ordinal));
+        test("Together: an elevation with no floor under it is still listed as not used", For(ceiling, All(P("U/S CEILING", 300, 260), P("109'-0\"", 300, 265))).Explanation.Contains("Not used: U/S CEILING 109'-0\" (an elevation from the project datum", StringComparison.Ordinal));
+        string soffit = For(ceiling, All(Over("U/S SOFFIT"))).Explanation;
+        test("Together: a soffit's elevation gives one sentence, with its height above the floor", soffit.Contains("Bulkhead at 9 ft (U/S SOFFIT 109'-0\" minus MAIN FLOOR 100'-0\"). Trace it separately.", StringComparison.Ordinal) && !soffit.Contains("Bulkhead noted", StringComparison.Ordinal));
+        var printed = Vertical.Read(1, "CLG 9'-0\"").Select(n => n with { At = new(320, 320) }).ToArray();
+        test("Together: a printed height beside the worked out one starts ticked", For(ceiling, [.. level, .. printed]) is { Status: HeightStatus.Medium or HeightStatus.High, Feet: 9 } both && !both.Explanation.Contains("Worked out", StringComparison.Ordinal));
+
+        // On a busy computer a text search can stand still for a while. That must not end the reading of the whole drawing set.
+        const System.Reflection.BindingFlags any = System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic;
+        var searches = new[] { typeof(Vertical).Assembly, typeof(Blueprint).Assembly }.SelectMany(a => a.GetTypes()).Where(t => !t.ContainsGenericParameters)
+            .SelectMany(t => t.GetFields(any)).Where(f => f.FieldType == typeof(System.Text.RegularExpressions.Regex))
+            .Select(f => (Name: $"{f.DeclaringType!.Name}.{f.Name}", Limit: ((System.Text.RegularExpressions.Regex?)f.GetValue(null))?.MatchTimeout ?? TimeSpan.Zero)).ToList();
+        string hasty = string.Join(", ", searches.Where(x => x.Limit != System.Text.RegularExpressions.Regex.InfiniteMatchTimeout && x.Limit < TimeSpan.FromSeconds(10)).Select(x => x.Name));
+        test($"Together: none of the {searches.Count} text searches gives up within ten seconds{(hasty == "" ? "" : ": " + hasty)}", searches.Count > 100 && hasty == "");
+        test("Together: a page whose search ran out of time is skipped, and a cancelled reading still stops", Blueprint.Unreadable(new System.Text.RegularExpressions.RegexMatchTimeoutException())
+            && Blueprint.Unreadable(new ArgumentException()) && !Blueprint.Unreadable(new OperationCanceledException()));
+
+        // Metres with three decimals: elevations, and a height only as the difference of two in a clearly metric set.
+        TextPiece[] decimals = [P("U/S CEILING", 300, 260), P("24.866", 300, 265), P("LEVEL 2", 300, 300), P("22.000", 300, 305)];
+        string metric = string.Concat(Enumerable.Repeat("\n2400 MM", 30)), imperial = string.Concat(Enumerable.Repeat("\n10'-6\"", 30));
+        string Metres(string set, params TextPiece[] pieces) => For(ceiling, Within(set, pieces)) is var p ? $"{p.Status} {p.Feet?.ToString("0.###", CultureInfo.InvariantCulture)} | {p.Explanation.Split(". ", 3)[^1]}" : "";
+        Is("24.866 over 22.000 in a metric set", Metres(metric, decimals), "Low confidence 9.403 | Worked out from two elevations on the drawing: check that both are measured from the same level.");
+        foreach (var set in new[] { imperial, "" })
+            Is($"24.866 over 22.000 in {(set == "" ? "a set of no clear system" : "an imperial set")}", Metres(set, decimals), "Missing  | Not used: U/S CEILING 24.866 minus LEVEL 2 22.000 (unit not printed and the drawing set does not settle it).");
+        Is("T/O PLATE 2.743 in a metric set", Metres(metric, P("T/O PLATE 2.743", 300, 260)), "Missing  | Not used: T/O PLATE 2.743 (a bare number with three decimals, taken as an elevation in metres).");
+
+        // The Heights window rates and explains the same notes the same way.
+        HeightNote worked = level.Single(n => !n.Datum), unfinished = new(1, "Ceiling", 9, "ceiling plan tag 9'-0\"", "") { At = new(310, 310), Finish = CeilingNotes.NotKnown };
+        HeightNote byOcr = printed[0] with { At = new(330, 330), Method = OcrText.Method };
+        string Both(params HeightNote[] notes) => For(ceiling, notes) is var auto && PickedNotes.Read(true, notes) is var pick && auto.Status == pick.Status && auto.Feet == pick.Feet ? $"{pick.Status}{pick.Message[pick.Status.Length..]} | {auto.Explanation.Split(". ", 2)[^1]}" : $"{auto.Status} but {pick.Status}";
+        Is("a worked out height", Both(worked), "Low confidence • worked out from two elevations: check that both are measured from the same level | Worked out from two elevations on the drawing: check that both are measured from the same level.");
+        Is("a ceiling of unknown finish", Both(unfinished), "Low confidence • the drawing does not say that this ceiling is drywall | The app does not know what this ceiling is made of. It may be acoustic tile, not drywall: check the drawing before you use this height.");
+        Is("both of them", Both(worked, unfinished), "Low confidence • none of these notes is certain by itself: check the drawing | Part of this was worked out from two elevations, and the rest is not certain either: check the drawing before you use this height.");
+        Is("an OCR reading and a ceiling of unknown finish", Both(byOcr, unfinished), "Low confidence • none of these notes is certain by itself: check the drawing | Part of this was read by OCR from a scanned page, and the rest does not say that the ceiling is drywall: check the drawing before you use this height.");
+        Is("a printed height and an uncertain one", Both(printed[0], unfinished), "Medium confidence | inside the room.");
+        test("Together: a worked out height says so in the list of notes", worked.ToString().Contains(" • worked out from two elevations • U/S CEILING 109'-0\" minus MAIN FLOOR 100'-0\"", StringComparison.Ordinal));
+
+        // A height worked out from two readings is no better than either of them.
+        List<HeightNote> Scanned(string high, string low)
+        {
+            TextPiece[] lines = [P(high, 300, 250), P(low, 300, 340)];
+            var c = new HeightCollector(); c.Merge(HeightCollector.Read(1, [.. lines], string.Join("\n", lines.Select(l => l.Text)), OcrText.Method));
+            return c.Finish().Notes;
+        }
+        string How(string high, string low) => string.Join("; ", Scanned(high, low).Where(n => !n.Datum && n.Surface == "Ceiling").Select(n => $"{n.Feet:0.##} by {n.Method}"));
+        Is("two elevations read by OCR", How("U/S CEILING 109'-0\"", "MAIN FLOOR 100'-0\""), "9 by " + OcrText.Method);
+        Is("a floor that is only an OCR suggestion", How("U/S CEILING 109'-0\"", "MAIN FLOOR 100-0\""), "9 by " + OcrText.Suggested);
+        Is("a ceiling that is only an OCR suggestion", How("U/S CEILING EL. 109-0\"", "MAIN FLOOR EL. 100'-0\""), "9 by " + OcrText.Suggested);
+        Correction Rule(string kind, HeightNote n, decimal? feet = null) => new(kind, n.Line, n.Page, n.At, feet, null, "misread", DateTimeOffset.UnixEpoch);
+        string After(params Correction[] rules) => string.Join("; ", Corrections.Apply(level, rules).Notes.Where(n => !n.Datum).Select(n => $"{n.Surface} {n.Feet:0.##}"));
+        HeightNote high109 = level.Single(n => n.Datum && n.Feet == 109), low100 = level.Single(n => n.Datum && n.Feet == 100), nine = level.Single(n => !n.Datum);
+        Is("a worked out height with no correction", After(), "Ceiling 9");
+        Is("the same with a rule for another reading", After(Rule(Corrections.Ignore, high109 with { Line = "U/S CEILING 119'-0\"" })), "Ceiling 9");
+        Is("the same after its ceiling elevation is ignored", After(Rule(Corrections.Ignore, high109)), "");
+        Is("the same after its floor elevation is ignored", After(Rule(Corrections.Ignore, low100)), "");
+        Is("the same after its ceiling elevation is given the right height", After(Rule(Corrections.Value, high109, 8.5m)), "Ceiling datum 8.5");
+        test("Together: a worked out height that the contractor corrected is the contractor's", HeightResolver.Propose(ceiling, [ceiling], Corrections.Apply(level, [Rule(Corrections.Value, nine, 8.75m)]).Notes, _ => null) is { Status: HeightStatus.Medium, Feet: 8.75m } own && !own.Explanation.Contains("Worked out", StringComparison.Ordinal));
+
+        // SUSPENDED alone does not say tile.
+        HeightNote[] In(string text) => Vertical.Read(1, text).Select(n => n with { At = new(300, 300) }).ToArray();
+        const string Unsaid = "The note does not say whether it is acoustic tile or drywall, so its height is not used: check the drawing.";
+        foreach (var (text, unsaid) in new[] { ("SUSPENDED CEILING 9'-0\"", true), ("SUSP. CLG", true), ("SUSPENDED ACOUSTIC CEILING 9'-0\"", false), ("SUSPENDED T-BAR CEILING 9'-0\"", false), ("ACT CEILING 9'-0\"", false) })
+            test($"Together: {text}: {(unsaid ? "drywall or tile is not known" : "not drywall")}", For(ceiling, In(text)) is { Status: HeightStatus.Missing } p
+                && p.Explanation.Contains(Unsaid, StringComparison.Ordinal) == unsaid && p.Explanation.Contains("Not drywall", StringComparison.Ordinal) != unsaid);
+        test("Together: a tag whose legend says suspended tile is not drywall", !CeilingNotes.OnlySuspended(new(1, "Acoustic", 9, "C2 9'-0\"", "") { Tag = "C2", Legend = "SUSPENDED ACOUSTIC TILE" })
+            && CeilingNotes.OnlySuspended(new(1, "Acoustic", 9, "C2 9'-0\"", "") { Tag = "C2", Legend = "SUSPENDED CEILING" }));
+        Is("EDGE OF names no room", string.Join("; ", Vertical.Read(1, "EDGE OF BULKHEAD 8'-0\" AFF").Select(n => $"{n.Surface} {n.Feet:0.##} in {n.Room ?? "no room"}")), "Bulkhead 8 in no room");
+
+        // The Heights window takes the same notes as Auto heights.
+        string Pick(bool forCeiling, params string[] texts) => PickedNotes.Read(forCeiling, texts.SelectMany(t => Vertical.Read(1, t)).ToArray()) is var p ? $"{p.Status} {p.Feet?.ToString("0.##", CultureInfo.InvariantCulture)}".Trim() + (p.Feet == null ? ": " + p.Message : "") : "";
+        Is("picking U/S CEILING 9'-0\" AFF for a ceiling", Pick(true, "U/S CEILING 9'-0\" AFF"), "Medium confidence 9");
+        Is("picking T/O WALL 9'-0\" AFF for a wall", Pick(false, "T/O WALL 9'-0\" AFF"), "Medium confidence 9");
+        Is("picking a ceiling for a wall", Pick(false, "CLG 9'-0\""), "Medium confidence: Only wall heights, or one top of wall and one floor or level note, can be picked for a wall. Enter any other height by hand.");
+        HeightNote Mark(string name, string value, int page = 1) => Vertical.Read(page, [P(name, 300, 300), P(value, 300, 305)], "").First();
+        string Between(HeightNote top, HeightNote floor) => PickedNotes.Read(false, [top, floor]) is var p ? p.Feet is decimal f ? $"{p.Status} {f:0.##}" : p.Message : "";
+        const string Differ = "Not used: the two notes must be on the same sheet and in the same unit system, with the top of wall above the floor. Enter the height by hand.";
+        foreach (var floor in new[] { "T/O SLAB", "MAIN FLOOR", "LEVEL 1" }) Is($"picking T/O WALL 112'-0\" and {floor} 100'-0\" for a wall", Between(Mark("T/O WALL", "112'-0\""), Mark(floor, "100'-0\"")), "Low confidence 12");
+        Is("the same lettered in one line with EL.", Between(Vertical.Read(1, "T/O WALL EL. 112'-0\"").First(), Vertical.Read(1, "T/O SLAB EL. 100'-0\"").First()), "Low confidence 12");
+        var metres = All(P("T/O WALL", 300, 300), P("103.050", 300, 305), P("T/O SLAB", 300, 360), P("100.000", 300, 365));
+        Is("T/O WALL 103.050 and T/O SLAB 100.000, 3.050 m apart", Between(metres.First(n => n.Surface == "Top"), metres.First(n => n.Surface is "Floor" or "Level")), "Low confidence 10.01");
+        Is("the same on two sheets", Between(Mark("T/O WALL", "112'-0\""), Mark("T/O SLAB", "100'-0\"", 2)), Differ);
+        Is("the same in feet and in millimetres", Between(Mark("T/O WALL", "112'-0\""), Mark("T/O SLAB", "100000")), Differ);
+        Is("the level above the wall", Between(Mark("T/O WALL", "100'-0\""), Mark("T/O SLAB", "112'-0\"")), Differ);
+
+        // Floor heights: the list beside the boxes says what is not known to be drywall.
+        test("Together: Floor heights names a finish that is not drywall or not known", FloorHeights.Found([new(1, "Ceiling", 9, "CONCRETE CEILING 9'-0\"", "") { Finish = "concrete, not drywall" }, new(1, "Ceiling", 9, "9'-0\"", "") { Finish = CeilingNotes.NotKnown }, new(1, "Ceiling", 9, "CLG 9'-0\"", "")])
+            is { Length: 3 } listed && listed.Count(x => x.Contains("concrete, not drywall", StringComparison.Ordinal)) == 1 && listed.Count(x => x.EndsWith(" • " + CeilingNotes.NotKnown, StringComparison.Ordinal)) == 1);
+
+        // The quotation and the customer PDF name the same extra items.
+        var job = Documents.Sample(true) with { Company = "Co", Customer = "Client", Address = "1 Main St", Terms = new(LabourCost: .5m, Tax: 5, Method: Pricing.Markup) };
+        string Html(JobCosts extras) => Revision.Create(job with { Extras = extras }, "Quotation", "Scope", "April", "Due", "Terms", "Review", 0).Html;
+        const string None = "<h2>Additional supplies</h2><p>Excluded</p>";
+        string plain = Html(new()), other = Html(new(Other: 250)), priced = Html(new() { Expenses = [new("Insulation", 90), new("Delivery", 0)] }), supplies = Html(new(Other: 250) { Supplies = [new("Compound", 400, 20)] });
+        test("Together: a quotation with nothing else priced says other supplies are excluded", plain.Contains(None, StringComparison.Ordinal) && !plain.Contains("Additional scope included", StringComparison.Ordinal));
+        test("Together: other job items in the price are named in the quotation, without the amount", other.Contains("<h2>Additional scope included</h2><p>Other job items</p>", StringComparison.Ordinal) && !other.Contains(None, StringComparison.Ordinal) && !other.Contains("250", StringComparison.Ordinal));
+        test("Together: an expense with no cost is not said to be included in the quotation", priced.Contains("<h2>Additional scope included</h2><p>Insulation</p>", StringComparison.Ordinal) && !priced.Contains("Delivery", StringComparison.Ordinal) && !priced.Contains(None, StringComparison.Ordinal));
+        test("Together: supplies are listed beside other items", supplies.Contains("<h2>Additional supplies</h2><p>Compound</p>", StringComparison.Ordinal) && supplies.Contains("<p>Other job items</p>", StringComparison.Ordinal));
+    }
+}

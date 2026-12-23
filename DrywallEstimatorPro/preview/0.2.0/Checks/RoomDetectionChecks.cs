@@ -83,6 +83,11 @@ static class RoomDetectionChecks
         FindScaledThinPartitions(test);
         FindScaledCorners(test);
         ScanDoubts(test);
+        FindScaledNooks(test);
+        FindScaledSizes(test);
+        FindScaledChoice(test);
+        WallLimits(test);
+        BathroomNames(test);
     }
 
     // With the page calibration. `spaces` stands in for the scan of the page; null scans it.
@@ -521,12 +526,13 @@ static class RoomDetectionChecks
             if (doors.Contains(3)) Fill(r, 19.3, 24, 20.2, 27, 255);
             return r;
         }
-        Space Claimed(decimal area) => new(Corners(20, 20, 32, 30), area, []);
+        Space Claimed(double feet) => new(Corners(20, 20, 20 + feet, 30), (decimal)feet * 10, []);
         bool Quiet(RoomCandidate? c, decimal area) => c != null && Near(Area(c.Corners), area, 1.5m) && c.Warning == null && c.Unconfirmed.Length == 0;
-        // The other result is 107 (12% off) and 102 sq ft (18% off).
         var plain = Room();
-        test("Find room with scale: two results 12% apart are the same room", Quiet(FindScaled(plain, At(26, 25), [Claimed(107)]), 120));
-        test("Find room with scale: two results 18% apart are not", FindScaled(plain, At(26, 25), [Claimed(102)])?.Warning != null);
+        // The scan's outline stops short of the right wall, at 107 (12% off) and 102 sq ft (18% off).
+        // With two openings Find room's own outline is not clear enough to settle it.
+        test("Find room with scale: two results 12% apart are the same room", Quiet(FindScaled(Room(1, 2), At(24, 25), [Claimed(10.7)]), 120));
+        test("Find room with scale: two results 18% apart are not", FindScaled(Room(1, 2), At(24, 25), [Claimed(10.2)])?.Warning?.Contains("disagree") == true);
         // The scan is made to stop half way, where there is no wall. The walls settle it.
         var half = new Space(Corners(20, 20, 26.1, 30), 61, []);
         test("Find room with scale: a result the walls contradict raises no question about the other", Quiet(FindScaled(plain, At(24, 25), [half]), 120));
@@ -534,7 +540,7 @@ static class RoomDetectionChecks
         test("Find room with scale: an outline with gaps is questioned when the other result differs", FindScaled(Room(1, 2), At(24, 25), [half])?.Warning != null);
         // With four openings 32 of 44 ft is wall, 73%.
         var gaps = Room(0, 1, 2, 3);
-        test("Find room with scale: four openings are fine when the scan finds the same room", Quiet(FindScaled(gaps, At(26, 25), [Claimed(120)]), 120));
+        test("Find room with scale: four openings are fine when the scan finds the same room", Quiet(FindScaled(gaps, At(26, 25), [Claimed(12)]), 120));
         test("Find room with scale: four openings are questioned when the scan finds nothing", FindScaled(gaps, At(26, 25), [])?.Warning != null);
 
         // An 8 x 8 ft room with a 3 ft opening in every side is a wall for only 20 of 32 ft.
@@ -670,6 +676,7 @@ static class RoomDetectionChecks
         var cross = FindScaled(four, At(31, 28), []);
         Console.WriteLine($"INFO  closets in four corners: {(cross == null ? null : Area(cross.Corners)):0.00} (286), {cross?.Corners.Length} corners");
         test("Find room with scale: closets are left out in every corner", cross != null && cross.Corners.Length == 12 && Near(Area(cross.Corners), 286, 2));
+        test("Find room with scale: a corner of 16.5 sq ft with a door is a closet and not asked about as a tub", cross != null && cross.Warning == null);
         // The closet fronts are 5.5 ft with a 2.5 ft door: a line along 55% of them.
         test("Find room with scale: the ink stated for every edge counts the closet doors", cross?.Support is > 45 and < 65);
         // A 4 x 3 ft shower with a 0.35 ft curb is drawn like a walled-off corner of a 9 x 9 ft
@@ -748,5 +755,229 @@ static class RoomDetectionChecks
         bool stopped = false;
         try { RoomFinder.Doubts(r, Scale, [new(Corners(20, 20, 32, 30), 120, [])], stop.Token); } catch (OperationCanceledException) { stopped = true; }
         test("Scan review: Esc stops the check of the rooms", stopped);
+    }
+
+    // Words as they are printed on a page, in feet.
+    static List<TextPiece> Words(params (string Text, double X, double Y)[] words) => [.. words.Select(w => new TextPiece(w.Text, At(w.X, w.Y), 5))];
+    static RoomCandidate? FindNamed(Raster r, Pt seed, List<Space>? spaces, params (string Text, double X, double Y)[] words)
+    {
+        try { return RoomFinder.Find(r, seed, Scale, spaces, Words(words)); }
+        catch (ArgumentException) { return null; }
+    }
+    static bool Sure(RoomCandidate? c, decimal area) => c != null && Near(Area(c.Corners), area, 2) && c.Warning == null && c.Unconfirmed.Length == 0;
+
+    // What stands against the walls of a room belongs to it, whether it is drawn like a wall or not.
+    static void FindScaledNooks(Action<string, bool> test)
+    {
+        // A 5.8 x 9 ft bathroom with a tub across its far end, 2.6 ft deep: 52.2 sq ft.
+        // The rim of the tub is two heavy lines from wall to wall, like a thin partition.
+        static Raster Bath(double broken)
+        {
+            var r = Paper();
+            Box(r, 20, 20, 25.8, 29, 3);
+            HLine(r, 26.4, 20, 25.8, 3); HLine(r, 26.75, 20, 25.8, 3);
+            // Where a real wall meets the side walls their faces stop.
+            if (broken > 0) { Fill(r, 19.9, 26.46, 20.1, 26.69, 255); Fill(r, 25.7, 26.46, 25.9, 26.69, 255); }
+            return r;
+        }
+        var tub = FindScaled(Bath(0), At(23, 23), []);
+        Console.WriteLine($"INFO  bathroom with a tub: {(tub == null ? null : Area(tub.Corners)):0.00} (52.2), {tub?.Warning}");
+        test("Find room with scale: a tub from wall to wall is part of the bathroom and its rim is no wall inside", Sure(tub, 52.2m));
+        var walled = FindScaled(Bath(1), At(23, 23), []);
+        Console.WriteLine($"INFO  the same with a wall: {(walled == null ? null : Area(walled.Corners)):0.00} (37.1), {walled?.Warning}");
+        test("Find room with scale: a wall whose faces join the side walls is not taken for the rim of a tub", walled != null && Near(Area(walled.Corners), 37.1m, 2));
+
+        // A 12 x 9 ft room with a counter along its whole back wall, 2.4 ft deep or 27 to 29 sq ft. A closet with
+        // sliding doors is drawn the same, so without a name the strip is asked about: 79.2 of 108 sq ft.
+        var counter = Paper();
+        Box(counter, 20, 20, 32, 29, 3);
+        HLine(counter, 26.6, 20, 32, 3); HLine(counter, 26.95, 20, 32, 3);
+        var unnamed = FindScaled(counter, At(25, 23), []);
+        Console.WriteLine($"INFO  strip without a name: {(unnamed == null ? null : Area(unnamed.Corners)):0.00} (79.2), {unnamed?.Warning}");
+        test("Find room with scale: a strip that may be a closet or a counter is left out and its size is stated", unnamed != null && Near(Area(unnamed.Corners), 79.2m, 2) && unnamed.Warning?.Contains("strip of about 27 sq ft") == true);
+        test("Find room with scale: the strip is part of a room with a bathroom name", Sure(FindNamed(counter, At(25, 23), [], ("WASHROOM", 25, 24)), 108));
+        var bedroom = FindNamed(counter, At(25, 23), [], ("BEDROOM 2", 25, 24));
+        test("Find room with scale: the strip is no part of a bedroom and is not asked about", Sure(bedroom, 79.2m));
+        // Longer lines of text are notes, and a name outside the room is another room's.
+        test("Find room with scale: a note or a name outside the room does not name it", FindNamed(counter, At(25, 23), [], ("SEE BATH ELEVATIONS ON SHEET A501", 25, 24), ("BATH", 40, 24))?.Warning?.Contains("strip of about") == true);
+
+        // A tub 5 x 2.6 ft in a niche beside the corner of a 9 x 7 ft room, 63 + 13 = 76 sq ft. A closet can
+        // stand in such a niche too, so only the name of the room settles it.
+        var niche = Paper();
+        HWall(niche, 20, -1, 19.5, 29.5, 3); VWall(niche, 20, -1, 19.5, 30.1, 3); VWall(niche, 29, 1, 19.5, 27.5, 3);
+        HWall(niche, 27, 1, 25, 29.5, 3); VWall(niche, 25, 1, 27, 30.1, 3); HWall(niche, 29.6, 1, 19.5, 25.5, 3);
+        HLine(niche, 27, 20, 25, 3); HLine(niche, 27.35, 20, 25, 3);
+        var (alcove, washroom) = (FindScaled(niche, At(26, 23), []), FindNamed(niche, At(26, 23), [], ("ENSUITE", 25, 23)));
+        Console.WriteLine($"INFO  tub in a niche: {(alcove == null ? null : Area(alcove.Corners)):0.00} (63), {alcove?.Warning} | {(washroom == null ? null : Area(washroom.Corners)):0.00} (76), {washroom?.Warning}");
+        test("Find room with scale: a niche with a tub is part of a room named as a bathroom and is asked about elsewhere",
+            alcove != null && Near(Area(alcove.Corners), 63, 2) && alcove.Warning?.Contains("strip of about") == true && Sure(washroom, 76));
+
+        // Floor boards 0.7 ft wide are drawn with lines as far apart as the faces of a wall.
+        var tiles = Paper();
+        Box(tiles, 20, 20, 32, 29.8, 3);
+        for (double y = 20.7; y < 29.5; y += .7) HLine(tiles, y, 20, 32, 1);
+        var tiled = FindScaled(tiles, At(26, 25.2), []);
+        Console.WriteLine($"INFO  floor of boards: {(tiled == null ? null : Area(tiled.Corners)):0.00} (117.6), {tiled?.Warning}");
+        test("Find room with scale: the lines of a floor of boards are no walls", Sure(tiled, 117.6m));
+
+        // A 14 x 12 ft bedroom with a closet 6 x 2.3 ft in a corner. Its end wall stands on the
+        // wall of the room and a short piece holds the other side of the 5 ft door: 168 - 6.5 x 2.8 = 149.8 sq ft.
+        var closet = Paper();
+        Box(closet, 20, 20, 34, 32, 3);
+        VLine(closet, 26, 20, 22.8, 3); VLine(closet, 26.5, 20, 22.8, 3); HLine(closet, 22.8, 26, 26.56, 3);
+        HLine(closet, 22.3, 20, 20.6, 3); HLine(closet, 22.8, 20, 20.6, 3); VLine(closet, 20.6, 22.3, 22.86, 3);
+        var room = FindScaled(closet, At(28, 27), []);
+        Console.WriteLine($"INFO  bedroom with a closet: {(room == null ? null : Area(room.Corners)):0.00} (149.8), {room?.Corners.Length} corners, {room?.Warning}");
+        test("Find room with scale: a closet behind a wide door is left out", room?.Corners.Length == 6 && Near(Area(room.Corners), 149.8m, 1.5m));
+        // Of the closet's front 0.6 of 6.5 ft is wall, and nothing larger is claimed.
+        test("Find room with scale: the ink stated for the outline does not count a closet door", room?.Support < 30);
+        var taken = Doubt(closet, null, new Space(Corners(20, 20, 34, 32), 168, []));
+        Console.WriteLine($"INFO  scan with a closet: {taken}");
+        test("Scan review: a closet inside the outline is named with its size", taken?.Contains("19 sq ft of it may be a closet") == true);
+        var short1 = Doubt(Bath(0), null, new Space(Corners(20, 20, 25.8, 26.4), 37.1m, []));
+        Console.WriteLine($"INFO  scan that stops at a tub: {short1}");
+        test("Scan review: a tub left outside the outline is named with its size", short1?.Contains("strip of about 15 sq ft") == true);
+        var front = new Space(Corners(20, 20, 32, 26.6), 79.2m, []);
+        var (silent, named) = (Doubt(counter, null, front), Doubt(counter, Words(("LAUNDRY", 25, 24)), front));
+        Console.WriteLine($"INFO  scan that stops at a counter: {silent ?? "none"} | {named}");
+        test("Scan review: the words on the page are used", silent == null && named?.Contains("strip of about 28 sq ft") == true);
+    }
+    static string? Doubt(Raster r, List<TextPiece>? words, Space room) => RoomFinder.Doubts(r, Scale, [room], words: words)[0];
+
+    // A floor tile, a duct or a tub is not a room.
+    static void FindScaledSizes(Action<string, bool> test)
+    {
+        static Raster Room(double width, double depth)
+        {
+            var r = Paper();
+            Box(r, 20, 20, 20 + width, 20 + depth, 3);
+            return r;
+        }
+        RoomCandidate? Of(double width, double depth) => FindScaled(Room(width, depth), At(20 + width / 2, 20 + depth / 2), []);
+        test("Find room with scale: a duct of 1.8 x 1.8 ft is not a room", Of(1.8, 1.8) == null);
+        test("Find room with scale: a chase 1.3 ft wide is not a room", Of(1.3, 8) == null);
+        // A linen closet is asked about, a powder room 3 x 6 ft is not.
+        var linen = Of(1.8, 3);
+        test("Find room with scale: an outline of 5 sq ft is asked about", linen != null && Near(Area(linen.Corners), 5.4m, 5) && linen.Warning?.Contains("only 5 sq ft") == true);
+        test("Find room with scale: an outline of 14 sq ft is asked about", Of(3.5, 4)?.Warning?.Contains("only 14 sq ft") == true);
+        test("Find room with scale: a powder room of 18 sq ft is not", Sure(Of(3, 6), 18));
+        // An outline that crosses itself cannot be measured, but it must not stop the review of the others.
+        bool crossed = false;
+        try { crossed = Doubt(Room(12, 10), null, new Space([At(20, 20), At(32, 30), At(32, 20), At(20, 30)], 60, [])) != null; } catch (ArgumentException) { }
+        test("Scan review: an outline that crosses itself is doubted and does not stop the review", crossed);
+        test("Scan review: a room of 12 sq ft is asked about", Doubt(Room(3, 4), null, new Space(Corners(20, 20, 23, 24), 12, []))?.Contains("only 12 sq ft") == true);
+    }
+
+    // Which outline is shown when there are several, and when that is asked about.
+    static void FindScaledChoice(Action<string, bool> test)
+    {
+        // A 12 x 10 ft room in an old building: three walls in heavy lines, the right one in
+        // pale grey lines, and thin floor boards nearer to the click than that wall.
+        var old = Paper();
+        HWall(old, 20, -1, 19.5, 32.5, 3); HWall(old, 30, 1, 19.5, 32.5, 3); VWall(old, 20, -1, 19.5, 30.5, 3);
+        VLine(old, 32, 20, 30, 2, 200); VLine(old, 32.5, 20, 30, 2, 200);
+        for (double x = 26.6; x < 31.3; x += .45) VLine(old, x, 20, 30, 1);
+        var pale = FindScaled(old, At(24, 25), []);
+        Console.WriteLine($"INFO  room with a pale wall: {(pale == null ? null : Area(pale.Corners)):0.00} (120), {pale?.Warning}");
+        test("Find room with scale: a pale wall is found behind the thin lines of a floor", Sure(pale, 120));
+        // With two doors 38 of 44 ft is wall. That is too little when the heavy lines alone give no such room.
+        Fill(old, 19.3, 24, 20.2, 27, 255); Fill(old, 21, 29.8, 24, 30.7, 255);
+        var either = FindScaled(old, At(24, 25), []);
+        Console.WriteLine($"INFO  the same with two doors: {(either == null ? null : Area(either.Corners)):0.00} (120), {either?.Warning}");
+        test("Find room with scale: an outline with two doors that needs pale lines and that the scan does not find is asked about", either != null && Near(Area(either.Corners), 120, 1.5m) && either.Warning?.Contains("parts of this outline do not follow walls") == true);
+
+        // Two rooms with a door between them, 24.5 x 14 ft together. The scan runs them together, so it does
+        // not speak against the left one although a door leaves only 86% of that on walls.
+        var joined = Paper();
+        Box(joined, 20, 20, 44.5, 34, 3);
+        VWall(joined, 32, 1, 20, 29.5, 3); VWall(joined, 32, 1, 32.5, 34, 3);
+        Fill(joined, 24, 19.3, 27, 20.2, 255); Fill(joined, 24, 33.8, 27, 34.7, 255);
+        var left = FindScaled(joined, At(25, 27), [new Space(Corners(20, 20, 44.5, 34), 343, [])]);
+        Console.WriteLine($"INFO  room beside another in one scan outline: {(left == null ? null : Area(left.Corners)):0.00} (168), {left?.Warning}");
+        test("Find room with scale: a scan outline that runs two rooms together raises no question", Sure(left, 168));
+
+        // Find room stops at a heavy line with a gap in it, 11.7 x 10 = 117 sq ft, which is no wall. The scan
+        // goes on to the wall 1.3 ft behind it, 13 x 10 = 130: the same room, with all of it on walls.
+        var better = Paper();
+        Box(better, 20, 20, 33, 30, 3);
+        VLine(better, 31.7, 20, 23.5, 4); VLine(better, 31.7, 26.5, 30, 4);
+        var early = FindScaled(better, At(25, 25), []);
+        var swapped = FindScaled(better, At(25, 25), [new Space(Corners(20, 20, 33, 30), 130, [])]);
+        Console.WriteLine($"INFO  the scan has the better side: {(early == null ? null : Area(early.Corners)):0.00} (117) without it, {(swapped == null ? null : Area(swapped.Corners)):0.00} (130), {swapped?.Warning}");
+        test("Find room with scale: the scan's outline is taken where only that one follows the walls", early != null && Near(Area(early.Corners), 117, 2) && early.Unconfirmed.Length > 0 && Sure(swapped, 130));
+
+        // A click on a shower 3.5 x 3.5 ft in an 8 x 8 ft bathroom with two doors. The walls of the
+        // shower have no gap, and still the bathroom is what is shown, with both sizes.
+        var shower = Paper();
+        Box(shower, 20, 20, 28, 28, 3);
+        VWall(shower, 23.5, 1, 20, 24, 3); HWall(shower, 23.5, 1, 20, 24, 3);
+        Fill(shower, 27.8, 24.5, 28.7, 27.5, 255); Fill(shower, 24.7, 27.8, 27.7, 28.7, 255);
+        var bathroom = FindScaled(shower, At(21.7, 21.7), [new Space(Corners(20, 20, 28, 28), 64, [])]);
+        Console.WriteLine($"INFO  a click on a shower: {(bathroom == null ? null : Area(bathroom.Corners)):0.00} (64), {bathroom?.Warning}");
+        test("Find room with scale: a shower is not shown in place of the bathroom the scan finds", bathroom != null && Near(Area(bathroom.Corners), 64, 2) && bathroom.Warning?.Contains("64 sq ft (shown) and 12 sq ft") == true);
+
+        // The scan alone, all of it on walls, is shown without a question.
+        var scanned = Paper();
+        Pt[] shape = [At(20, 20), At(26, 20), At(26, 24), At(31, 24), At(31, 34), At(24, 34), At(24, 29), At(20, 29)];
+        HWall(scanned, 20, -1, 19.5, 26.5, 3); VWall(scanned, 26, 1, 19.5, 24, 3); HWall(scanned, 24, -1, 26, 31.5, 3); VWall(scanned, 31, 1, 23.5, 34.5, 3);
+        HWall(scanned, 34, 1, 23.5, 31.5, 3); VWall(scanned, 24, -1, 29, 34.5, 3); HWall(scanned, 29, 1, 19.5, 24, 3); VWall(scanned, 20, -1, 19.5, 29.5, 3);
+        var only = FindScaled(scanned, At(25, 26.5), [new Space(shape, 0, [])]);
+        Console.WriteLine($"INFO  a room only the scan finds: {(only == null ? null : Area(only.Corners)):0.00} (114), {only?.Corners.Length} corners, {only?.Warning}");
+        test("Find room with scale: a room only the scan finds is shown without a question when it is on walls", FindScaled(scanned, At(25, 26.5), []) == null && Sure(only, 114));
+    }
+
+    // Limits that keep a wall from being seen where there is none.
+    static void WallLimits(Action<string, bool> test)
+    {
+        // A corridor 3 ft wide with nothing at its end. The end is no wider than a door, and still it is no wall.
+        var open = Paper();
+        HWall(open, 20, -1, 19.5, 23.5, 3); VWall(open, 20, -1, 19.5, 32, 3); VWall(open, 23, 1, 19.5, 32, 3);
+        test("Scan review: a side with no wall at all is doubted however short it is", Doubt(open, null, new Space(Corners(20, 20, 23, 32), 36, []))?.Contains("1 of its 4 sides") == true);
+        // Lettering in the middle of the scanned part: the next point clear of it is tried.
+        var lettered = Stub();
+        Fill(lettered, 25.5, 24.5, 26.5, 25.5);
+        test("Scan review: lettering in the middle of a room does not stop the comparison", Doubt(lettered, null, new Space(Corners(20, 20, 32, 30), 120, []))?.Contains("instead of 120") == true);
+        // A chase 1.5 ft deep along part of one wall of a 14 x 12 ft room is too shallow for a closet.
+        var chase = Paper();
+        Box(chase, 20, 20, 34, 32, 3);
+        HWall(chase, 21.5, -1, 20, 28, 3); VWall(chase, 28, -1, 20, 21.5, 3);
+        var shallow = FindScaled(chase, At(27, 27), []);
+        Console.WriteLine($"INFO  shallow chase: {(shallow == null ? null : Area(shallow.Corners)):0.00} (168), {shallow?.Warning}");
+        test("Find room with scale: a corner less than 2 ft deep is not left out as a closet", shallow?.Corners.Length == 4 && Near(Area(shallow.Corners), 168, 2));
+        // Two lines 2 ft apart, a counter beyond the room, are not the faces of a wall.
+        var far = Paper();
+        HWall(far, 20, -1, 19.5, 34.5, 3); HWall(far, 30, 1, 19.5, 34.5, 3); VWall(far, 20, -1, 19.5, 30.5, 3);
+        VLine(far, 32, 20, 30, 3); VLine(far, 34, 20, 30, 3);
+        test("Find room with scale: two lines 2 ft apart are no wall", FindScaled(far, At(26, 25), [])?.Unconfirmed.Length > 0);
+    }
+
+    // The board chosen for bathrooms reaches every kind of them.
+    static void BathroomNames(Action<string, bool> test)
+    {
+        foreach (string name in new[] { "BATH", "BATHROOM 2", "MASTER BATH", "ENSUITE", "WASHROOM", "WASH ROOM", "POWDER ROOM", "POWDER", "PDWR", "WC", "W.C.", "TOILET", "SHOWER", "BEDROOM 2 / BATH",
+            "BATH1", "BATH RM", "WC-1", "WC2", "EN SUITE", "ENS.", "WATER CLOSET", "W/R", "LAV", "PWD RM" })
+            test($"Bathroom board: {name} is a bathroom", RoomWords.Bathroom(name));
+        foreach (string name in new[] { "BEDROOM", "LAUNDRY", "Area 3", "KITCHEN", "CLOSET", "5/8 WR GWB", "PR DOORS", "BATHURST ST" })
+            test($"Bathroom board: {name} is not", !RoomWords.Bathroom(name));
+        // The same names read from a drawing, one room for each, and a page whose words are used by Find room.
+        string[] printed = ["WASHROOM", "POWDER ROOM", "WC", "TOILET", "SHOWER", "ENSUITE", "BEDROOM 2"];
+        string text = "BT /F1 10 Tf " + string.Join(" ", printed.Select((n, i) => $"1 0 0 1 100 {700 - 100 * i} Tm ({n}) Tj")) + " ET";
+        string[] objects = ["<< /Type /Catalog /Pages 2 0 R >>", "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+            "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 1000 800] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>",
+            $"<< /Length {text.Length} >>\nstream\n{text}\nendstream", "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>"];
+        var file = new System.Text.StringBuilder("%PDF-1.4\n");
+        var starts = new List<int>();
+        for (int i = 0; i < objects.Length; i++) { starts.Add(file.Length); file.Append($"{i + 1} 0 obj\n{objects[i]}\nendobj\n"); }
+        int xref = file.Length;
+        file.Append($"xref\n0 {objects.Length + 1}\n0000000000 65535 f \n" + string.Concat(starts.Select(o => $"{o:D10} 00000 n \n")) + $"trailer\n<< /Size {objects.Length + 1} /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n");
+        using var plan = Task.Run(() => Blueprint.Open(s => s.Write(System.Text.Encoding.ASCII.GetBytes(file.ToString())))).GetAwaiter().GetResult();
+        // Page units are points here: the page is 1000 wide and its top is at 800.
+        var rooms = printed.Select((_, i) => { double y = 100 + 100 * i; return new Space([new(90, y - 30), new(200, y - 30), new(200, y + 30), new(90, y + 30)], 100, []); }).ToList();
+        var labels = plan.RoomLabels(1, rooms, .8);
+        Console.WriteLine($"INFO  names read: {string.Join(" | ", labels)}");
+        test("Bathroom board: every kind of bathroom printed on a drawing gives the room its name", labels.SequenceEqual(printed));
+        test("Bathroom board: it reaches all of them and not the bedroom", labels.Count(RoomWords.Bathroom) == 6);
+        test("Room words are read from the page, and none where there is no such page", rooms.Count(r => RoomWords.Bathroom(RoomWords.Of(plan, 1), r.Corners)) == 6 && RoomWords.Of(plan, 9) == null && RoomWords.Of(null, 1) == null);
+        test("Bathroom board: a name printed in the room counts where the label has none", RoomWords.Bathroom(Words(("PWDR RM", 22, 22)), Corners(20, 20, 25, 26)) && !RoomWords.Bathroom(Words(("PWDR RM", 32, 22)), Corners(20, 20, 25, 26)));
     }
 }

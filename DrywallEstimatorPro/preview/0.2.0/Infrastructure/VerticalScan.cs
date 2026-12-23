@@ -33,6 +33,7 @@ public sealed partial class Blueprint
                 text=FPDFText_LoadPage(page);
                 var lines=new List<TextPiece>();
                 var all=new StringBuilder();
+                scannerText[number]=HiddenOverPictures(page);
                 if(text==0) return (lines,"");
                 int n=FPDFText_CountChars(text);
                 Rules.Require(n is >= 0 and <= 2000000,$"Unsupported character count on page {number}.");
@@ -101,6 +102,8 @@ public sealed partial class Blueprint
     readonly System.Collections.Concurrent.ConcurrentDictionary<string,long> stages=new();
     void Stage(string name,long ticks)=>stages.AddOrUpdate(name,ticks,(_,v)=>v+ticks);
     public IReadOnlyDictionary<string,double> StageSeconds=>stages.OrderBy(x=>x.Key).ToDictionary(x=>x.Key,x=>(double)x.Value/System.Diagnostics.Stopwatch.Frequency);
+    // A page that cannot be read, or on which a text search runs out of time, is listed as skipped. The other pages go on.
+    public static bool Unreadable(Exception e)=>e is ArgumentException or System.Text.RegularExpressions.RegexMatchTimeoutException;
     sealed record PageWork(PageQuality.Result? Quality,bool Skip,HeightCollector.PageRead? Page,List<HeightNote>? Dimensions);
     public async Task<(List<HeightNote> Notes,List<int> Skipped,Dictionary<int,string> Levels,List<int> Ocr)> Heights(IProgress<int>? progress,CancellationToken token,
         Func<int,CancellationToken,Task<List<TextPiece>>>? ocr=null)
@@ -121,15 +124,18 @@ public sealed partial class Blueprint
                 // Page quality: little or no text is checked against the page's linework; a
                 // corrupted text layer is kept as read and the page is passed to OCR as well.
                 int chars=text.Count(c=>!char.IsWhiteSpace(c));
-                var quality=PageQuality.Classify(text,chars<40?Strokes(p).Strokes.Count:0,chars<1500?ImageCoverage(p):0);
+                var quality=PageQuality.Classify(text,chars<40?Strokes(p).Strokes.Count:0,chars<1500?ImageCoverage(p):0,scannerText.GetValueOrDefault(p));
+                // Text a scanner's own recognition put on the page is text recognition like any other: Low, every digit to be checked.
+                string? method=quality.Scanner?OcrText.Method:null;
                 long t2=System.Diagnostics.Stopwatch.GetTimestamp();
-                var page=string.IsNullOrWhiteSpace(text)?null:HeightCollector.Read(p,lines,text,null);
+                var page=string.IsNullOrWhiteSpace(text)?null:HeightCollector.Read(p,lines,text,method);
                 long t3=System.Diagnostics.Stopwatch.GetTimestamp();
                 var dims=page!=null && (DimensionPage(text) || page.Notes.Count(Datums.StoodOn)>=2)?DimensionNotes(p,lines,text,page.Notes):null;
                 // Ceiling tags are read where the sheet is a reflected ceiling plan; its lines tell a tag from a dimension.
                 if(page!=null && CeilingTags.Sheet(lines))
                 {
-                    var tags=CeilingTags.Read(p,Vertical.SheetType(text),lines,page.Notes,()=>Strokes(p).Strokes).ToList();
+                    var tags=CeilingTags.Read(p,Vertical.SheetType(text),lines,page.Notes,()=>Strokes(p).Strokes,true).ToList();
+                    if(method!=null) tags=tags.Select(n=>n with {Method=method}).ToList();
                     if(PageLevel(p,text) is string level) tags=tags.Select(n=>n with {Level=level}).ToList();
                     if(tags.Count>0) (dims??=[]).AddRange(tags);
                 }
@@ -137,7 +143,7 @@ public sealed partial class Blueprint
                 Stage("1 text extraction",t1-t0);Stage("2 page quality",t2-t1);Stage("3 height notes",t3-t2);Stage("4 dimension lines",t4-t3);
                 work[p]=new(quality,string.IsNullOrWhiteSpace(text) || quality.NeedsOcr,page,dims);
             }
-            catch(ArgumentException){work[p]=new(null,true,null,null);}
+            catch(Exception e) when(Unreadable(e)){work[p]=new(null,true,null,null);}
             progress?.Report(Interlocked.Increment(ref done));
         }),token);
         List<int> skipped=[];
@@ -168,14 +174,14 @@ public sealed partial class Blueprint
         return (notes,skipped,levels,read);
     }
 
-    // Dimension lines are read only on pages that name both a floor and a ceiling or plate datum:
+    // Dimension lines are read only on pages that name both a floor and a ceiling, plate or underside datum:
     // that is where a vertical dimension can be labelled at both ends, and it keeps the stroke
     // pass off the many plan and detail pages where it could not produce a height.
     public static bool DimensionPage(string text)
     {
         var kinds=text.Split(['\r','\n']).Select(x=>Dimensions.EndKind(x)).Where(k=>k!=null).ToList();
         int floors=kinds.Count(k=>k=="Floor");
-        return floors>=1 && kinds.Any(k=>k is "Ceiling" or "Plate") || floors>=2;
+        return floors>=1 && kinds.Any(k=>k is "Ceiling" or "Plate" or "Structure") || floors>=2;
     }
     // A sheet titled as a section, in lettering larger than its ordinary text, and with no elevation on it.
     static bool SectionSheet(List<TextPiece> lines)
@@ -218,7 +224,16 @@ public sealed partial class Blueprint
         // a dimension joined to it (a 6'-8" door) is not a level marker.
         var read=Vertical.Read(page,lines,sheet).Where(n=>!(level!=null && !n.Datum && n.Surface=="Level" && n.Level!=null
             && Vertical.Normal(n.Level)==Vertical.Normal(level) && !n.Line.Contains('.') && n.Unit==null)).ToList();
+        // The samples of a legend and the lines of an abbreviation list explain signs: they are not about a room.
+        read.RemoveAll(n=>n.At is Pt at && lines.FirstOrDefault(l=>l.At==at) is {} piece && CeilingNotes.Explained(n,piece,lines));
+        // A room schedule names the room of its height: it replaces the same height read from the row alone.
+        foreach(var row in CeilingNotes.Schedule(page,sheet,lines))
+        {
+            read.RemoveAll(n=>n.At is Pt a && Math.Abs(a.Y-row.At!.Value.Y)<=1 && Math.Abs(a.X-row.At.Value.X)<=40 && Math.Abs(n.Feet-row.Feet)<.001m);
+            read.Add(row);
+        }
         read.AddRange(Datums.Between(page,read,Vertical.JoinFractions(Vertical.JoinFeet(lines)),sheet));
+        read.AddRange(WallHeights.Read(page,lines,sheet));
         return read.Select(n=>n.Level==null && level!=null?n with {Level=level}:n)
             .DistinctBy(n=>(n.Surface,n.Feet,n.Rise,Vertical.Normal(n.Line),Math.Round(n.At?.X??0),Math.Round(n.At?.Y??0))).ToList();
     }
@@ -230,6 +245,7 @@ public sealed class HeightCollector
     readonly List<HeightNote> notes=[];
     readonly Dictionary<int,string> levels=[];
     readonly Dictionary<int,Dictionary<string,string>> legends=[];
+    readonly List<(string Code,string Text)> types=[];
     readonly Dictionary<int,(List<TextPiece>,string)> bare=[];
     readonly HashSet<int> site=[];
     // Every reading with its class (section 9), from the last Finish.
@@ -242,7 +258,7 @@ public sealed class HeightCollector
 
     // Everything read from one page. Read is pure, so pages can be read in parallel; Merge adds them in order.
     public sealed record PageRead(int Page,List<HeightNote> Notes,int Metric,int Imperial,Dictionary<string,string>? Legend,
-        (List<TextPiece>,string)? Bare,string? Level,bool Site);
+        (List<TextPiece>,string)? Bare,string? Level,bool Site,List<(string Code,string Text)> Types);
     public static PageRead Read(int p,List<TextPiece> lines,string text,string? method)
     {
         var found=Blueprint.PageHeights(p,lines,text).ToList();
@@ -263,7 +279,7 @@ public sealed class HeightCollector
         // markers are left out in Datums.Spots.
         (List<TextPiece>,string)? bareNumbers=numbers.Count>0 && !System.Text.RegularExpressions.Regex.IsMatch(text,@"SITE PLAN",System.Text.RegularExpressions.RegexOptions.IgnoreCase)
             ?(numbers,Vertical.SheetType(text)):null;
-        return new(p,method==null?found:found.Select(n=>n.Method==OcrText.Suggested?n:n with {Method=method}).ToList(),m,i,legend,bareNumbers,Blueprint.PageLevel(p,text),Readings.SitePage(lines));
+        return new(p,method==null?found:found.Select(n=>n.Method==OcrText.Suggested?n:n with {Method=method}).ToList(),m,i,legend,bareNumbers,Blueprint.PageLevel(p,text),Readings.SitePage(lines),CeilingNotes.Types(lines));
     }
     public void Merge(PageRead r)
     {
@@ -273,6 +289,7 @@ public sealed class HeightCollector
         if(r.Bare is {} b) bare[r.Page]=b;
         if(r.Level!=null) levels[r.Page]=r.Level;
         if(r.Site) site.Add(r.Page);
+        types.AddRange(r.Types);
         Rules.Require(notes.Count<=20000,"Too many annotations. Split this PDF by building.");
     }
 
@@ -289,7 +306,7 @@ public sealed class HeightCollector
         var all=new List<HeightNote>(notes);
         var spots=Datums.Spots(all,bare).ToList();
         // A spot elevation inherits OCR from its page.
-        var scanned=notes.Where(n=>n.Method!=null).Select(n=>n.Page).ToHashSet();
+        var scanned=notes.Where(n=>n.Method is OcrText.Method or OcrText.Suggested).Select(n=>n.Page).ToHashSet();
         all.AddRange(spots.Select(n=>scanned.Contains(n.Page)?n with {Method=OcrText.Method}:n));
         // Numbers printed without a unit are settled only when the whole set is clearly metric or imperial.
         var system=Vertical.System((metric,imperial));
@@ -297,7 +314,13 @@ public sealed class HeightCollector
         // defined the same way everywhere in the set.
         var set=legends.Values.SelectMany(x=>x).GroupBy(x=>x.Key).Where(g=>g.Select(x=>x.Value).Distinct().Count()==1)
             .ToDictionary(g=>g.Key,g=>g.First().Value);
-        all=all.Select(n=>Vertical.Meaning(Vertical.Settle(n,system),legends.GetValueOrDefault(n.Page),set)).ToList();
+        // The set's lists of ceiling types explain the codes no legend entry of the older kind does (C1, AT1).
+        foreach(var (code,text) in CeilingNotes.Meanings(types)) if(!legends.Values.Any(l=>l.ContainsKey(code))) set[code]=text;
+        all=all.Select(n=>Vertical.Meaning(Vertical.Settle(n,system),legends.GetValueOrDefault(n.Page),set))
+            // A code over a number is a ceiling height only through such a list.
+            .Where(n=>!(n.Surface=="Finish tag" && n.Finish!=null)).ToList();
+        // Three decimals are metres. What is left of two such elevations is a height, used where the set is clearly metric.
+        all.AddRange(Datums.AboveFloors(all).Select(n=>system=="metric" && n.Unit=="m assumed"?n with {Unit=Vertical.MetresMetric}:n));
         // A fixed order (page, position, text) so results never depend on PDF storage order.
         all=all.OrderBy(n=>n.Page).ThenBy(n=>n.At?.Y??double.MaxValue).ThenBy(n=>n.At?.X??double.MaxValue)
             .ThenBy(n=>n.Line,StringComparer.Ordinal).ThenBy(n=>n.Surface,StringComparer.Ordinal).ThenBy(n=>n.Feet).ToList();

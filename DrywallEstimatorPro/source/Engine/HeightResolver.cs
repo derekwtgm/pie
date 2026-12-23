@@ -57,7 +57,7 @@ public static class HeightResolver
     public static string? Protected(Trace t)=>
         t.HeightSource=="Manual bulkhead side"?"is a bulkhead side. Edit the drop.":
         !t.Ceiling && t.Tops!=null?"has a variable profile. Edit its vertex heights.":
-        t.Ceiling && t.HeightSource?.StartsWith("Manual vault")==true?"is a vault plane. Use Vault / soffit to change it.":null;
+        t.Ceiling && t.HeightSource?.StartsWith("Manual vault")==true?"is a vault plane. To change it, delete the vault, trace the ceiling again and repeat Vault / soffit.":null;
 
     static List<(Pt[] Outline,bool Run)> RoomsOf(Trace t,IEnumerable<Trace> page)
     {
@@ -89,12 +89,15 @@ public static class HeightResolver
         var result=new List<(HeightNote,string)>();
         foreach(var n in notes)
         {
-            if(n.Surface is "Level" or "Floor" or "Floor AFF" or "Board note" or "Roof slope") continue;
+            if(n.Surface is "Level" or "Floor" or "Floor AFF" or "Roof slope" || n.Surface=="Board note" && n.Tag==null) continue;
             if(n.Page==t.Page && n.At is Pt at)
             {
                 var around=outlines.Where(o=>Inside(at,o)).ToList();
                 double inner=around.Count==0?0:around.Min(Area);
                 var room=rooms.Where(r=>Inside(at,r.Outline) && Area(r.Outline)<=inner*1.0001).ToList();
+                // A note that names another measured room and is lettered outside it (PWDR 8'-0" CLG in the hall) is that room's, not this one's.
+                if(room.Count>0 && n.Room!=null && !Names(t,n) && page.Where(x=>Names(x,n)).ToList() is {Count:>0} meant
+                    && !meant.Any(x=>RoomsOf(x,page).Any(r=>Inside(at,r.Outline)))) continue;
                 if(room.Count>0) {result.Add((n,room.All(r=>r.Run)?"inside the wall run":"inside the room"));continue;}
             }
             bool named=n.Room!=null && Names(t,n);
@@ -120,13 +123,15 @@ public static class HeightResolver
     // Suite, unit, apartment, townhouse or building words that tell repeated rooms apart.
     static readonly System.Text.RegularExpressions.Regex Unit=new(@"\b(SUITE|UNIT|APT|APARTMENT|TOWNHOUSE|TH|DWELLING|BLDG|BUILDING)\b\.?\s*(?:NO\.?\s*)?#?\s*([A-Z0-9]{1,6}(?:-[A-Z0-9]{1,4})?)\b",
         System.Text.RegularExpressions.RegexOptions.IgnoreCase|System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+    static readonly System.Text.RegularExpressions.Regex AreaNumber=new(@"^\d{1,3} (?=\S)",System.Text.RegularExpressions.RegexOptions.CultureInvariant);
     static string Kind(string word)=>word.ToUpperInvariant() switch{"APT" or "APARTMENT"=>"UNIT","TH"=>"TOWNHOUSE","BLDG"=>"BUILDING",var w=>w};
     // The room's identity: its unit qualifiers (e.g. SUITE A) and its names with those qualifiers removed.
     public static (string[] Units,string[] Names) Identity(string label)
     {
         var units=new SortedSet<string>(StringComparer.Ordinal);
         var names=new List<string>();
-        foreach(var part in label.Split(" / "))
+        // Scan building saves a room as its number in the list and its name ("3 BEDROOM 2"). That one number is no part of the name.
+        foreach(var part in AreaNumber.Replace(label,"").Split(" / "))
         {
             foreach(System.Text.RegularExpressions.Match m in Unit.Matches(part)) units.Add(Kind(m.Groups[1].Value)+" "+m.Groups[2].Value.ToUpperInvariant());
             string rest=Vertical.Normal(Unit.Replace(part," "));
@@ -165,6 +170,9 @@ public static class HeightResolver
         .OrderBy(x=>x.Note.Page).ThenBy(x=>x.Note.At?.Y??double.MaxValue).ThenBy(x=>x.Note.At?.X??double.MaxValue)
         .ThenBy(x=>x.Note.Line,StringComparer.Ordinal).ThenBy(x=>x.Note.Surface,StringComparer.Ordinal).ThenBy(x=>x.Note.Feet).ThenBy(x=>x.Why,StringComparer.Ordinal).ToList();
 
+    // Why a printed value cannot be used as a height above this floor, or null when it can.
+    static string? Unusable(HeightNote n)=>PickedNotes.Refused(n)??(n.Feet is <3 or >60?"outside 3 to 60 ft":null);
+
     public static HeightProposal Propose(Trace t,IEnumerable<Trace> traces,IReadOnlyList<HeightNote> notes,Func<int,string?> level)
     {
         if(t.Locked) return new(t.Id,HeightStatus.Confirmed,t.Ceiling?t.CeilingLevel:t.Height,t.Ceiling?t.RisePer12:null,"Contractor confirmed",[],"Locked. Automatic heights never change this measurement.");
@@ -177,10 +185,13 @@ public static class HeightResolver
         var slopes=new List<(HeightNote Note,string Why)>();
         foreach(var (n,why) in found)
         {
+            // An elevation whose height above the floor is listed too is not listed a second time as not used.
+            if(found.Any(x=>x.Note.From?.Upper==n)) continue;
             switch(n.Surface)
             {
                 case "Acoustic":
-                    warnings.Add($"Acoustic ceiling noted ({n.Line}). Not drywall and not a wall height.");
+                    warnings.Add((CeilingNotes.OnlySuspended(n)?$"Suspended ceiling noted ({n.Line}). The note does not say whether it is acoustic tile or drywall, so its height is not used: check the drawing."
+                        :$"Acoustic ceiling noted ({n.Line}). Not drywall and not a wall height.")+(t.Ceiling?" If this ceiling is traced for drywall, it stays in the estimate until you delete it.":""));
                     break;
                 case "Open to below":
                     warnings.Add("Open to below. Exclude the void from ceiling area.");
@@ -198,24 +209,32 @@ public static class HeightResolver
                     warnings.Add($"Short wall noted ({n.Line}). Trace it separately at that height.");
                     break;
                 case "Bulkhead":
-                    warnings.Add($"Bulkhead at {n.Feet:0.###} ft ({n.Line}). Trace it separately.");
+                    warnings.Add(Unusable(n) is string no?$"Bulkhead noted ({n.Line}): {no}. Trace it separately.":$"Bulkhead at {n.Feet:0.###} ft ({n.Line}). Trace it separately.");
                     break;
-                case "Ceiling" or "Ceiling datum" or "Wall" or "Top AFF" or "Top" or "Plate" or "Structure" or "Structure AFF" when n.Unit is not (null or Vertical.MetricDrawing or Vertical.MetresMetric or Vertical.FeetImperial) || n.Datum || n.Feet is <3 or >60:
-                    warnings.Add($"Not used: {n.Line} ({(n.Datum || Vertical.IsElevation(n)?"an elevation from the project datum, not a height above this floor":n.Unit is "m assumed" or Vertical.MillimetresInferred or Vertical.MetresOrFeet?"unit not printed and the drawing set does not settle it":"outside 3 to 60 ft")}).");
+                case "Other finish":
+                    warnings.Add($"Another ceiling finish noted ({n.Line}; {n.Tag} = {n.Legend}). Its height is not used for drywall.");
+                    break;
+                case "Board note" or "Finish tag":
+                    warnings.Add($"Not used: {n.Line} (tag not in legend).");
+                    break;
+                case "Ceiling" or "Ceiling datum" or "Wall" or "Top AFF" or "Top" or "Plate" or "Structure" or "Structure AFF" when Unusable(n) is string reason:
+                    warnings.Add($"Not used: {n.Line} ({reason}).");
                     break;
                 case "Ceiling" or "Ceiling datum" when t.Ceiling:
                     direct.Add((n,why));break;
                 case "Wall" or "Top AFF" when !t.Ceiling:
                     direct.Add((n,why));break;
                 case "Ceiling" or "Ceiling datum" when !t.Ceiling:
-                    inferred.Add((n,why+" • wall assumed to stop at the drywall ceiling"));break;
+                    inferred.Add((n,why+(n.Finish==null?" • wall assumed to stop at the drywall ceiling":" • wall assumed to stop at this ceiling")));break;
                 case "Plate" or "Top" or "Structure" or "Structure AFF" when !t.Ceiling && n.Feet<=40:
                     inferred.Add((n,why+$" • {n.Surface.ToLowerInvariant()} level, verify it is measured from this floor and the finished ceiling below it"));break;
             }
         }
         // An acoustic ceiling in the room means the walls may stop above it: a ceiling note is no wall height.
-        if(!t.Ceiling && found.Any(x=>x.Note.Surface=="Acoustic" && !x.Note.General) && inferred.RemoveAll(x=>x.Note.Surface is "Ceiling" or "Ceiling datum")>0)
-            warnings.Add("Ceiling notes are not used for walls because an acoustic ceiling is noted here.");
+        // One noted for the whole page only does that to ceiling notes for the whole page: a note in the room says more.
+        bool tile=found.Any(x=>x.Note.Surface=="Acoustic" && !x.Why.StartsWith("typical note",StringComparison.Ordinal)),tiles=found.Any(x=>x.Note.Surface=="Acoustic");
+        if(!t.Ceiling && tiles && inferred.RemoveAll(x=>x.Note.Surface is "Ceiling" or "Ceiling datum" && (tile || x.Note.General))>0)
+            warnings.Add(tile?"Ceiling notes are not used for walls because an acoustic or suspended ceiling is noted here.":"Typical ceiling notes are not used for walls because this page has a typical acoustic or suspended ceiling note.");
         // Contradictory slopes are never chosen between: the contractor confirms one.
         var rises=slopes.Select(x=>x.Note.Rise).Distinct().ToList();
         if(rises.Count>1)
@@ -252,18 +271,28 @@ public static class HeightResolver
                 "Notes disagree: "+string.Join(", ",used.Select(x=>$"{x.Note.Feet:0.###} ft on p{x.Note.Page} ({x.Why})"))+". Confirm which applies."+notesText);
         // OCR readings never raise confidence: alone they are Low, and they do not count as an
         // independent confirmation of a note read from embedded text.
-        bool scanned=sources.All(x=>x.Method==OcrText.Method && x.Corrected==null);
-        string status=direct.Count==0 || scanned?HeightStatus.Low:
+        bool scanned=sources.All(OcrText.Unconfirmed);
+        // A ceiling that is not known to be drywall never starts ticked, and it confirms no other note. Nor does the
+        // difference of two elevations, which is only right when both are measured from one level. Notes that are each
+        // uncertain do not make one another certain: together they still start unticked (Vertical.Uncertain).
+        bool unknown=sources.All(x=>x.Finish!=null),subtracted=sources.All(x=>x.From!=null),
+            mixed=!scanned && !unknown && !subtracted && sources.All(Vertical.Uncertain);
+        string status=direct.Count==0 || sources.All(Vertical.Uncertain)?HeightStatus.Low:
             used.All(x=>x.Note.General)?HeightStatus.Low:
-            Independent(sources.Where(x=>x.Method!=OcrText.Method))>1?HeightStatus.High:HeightStatus.Medium;
-        // A value printed with a tolerance (+/-) is approximate on the drawing itself: never High.
-        bool approximate=sources.All(x=>x.Approximate);
-        if(approximate && status==HeightStatus.High) status=HeightStatus.Medium;
+            Independent(sources.Where(Vertical.Confirms))>1?HeightStatus.High:HeightStatus.Medium;
+        // A value printed with a tolerance (+/-) is approximate on the drawing itself: it confirms nothing, so it never makes High.
+        bool approximate=sources.Any(x=>x.Approximate);
         string method=direct.Count==0?"Inferred":used.All(x=>x.Note.General)?"Typical note":"Direct note";
         if(scanned) method+=" (OCR)";
-        return new(t.Id,status,values[0],rise,method,sources,string.Join("; ",used.Select(x=>x.Why).Distinct())+"."+
+        return new(t.Id,status,values[0],rise,method,[..sources,..slopes.Select(x=>x.Note).Distinct()],string.Join("; ",used.Select(x=>x.Why).Distinct())+"."+
             (scanned?" Read by OCR from a scanned page: check every digit against the drawing.":"")+
-            (approximate?" The drawing gives this height as approximate (+/-): measure it on site before ordering.":"")+notesText);
+            (unknown?" "+string.Join(" ",sources.Select(x=>x.Finish).Distinct().Select(f=>f==CeilingNotes.NotKnown
+                ?"The app does not know what this ceiling is made of. It may be acoustic tile, not drywall: check the drawing before you use this height."
+                :$"The drawing gives this ceiling as {f}.")):"")+
+            (subtracted?" Worked out from two elevations on the drawing: check that both are measured from the same level.":"")+
+            (mixed?(sources.Any(x=>x.From!=null)?" Part of this was worked out from two elevations, and the rest is not certain either":" Part of this was read by OCR from a scanned page, and the rest does not say that the ceiling is drywall")+
+                ": check the drawing before you use this height.":"")+
+            (approximate?(sources.All(x=>x.Approximate)?" The drawing gives this height as approximate (+/-)":" One of the notes gives this height as approximate (+/-)")+": measure it on site before ordering.":"")+notesText);
     }
 
     // OCR correction candidates are never proposed: the contractor picks them by hand in Height review.
@@ -274,15 +303,19 @@ public static class HeightResolver
     }
 
     // Records unresolved results without changing any height: a conflict marks
-    // any unlocked trace; missing marks only traces that have no height source yet.
-    public static Project Mark(Project job,IEnumerable<HeightProposal> all)
+    // any unlocked trace; missing marks traces that have no height source yet and, when the
+    // readings are given, those whose height came from readings that are no longer there.
+    public static Project Mark(Project job,IEnumerable<HeightProposal> all,IReadOnlyList<HeightNote>? notes=null,
+        IReadOnlyList<HeightNote>? raw=null,IReadOnlyCollection<int>? unread=null)
     {
         var map=all.Where(p=>p.Status is HeightStatus.Conflict or HeightStatus.Ambiguous or HeightStatus.Missing).ToDictionary(p=>p.Trace);
         return job with {Traces=job.Traces.Select(t=>
-            t.Locked || !map.TryGetValue(t.Id,out var p) ? t :
+            t.Locked ? t :
+            !map.TryGetValue(t.Id,out var p) ? Lost(t) ? t with {HeightStatus=HeightStatus.Missing} : t :
             HeightStatus.Unresolved(p.Status) ? t with {HeightStatus=p.Status,
                 ConflictEvidence=p.Status is HeightStatus.Conflict or HeightStatus.Ambiguous && p.Sources.Length>0?Evidence(job.Drawing,p.Method,p.Status,p.Sources):null} :
-            t.HeightSource==null ? t with {HeightStatus=HeightStatus.Missing} : t).ToArray()};
+            t.HeightSource==null || Lost(t) ? t with {HeightStatus=HeightStatus.Missing} : t).ToArray()};
+        bool Lost(Trace t)=>notes!=null && PickedNotes.Unsupported(t,notes,raw,unread);
     }
 
     public static SourceEvidence Evidence(string? file,string source,string status,IEnumerable<HeightNote> notes)=>

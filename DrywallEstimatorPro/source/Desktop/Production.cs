@@ -21,7 +21,8 @@ public partial class Main
             "Whole surface: rate × whole face of walls whose top, and ceilings whose level, is above the height",
             "Area above the height: rate × only the part of each wall above the height (ceilings above it count whole)",
             "Fixed amount: one amount when any surface is above the height",
-            "Percentage: % of the job's finishing (and entered hanging) rate on the high area");
+            "Percentage: % of the Level 4 selling rate (plus the hanging cost if entered) on the high area");
+        d.Note("The percentage is taken on the Level 4 selling rate in Board & pricing, not on your internal labour cost. Overhead and your markup or margin are added on top of every method. Bulkhead and soffit sides made with Vault / soffit are not in the allowance: add their cost yourself.");
         var highAbove = d.Field("High work applies above this height, feet", job.HighAbove);
         var highRate = d.Field("Rate per sq ft of high surface (not per board layer), CAD • whole surface or area above methods", job.HighRate);
         var highFixed = d.Field("Fixed amount, CAD • fixed amount method", job.HighFixed);

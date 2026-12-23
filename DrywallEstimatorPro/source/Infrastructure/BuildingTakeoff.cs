@@ -1,7 +1,11 @@
 namespace Drywall;
 
 public record RoomSelection(int Page, string Name, Space Room, decimal Height,
-    int WallBoard, int CeilingBoard, Opening[] Openings);
+    int WallBoard, int CeilingBoard, Opening[] Openings)
+{
+    // The wall height was entered for this room in the scan review, not left at the typical height.
+    public bool HeightTyped { get; init; }
+}
 
 public record Partition(int First, int Second, int EdgeA, int EdgeB, decimal Length);
 
@@ -94,7 +98,7 @@ public static class BuildingTakeoff
             var points = item.Room.Corners;
             if (item.WallBoard >= 0)
                 traces.Add(new Trace(Guid.NewGuid(), item.Page, false, [.. points, points[0]], item.Height, 1, item.Openings)
-                    { FaceA = [item.WallBoard], ScannedRoom = item.Name });
+                    { FaceA = [item.WallBoard], ScannedRoom = item.Name, HeightSource = item.HeightTyped ? "Manual" : null });
             if (item.CeilingBoard >= 0)
                 traces.Add(new Trace(Guid.NewGuid(), item.Page, true, points.ToArray(), 0, 1, [])
                     { FaceA = [item.CeilingBoard], ScannedRoom = item.Name });
