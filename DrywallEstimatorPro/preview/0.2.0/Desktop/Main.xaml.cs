@@ -412,13 +412,15 @@ public partial class Main : Window
             try
             {
                 Shot("12-scan-review", (FrameworkElement)d.Content);
-                Shot("13-scan-review-plan");
                 var tick = rooms[1].Checked;
                 failure = alarm == null || !alarm.Text.StartsWith("1 of 2 ") || !d.Shows(alarm) ? "The scan review does not show the warning at the top."
                     : tick == null || tick.IsChecked == true || rooms[0].Checked != null ? "The tick for a doubtful scanned room is missing, already ticked or on the wrong room."
                     : tick.Content is not TextBlock { Text: var reason } || !reason.Contains("wall about 6 ft") ? "The reason for the doubt is not beside the room."
                     : rooms.Any(r => r.Include.IsChecked == true) ? "A scanned room starts selected." : "";
                 if (failure != "") return;
+                tick!.BringIntoView(); d.UpdateLayout();
+                Shot("13-scan-review-list", (FrameworkElement)d.Content);
+                if (!d.Shows(tick)) { failure = "The tick for a doubtful scanned room cannot be scrolled into view."; return; }
                 rooms[1].Include.IsChecked = true;
                 if (!d.Press().Contains("tick its red line") || !d.IsVisible) { failure = "A doubtful scanned room could be saved without its tick."; return; }
                 tick!.IsChecked = true;

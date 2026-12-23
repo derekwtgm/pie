@@ -163,8 +163,8 @@ public partial class Main
         int doubtful = doubts.Count(d => d != null);
         TextBlock? alarm = null;
         if (doubtful > 0)
-            dialog.Add(alarm = new TextBlock { Text = $"{doubtful} of {spaces.Count} outlines look doubtful. They are dashed on the plan and the reason is in red below the room. " +
-                "Each one needs its own tick before it can be saved.", TextWrapping = TextWrapping.Wrap,
+            dialog.Add(alarm = new TextBlock { Text = $"{doubtful} of {spaces.Count} outlines look doubtful. They are dashed and labelled check on the plan. " +
+                "Scroll down to the room list for the reasons. Each one needs its own tick before it can be saved.", TextWrapping = TextWrapping.Wrap,
                 FontSize = 16, FontWeight = FontWeights.SemiBold, Foreground = Brushes.Firebrick, Margin = new(0, 0, 0, 8) });
         dialog.Note("Select verified outlines only. Click a room to zoom. Orange marks possible openings. Hover over highlighted heights for source notes. Red means conflicting heights. Review each deduction on both faces of a shared wall. Skip title blocks and duplicate views.");
         dialog.Note($"Whole page • {survey.Physical.Length} possible physical openings • {survey.Faces.Length} face matches • {survey.Unhosted.Length} partition or span checks. Open Inventory after saving to locate suggestions. Only confirmed deductions affect costs.");
@@ -253,7 +253,7 @@ public partial class Main
                     Fill=new SolidColorBrush(Color.FromArgb(35,0,155,130)), StrokeThickness=2 };
                 if (item.Checked != null) (shape.StrokeDashArray, shape.StrokeThickness) = ([3, 2], 3);
                 canvas.Children.Add(shape);
-                Add(new TextBlock { Text=item.Checked == null ? $" {item.Number} " : $" {item.Number} check ", Background=ink, Foreground=Brushes.White }, At(outline[0]));
+                Add(new TextBlock { Text=item.Checked == null ? $" {item.Number} " : $" {item.Number} check ", Background=item.Checked == null ? ink : Brushes.Firebrick, Foreground=Brushes.White }, At(outline[0]));
                 if (index < 0) continue;
                 for(int j=0;j<item.Room.Gaps.Length;j++)
                 {
