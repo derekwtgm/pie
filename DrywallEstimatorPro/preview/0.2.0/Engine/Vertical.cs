@@ -24,6 +24,8 @@ public record HeightNote(int Page,string Surface,decimal Feet,string Line,string
     // What a ceiling is made of, when that is not drywall as far as the drawing says: CeilingNotes.NotKnown, or the material named.
     // Null for every other note.
     public string? Finish { get; init; }
+    // A line with an arrowhead runs from this ceiling plan tag to another place (CeilingTags.Points): it may be a beam or a bulkhead there.
+    public bool Pointed { get; init; }
     // The lettering of a level marker's name, which shows the column it stands in.
     internal TextPiece? Marker { get; init; }
     // Where the first storey named below it in that column without a value that could be read stands (Datums.Unread).
@@ -404,6 +406,8 @@ public static class Vertical
         }
         if(Regex.IsMatch(line,@"\b(?:VAULTED|CATHEDRAL|SLOPED|SLOPE|SLOPING|SCISSOR) (?:CLG|CEILING)\b") && line.Length<=60)
             return new(page,"Vault",0,raw,sheet);
+        // C.H. VARIES: whatever other height is printed in the room, it is not the height of the whole ceiling.
+        if(Regex.IsMatch(line,@"^(?:C ?H|CLG(?: HT| HEIGHT)?|CEILING(?: HT| HEIGHT)?)[ .:]*VARIES$")) return new(page,"Ceiling varies",0,raw,sheet);
         // ACT CLG with no height still says that this ceiling is not drywall.
         if(CeilingNotes.AcousticAlone(line)) return new(page,"Acoustic",0,raw,sheet);
         return null;
@@ -441,6 +445,8 @@ public static class Vertical
             at=above;
         }
     }
+    // Clearly lettered along the page, or clearly turned on its side. A text without a size is neither.
+    static bool Upright(TextPiece p,bool turned=false)=>p.W>0 && p.H>0 && (turned?p.H>1.2*p.W && p.Text.Trim().Length>2:p.W>1.2*p.H);
     static readonly Regex AnyValue=new(@"^(?:EL(?:EV)?\s*[:=]?\s*)?[^A-Z]*[0-9][^A-Z]*(?:MM|M|FT)?\s*(?:AFF)?$",RegexOptions.NonBacktracking);
     // Pairs a label-only piece with the nearest value-only piece within three
     // character heights. Each value joins one label. Unpaired pieces pass through.
@@ -464,6 +470,8 @@ public static class Vertical
             var a=pieces[l];var b=pieces[v];
             double size=Math.Max(a.Size,b.Size);
             if(size<=0) continue;
+            // CH beside a dimension that is lettered up the page: a label and its value are lettered the same way.
+            if(Upright(a) && Upright(b,turned:true) || Upright(b) && Upright(a,turned:true)) continue;
             double d=a.At.Distance(b.At);
             double halfWidths=(a.Text.Length+b.Text.Length)*size*.35;
             // Values usually sit beside or below their label: a value above it scores a little further away.
@@ -627,11 +635,11 @@ public static class Vertical
         if(a.All(Uncertain)) return "Low confidence";
         return a.Where(Confirms).Select(x=>x.Page).Distinct().Count()>1?"High confidence":"Medium confidence";
     }
-    // Read by text recognition, for a ceiling not known to be drywall, or worked out from two elevations.
-    public static bool Uncertain(HeightNote n)=>OcrText.Unconfirmed(n) || n.Finish!=null || n.From!=null;
+    // Read by text recognition, for a ceiling not known to be drywall, worked out from two elevations, or with an arrow to another place.
+    public static bool Uncertain(HeightNote n)=>OcrText.Unconfirmed(n) || n.Finish!=null || n.From!=null || n.Pointed;
     // Only a note read from printed text, without a tolerance (+/-), can confirm another sheet, and only one for a drywall ceiling
     // or a wall: the height of a ceiling of another or unknown finish says nothing about drywall.
-    public static bool Confirms(HeightNote n)=>n.Method is not (OcrText.Method or OcrText.Suggested) && !n.Approximate && n.Finish==null;
+    public static bool Confirms(HeightNote n)=>n.Method is not (OcrText.Method or OcrText.Suggested) && !n.Approximate && n.Finish==null && !n.Pointed;
 
     // Storey intervals between consecutive level or floor elevations printed on one page. Unconfirmed OCR suggestions take no part.
     public static IEnumerable<(string From,string To,decimal Feet,int Page)> Intervals(IEnumerable<HeightNote> notes)=>

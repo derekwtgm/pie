@@ -138,10 +138,10 @@ public sealed partial class Blueprint
                 if(page!=null && CeilingTags.Sheet(lines))
                 {
                     var tags=CeilingTags.Read(p,Vertical.SheetType(text),lines,page.Notes,()=>Strokes(p).Strokes,true).ToList();
-                    if(method!=null) tags=tags.Select(n=>n with {Method=method}).ToList();
                     if(PageLevel(p,text) is string level) tags=tags.Select(n=>n with {Level=level}).ToList();
                     if(tags.Count>0) (dims??=[]).AddRange(tags);
                 }
+                if(method!=null) dims=dims?.Select(n=>n with {Method=method}).ToList();
                 long t4=System.Diagnostics.Stopwatch.GetTimestamp();
                 Stage("1 text extraction",t1-t0);Stage("2 page quality",t2-t1);Stage("3 height notes",t3-t2);Stage("4 dimension lines",t4-t3);
                 work[p]=new(quality,string.IsNullOrWhiteSpace(text) || quality.NeedsOcr,page,dims);
@@ -229,6 +229,7 @@ public sealed partial class Blueprint
             && Vertical.Normal(n.Level)==Vertical.Normal(level) && !n.Line.Contains('.') && n.Unit==null)).ToList();
         // The samples of a legend and the lines of an abbreviation list explain signs: they are not about a room.
         read.RemoveAll(n=>n.At is Pt at && lines.FirstOrDefault(l=>l.At==at) is {} piece && CeilingNotes.Explained(n,piece,lines));
+        read=read.Select(n=>CeilingNotes.Wrapped(n,lines)).ToList();
         // A room schedule names the room of its height: it replaces the same height read from the row alone.
         foreach(var row in CeilingNotes.Schedule(page,sheet,lines))
         {

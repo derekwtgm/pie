@@ -524,8 +524,11 @@ public static class CeilingTags
     {
         (List<Seg> Horizontal, List<Seg> Slanted)? drawn = null;
         HashSet<Pt>? placed = null;
+        // The linework of a page takes time to read: once is enough for all its tags.
+        IReadOnlyList<Seg>? all = null;
+        IReadOnlyList<Seg> Lines() => all ??= strokes();
         foreach (var l in lines)
-            if (CeilingNotes.Read(page, Vertical.Normal(l.Text), sheet, l.Text.Trim(), true) is { } tag && !known.Any(n => n.Page == page && n.At == l.At) && !CeilingNotes.Explained(tag, l, lines)) yield return tag with { At = l.At };
+            if (CeilingNotes.Read(page, Vertical.Normal(l.Text), sheet, l.Text.Trim(), true) is { } tag && !known.Any(n => n.Page == page && n.At == l.At) && !CeilingNotes.Explained(tag, l, lines)) yield return tag with { At = l.At, Pointed = Drywall(tag) && Points(l, null, Lines()) };
         foreach (var v in Vertical.JoinFractions(lines))
         {
             if (v.Text.Length > 16 || v.H <= 0 || v.W <= v.H || Height.Match(Vertical.Normal(v.Text)) is not { Success: true } m) continue;
@@ -546,7 +549,7 @@ public static class CeilingTags
             bool coded = surface == null && !marked && !(placed ??= CeilingNotes.Placed(lines, t => t.Text.Length <= 16 && t.H > 0 && t.W > t.H && Height.IsMatch(Vertical.Normal(t.Text)))).Contains(v.At);
             if (coded && type == null) continue;
             if (surface == null && Dimensions.LetteredWith(v, lines).Any(t => Fixture.IsMatch(Vertical.Normal(t.Text)))) continue;
-            if (surface == null && Dimensions.OnDimensionLine(v, (drawn ??= Dimensions.HorizontalLines(strokes())).Horizontal, drawn.Value.Slanted)) continue;
+            if (surface == null && Dimensions.OnDimensionLine(v, (drawn ??= Dimensions.HorizontalLines(Lines())).Horizontal, drawn.Value.Slanted)) continue;
             if (known.Any(n => n.Page == page && Math.Abs(n.Feet - feet) < .001m && n.At is Pt at && at.Distance(v.At) <= 4 * h)) continue;
             var note = new HeightNote(page, coded ? "Finish tag" : surface ?? "Ceiling", feet, (surface == null && !coded ? "ceiling plan tag " : over!.Text.Trim() + " ") + v.Text.Trim(), sheet)
             {
@@ -555,7 +558,47 @@ public static class CeilingTags
                 Approximate = mark is not ("" or "+" or "@") || after is not ("" or "AFF"),
                 Finish = surface == null ? CeilingNotes.NotKnown : other
             };
-            if (!CeilingNotes.Explained(note, v, lines)) yield return note;
+            if (!CeilingNotes.Explained(note, v, lines)) yield return Drywall(note) && Points(v, over, Lines()) ? note with { Pointed = true } : note;
         }
+    }
+    static bool Drywall(HeightNote n) => n.Surface == "Ceiling" && n.Finish == null;
+    // True when a line starts at the tag, straight or with one bend, and ends in a filled arrowhead somewhere else.
+    static bool Points(TextPiece value, TextPiece? over, IReadOnlyList<Seg> strokes)
+    {
+        double h = value.H;
+        if (h <= 0) return false;
+        var parts = over == null ? new[] { value } : [value, over];
+        // The outline drawn around a tag stands a little off its lettering.
+        double left = parts.Min(p => p.At.X - p.W / 2) - 2.5 * h, right = parts.Max(p => p.At.X + p.W / 2) + 2.5 * h, top = parts.Min(p => p.At.Y - p.H / 2) - h, bottom = parts.Max(p => p.At.Y + p.H / 2) + h;
+        double Off(Pt p) => Math.Max(Math.Max(left - p.X, p.X - right), Math.Max(top - p.Y, p.Y - bottom));
+        // A narrow filled triangle in line with the end of the line, which stops at its tip or at the middle of its short side.
+        // The stipple of a drywall ceiling is made of small filled triangles too: those lie any way.
+        bool Head(Pt from, Pt end)
+        {
+            double run = from.Distance(end);
+            // A leader reaches a place nearby. A line across the sheet only happens to pass the tag.
+            if (Off(end) < .5 * h || run < h || run > 40 * h) return false;
+            var sides = strokes.Where(s => s.Filled && s.Length > .5 * h && s.Length <= 2 * h && Math.Min(s.A.Distance(end), s.B.Distance(end)) <= 2.1 * h).SelectMany(s => new[] { (Tip: s.A, Back: s.B), (Tip: s.B, Back: s.A) }).ToList();
+            foreach (var (tip, one) in sides)
+                foreach (var (_, two) in sides.Where(t => t.Tip.Distance(tip) <= .05 * h && t.Back.Distance(one) is var wide && wide > .1 * h && wide <= .7 * tip.Distance(one)))
+                {
+                    var back = new Pt((one.X + two.X) / 2, (one.Y + two.Y) / 2);
+                    double length = back.Distance(tip);
+                    if (Math.Min(tip.Distance(end), back.Distance(end)) <= .1 * h && ((tip.X - back.X) * (end.X - from.X) + (tip.Y - back.Y) * (end.Y - from.Y)) / (length * run) > .97) return true;
+                }
+            return false;
+        }
+        // A leader makes for the lettering. A wall line or a hatch line beside the tag runs past it.
+        bool Aims(Pt near, Pt far)
+        {
+            double run = near.Distance(far), x = (near.X - far.X) / run, y = (near.Y - far.Y) / run;
+            for (double on = 0; on <= right - left; on += .25 * h)
+                if (new Pt(near.X + on * x, near.Y + on * y) is var p && parts.Any(t => Math.Abs(p.X - t.At.X) <= t.W / 2 && Math.Abs(p.Y - t.At.Y) <= t.H)) return true;
+            return false;
+        }
+        IEnumerable<(Pt Near, Pt Far)> From(Func<Pt, bool> near) => strokes.Where(s => !s.Filled && s.Length > .5 * h).SelectMany(s => new[] { (s.A, s.B), (s.B, s.A) }).Where(e => near(e.Item1));
+        foreach (var (at, far) in From(p => Off(p) <= 0))
+            if (Aims(at, far) && (Head(at, far) || From(p => p.Distance(far) <= .2 * h).Any(e => Head(far, e.Far)))) return true;
+        return false;
     }
 }

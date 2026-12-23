@@ -42,6 +42,7 @@ public static class PickedNotes
         notes.All(OcrText.Unconfirmed)?" • read by text recognition: check every digit against the drawing":
         notes.All(x=>x.From!=null)?" • worked out from two elevations: check that both are measured from the same level":
         notes.All(x=>x.Finish!=null)?" • the drawing does not say that this ceiling is drywall":
+        notes.All(x=>x.Pointed)?" • an arrow runs from the note to another place on the drawing: check which ceiling it means":
         " • none of these notes is certain by itself: check the drawing";
     // The kinds of notes that give a height directly, the same as in Auto heights.
     static bool Fits(bool ceiling,HeightNote n)=>ceiling?n.Surface is "Ceiling" or "Ceiling datum":n.Surface is "Wall" or "Top AFF";
@@ -91,7 +92,10 @@ public static class PickedNotes
         if(t.Locked || t.HeightSource is not string s || t.HeightStatus is null or HeightStatus.Confirmed || s.StartsWith("Manual",StringComparison.Ordinal)) return false;
         bool In(IReadOnlyList<HeightNote> read,SourceRef x)=>read.Any(n=>n.Page==x.Page && Math.Abs(n.Feet-x.Value)<=.002m &&
             (Vertical.Normal(n.Line)==Vertical.Normal(x.Line) || n.At is Pt a && x.At is Pt b && a.Distance(b)<3));
-        bool Found(SourceRef x)=>In(notes,x) || unread?.Contains(x.Page)==true && !In(raw??notes,x);
+        // The same tag is often printed in many rooms. One in another room does not stand in for the one that was ignored or corrected here.
+        bool Here(IReadOnlyList<HeightNote> read,SourceRef x)=>read.Any(n=>n.Page==x.Page && Math.Abs(n.Feet-x.Value)<=.002m && n.At is Pt a && x.At is Pt b && a.Distance(b)<3);
+        bool Taken(SourceRef x)=>raw!=null && Here(raw,x) && !Here(notes,x);
+        bool Found(SourceRef x)=>!Taken(x) && In(notes,x) || unread?.Contains(x.Page)==true && !In(raw??notes,x);
         var items=t.Evidence().Where(x=>x.Surface!="Slope").ToArray();
         // Without recorded readings (jobs from before 0.2.3.2) nothing can be compared, so nothing is said.
         return items.Length>0 && (s.StartsWith(TopMinusFloor,StringComparison.Ordinal)?!items.All(Found):!items.Any(Found));

@@ -172,6 +172,69 @@ static class JoinChecks
         Is("the same in feet and in millimetres", Between(Mark("T/O WALL", "112'-0\""), Mark("T/O SLAB", "100000")), Differ);
         Is("the level above the wall", Between(Mark("T/O WALL", "100'-0\""), Mark("T/O SLAB", "112'-0\"")), Differ);
 
+        // A label and its value are lettered the same way: the fixture tag CH beside a dimension turned up the page is no ceiling height.
+        TextPiece Up(string text, double x, double y) => new(text, new(x, y), 3) { W = 3, H = text.Length * 1.6 };
+        string Heights(params TextPiece[] pieces) => string.Join("; ", Within(string.Concat(Enumerable.Range(0, 30).Select(i => $"\n{2400 + i} MM 1:100")), pieces).Select(Name));
+        Is("CH with 3880 turned up the page beside it", Heights(P("CH", 300, 300) with { W = 5 }, Up("3880", 295, 302)), "");
+        Is("CH with 3880 lettered like it", Heights(P("CH", 300, 300), P("3880", 300, 305)), "Ceiling 12.73");
+        Is("CH turned up the page beside 3880", Heights(Up("C.H.", 295, 302), P("3880", 300, 300)), "");
+        Is("both turned up the page", Heights(Up("C.H.", 300, 300), Up("3880", 305, 300)), "Ceiling 12.73");
+
+        // One printed height in a room whose ceiling is not one height starts unticked, and the row says why.
+        string Beside(string note, bool lid = true) => For(lid ? ceiling : wall, All(P(lid ? "C.H. 9'-0\"" : "WALL HT 9'-0\"", 300, 260), P(note, 300, 340))) is var row ? $"{row.Status} {row.Feet:0.##}{(row.Explanation.Contains(note, StringComparison.Ordinal) || row.Explanation.Contains("Open to above", StringComparison.Ordinal) ? ", said" : "")}" : "";
+        foreach (var note in new[] { "C.H. VARIES", "CEILING HEIGHT VARIES", "VAULTED CEILING", "OPEN TO ABOVE" }) Is($"C.H. 9'-0\" beside {note}", Beside(note), "Low confidence 9, said");
+        Is("C.H. 9'-0\" beside VARIES alone", Beside("VARIES"), "Medium confidence 9");
+        Is("C.H. 9'-0\" beside 6:12 VAULTED CLG, whose slope is used", Beside("6:12 VAULTED CLG"), "Medium confidence 9");
+        Is("WALL HT 9'-0\" beside OPEN TO ABOVE", Beside("OPEN TO ABOVE", false), "Low confidence 9, said");
+        Is("WALL HT 9'-0\" beside C.H. VARIES", Beside("C.H. VARIES", false), "Medium confidence 9, said");
+
+        // What a ceiling is made of can stand on the line over it.
+        foreach (var (over, height) in new[] { ("SUSPENDED ACOUSTIC", "Acoustic 9"), ("WOOD", "Ceiling 9, wood, not drywall"), ("NEW GWB", "Ceiling 9"), ("WOOD SHOP", "Ceiling 9"), ("LOBBY", "Ceiling 9") })
+            Is($"{over} over CEILING AT 9'-0\" AFF", string.Join("; ", All(P(over, 300, 300), P("CEILING AT 9'-0\" AFF", 300, 304.5)).Where(n => n.Feet == 9).Select(Name)), height);
+        Is("SUSPENDED ACOUSTIC far over it", string.Join("; ", All(P("SUSPENDED ACOUSTIC", 300, 290), P("CEILING AT 9'-0\" AFF", 300, 304.5)).Where(n => n.Feet == 9).Select(Name)), "Ceiling 9");
+
+        // A ceiling plan tag with an arrow to a beam or a bulkhead: the same in Auto heights, in Heights and in Floor heights.
+        string Tagged(params Seg[] drawn)
+        {
+            var note = CeilingTags.Read(1, "", [P("REFLECTED CEILING PLAN", 500, 700) with { Size = 9 }, P("CORRIDOR", 100, 600), P("GWB", 300, 300), P("9'-0\"", 300, 304.5)], [], () => drawn).Single();
+            var row = For(ceiling, [note]); var pick = PickedNotes.Read(true, [note]);
+            return $"{row.Status}, {pick.Status}{(row.Explanation.Contains("An arrow runs from this note to another place", StringComparison.Ordinal) ? ", row" : "")}{(pick.Message.Contains("an arrow runs from the note to another place", StringComparison.Ordinal) ? ", Heights" : "")}{(FloorHeights.Found([note]).Single().Contains("an arrow runs from it to another place", StringComparison.Ordinal) ? ", Floor heights" : "")}";
+        }
+        // An arrow as programs draw it: a line, and a filled triangle whose short side stands on the end of the line.
+        Seg[] Arrowhead(Pt from, Pt end)
+        {
+            double run = from.Distance(end), x = (end.X - from.X) / run, y = (end.Y - from.Y) / run;
+            Pt tip = new(end.X + 3.5 * x, end.Y + 3.5 * y), one = new(end.X + .6 * y, end.Y - .6 * x), two = new(end.X - .6 * y, end.Y + .6 * x);
+            return [new(from, end), new(one, tip, true), new(tip, two, true), new(two, one, true)];
+        }
+        const string Sure = "Medium confidence, Medium confidence", Arrow = "Low confidence, Low confidence, row, Heights, Floor heights";
+        Is("a line from the tag with one bend to an arrowhead", Tagged([.. Arrowhead(new(286, 302), new(280.7, 319.5)), new(new(286, 302), new(291, 302))]), Arrow);
+        Is("a straight line from the tag to an arrowhead", Tagged(Arrowhead(new(292.5, 308.8), new(280.7, 319.5))), Arrow);
+        Is("the same line without an arrowhead", Tagged(new(new(280.7, 319.5), new(286, 302)), new(new(286, 302), new(291, 302))), Sure);
+        Is("an arrow of another note that passes by", Tagged(Arrowhead(new(250, 280), new(280.7, 319.5))), Sure);
+        Is("an arrow line that crosses the sheet and only starts near the tag", Tagged(Arrowhead(new(291, 303), new(120, 330))), Sure);
+        Is("an arrow beside the tag whose line does not lead to it", Tagged(Arrowhead(new(290, 302), new(290, 340))), Sure);
+        Is("an arrow that points at the tag", Tagged([.. Arrowhead(new(260, 330), new(288, 302)), new(new(309, 302), new(291, 302))]), Sure);
+        // The dots of a drywall ceiling are filled triangles about as wide as they are long, lying any way, and a line ends among them.
+        Is("a line that ends at a dot of the ceiling", Tagged(new(new(292.5, 308.8), new(280.7, 319.5)), new(new(281.44, 320.31), new(279.22, 320.84), true), new(new(279.22, 320.84), new(279.96, 318.69), true), new(new(279.96, 318.69), new(281.44, 320.31), true)), Sure);
+        Is("a line that ends at a narrow dot lying across it", Tagged(new(new(292.5, 308.8), new(280.7, 319.5)), new(new(280.26, 319.90), new(278.35, 316.91), true), new(new(278.35, 316.91), new(281.14, 319.10), true), new(new(281.14, 319.10), new(280.26, 319.90), true)), Sure);
+        Is("an arrow within the tag itself", Tagged(Arrowhead(new(290, 302), new(302, 302))), Sure);
+
+        // GWB 9'-0" is printed in two rooms. When the one a height came from is ignored or corrected, the other does not keep that height.
+        HeightNote[] twice = [new(1, "Ceiling", 9, "GWB 9'-0\"", "") { At = new(300, 260) }, new(1, "Ceiling", 9, "GWB 9'-0\"", "") { At = new(600, 600) }];
+        var taken = ceiling with { CeilingLevel = 9, HeightSource = "Direct note", HeightStatus = HeightStatus.Medium, HeightEvidence = HeightResolver.Evidence(null, "Direct note", HeightStatus.Medium, [twice[0]]) };
+        string Still(HeightNote[] raw, params Correction[] made) => PickedNotes.Unsupported(taken, Corrections.Apply(raw, made).Notes, raw) ? "lost" : "kept";
+        Correction Made(string kind, decimal? feet) => new(kind, "GWB 9'-0\"", 1, new(300, 260), feet, null, "checked", DateTimeOffset.UnixEpoch);
+        Is("a height whose note is still there", Still(twice), "kept");
+        Is("a height whose note was ignored, with the same tag in another room", Still(twice, Made(Corrections.Ignore, null)), "lost");
+        Is("a height whose note was corrected, with the same tag in another room", Still(twice, Made(Corrections.Value, 8.5m)), "lost");
+        Is("a height whose note moved on the page", Still([twice[0] with { At = new(320, 260) }, twice[1]]), "kept");
+
+        // Two notes that are uncertain for different reasons do not make one another certain, and the row says so.
+        HeightNote[] unsure = [new(1, "Ceiling", 9, "GWB 9'-0\"", "") { At = new(300, 260), Pointed = true }, new(1, "Ceiling", 9, "9'-0\"", "") { At = new(300, 340), Finish = CeilingNotes.NotKnown }];
+        test("Together: a tag with an arrow and a height with no finish are Low, and both windows say that neither is certain", For(ceiling, unsure) is { Status: HeightStatus.Low } two && two.Explanation.Contains("None of these notes is certain by itself: check the drawing", StringComparison.Ordinal)
+            && PickedNotes.Read(true, unsure) is { Status: HeightStatus.Low } hand && hand.Message.Contains("none of these notes is certain by itself: check the drawing", StringComparison.Ordinal));
+
         // Floor heights: the list beside the boxes says what is not known to be drywall.
         test("Together: Floor heights names a finish that is not drywall or not known", FloorHeights.Found([new(1, "Ceiling", 9, "CONCRETE CEILING 9'-0\"", "") { Finish = "concrete, not drywall" }, new(1, "Ceiling", 9, "9'-0\"", "") { Finish = CeilingNotes.NotKnown }, new(1, "Ceiling", 9, "CLG 9'-0\"", "")])
             is { Length: 3 } listed && listed.Count(x => x.Contains("concrete, not drywall", StringComparison.Ordinal)) == 1 && listed.Count(x => x.EndsWith(" • " + CeilingNotes.NotKnown, StringComparison.Ordinal)) == 1);

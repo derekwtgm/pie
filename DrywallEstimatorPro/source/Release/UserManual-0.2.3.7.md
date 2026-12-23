@@ -218,15 +218,16 @@ Choose **3D model** on the toolbar. The window has two tabs: **3D model** and **
 | 6:12 VAULTED CLG, SLOPED CLG 4 IN 12 | Ceiling slope |
 | 6/12 ROOF PITCH, 10° roof (any line naming the roof) | Roof slope (never applied to a ceiling) |
 | VAULTED / CATHEDRAL / SLOPE CEILING (also with a height, such as VAULTED CEILING 12'-0"), OPEN TO BELOW, STAIRCASE VOID, VOID TO LOBBY BELOW | Flags for you to measure (the height is not used as a flat ceiling) |
-| OPEN TO ABOVE | Double-height space flagged (walls and ceiling are taller here) |
+| OPEN TO ABOVE | Double-height space flagged (walls and ceiling are taller here; a height printed in that room is Low, unticked) |
+| C.H. VARIES, CEILING HEIGHT VARIES | The ceiling has more than one height (flagged; one height printed in that room is Low for the ceiling, unticked) |
 | LEVEL 2 24.866, MAIN FLOOR 100'-0", FIN. FLR. 0'-0", RL 22.000, FL 13.75 | Level markers (floor-to-floor shown for context only) |
 | T.O. WALL EL. 112'-0", CLG EL. 109'-0", T/O PLATE 109'-1 1/8", U/S STEEL DECK 112'-0" | Elevations from the project datum: shown, never used as a height by themselves. A ceiling, plate, bulkhead or underside over a floor marker in the same column also gives the difference (Low, section 9) |
 
-A label with no height beside it is not read, except acoustic and suspended ceilings, vaulted or sloped ceilings, and openings to below or above.
+A label with no height beside it is not read, except acoustic and suspended ceilings, vaulted or sloped ceilings, ceilings whose height varies, and openings to below or above.
 
 Several notes printed on one line (BULKHEAD @6'9" BULKHEAD @6'10") are read one by one. Values that are limits rather than heights (MIN. 7'-0" CLG, MAX 12'-0" CLG, PROVIDE MIN. 7'-0" CLG, WALLS OVER 3'-0" HIGH) are ignored, and so are clearances such as 1'-6" TO WALL and STAIR HEADROOM 6'-8" CLEAR. A line that gives two different slopes is ignored as ambiguous.
 
-A marker printed above or beside its value is joined to the nearest value within about three letter heights, preferring a value below or beside it. If a value sits equally close to two markers, neither takes it. Bare elevations with three decimals such as 24.866 are taken as metres and labelled "m assumed". They are never proposed as a height by themselves, and their difference is used only when the drawing set is clearly metric. With two decimals the unit stays open until the drawing set is clearly metric or imperial; a plate, top of wall or structure value can then be proposed as a Low wall height. Ceiling, wall, plate and structure readings refused because of their unit, because they are elevations, or because they are outside 3 to 60 ft are listed in the explanation with the reason. Level markers, ceiling and wall values under 3 ft, and plate, top of wall and structure values over 40 and up to 60 ft are not used and not listed there.
+A marker printed above or beside its value is joined to the nearest value within about three letter heights, preferring a value below or beside it. If a value sits equally close to two markers, neither takes it. Bare elevations with three decimals such as 24.866 are taken as metres and labelled "m assumed". They are never proposed as a height by themselves, and their difference is used only when the drawing set is clearly metric. With two decimals the unit stays open until the drawing set is clearly metric or imperial; a plate, top of wall or structure value can then be proposed as a Low wall height. Ceiling, wall, plate and structure readings refused because of their unit, because they are elevations, or because they are outside 3 to 60 ft are listed in the explanation with the reason. Level markers, ceiling, wall, plate and top of wall values under 3 ft, and plate, top of wall and structure values over 40 and up to 60 ft are not used and not listed there.
 
 ### How a note is matched to a measurement
 
@@ -243,7 +244,7 @@ A marker printed above or beside its value is joined to the nearest value within
 | Confirmed | You locked it | Never changed |
 | High confidence | Two or more sheets agree (printed text only: OCR and +/- notes do not count as a second sheet) | Ticked |
 | Medium confidence | One clear note inside the room or naming it | Ticked |
-| Low confidence | Typical note; inferred from the ceiling, top of wall, plate or structure; a ceiling whose finish is not known or is not drywall; worked out from two elevations; or read only by OCR | Unticked |
+| Low confidence | Typical note; inferred from the ceiling, top of wall, plate or structure; a ceiling whose finish is not known or is not drywall; worked out from two elevations; a ceiling plan tag with an arrow to another place; one height in a room marked open to above, or for a ceiling marked vaulted (with no slope read) or VARIES; or read only by OCR | Unticked |
 | Conflict | Applicable notes disagree (including two different slopes); all values and pages listed | Never |
 | Ambiguous | The note names a room, and more than one measured room on that storey has that name | Never |
 | Missing | No applicable note | Never |
@@ -283,7 +284,7 @@ These are the main limits. Known-Limitations.md lists them all.
 - **Tolerance tags.** A height marked +/- is approximate on the drawing itself. Measure it on site before ordering.
 - **Section dimensions.** Wall heights printed as plain section dimensions are not read.
 - **Dimension lines.** On busy sections a dimension can be paired with the wrong level words. Check each dimension-line reading against the section.
-- **Scanned sheets.** On 32 scanned pages OCR found about 1 in 8 heights. All of them were elevations of floors or structure, none was a ceiling or wall height. Correction suggestions are never applied until you confirm them.
+- **Scanned sheets.** On 32 scanned pages, OCR in 0.2.3.7 found 9 of 69 heights. All nine were elevations of floors or structure; none was a ceiling or wall height. Correction suggestions are never applied until you confirm them.
 - **Scan building.** It can merge a room with its neighbours, or cut one short at a tub, toilet stall or counter. On 91 rooms from new drawings it found 55, and 22 of those were more than 25% off. It marked 21 of the 22 as doubtful, along with 10 rooms that were fine. Check every scanned room against the plan.
 - **Find room.** On the same 91 rooms, 37 were within 5% of the measured area. Seven were more than 25% off with no warning, mostly bathrooms where a tub edge, shower opening or floor tile was taken for a wall. Two came out more than 6 times too large, both with a warning. Compare the area shown with the plan before you choose Continue. If it is wrong, cancel and use Guide room or trace by hand.
 - **3D model.** It shows your measurements, not the drawing.
@@ -322,7 +323,7 @@ Auto heights now looks for vertical dimension lines: a vertical line with tick m
 - floor to underside of structure (U/S JOIST, U/S DECK) gives the height to the structure;
 - floor to floor (LEVEL 2, MAIN FLOOR, T/O SLAB) gives a storey height, used as evidence only.
 
-These readings are not carried to rooms on another sheet. Pick a ceiling height yourself in **Heights**; a plate height cannot be picked there, so type it in.
+On a page whose text was read by OCR they are Low and start unticked. These readings are not carried to rooms on another sheet. Pick a ceiling height yourself in **Heights**; a plate height cannot be picked there, so type it in.
 
 The length is compared with other dimensions near it, not with the printed scale or your calibration. One that disagrees with them is left out of the list. So is a line when the elevations printed at its ends give another height, or when it runs past another floor to the structure above. A dimension that stands alone cannot be checked and is still used: compare it with the scale yourself. Dimensions with no recognisable end words are not used, with one exception: on a sheet titled as a section, room heights dimensioned one storey above another on the same line are read as ceiling heights when at least one starts at a named floor. A dimension lettered as a window, door, sill, guard, counter or similar is not used. Check every dimension-line reading against the section: the end words are matched by position, and on busy sections the wrong words can be picked (see section 14).
 

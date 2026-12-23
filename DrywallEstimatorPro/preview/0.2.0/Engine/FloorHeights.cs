@@ -240,7 +240,7 @@ public static class FloorHeights
     static IEnumerable<string> RoomHeights(IEnumerable<HeightNote> notes) => notes
         .Where(n => Listed.Any(p => p.Surface == n.Surface) && n.Rise == null && !n.Datum && !Vertical.IsElevation(n) && n.Feet is >= 3 and <= 60)
         .GroupBy(n => (n.Page, Kind: Listed.First(p => p.Surface == n.Surface).Name, n.Feet, Caution: n.Corrected != null ? " • corrected by you" :
-            (n.Unit is null or Vertical.MetricDrawing or Vertical.MetresMetric or Vertical.FeetImperial ? "" : " • no unit printed, check it") + (n.Method == OcrText.Method ? " • read from a scan, check the digits" : "") + (n.Finish == null ? "" : " • " + n.Finish)))
+            (n.Unit is null or Vertical.MetricDrawing or Vertical.MetresMetric or Vertical.FeetImperial ? "" : " • no unit printed, check it") + (n.Method == OcrText.Method ? " • read from a scan, check the digits" : "") + (n.Finish == null ? "" : " • " + n.Finish) + (n.Pointed ? " • an arrow runs from it to another place, check which ceiling it means" : "")))
         .OrderBy(g => g.Key.Page).ThenBy(g => Array.FindIndex(Listed, p => p.Name == g.Key.Kind)).ThenByDescending(g => g.Count()).ThenBy(g => g.Key.Feet)
         .Select(g =>
         {

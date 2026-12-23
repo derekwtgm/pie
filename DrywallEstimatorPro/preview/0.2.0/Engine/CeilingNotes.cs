@@ -95,6 +95,17 @@ public static class CeilingNotes
         var words = Vertical.Normal(top);
         return Acoustic(words) ? n with { Surface = "Acoustic" } : n with { Finish = Other(words) };
     }
+    // SUSPENDED ACOUSTIC over CEILING AT 2743 AFF: the line right above, lettered alike, says what the ceiling is made of.
+    static readonly Regex Starts = new("^(?:CEILING|CLG)S? ", RegexOptions.CultureInvariant);
+    public static HeightNote Wrapped(HeightNote n, IReadOnlyList<TextPiece> lines)
+    {
+        if (n.Surface != "Ceiling" || n.Finish != null || !Starts.IsMatch(Vertical.Normal(n.Line)) || n.At is not Pt at || lines.FirstOrDefault(l => l.At == at) is not { W: > 0 } line) return n;
+        var above = lines.Where(l => line.At.Y - l.At.Y is var up && up > .8 * line.Size && up <= 2 * line.Size && Math.Abs(l.Size - line.Size) <= .2 * line.Size && l.W > l.H
+            && (Math.Abs(Left(l) - Left(line)) <= line.Size || Math.Abs(l.At.X - line.At.X) <= line.Size)).MaxBy(l => l.At.Y);
+        if (above == null || !Construction(Vertical.Normal(above.Text))) return n;
+        var of = Of(n, above.Text + " CEILING");
+        return of == n ? n : of with { Line = above.Text.Trim() + " " + n.Line };
+    }
     // SUSPENDED CEILING with no word for tile, in the note or in its legend: it can be drywall as well.
     static readonly Regex Hanging = Words("SUSP(?:ENDED)?"), TileWord = Words(@"(?:ACT|ATC|ACP|ACS|APC|AT)-?\d{0,2}[A-Z]?|T-? ?BAR|TBAR|LAY-IN|GRID|ACOUSTIC(?:AL)?|TILES?|MINERAL FIB(?:RE|ER)");
     public static bool OnlySuspended(HeightNote n)

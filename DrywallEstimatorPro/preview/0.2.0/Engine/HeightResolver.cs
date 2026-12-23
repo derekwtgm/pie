@@ -202,6 +202,9 @@ public static class HeightResolver
                 case "Vault":
                     warnings.Add($"Vaulted or sloped ceiling noted ({n.Line}). Enter slope and ridge.");
                     break;
+                case "Ceiling varies":
+                    warnings.Add($"The drawing says that the ceiling height varies here ({n.Line}). Check the sections.");
+                    break;
                 case "Slope" when t.Ceiling:
                     slopes.Add((n,why));
                     break;
@@ -276,8 +279,11 @@ public static class HeightResolver
         // difference of two elevations, which is only right when both are measured from one level. Notes that are each
         // uncertain do not make one another certain: together they still start unticked (Vertical.Uncertain).
         bool unknown=sources.All(x=>x.Finish!=null),subtracted=sources.All(x=>x.From!=null),
-            mixed=!scanned && !unknown && !subtracted && sources.All(Vertical.Uncertain);
-        string status=direct.Count==0 || sources.All(Vertical.Uncertain)?HeightStatus.Low:
+            pointed=!scanned && !unknown && !subtracted && sources.All(x=>x.Pointed),
+            mixed=!scanned && !unknown && !subtracted && !pointed && sources.All(Vertical.Uncertain);
+        // The drawing says that this room has more than one ceiling height: a single printed one is not the whole ceiling's.
+        bool uneven=found.Any(x=>x.Note.Surface=="Open to above" || t.Ceiling && (x.Note.Surface=="Ceiling varies" || x.Note.Surface=="Vault" && rise==null));
+        string status=direct.Count==0 || uneven || sources.All(Vertical.Uncertain)?HeightStatus.Low:
             used.All(x=>x.Note.General)?HeightStatus.Low:
             Independent(sources.Where(Vertical.Confirms))>1?HeightStatus.High:HeightStatus.Medium;
         // A value printed with a tolerance (+/-) is approximate on the drawing itself: it confirms nothing, so it never makes High.
@@ -290,7 +296,8 @@ public static class HeightResolver
                 ?"The app does not know what this ceiling is made of. It may be acoustic tile, not drywall: check the drawing before you use this height."
                 :$"The drawing gives this ceiling as {f}.")):"")+
             (subtracted?" Worked out from two elevations on the drawing: check that both are measured from the same level.":"")+
-            (mixed?(sources.Any(x=>x.From!=null)?" Part of this was worked out from two elevations, and the rest is not certain either":" Part of this was read by OCR from a scanned page, and the rest does not say that the ceiling is drywall")+
+            (pointed?(sources.Length==1?" An arrow runs from this note to another place on the drawing: check which ceiling it means.":" Arrows run from these notes to other places on the drawing: check which ceilings they mean."):"")+
+            (mixed?(sources.Any(x=>x.Pointed)?" None of these notes is certain by itself":sources.Any(x=>x.From!=null)?" Part of this was worked out from two elevations, and the rest is not certain either":" Part of this was read by OCR from a scanned page, and the rest does not say that the ceiling is drywall")+
                 ": check the drawing before you use this height.":"")+
             (approximate?(sources.All(x=>x.Approximate)?" The drawing gives this height as approximate (+/-)":" One of the notes gives this height as approximate (+/-)")+": measure it on site before ordering.":"")+notesText);
     }

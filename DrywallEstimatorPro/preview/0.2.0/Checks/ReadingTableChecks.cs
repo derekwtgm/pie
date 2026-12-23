@@ -531,6 +531,7 @@ public static class ReadingTableChecks
         HeightNote second = In("BEDROOM 2 CLG 9'-0\"")[0] with { Page = 2, Level = "LEVEL 2", At = null };
         string Two(HeightNote other) => HeightResolver.Propose(bedroom, [bedroom], [In("CLG 9'-0\"")[0], other], _ => "LEVEL 2").Status;
         test("Ceilings: a second sheet confirms a height, but not when the ceiling there is not known", Two(second) == HeightStatus.High && Two(second with { Finish = CeilingNotes.NotKnown }) == HeightStatus.Medium);
+        test("Ceilings: a tag with an arrow to another place on the second sheet does not confirm a height", Two(second with { Pointed = true }) == HeightStatus.Medium);
         Told("a concrete ceiling", For(ceiling, In("CONCRETE CEILING 9'-0\"")), HeightStatus.Low, 9, "The drawing gives this ceiling as concrete, not drywall.");
         Told("a drywall ceiling", For(ceiling, In("GWB CEILING 9'-0\"")), HeightStatus.Medium, 9, "inside the room.");
         Told("a vaulted ceiling with a height", For(ceiling, In("VAULTED CEILING 12'-0\"")), HeightStatus.Missing, null, "Vaulted or sloped ceiling noted (VAULTED CEILING 12'-0\"). Enter slope and ridge.");

@@ -195,6 +195,15 @@ static class HeightWindowChecks
         using (var doc = await Blueprint.Open(x => x.Write(ceilings)))
             test("A ceiling tag in a scanner's text is OCR text too", (await doc.Heights(null, default)).Notes.Where(n => n.Feet == 9.5m).ToArray() is { Length: > 0 } tags && tags.All(n => n.Method == OcrText.Method));
 
+        // A dimension line drawn over a scan, lettered and named by the scanner's text.
+        string Line(int mode) => "1 w 300 400 m 300 544 l S 298.5 398.5 m 301.5 401.5 l S 298.5 542.5 m 301.5 545.5 l S " + string.Concat(new[] { ("8'-0\"", 304, 468), ("U/S CEILING", 312, 541), ("MAIN FLOOR", 312, 397) }.Select(t => $"BT /F 8 Tf {mode} Tr {t.Item2} {t.Item3} Td ({t.Item1}) Tj ET\n"));
+        async Task<HeightNote[]> Measured(int mode, bool picture)
+        {
+            using var doc = await Blueprint.Open(x => x.Write(Page([], mode, picture, extra: Line(mode))));
+            return [.. (await doc.Heights(null, default)).Notes.Where(n => n.Surface == "Ceiling" && n.Feet == 8)];
+        }
+        test("A dimension line read with a scanner's text is OCR text, and with printed text it is not", await Measured(0, false) is [{ Method: not OcrText.Method }] && await Measured(3, true) is [{ Method: OcrText.Method }]);
+
         // The picture given to text recognition: a 36 x 48 in sheet with a bar 3/32 in high, 30 in from the top.
         var sheet = Page([], 0, false, 2592, 3456, FormattableString.Invariant($"0 g 1296 {3456 - 30 * 72} 72 -6.75 re f\n"));
         using (var doc = await Blueprint.Open(x => x.Write(sheet)))
