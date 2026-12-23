@@ -282,7 +282,7 @@ public static class HeightResolver
             Independent(sources.Where(Vertical.Confirms))>1?HeightStatus.High:HeightStatus.Medium;
         // A value printed with a tolerance (+/-) is approximate on the drawing itself: it confirms nothing, so it never makes High.
         bool approximate=sources.Any(x=>x.Approximate);
-        string method=direct.Count==0?"Inferred":used.All(x=>x.Note.General)?"Typical note":"Direct note";
+        string method=direct.Count==0?"Inferred":used.All(x=>x.Note.General)?"Typical note":subtracted?"Two elevations":"Direct note";
         if(scanned) method+=" (OCR)";
         return new(t.Id,status,values[0],rise,method,[..sources,..slopes.Select(x=>x.Note).Distinct()],string.Join("; ",used.Select(x=>x.Why).Distinct())+"."+
             (scanned?" Read by OCR from a scanned page: check every digit against the drawing.":"")+

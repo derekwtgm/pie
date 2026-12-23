@@ -285,6 +285,21 @@ public static partial class Datums
         if(name.Any(StoreyWord.IsMatch) && own.Any(StoreyWord.IsMatch)) return null;
         return near.Any(f=>best.Feet-f.Feet>.5m && !Side.IsMatch(Vertical.Normal(f.Line)))?null:best;
     }
+    // A storey named in the column whose own value was not read (its name stands too far from it): a plate above it is
+    // not measured from the floor under it.
+    static void Unread(List<HeightNote> found,IReadOnlyList<TextPiece> pieces)
+    {
+        if(!found.Any(Overhead)) return;
+        var names=pieces.Where(p=>MarkerNames.MayName(p.Text) && Upright(p) && !found.Any(f=>f.Marker is {} own && own.At.Distance(p.At)<.5)
+            && MarkerNames.Read(MarkerNames.Spelled(p.Text)) is {Surface:"Level",Weak:false}).ToList();
+        for(int i=0;i<found.Count && names.Count>0;i++)
+        {
+            var m=found[i];
+            if(!Overhead(m) || m.Marker is not {} own) continue;
+            var below=names.Where(p=>p.At.Y>own.At.Y+3*own.Size && Aligned(p,own)).ToList();
+            if(below.Count>0) found[i]=m with {UnreadStorey=below.Min(p=>p.At.Y)};
+        }
+    }
     public static List<HeightNote> AboveFloors(IReadOnlyList<HeightNote> notes)
     {
         var result=new List<HeightNote>();
@@ -299,6 +314,8 @@ public static partial class Datums
                 int end=column.FindIndex(o=>o.Feet>=m.Feet);if(end>=0) column.RemoveRange(end,column.Count-end);
                 end=Enumerable.Range(1,Math.Max(0,column.Count-1)).FirstOrDefault(i=>column[i].Feet>column[i-1].Feet);if(end>0) column.RemoveRange(end,column.Count-end);
                 if(Under(m,column.Where(StoodOn).ToList()) is not {} floor) continue;
+                // Not the first line of the floor's own name, which can be lettered on three lines.
+                if(m.UnreadStorey is double y && y<floor.At!.Value.Y-5*floor.Marker!.Size) continue;
                 decimal feet=m.Feet-floor.Feet;
                 // A whole storey marked between the two, also in another column (a mezzanine): it is no height of one room.
                 if(marks.Any(o=>StoodOn(o) && o.Unit==m.Unit && o.Feet-floor.Feet>=6.5m && m.Feet-o.Feet>=6.5m)) continue;

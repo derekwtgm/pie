@@ -222,8 +222,11 @@ public static class FloorHeights
     {
         decimal tall = t.Openings.Max(o => o.Height), top = t.Openings.Max(o => o.Segment == null ? 0 : o.Sill + o.Height);
         var full = t.Openings.FirstOrDefault(o => o.Shape == OpeningShape.FullHeight);
-        return (tall > feet ? $"it has an opening {Ft(tall)} tall" : top > feet ? $"an opening in it reaches {Ft(top)} above the floor"
-            : full != null ? $"its full-height opening is {Ft(full.Height)} tall" : "its openings are larger than the wall would be") + $", so it cannot be {Ft(feet)}";
+        // 2700 mm and 8.858 ft look the same with three decimals. Then more are shown, or the reason would make no sense.
+        string Show(decimal other, decimal value) => other != value && Ft(other) == Ft(value) ? $"{value:0.######} ft" : Ft(value);
+        string Why(string opening, decimal reach, string end) => $"{opening} {Show(feet, reach)} {end}, so it cannot be {Show(reach, feet)}";
+        return tall > feet ? Why("it has an opening", tall, "tall") : top > feet ? Why("an opening in it reaches", top, "above the floor")
+            : full != null ? Why("its full-height opening is", full.Height, "tall") : $"its openings are larger than the wall would be, so it cannot be {Ft(feet)}";
     }
 
     // The kinds of room heights worth showing beside the boxes, in the order they are listed.

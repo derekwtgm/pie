@@ -591,6 +591,9 @@ public static class ReadingTableChecks
         Is("three on one scale prove each other", Read(P("U/S CONCRETE", 300, 300), P("30'-0\"", 300, 305), P("T/O STEEL", 300, 340), P("20'-0\"", 300, 345), P("U/S PRECAST", 300, 380), P("10'-0\"", 300, 385)), "Structure 30; Structure 20; Structure 10");
         Is("three that no scale fits do not", Read(P("U/S CONCRETE", 300, 300), P("30'-0\"", 300, 305), P("T/O STEEL", 300, 315), P("20'-0\"", 300, 320), P("U/S PRECAST", 300, 380), P("10'-0\"", 300, 385)), "");
         Is("a plate lettered with its height above its own floor is off the scale of the levels", Read(P("T/O ADDITION PLATE", 300, 300), P("8'-1\"", 300, 305), P("UPPER FLOOR", 300, 332), P("10'-0\"", 300, 337), P("MAIN FLOOR", 300, 372), P("0'-0\"", 300, 377)), "Level 10; Level 0");
+        Is("three names that rooms and notes share do not, even on one scale", Read(P("PLAYROOM CEILING", 300, 300), P("30'-0\"", 300, 305), P("ADDITION PLATE", 300, 340), P("20'-0\"", 300, 345), P("TRUSS BEARING", 300, 380), P("10'-0\"", 300, 385)), "Ceiling 30 (not a marker)");
+        Is("the word at the end of the name proves it too", Read(P("U/S CONCRETE ELEV.", 300, 300), P("25'-0\"", 300, 305)), "Structure 25");
+        Is("a finished grade and a garden wall are no levels of the building", Read(P("TOP OF GARDEN WALL EL. 112'-0\"", 300, 300), P("GRADE AT SLAB EL. 111'-0\"", 300, 340)), "");
         Is("rows of a table", Read(new[] { ("U/S CONCRETE", "12'-0\""), ("GROUND FLOOR", "10'-0\"") }.SelectMany((r, i) => new[] { P(r.Item1, 300, 300 + 5 * i), P(r.Item2, 325, 300 + 5 * i) }).ToArray()), "Level 10 (not a marker)");
         Is("the top of a slab at zero is the floor", Read(Two("U/S DECK", "12'-0\"", "T/O CONCRETE", "0'-0\"", 5, 48)), "Structure 12; Level 0");
         Is("a retaining wall's top with no level in its column", Read(P("TOP WALL = 132.4'", 300, 300), P("MAIN FLOOR EL. 133.2'", 500, 340)), "Level 133.2");
@@ -608,6 +611,15 @@ public static class ReadingTableChecks
         Is("nothing across storeys: a second floor plate over the entry floor", Above(Column(("SECOND FLOOR WALLS TOP PLATE", "117'-6\"", 240), ("ENTRY FLOOR", "100'-0\"", 310))), "");
         Is("nothing over a marker out of order, where the next drawing starts", Above(Column(("TOP PLATE", "109'-0\"", 264), ("ROOF", "125'-0\"", 330), ("MAIN FLOOR", "100'-0\"", 430))), "");
         Is("nothing past a mezzanine, also when that is marked in another column", Above(P("T/O STEEL", 300, 200), P("EL. 129'-0\"", 300, 205), P("MAIN FLOOR", 300, 400), P("EL. 100'-0\"", 300, 405), P("MEZZANINE", 600, 310), P("EL. 113'-0\"", 600, 315)), "");
+        Is("nothing past a storey whose value was not read", Above([.. Column(("TOP PLATE", "122'-0\"", 212), ("MAIN FLOOR", "100'-0\"", 300)), P("SECOND FLOOR", 300, 256)]), "");
+        Is("the name of another column is no such storey", Above([.. Column(("TOP PLATE", "109'-0\"", 264), ("MAIN FLOOR", "100'-0\"", 300)), P("SECOND FLOOR", 600, 282)]), "Plate 9 TOP PLATE 109'-0\" minus MAIN FLOOR 100'-0\"");
+        Is("nor is the first line of the floor's own name", Above(P("U/S DECK", 300, 240), P("112'-0\"", 300, 245), P("T/O MAIN LEVEL", 300, 288), P("READING ROOM", 300, 294), P("CONCRETE FLOOR", 300, 300), P("100'-0\"", 300, 305)), "Structure AFF 12 U/S DECK 112'-0\" minus T/O MAIN LEVEL READING ROOM CONCRETE FLOOR 100'-0\"");
+        Is("nor is one under the floor", Above([.. Column(("TOP PLATE", "109'-0\"", 264), ("MAIN FLOOR", "100'-0\"", 300)), P("BASEMENT FLOOR", 300, 340)]), "Plate 9 TOP PLATE 109'-0\" minus MAIN FLOOR 100'-0\"");
+        Is("a drawing under another one in the same column", Above(Column(("TOP PLATE", "109'-0\"", 200), ("BASEMENT", "90'-0\"", 276), ("MAIN FLOOR", "100'-0\"", 400))), "");
+        Is("a lower garage slab beside the main floor leaves no doubt", Above(Column(("TOP PLATE", "109'-0\"", 264), ("MAIN FLOOR", "100'-0\"", 300), ("GARAGE SLAB", "98'-0\"", 320))), "Plate 9 TOP PLATE 109'-0\" minus MAIN FLOOR 100'-0\"");
+        Is("the same two elevations on two views count once", Above([.. Two("TOP PLATE", "109'-0\"", "MAIN FLOOR", "100'-0\"", 5, 36), .. Two("TOP PLATE", "109'-0\"", "MAIN FLOOR", "100'-0\"", 5, 36).Select(p => p with { At = new(p.At.X + 300, p.At.Y) })]), "Plate 9 TOP PLATE 109'-0\" minus MAIN FLOOR 100'-0\"");
+        Is("nothing while metres or feet is open", Above(Two("U/S DECK", "112.00", "MAIN FLOOR", "100.00", 5, 48)), "");
+        Is("nothing over 40 ft", Above(Two("U/S DECK", "145'-0\"", "MAIN FLOOR", "100'-0\"", 5, 180)), "");
         Is("nothing for a beam", Above(Two("U/S BEAM", "109'-0\"", "MAIN FLOOR", "100'-0\"", 5, 36)), "");
         Is("nothing for the top of a block wall", Above(Two("T.O. BLOCK", "112'-0\"", "MAIN FLOOR", "100'-0\"", 5, 48)), "");
         Is("nothing for the top of a wall, which would be used as that wall's height at once", Above(Two("T/O WALL", "109'-0\"", "MAIN FLOOR", "100'-0\"", 5, 36)), "");
@@ -645,6 +657,10 @@ public static class ReadingTableChecks
                 ? $"Bulkhead noted ({name} EL. 12'-0\"): an elevation from the project datum, not a height above this floor. Trace it separately." : $"Not used: {name} EL. 12'-0\" (an elevation from the project datum"));
         }
 
+        // A ceiling worked out from two elevations is no printed note: Low confidence, and named for what it is.
+        var flat = new Trace(Guid.NewGuid(), 1, true, [new(200, 200), new(400, 200), new(400, 400), new(200, 400)], 0, 1, []);
+        test("Other names: a ceiling from two elevations is Low confidence and no direct note", HeightResolver.Propose(flat, [flat], All(Two("U/S CEILING", "109'-0\"", "MAIN FLOOR", "100'-0\"", 5, 36)), _ => null) is { Status: HeightStatus.Low, Method: "Two elevations", Feet: 9 });
+
         // From a floor past the next one to a plate: the dimension is right, but it is no height of one room.
         TextPiece[] house = Column(("TOP PLATE", "119'-0\"", 224), ("UPPER FLOOR", "110'-0\"", 260), ("MAIN FLOOR", "100'-0\"", 300));
         string Measured(string dimension, double y) => string.Join("; ", Blueprint.PageHeights(1, [.. house, P(dimension, 330, y)], "").Where(n => !n.Datum).Select(n => $"{n.Surface} {n.Feet:0.##}"));
@@ -657,6 +673,9 @@ public static class ReadingTableChecks
         Is("2.464 between 19.32 and 16.86", Between("19.32", "16.86", "2.464"), "Plate 8.084 open");
         Is("2.50 between them is another length", Between("19.32", "16.86", "2.50"), "");
         Is("2.464 without decimal markers", Between("108'-1\"", "100'-0\"", "2.464"), "");
+        Is("2.4 m between them is another length than 2460", Between("102460", "100000", "2.4 m"), "");
+        test("Other names: a dimension lettered with its unit is not called inferred", Blueprint.PageHeights(1, [P("TOP PLATE", 300, 268), P("102460", 300, 272), P("LEVEL 2", 300, 300), P("100000", 300, 304), P("2.46 m", 330, 285)], "").Where(n => !n.Datum).ToList() is [{ Unit: null }]);
+        test("A page that names a floor and an underside is read for dimension lines, one with an underside alone is not", Blueprint.DimensionPage("MAIN FLOOR\nU/S DECK") && !Blueprint.DimensionPage("U/S DECK\nNOTES"));
         Is("2.46 m between millimetres", Between("102460", "100000", "2.46 m"), "Plate 8.071");
         Is("8'-0\" between 108.00 and 100.00, which are feet then", Between("108.00", "100.00", "8'-0\""), "Plate 8");
         Is("8'-0\" between 19.44 and 17.00", Between("19.44", "17.00", "8'-0\""), "");
@@ -686,6 +705,8 @@ public static class ReadingTableChecks
         Is("HALF, WALL, 1200mm and A.F.F. on four lines", Page(P("HALF", 300, 300), P("WALL", 300, 303.6), P("1200mm", 300, 307.2), P("A.F.F.", 300, 310.8)), "Pony wall 3.94");
         foreach (var (over, under) in new[] { ("HALF WALL", "5'-0\" AFF"), ("5'-0\" HIGH", "HALF WALL"), ("PONY WALL", "@ 5'-0\" AFF"), ("5'-0\"", "HIGH PONY WALL") })
             Is($"{over} over {under}, once although both readers know it", Page(P(over, 300, 300), P(under, 300, 304.5)), "Pony wall 5");
+        Is("a small title over a large note", Page(P("42\" HIGH", 300, 300), new TextPiece("PONY WALL", new(300, 304.5), 5) { W = 25, H = 5 }), "");
+        test("Low walls: a height without a unit is said to be taken as millimetres", Blueprint.PageHeights(1, [P("1200 HIGH WALL", 300, 300)], "1200 HIGH WALL").ToList() is [{ Unit: Vertical.MillimetresInferred }]);
         Is("the two too far apart", Page(P("42\" HIGH", 300, 300), P("PONY WALL", 300, 312)), "");
         Is("the two side by side in different notes", Page(P("42\" HIGH", 300, 300), P("PONY WALL", 340, 304.5)), "");
         Is("4' HIGH WALL over PROTECTION", Page(P("4' HIGH WALL", 300, 300), P("PROTECTION", 300, 304.5)), "");

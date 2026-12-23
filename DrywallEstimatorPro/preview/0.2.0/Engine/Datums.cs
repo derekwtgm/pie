@@ -166,6 +166,7 @@ public static partial class Datums
         foreach(var (m,l,v) in candidates) if(Note(m) is {} n) {found.Add(n);gone.Add(l);gone.Add(v);}
         // Lines with other names (T/O BLOCK, U/S SOFFIT, PROPOSED ADDITION PLATE), from what is left over.
         found.AddRange(Others(page,pieces,sheet,all.Where(m=>!rows.Contains(m)).ToList(),gone));
+        Unread(found,pieces);
         return (found,gone.Count==0?pieces.ToList():pieces.Where((_,i)=>!gone.Contains(i)).ToList());
     }
     static readonly Regex Continued=new(@"^(?:\([A-Z][A-Z0-9 ]{0,18}\)|(?:TOP )?PLATE|CEILING|CLG|FLOOR|LEVEL|SLAB)$",RegexOptions.NonBacktracking);

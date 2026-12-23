@@ -30,6 +30,9 @@ sealed class Dialog : Window
         scroll = new() { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = fields };
         pane.Children.Add(scroll);
         fields.Margin = new(1, 0, 10, 0);
+        // A message about the last attempt is no longer true once something is typed or ticked.
+        fields.AddHandler(System.Windows.Controls.Primitives.TextBoxBase.TextChangedEvent, new TextChangedEventHandler((_, _) => error.Text = ""));
+        fields.AddHandler(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, new RoutedEventHandler((_, _) => error.Text = ""));
     }
     public void Add(UIElement item) => fields.Children.Add(item);
     public TextBlock Note(string label)
@@ -61,6 +64,8 @@ sealed class Dialog : Window
     internal bool Shows(FrameworkElement item) => item.TranslatePoint(new Point(0, item.ActualHeight), scroll).Y <= scroll.ViewportHeight;
     // For the smoke test: press the main button and read the message it leaves.
     internal string Press() { confirm.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); return error.Text; }
+    // For the smoke test: the message on screen now.
+    internal string Message => error.Text;
     public static decimal Number(TextBox box)
     {
         Rules.Require(decimal.TryParse(box.Text.Trim(), NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var n),

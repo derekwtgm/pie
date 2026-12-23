@@ -85,7 +85,7 @@ Choose **Export PDF**. If anything is open, a list appears instead of the PDF:
 | Ambiguous room | Two rooms share the name the note uses | Confirm which room, or enter the height |
 | Missing height | No drawing note gives the height in use | Enter it from the drawings in Heights and lock it |
 | Unverified height | Read automatically and not yet confirmed | Check it against the drawing and lock it, or accept with a note |
-| Height not confirmed | Rooms saved by Scan building still use the wall height typed for the scan. One item for each page | Check it on the drawings, then lock it in Heights or mark the walls as checked with **Review trace**. A height you typed for one wall counts as confirmed and is not listed. Rooms scanned before 0.2.3.7 are listed even if you changed their height in the scan list |
+| Height not confirmed | Rooms saved by Scan building still use the wall height typed for the scan. One item for each page | Check it on the drawings, then enter it in **Floor heights**, lock it in Heights or mark the walls as checked with **Review trace**. A height you typed for one wall counts as confirmed and is not listed. Rooms scanned before 0.2.3.7 are listed even if you changed their height in the scan list |
 | Possible duplicate | Two ceilings overlap, or two walls lie on each other or closer together than a partition is thick (2 inches, or 4 inches for two closed rooms facing the same way). The same room traced on two pages is not found: check that yourself | Remove one, or accept with a note if both are real |
 | Wall run not closed | A wall run ends within 1 ft of where it began | Close it if a wall is missing. Do not remove it |
 | Scan corners differ | The walls and the ceiling of a scanned room no longer have the same corners | Correct the corners. Do not remove them |
@@ -108,7 +108,7 @@ Choose **Export PDF**. If anything is open, a list appears instead of the PDF:
 
 1. Choose **Auto heights** as before. Pages with text are read first.
 2. Pages with no text are sent to Windows OCR one at a time ("Reading scanned page 7 with OCR…"). Cancel stops at any time.
-3. The page is drawn at 300 dots per inch or more (less only on sheets longer than 66 in) and read in overlapping tiles, so small notes on large sheets are not shrunk away. Large sheets take longer. Each line keeps its position on the page.
+3. The page is drawn at 250 dots per inch or more (less only on sheets longer than 80 in) and read in overlapping tiles, so small notes on large sheets are not shrunk away. Large sheets take longer. Each line keeps its position on the page.
 4. OCR readings show "read by OCR". A height found only by OCR is **Low** and starts unticked: OCR can read 6 for 8. A second sheet read by OCR never raises a height to High.
 5. If Windows OCR is not available (no OCR language installed, or PowerShell blocked by your IT policy), the status line says so and the scanned pages are skipped; nothing else changes. Windows OCR uses the languages installed under Settings > Time & language > Language & region.
 
@@ -116,6 +116,8 @@ Choose **Export PDF**. If anything is open, a list appears instead of the PDF:
 7. Pages whose text layer cannot be trusted (scrambled font characters, a scan with a scanner text layer, or lettering drawn as lines with no text) are now read by OCR as well. The page's own text is kept. Invisible text that a scanner laid over the page picture counts as OCR, however much there is: heights found only in it are Low and start unticked. Any other text on the page is used as printed text.
 
 The Windows test reads a synthetic wide sheet with real Windows OCR and, through the same note reader Auto heights uses, checks that "CLG HT 9'-0"" comes back as a 9 ft ceiling at the right position. On 32 real held-back pages (a scanned Winnipeg set for two infill houses, and a retail set drawn with outlined text), OCR read the text but misread inch marks and slashes (EL. 124-0' for EL. 124'-0", TIO ROOF for T/O ROOF). In 0.2.3.2 no usable height was found. In 0.2.3.3, on the same 32 pages, the suggestions found 8 of 72 heights with a value (11%), all of them level markers whose foot mark OCR had dropped; plain OCR readings still found none.
+
+Versions 0.2.3.5 and 0.2.3.6 dropped most of these suggestions by mistake, and only 3 heights were left. In 0.2.3.7 they are back: on the same pages the suggestions find 9 of 69 heights (13%), 8 levels and the underside of a truss. Plain OCR readings still find none. The size of the page picture was chosen on these pages, so expect no more than this on your scans.
 
 ## 5. Where did this height come from? (click to source)
 
@@ -266,7 +268,8 @@ The app never fills a height it cannot support from the drawings. When you choos
 ## 13. Saved jobs
 
 - Projects saved by 0.2.0, 0.2.3 and 0.2.3.2 open with their quantities unchanged. This is checked on every build with a real 0.2.0 database, a 0.2.3 database and a 0.2.3.2 database. 0.2.1 to 0.2.3.1 use the same database layout as 0.2.0 to 0.2.3 but were not tested separately.
-- 0.2.3.3 and later upgrade the project database to version 3 once and keeps an untouched copy first. If the upgrade finds a project it cannot read, it stops and leaves your database as it was.
+- The test builds 0.2.1, 0.3.0 and 0.4.0 of 11 December 2026 kept jobs in another way. The first time 0.2.3.7 opens such a project file, it keeps an untouched copy, converts the jobs and shows a list of what it did. Areas, sheets and prices stay the same. A job with several PDFs becomes one job per PDF. A job with a separate scale for a part of a page cannot be converted: the list names it, and it stays in the copy. 0.2.3.6 could not open a 0.4.0 file and could not save into a 0.2.1 file.
+- 0.2.3.3 and later upgrade the project database to version 3 once and keep an untouched copy first. If the upgrade finds a project it cannot read, it stops and leaves your database as it was.
 - Older builds do not know the new fields (acceptance history and what an acceptance was made on, surface types, evidence, corrections, high work method). Do not go back to an older build after using them.
 
 ## 14. Limits you must know
@@ -280,7 +283,7 @@ These are the main limits. Known-Limitations.md lists them all.
 - **Tolerance tags.** A height marked +/- is approximate on the drawing itself. Measure it on site before ordering.
 - **Section dimensions.** Wall heights printed as plain section dimensions are not read.
 - **Dimension lines.** On busy sections a dimension can be paired with the wrong level words. Check each dimension-line reading against the section.
-- **Scanned sheets.** OCR found about 1 in 9 heights, and only level markers. Correction suggestions are never applied until you confirm them.
+- **Scanned sheets.** On 32 scanned pages OCR found about 1 in 8 heights. All of them were elevations of floors or structure, none was a ceiling or wall height. Correction suggestions are never applied until you confirm them.
 - **Scan building.** It can merge a room with its neighbours, or cut one short at a tub, toilet stall or counter. On 91 rooms from new drawings it found 55, and 22 of those were more than 25% off. It marked 21 of the 22 as doubtful, along with 10 rooms that were fine. Check every scanned room against the plan.
 - **Find room.** On the same 91 rooms, 37 were within 5% of the measured area. Seven were more than 25% off with no warning, mostly bathrooms where a tub edge, shower opening or floor tile was taken for a wall. Two came out more than 6 times too large, both with a warning. Compare the area shown with the plan before you choose Continue. If it is wrong, cancel and use Guide room or trace by hand.
 - **3D model.** It shows your measurements, not the drawing.
@@ -312,15 +315,16 @@ From the dashboard choose **Project hierarchy…**. The tree shows Project › B
 
 ## 17. Dimension lines on sections and elevations
 
-Auto heights now looks for vertical dimension lines: a vertical line with tick marks, arrows or filled round dots at both ends, and a length lettered beside it (8'-0", 9'-1 1/2", 2438). The words at each end say what it measures:
+Auto heights now looks for vertical dimension lines: a vertical line with tick marks, arrows or filled round dots at both ends, and a length lettered beside it (8'-0", 9'-1 1/2", 2438, 2.46 m, 8.5'). A fraction lettered apart from its inches is joined to them. The words at each end say what it measures:
 
 - floor to ceiling (U/S CEILING, CLG, FIN CLG) gives a ceiling height;
 - floor to plate (T/O PLATE, TOP PLATE, BRG) gives a wall height;
+- floor to underside of structure (U/S JOIST, U/S DECK) gives the height to the structure;
 - floor to floor (LEVEL 2, MAIN FLOOR, T/O SLAB) gives a storey height, used as evidence only.
 
 These readings are not carried to rooms on another sheet. Pick a ceiling height yourself in **Heights**; a plate height cannot be picked there, so type it in.
 
-The length is compared with other dimensions near it, not with the printed scale or your calibration. One that disagrees with them is left out of the list. A dimension that stands alone cannot be checked and is still used: compare it with the scale yourself. Dimensions with no recognisable end words are not used, with one exception: on a sheet titled as a section, room heights dimensioned one storey above another on the same line are read as ceiling heights when at least one starts at a named floor. A dimension lettered as a window, door, sill, guard, counter or similar is not used. Check every dimension-line reading against the section: the end words are matched by position, and on busy sections the wrong words can be picked (see section 14).
+The length is compared with other dimensions near it, not with the printed scale or your calibration. One that disagrees with them is left out of the list. So is a line when the elevations printed at its ends give another height, or when it runs past another floor to the structure above. A dimension that stands alone cannot be checked and is still used: compare it with the scale yourself. Dimensions with no recognisable end words are not used, with one exception: on a sheet titled as a section, room heights dimensioned one storey above another on the same line are read as ceiling heights when at least one starts at a named floor. A dimension lettered as a window, door, sill, guard, counter or similar is not used. Check every dimension-line reading against the section: the end words are matched by position, and on busy sections the wrong words can be picked (see section 14).
 
 ## 18. Run Performance Test
 
@@ -345,10 +349,10 @@ Most floors have one wall height and one ceiling height. **Floor heights**, besi
 - **Also replace heights that were entered, read or checked earlier** includes those heights too.
 - **I checked these heights against the drawings. Lock them.** confirms every height it sets. Auto heights then leaves them alone.
 
-**What it never changes:** locked heights, heights the drawings disagree about, sloped ceilings, vaults, bulkheads and soffits, walls whose height varies, and walls raised above the floor. Change those one at a time in **Heights**.
+**What it never changes:** locked heights, heights the drawings disagree about, heights whose note fits more than one room, sloped ceilings, vaults, bulkheads and soffits, walls whose height varies, and walls raised above the floor. Change those one at a time in **Heights**.
 
 - A row is one drawing page, not one storey. Where two floors are drawn on one page, type the height most rooms share, then change the others in **Heights**.
-- A wall with an opening taller than the height you type stays as it was, and the window says so.
+- A wall with an opening that does not fit the height you type stays as it was, and the window says so. The next time, that wall needs the first tick if the other walls of the page were filled in without it.
 - Below the boxes is a list of the heights Auto heights found on these drawings, once you have run it. It is there to compare with. Nothing from it is filled in for you.
 
 ![Floor heights: the heights typed for two pages, what will change, what stays and why, and the price before and after (window picture from the Windows test run).](manual-img/14-floor-heights.png)

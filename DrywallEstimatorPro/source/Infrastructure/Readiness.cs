@@ -123,7 +123,7 @@ public static class Readiness
             var due = g.Where(t => !t.Reviewed).ToArray();
             if (due.Length == 0) continue;
             string feet = string.Join(", ", due.Select(t => t.Height).Distinct().Order().Select(h => h.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture) + " ft"));
-            list.Add(new($"heights:{g.Key}", Unconfirmed, $"{due.Length} room{(due.Length == 1 ? "" : "s")} from Scan building still use{(due.Length == 1 ? "s" : "")} the wall height typed for the scan ({feet}). Check it on the drawings, then lock it in Heights or mark the walls as checked with Review trace.",
+            list.Add(new($"heights:{g.Key}", Unconfirmed, $"{due.Length} room{(due.Length == 1 ? "" : "s")} from Scan building still use{(due.Length == 1 ? "s" : "")} the wall height typed for the scan ({feet}). Check it on the drawings, then enter it in Floor heights, lock it in Heights or mark the walls as checked with Review trace.",
                 null, g.Key, Hash(g.Select(t => Print(p, t)).Order(StringComparer.Ordinal).ToArray()), true));
         }
 

@@ -26,6 +26,8 @@ public record HeightNote(int Page,string Surface,decimal Feet,string Line,string
     public string? Finish { get; init; }
     // The lettering of a level marker's name, which shows the column it stands in.
     internal TextPiece? Marker { get; init; }
+    // Where the first storey named below it in that column without a value that could be read stands (Datums.Unread).
+    internal double? UnreadStorey { get; init; }
     // The two elevations a height was worked out from (Datums.AboveFloors); null for a printed height.
     internal (HeightNote Upper,HeightNote Floor)? From { get; init; }
     // Set when a project correction rule changed this reading (Corrections).

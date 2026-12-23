@@ -4,6 +4,8 @@
   <ItemGroup><None Include="../Samples/Projects-0.2.0.db" Link="Projects-0.2.0.db" CopyToOutputDirectory="PreserveNewest"/></ItemGroup>
   <ItemGroup><None Include="../Samples/Projects-0.2.3.db" Link="Projects-0.2.3.db" CopyToOutputDirectory="PreserveNewest"/></ItemGroup>
   <ItemGroup><None Include="../Samples/Projects-0.2.3.2.db" Link="Projects-0.2.3.2.db" CopyToOutputDirectory="PreserveNewest"/></ItemGroup>
+  <ItemGroup><None Include="../Samples/Projects-0.2.1-test.db" Link="Projects-0.2.1-test.db" CopyToOutputDirectory="PreserveNewest"/></ItemGroup>
+  <ItemGroup><None Include="../Samples/Projects-0.4.0-test.db" Link="Projects-0.4.0-test.db" CopyToOutputDirectory="PreserveNewest"/></ItemGroup>
   <ItemGroup>
     <PackageReference Include="bblanchon.PDFium.Win32" Version="[161.0.8206]"/>
     <PackageReference Include="bblanchon.PDFium.Linux" Version="[161.0.8206]"/>

@@ -10,11 +10,11 @@ public sealed partial class Blueprint
 {
     [DllImport(Lib)] static extern int FPDFTextObj_GetTextRenderMode(nint text);
 
-    // Small lettering must survive the drawing of the page: 300 dots per inch gives 3/32 in capitals 28 pixels.
+    // Small lettering must survive the drawing of the page: 250 dots per inch gives 3/32 in capitals 23 pixels. Finer
+    // is not better: on two scanned drawing sets 300 and 400 took longer and Windows misread more elevations.
     // A sheet is drawn in strips so a large one never needs one huge picture. The overlap keeps a line of text
     // cut by one strip whole in the next. No side is drawn longer than 20,000 pixels.
-    // Temporary: the measuring option sets other sizes to compare them.
-    public static double OcrDpi { get; set; } = 300;
+    const double OcrDpi = 250;
     const int OcrLongest = 20000, StripRows = 3700, StripOverlap = 300;
 
     // The strip with this number (from 0), or null after the last one.

@@ -33,7 +33,7 @@ public sealed class Store
         cmd.ExecuteNonQuery();
         return db;
     }
-    static SqliteCommand Command(SqliteConnection db, string sql, params object[] values)
+    internal static SqliteCommand Command(SqliteConnection db, string sql, params object[] values)
     {
         var cmd = db.CreateCommand();
         cmd.CommandText = sql;
@@ -71,6 +71,8 @@ public sealed class Store
     // Set when this open upgraded an older database: the version it had, and the untouched copy kept first.
     public int UpgradedFrom { get; private set; }
     public string? UpgradeCopy { get; private set; }
+    // What the contractor has to know about a project file of the test builds of December 2026. Empty for every other file.
+    public string[] UpgradeNotes { get; private set; } = [];
     static long UserVersion(SqliteConnection db)
     {
         using var version = Command(db, "PRAGMA user_version");
@@ -84,17 +86,19 @@ public sealed class Store
         long from = UserVersion(db);
         Rules.Require(from <= Version, "This project database was saved by a newer version of Drywall Estimator Pro. Install that version to open it.");
         Rules.Require(from >= 1, "Unsupported project database version.");
-        if (from == Version) return;
+        bool test = TestBuilds.Wrote(db);
+        if (from == Version && !test) return;
         using (var check = Command(db, "PRAGMA quick_check"))
             Rules.Require(check.ExecuteScalar()?.ToString() == "ok", "Database failed integrity check.");
         var copy = $"{path}.before-v{Version}-{DateTime.UtcNow:yyyyMMdd-HHmmss-fffffff}.depbackup";
         using (var dest = Open(copy)) db.BackupDatabase(dest);
         using var tx = db.BeginTransaction();
-        if (from == 1) ToVersion2(db, tx);
-        if (from <= 2) ToVersion3(db, tx);
+        var notes = test ? TestBuilds.ToVersion1(db) : [];
+        if (test || from == 1) ToVersion2(db, tx);
+        if (test || from <= 2) ToVersion3(db, tx);
         using (var set = Command(db, $"PRAGMA user_version={Version}")) { set.Transaction = tx; set.ExecuteNonQuery(); }
         tx.Commit();
-        UpgradedFrom = (int)from; UpgradeCopy = copy;
+        UpgradedFrom = (int)from; UpgradeCopy = copy; UpgradeNotes = notes;
     }
     // Version 2 adds optional fields only; earlier records keep their meaning. The step
     // proves that by loading every project and comparing its totals with the JSON as stored.
@@ -201,7 +205,9 @@ public sealed class Store
         }
         finally { File.Delete(temp); }
     }
-    public static string Restore(string source, string target)
+    public static string Restore(string source, string target) => Restore(source, target, out _);
+    // The notes are those of UpgradeNotes. The backup itself is never changed.
+    public static string Restore(string source, string target, out string[] notes)
     {
         Rules.Require(File.Exists(source) && !Path.GetFullPath(source).Equals(Path.GetFullPath(target), StringComparison.OrdinalIgnoreCase), "Select a separate backup.");
         var temp = target + "." + Guid.NewGuid() + ".new";
@@ -219,6 +225,7 @@ public sealed class Store
             }
             var candidate = new Store(temp);
             if (candidate.UpgradeCopy != null) File.Delete(candidate.UpgradeCopy);
+            notes = candidate.UpgradeNotes;
             foreach (var row in candidate.List())
             {
                 if (candidate.Load(row.Id).Pages > 0) candidate.Extract(row.Id, Stream.Null);

@@ -79,18 +79,11 @@ jobs:
           if ($jobs.Count -gt 0) {
             $env:DEP_OCR_JOBS = $jobs -join ';'
             $exe = Get-ChildItem "$env:GITHUB_WORKSPACE/preview/out" -Recurse -Filter DrywallEstimatorPro.exe | Select-Object -First 1
-            # Temporary: the same pages drawn at other sizes, to choose the size (0 is the size of 0.2.3.6).
-            foreach ($dpi in 300,0,200,250,400) {
-              $env:DEP_OCR_DPI = "$dpi"
-              $mark = if ($dpi -eq 300) { 'OCRV' } else { "OCRD$dpi" }
-              $sw = [Diagnostics.Stopwatch]::StartNew()
-              $proc = Start-Process -FilePath $exe.FullName -ArgumentList '--ocr-measure' -PassThru
-              if (!$proc.WaitForExit(1500000)) { $proc.Kill(); "$mark`tTIMEOUT" }
-              "$mark`tEXIT`t$($proc.ExitCode)`t$($sw.ElapsedMilliseconds)"
-              Get-Content "$env:TEMP\DrywallEstimatorPro-ocr-validation.tsv" -ErrorAction SilentlyContinue | ForEach-Object { "$mark`t$_" }
-              Remove-Item "$env:TEMP\DrywallEstimatorPro-ocr-validation.tsv" -ErrorAction SilentlyContinue
-            }
-            Remove-Item Env:DEP_OCR_DPI
+            $sw = [Diagnostics.Stopwatch]::StartNew()
+            $proc = Start-Process -FilePath $exe.FullName -ArgumentList '--ocr-measure' -PassThru
+            if (!$proc.WaitForExit(1500000)) { $proc.Kill(); "OCRV`tTIMEOUT" }
+            "OCRV`tEXIT`t$($proc.ExitCode)`t$($sw.ElapsedMilliseconds)"
+            Get-Content "$env:TEMP\DrywallEstimatorPro-ocr-validation.tsv" -ErrorAction SilentlyContinue | ForEach-Object { "OCRV`t$_" }
             Remove-Item $env:DEP_OCR_JOBS.Split(';').ForEach({ $_.Split('|')[0] }) -ErrorAction SilentlyContinue
             Remove-Item Env:DEP_OCR_JOBS
           }

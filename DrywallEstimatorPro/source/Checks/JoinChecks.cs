@@ -103,6 +103,7 @@ static class JoinChecks
         Is("a ceiling of unknown finish", Both(unfinished), "Low confidence • the drawing does not say that this ceiling is drywall | The app does not know what this ceiling is made of. It may be acoustic tile, not drywall: check the drawing before you use this height.");
         Is("both of them", Both(worked, unfinished), "Low confidence • none of these notes is certain by itself: check the drawing | Part of this was worked out from two elevations, and the rest is not certain either: check the drawing before you use this height.");
         Is("an OCR reading and a ceiling of unknown finish", Both(byOcr, unfinished), "Low confidence • none of these notes is certain by itself: check the drawing | Part of this was read by OCR from a scanned page, and the rest does not say that the ceiling is drywall: check the drawing before you use this height.");
+        test("Together: the row of a worked out height says Two elevations, not Direct note", For(ceiling, level).Method == "Two elevations" && For(ceiling, printed).Method == "Direct note" && For(ceiling, [worked, printed[0]]).Method == "Direct note");
         Is("a printed height and an uncertain one", Both(printed[0], unfinished), "Medium confidence | inside the room.");
         test("Together: a worked out height says so in the list of notes", worked.ToString().Contains(" • worked out from two elevations • U/S CEILING 109'-0\" minus MAIN FLOOR 100'-0\"", StringComparison.Ordinal));
 
@@ -117,6 +118,18 @@ static class JoinChecks
         Is("two elevations read by OCR", How("U/S CEILING 109'-0\"", "MAIN FLOOR 100'-0\""), "9 by " + OcrText.Method);
         Is("a floor that is only an OCR suggestion", How("U/S CEILING 109'-0\"", "MAIN FLOOR 100-0\""), "9 by " + OcrText.Suggested);
         Is("a ceiling that is only an OCR suggestion", How("U/S CEILING EL. 109-0\"", "MAIN FLOOR EL. 100'-0\""), "9 by " + OcrText.Suggested);
+        // A level's name over its value are two scanned lines: a suggestion names what was read in each line that was corrected.
+        string Offered(params TextPiece[] lines)
+        {
+            var c = new HeightCollector(); c.Merge(HeightCollector.Read(1, [.. lines], string.Join("\n", lines.Select(l => l.Text)), OcrText.Method));
+            return string.Join("; ", c.Finish().Notes.Where(n => n.Method == OcrText.Suggested).OrderBy(n => n.At!.Value.X).Select(n => n.Line));
+        }
+        Is("a level whose name and value were both corrected", Offered(P("EL 100-0\"", 300, 345), P("TIO MAIN FLOOR", 300, 340)), "T/O MAIN FLOOR EL 100'-0\" [OCR read \"TIO MAIN FLOOR\" and \"EL 100-0\"\"; datum label, missing foot mark]");
+        Is("a level whose value was corrected", Offered(P("MAIN FLOOR", 300, 340), P("EL 100-0\"", 300, 345)), "MAIN FLOOR EL 100'-0\" [OCR read \"EL 100-0\"\"; missing foot mark]");
+        Is("a level whose name was corrected, with its value misread elsewhere on the sheet", Offered(P("IJ/S OF TRUSS", 300, 340), P("EL 115'-2\"", 300, 345), P("EL 115-2\"", 600, 100)),
+            "U/S OF TRUSS EL 115'-2\" [OCR read \"IJ/S OF TRUSS\"; datum label]; EL 115'-2\" [OCR read \"EL 115-2\"\"; missing foot mark]");
+        Is("a level read as one line beside another line with its name", Offered(P("TIO MAIN FLOOR EL 100-0\"", 300, 340), P("TIO MAIN FLOOR", 300, 330)), "T/O MAIN FLOOR EL 100'-0\" [OCR read \"TIO MAIN FLOOR EL 100-0\"\"; datum label, missing foot mark]");
+        Is("two levels side by side", Offered(P("EL 100-0'", 322, 345), P("EL 100-0\"", 300, 345)), "EL 100'-0\" [OCR read \"EL 100-0\"\"; missing foot mark]; EL 100'-0\" [OCR read \"EL 100-0'\"; missing foot mark]");
         Correction Rule(string kind, HeightNote n, decimal? feet = null) => new(kind, n.Line, n.Page, n.At, feet, null, "misread", DateTimeOffset.UnixEpoch);
         string After(params Correction[] rules) => string.Join("; ", Corrections.Apply(level, rules).Notes.Where(n => !n.Datum).Select(n => $"{n.Surface} {n.Feet:0.##}"));
         HeightNote high109 = level.Single(n => n.Datum && n.Feet == 109), low100 = level.Single(n => n.Datum && n.Feet == 100), nine = level.Single(n => !n.Datum);
@@ -135,6 +148,12 @@ static class JoinChecks
                 && p.Explanation.Contains(Unsaid, StringComparison.Ordinal) == unsaid && p.Explanation.Contains("Not drywall", StringComparison.Ordinal) != unsaid);
         test("Together: a tag whose legend says suspended tile is not drywall", !CeilingNotes.OnlySuspended(new(1, "Acoustic", 9, "C2 9'-0\"", "") { Tag = "C2", Legend = "SUSPENDED ACOUSTIC TILE" })
             && CeilingNotes.OnlySuspended(new(1, "Acoustic", 9, "C2 9'-0\"", "") { Tag = "C2", Legend = "SUSPENDED CEILING" }));
+        // What the contractor said about a tag settles it, also when the note itself says SUSPENDED.
+        foreach (var line in new[] { "C7 9'-0\"", "C7 SUSP. CLG 9'-0\"" })
+            test($"Together: a tag that the contractor set to acoustic tile is not drywall: {line}", For(ceiling, Corrections.Apply([new HeightNote(1, "Ceiling", 9, line, "") { At = new(300, 300), Tag = "C7" }],
+                [new(Corrections.Tag, "C7", null, null, null, "Acoustic", "asked the architect", DateTimeOffset.UnixEpoch)]).Notes) is { Status: HeightStatus.Missing } told
+                && told.Explanation.Contains("Not drywall", StringComparison.Ordinal) && !told.Explanation.Contains(Unsaid, StringComparison.Ordinal));
+        test("Together: an acoustic tag without the word SUSPENDED leaves nothing open", !CeilingNotes.OnlySuspended(new(1, "Acoustic", 9, "AP-1 9'-0\"", "")));
         Is("EDGE OF names no room", string.Join("; ", Vertical.Read(1, "EDGE OF BULKHEAD 8'-0\" AFF").Select(n => $"{n.Surface} {n.Feet:0.##} in {n.Room ?? "no room"}")), "Bulkhead 8 in no room");
 
         // The Heights window takes the same notes as Auto heights.
@@ -156,6 +175,34 @@ static class JoinChecks
         // Floor heights: the list beside the boxes says what is not known to be drywall.
         test("Together: Floor heights names a finish that is not drywall or not known", FloorHeights.Found([new(1, "Ceiling", 9, "CONCRETE CEILING 9'-0\"", "") { Finish = "concrete, not drywall" }, new(1, "Ceiling", 9, "9'-0\"", "") { Finish = CeilingNotes.NotKnown }, new(1, "Ceiling", 9, "CLG 9'-0\"", "")])
             is { Length: 3 } listed && listed.Count(x => x.Contains("concrete, not drywall", StringComparison.Ordinal)) == 1 && listed.Count(x => x.EndsWith(" • " + CeilingNotes.NotKnown, StringComparison.Ordinal)) == 1);
+
+        // 2700 mm is 8.858267... ft with 28 digits. The walls, ceilings and bulkhead sides of a job are added in two
+        // orders, and the last digit can then differ. Such a job must open, save and take a floor height like any other.
+        int stopped = 0;
+        for (int i = 1; i <= 100; i++)
+        {
+            Pt[] box = [new(0, 0), new(100 + 3.7 * i, 0), new(100 + 3.7 * i, 90 + 2.3 * i), new(0, 90 + 2.3 * i)];
+            var lid = new Trace(Guid.NewGuid(), 1, true, box, 0, 1, []);
+            var room = new Project { Name = "Metric", Drawing = "a.pdf", Pages = 1 }.Calibrate(1, new(new(0, 0), new(100, 0), 10))
+                .Add(new(Guid.NewGuid(), 1, false, [.. box, box[0]], 8, 1, []) { ScannedRoom = "1 A" }).Add(lid)
+                .Add(CeilingTools.Drop(lid, 0, Vertical.Dimension("400 mm"))).Add(new(Guid.NewGuid(), 1, false, [new(20, 20), new(20, 60 + i)], 8, 2, []) { ScannedRoom = "2 B" });
+            try { if (FloorHeights.Plan(room, [FloorHeights.Read(1, "2700 mm", "2700 mm")], false, false).Save().Calculate() is not { Area.Installed: > 0 }) stopped++; }
+            catch (ArgumentException) { stopped++; }
+        }
+        test("Together: 100 jobs take a floor height of 2700 mm, whatever the last digit of their areas", stopped == 0);
+
+        // A full-height opening made with 8.858 ft and 2700 mm typed later look the same with three decimals.
+        var tight = new Project { Name = "Tight", Drawing = "a.pdf", Pages = 1 }.Calibrate(1, new(new(0, 0), new(100, 0), 10))
+            .Add(new(Guid.NewGuid(), 1, false, [new(0, 0), new(100, 0)], 8.858m, 1, [new Opening(3, 8.858m, 1) { Shape = OpeningShape.FullHeight, Segment = 0 }]) { ScannedRoom = "1 A" });
+        test("Together: two heights that differ by a hair are not both shown as 8.858 ft in the reason",
+            FloorHeights.Plan(tight, [FloorHeights.Read(1, "2700 mm", "")], false, false).Text(1).Contains("its full-height opening is 8.858 ft tall, so it cannot be 8.858268 ft."));
+
+        // The readiness item for scanned rooms names Floor heights: typing the same height there clears it.
+        var scan = BuildingTakeoff.Apply(new Project { Name = "Scan", Drawing = "a.pdf", Pages = 1 }.Calibrate(1, new(new(0, 0), new(100, 0), 10)),
+            [new(1, "1 A", new Space([new(0, 0), new(100, 0), new(100, 100), new(0, 100)], 100, []), 9, 0, 0, [])]);
+        ReadinessIssue[] Unchecked(Project p) => [.. Readiness.Issues(p).Where(i => i.Kind == Readiness.Unconfirmed)];
+        test("Together: entering the height in Floor heights clears the readiness item that asks for it", Unchecked(scan) is [{ Message: var ask }] && ask.Contains("enter it in Floor heights")
+            && Unchecked(FloorHeights.Plan(scan, [new(1, 9, null)], false, false).Save()).Length == 0);
 
         // The quotation and the customer PDF name the same extra items.
         var job = Documents.Sample(true) with { Company = "Co", Customer = "Client", Address = "1 Main St", Terms = new(LabourCost: .5m, Tax: 5, Method: Pricing.Markup) };

@@ -276,5 +276,58 @@ static class ExportChecks
         reject("version 3 upgrade refuses a database with an unreadable project", () => new Store(bad3));
         test("failed version 3 upgrade leaves the database at version 2 with rows identical", (long)Raw(bad3, "PRAGMA user_version")! == 2 && Rows(bad3) == bad3Rows);
         test("0.2.3.2 fixture file itself never modified", Rows(v2) == v2Rows && (long)Raw(v2, "PRAGMA user_version")! == 2);
+
+        // ── Project files of the test builds 0.2.1 and 0.4.0 (11 December 2026), written by the real test builds ──
+        // Every expected figure was calculated by the 0.4.0 test build itself when it wrote the file.
+        static Guid Test(int n) => Guid.Parse($"{n:00000000}-0000-4000-8000-000000000000");
+        static string Whole(string file) => Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(file)));
+        bool Sheet(Store store, Guid job) { using var pdf = new MemoryStream(); store.Extract(job, pdf); return pdf.Length == 36351; }
+        var made = Path.Combine(AppContext.BaseDirectory, "Projects-0.4.0-test.db"); var madeWas = Whole(made); var madeRows = Rows(made);
+        var t4 = Path.Combine(dir, "from-040.db"); File.Copy(made, t4);
+        var from4 = new Store(t4); var jobs4 = from4.List();
+        test("0.4.0 test file: five jobs with several PDFs, in the other layout", (long)Raw(made, "SELECT count(*) FROM projects")! == 5 && (long)Raw(made, "SELECT count(*) FROM drawings")! == 6 && (long)Raw(made, "PRAGMA user_version")! == Store.Version);
+        test("0.4.0 test file: an untouched copy is kept first", from4.UpgradeCopy != null && Rows(from4.UpgradeCopy) == madeRows && (long)Raw(from4.UpgradeCopy, "SELECT count(*) FROM drawings")! == 6);
+        var room4 = from4.Load(Test(1)); var r4 = room4.Calculate();
+        test("0.4.0 test file: worked example 451 sq ft, 16 sheets, $383.35", r4.Area.Installed == 451 && r4.Sheets == 16 && r4.Subtotal == 383.35m && room4.Drawing == "Practice.pdf" && Sheet(from4, Test(1)));
+        var house4 = from4.Load(Test(2)); var h4 = house4.Calculate();
+        test("0.4.0 test file: a metric job on a revised PDF keeps its areas, sheets and prices", Math.Round(h4.Area.Net, 6) == 477.76378m && h4.Area.Ceiling == 1244.16m && h4.Sheets == 41 && h4.Subtotal == 1960.16m && h4.Total == 2214.98m);
+        test("0.4.0 test file: the revision in use and both scales are kept, with the customer's details", house4.Drawing == "House rev B.pdf" && house4.Pages == 2 && house4.Scales.Keys.Order().SequenceEqual([1, 2]) && Sheet(from4, Test(2))
+            && house4.Customer == "Client Ltd" && house4.Contact == "555-0100" && house4.Address == "1 Main St" && house4.Traces.Select(t => t.Id).SequenceEqual([Test(201), Test(202), Test(203)]));
+        test("0.4.0 test file: production per person becomes production of the crew", house4.Profile == new Profile(3, 7502, 10501, .9m) && room4.Profile == new Profile());
+        var two4 = jobs4.Where(j => j.Name.StartsWith("Two buildings")).OrderBy(j => j.Name).Select(j => from4.Load(j.Id)).ToArray();
+        test("0.4.0 test file: a job with two PDFs becomes one job per PDF", two4.Length == 2 && two4[0].Id == Test(3) && two4[1].Id != Test(3) && two4[0].Name == "Two buildings • North.pdf" && two4[1].Name == "Two buildings • South.pdf"
+            && two4[0].Drawing == "North.pdf" && two4[1].Drawing == "South.pdf" && two4.All(p => Sheet(from4, p.Id)));
+        test("0.4.0 test file: the two jobs together have the area and price of the old one", two4.Sum(p => p.Calculate().Area.Installed) == 1700 && two4.Sum(p => p.Calculate().Total) == 1517.25m && two4[0].Traces.Single().Id == Test(301) && two4[1].Traces.Length == 2);
+        var bare4 = from4.Load(Test(5));
+        test("0.4.0 test file: a job without a PDF keeps its details", bare4.Pages == 0 && bare4.Drawing == null && bare4.Customer == "Client B" && bare4.Address == "2 Main St" && bare4.Terms.Tax == 5);
+        test("0.4.0 test file: a job with two scales on one page is not taken over, and said so by name", jobs4.Count == 5 && jobs4.All(j => j.Id != Test(4))
+            && from4.UpgradeNotes.Single(n => n.Contains("Detail sheet")).Contains("page 1 of Details.pdf has a separate scale for a part of the page"));
+        test("0.4.0 test file: the notes say how many jobs came over and which was divided", from4.UpgradeNotes[0].Contains("4 of 5 jobs") && from4.UpgradeNotes.Any(n => n.Contains("\"Two buildings\" had 2 PDFs and is now 2 jobs")));
+        from4.Save(house4 with { Contact = "555-0199" }); from4.Save(new Project { Name = "New job" });
+        var twice4 = new Store(t4);
+        test("0.4.0 test file: jobs can be saved, and the next start changes and says nothing", twice4.Load(Test(2)).Contact == "555-0199" && twice4.List().Count == 6 && twice4.UpgradeNotes.Length == 0 && twice4.UpgradeCopy == null);
+        var odd = Path.Combine(dir, "odd-040.db"); File.Copy(made, odd); Write(odd, $"UPDATE projects SET data='[]' WHERE id='{Test(5)}'"); var oddRows = Rows(odd);
+        try { _ = new Store(odd); test("0.4.0 test file: an unreadable job stops the change", false); }
+        catch (Exception) { test("0.4.0 test file: an unreadable job stops the change and leaves the file as it was", Rows(odd) == oddRows && (long)Raw(odd, "SELECT count(*) FROM drawings")! == 6); }
+        var back4 = Path.Combine(dir, "from-0.4.0.depbackup"); File.Copy(made, back4);
+        Store.Restore(back4, target, out var said4); var over4 = new Store(target);
+        test("0.4.0 test file: its backup can be restored, with the same notes", over4.List().Count == 5 && over4.Load(Test(1)).Calculate().Subtotal == 383.35m && said4.SequenceEqual(from4.UpgradeNotes) && Whole(back4) == madeWas);
+        test("0.4.0 fixture file itself never modified", Whole(made) == madeWas);
+
+        // 0.2.1 kept one PDF per job. 0.2.3.4 to 0.2.3.6 opened such a file and marked it version 3, but could not save into it.
+        var made2 = Path.Combine(AppContext.BaseDirectory, "Projects-0.2.1-test.db"); var made2Was = Whole(made2);
+        foreach (bool opened in new[] { false, true })
+        {
+            var t2 = Path.Combine(dir, $"from-021-{opened}.db"); File.Copy(made2, t2);
+            if (opened) Write(t2, "PRAGMA user_version=3");
+            string what = opened ? "0.2.1 test file already opened by 0.2.3.6" : "0.2.1 test file";
+            var from2 = new Store(t2); var old2 = from2.Load(workedId); var q2 = old2.Calculate();
+            test($"{what}: areas, sheets and prices as before", q2.Area.Installed == 411 && q2.Sheets == 10 && q2.Subtotal == 468.93m && q2.Total == 529.89m && Sheet(from2, workedId));
+            test($"{what}: production per person becomes production of the crew", old2.Profile == new Profile(4, 10000, 14000));
+            from2.Save(old2 with { Contact = "555-0123" });
+            test($"{what}: jobs can be saved again", new Store(t2).Load(workedId).Contact == "555-0123" && from2.List().Count == 2 && from2.UpgradeNotes[0].Contains("2 of 2 jobs"));
+        }
+        test("0.2.1 fixture file itself never modified", Whole(made2) == made2Was);
+        test("other project files get no such notes", up.UpgradeNotes.Length == 0 && up3.UpgradeNotes.Length == 0 && again.UpgradeNotes.Length == 0);
     }
 }

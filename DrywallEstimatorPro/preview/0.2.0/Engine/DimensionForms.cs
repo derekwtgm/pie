@@ -34,7 +34,7 @@ public static partial class Dimensions
         // The result keeps the order of the pieces: what is missing went into another one.
         var joined = texts.ToArray(); var used = new HashSet<int>();
         for (int k = 0, r = 0; k < pieces.Count; k++)
-            if (r < whole.Count && whole[r].At == pieces[k].At && whole[r].Text.StartsWith(pieces[k].Text.Trim(), StringComparison.Ordinal)) { if (!ReferenceEquals(whole[r], pieces[k])) joined[from[k]] = texts[from[k]] with { Text = whole[r].Text }; r++; }
+            if (r < whole.Count && whole[r].At == pieces[k].At && whole[r].Text.TrimStart().StartsWith(pieces[k].Text.Trim(), StringComparison.Ordinal)) { if (!ReferenceEquals(whole[r], pieces[k])) joined[from[k]] = texts[from[k]] with { Text = whole[r].Text }; r++; }
             else used.Add(from[k]);
         return joined.Where((_, i) => !used.Contains(i)).ToList();
     }
@@ -70,6 +70,10 @@ public static partial class Dimensions
         }
         return Vertical.Normal(top.Text) == Vertical.Normal(bottom.Text) ? $"both ends are named \"{top.Text}\"" : null;
     }
+
+    // "LEVEL 1 16.3m" read as one line is no marker, but the text taken for the dimension is the value of that level.
+    static HeightNote? OwnValue(VerticalDimension f, PlacedText end, IReadOnlyList<HeightNote>? notes) => notes?.FirstOrDefault(n =>
+        n.Surface == "Level" && n.HasValue && n.At is Pt at && at.Distance(end.At) < .5 && Vertical.Normal(n.Line).EndsWith(" " + Vertical.Normal(f.Text), StringComparison.Ordinal));
 
     // A dimension from a floor to an underside is the height of a room only when no other floor is named between its two
     // ends (an overall height of several storeys) and the elevations marked at the ends, where there are any, say the same.

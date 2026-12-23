@@ -201,13 +201,13 @@ static class HeightWindowChecks
         {
             var strips = new List<OcrStrip>();
             for (int i = 0; await doc.Strip(1, i) is { } one; i++) strips.Add(one);
-            test("A large sheet is drawn for OCR at 300 dots per inch, in strips that cover it and overlap", strips.Count > 1 && strips.All(x => x is { Width: 10800, PageHeight: 14400 }) && strips[0].Top == 0
-                && strips[^1].Top + strips[^1].Height == 14400 && strips.Zip(strips.Skip(1)).All(x => x.Second.Top == x.First.Top + x.First.Height - 300));
-            var bars = strips.Select(x => (x.Top, Rows: Enumerable.Range(0, x.Height).Where(y => x.Pixels[y * x.Width + 5500] < 128).ToArray())).Where(x => x.Rows.Length > 0).ToArray();
-            test("3/32 in lettering is 28 pixels high there, at its place on the sheet", bars.Length > 0 && bars.All(x => x.Rows.Length is 28 or 29 && Math.Abs(x.Top + x.Rows[0] - 9000) <= 1));
+            test("A large sheet is drawn for OCR at 250 dots per inch, in strips that cover it and overlap", strips.Count > 1 && strips.All(x => x is { Width: 9000, PageHeight: 12000 }) && strips[0].Top == 0
+                && strips[^1].Top + strips[^1].Height == 12000 && strips.Zip(strips.Skip(1)).All(x => x.Second.Top == x.First.Top + x.First.Height - 300));
+            var bars = strips.Select(x => (x.Top, Rows: Enumerable.Range(0, x.Height).Where(y => x.Pixels[y * x.Width + 4600] < 128).ToArray())).Where(x => x.Rows.Length > 0).ToArray();
+            test("3/32 in lettering is 23 pixels high there, at its place on the sheet", bars.Length > 0 && bars.All(x => x.Rows.Length is 23 or 24 && Math.Abs(x.Top + x.Rows[0] - 7500) <= 1));
         }
         using (var doc = await Blueprint.Open(x => x.Write(Page([], 0, false, 2592, 7200))))
-            test("A sheet longer than 66 in is drawn no longer than 20,000 pixels", await doc.Strip(1, 0) is { PageHeight: > 19900 and <= 20000 });
+            test("A sheet longer than 80 in is drawn no longer than 20,000 pixels", await doc.Strip(1, 0) is { PageHeight: > 19900 and <= 20000 });
         test("A line found in a lower strip keeps its place on the page", OcrText.Pieces(OcrText.Parse("100\t50\t40\t20\tCLG 9'-0\"\n", 3400), 10800).Single().At is var at && Math.Abs(at.Y - 3460 * 1000d / 10800) < .001);
     }
 }

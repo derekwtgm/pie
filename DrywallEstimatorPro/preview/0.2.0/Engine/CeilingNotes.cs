@@ -99,6 +99,7 @@ public static class CeilingNotes
     static readonly Regex Hanging = Words("SUSP(?:ENDED)?"), TileWord = Words(@"(?:ACT|ATC|ACP|ACS|APC|AT)-?\d{0,2}[A-Z]?|T-? ?BAR|TBAR|LAY-IN|GRID|ACOUSTIC(?:AL)?|TILES?|MINERAL FIB(?:RE|ER)");
     public static bool OnlySuspended(HeightNote n)
     {
+        if (n.Corrected != null && !Corrections.GivesValue(n)) return false;
         var words = Vertical.Normal($"{n.Tag} {n.Line} {n.Legend}");
         return Hanging.IsMatch(words) && !TileWord.IsMatch(words);
     }

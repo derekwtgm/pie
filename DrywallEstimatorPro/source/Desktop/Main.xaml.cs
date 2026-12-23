@@ -148,9 +148,10 @@ public partial class Main : Window
         {
             await Run("Checking backup and drawings…", async () =>
             {
-                var copy = await Task.Run(() => Store.Restore(d.FileName, store.FileName));
+                string[] notes = [];
+                var copy = await Task.Run(() => Store.Restore(d.FileName, store.FileName, out notes));
                 Reset(); Status.Text = "Restored. Open Projects. Previous database saved at " + copy;
-                MessageBox.Show(this, Status.Text, "Restore complete");
+                MessageBox.Show(this, string.Join("\n\n", [Status.Text, .. notes]), "Restore complete");
             });
         }
     }
@@ -458,7 +459,9 @@ public partial class Main : Window
             try
             {
                 var row = rows.Single(r => r.Page == 1);
+                if (d.Press() != "Type a height for at least one page first.") { failure = "Applying with empty boxes is not refused: " + d.Message; return; }
                 row.Wall.Text = "9";
+                if (d.Message != "") { failure = "An old message stays after a height is typed: " + d.Message; return; }
                 if (!row.Result.Text.Contains("1 wall stays: entered earlier (8 ft).")) { failure = "A typed wall height is not kept without the tick: " + row.Result.Text; return; }
                 replace.IsChecked = true;
                 var locked = rows.Single(r => r.Page == 2);
@@ -486,7 +489,6 @@ public partial class Main : Window
         var jobs = Environment.GetEnvironmentVariable("DEP_OCR_JOBS");
         var target = Path.Combine(Path.GetTempPath(), "DrywallEstimatorPro-ocr-validation.tsv");
         if (string.IsNullOrEmpty(jobs)) return;
-        if (double.TryParse(Environment.GetEnvironmentVariable("DEP_OCR_DPI"), NumberStyles.Float, CultureInfo.InvariantCulture, out var dpi)) Blueprint.OcrDpi = dpi;
         var output = new List<string>();
         foreach (var job in jobs.Split(';', StringSplitOptions.RemoveEmptyEntries))
         {

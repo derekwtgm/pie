@@ -262,7 +262,9 @@ public record Project
             }
         }
         var split = SurfaceKind.Order.Where(surfaces.ContainsKey).Select(k => new SurfaceArea(k, surfaces[k])).ToArray();
-        Rules.Require(split.Sum(x => x.Area) == total.Installed, "Surface types do not add up to the installed area.");
+        // A metric height such as 2700 mm fills all 28 digits of a decimal, so the same areas added in another order
+        // can differ in the last one. That must not stop the job.
+        Rules.Require(Math.Abs(split.Sum(x => x.Area) - total.Installed) < .000001m, "Surface types do not add up to the installed area.");
         return Estimate.For(total, Terms, Profile, takeoff.Lines(Terms.Waste), Extras, high) with { HighUnchecked = unchecked_, HighSides = sides, Surfaces = new(split) };
     }
 }
@@ -280,7 +282,7 @@ public record Estimate(Measure Area, decimal Sheets, decimal Purchase, decimal F
     public int HighUnchecked { get; init; }
     // Bulkhead and soffit sides with no recorded level: not in the high work allowance.
     public int HighSides { get; init; }
-    // Installed area by surface type. Adds up exactly to Area.Installed.
+    // Installed area by surface type. Adds up to Area.Installed.
     public SurfaceSplit Surfaces { get; init; } = new([]);
     public static Estimate For(Measure area, Terms t, Profile p, OrderLine[]? materials = null, JobCosts? extras = null, decimal highArea = 0)
     {

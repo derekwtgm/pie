@@ -34,7 +34,7 @@ Read this before using automatic heights on a real job. Newest version first; ea
 **Testing**
 - The Windows build runs the checks and an automatic test of the installed app, including both warning windows. Nobody has worked through these changes by hand on Windows.
 - About 15 smaller rules and limits in the new room and height code have no check that fails when they are changed.
-- One height scan stopped unexpectedly once on an early development build while the machine was overloaded. The cause was not found. It has not happened since. (Found and fixed in 0.2.3.7: a text search was cut off after a quarter of a second, and on a busy computer that ended Auto heights with an error. 0.2.3.6 has this fault; if you see it, close other programs and try again.)
+- One height scan stopped unexpectedly once on an early development build while the machine was overloaded. The cause was not found. It has not happened since. (Likely cause, found and fixed in 0.2.3.7: a text search was cut off after a quarter of a second, and on a busy computer that ends Auto heights with an error. 0.2.3.6 has this fault; if you see it, close other programs and try again.)
 
 ## 0.2.3.5
 
@@ -48,7 +48,7 @@ Read this before using automatic heights on a real job. Newest version first; ea
 - 33.5% of its readings matched the key (0.2.3.4: 21.3%). Most of the rest repeat a height already counted on the same page.
 - **It can read a window height as a wall height. (Fixed in 0.2.3.6 for dimensions lettered as windows.)** On one elevation, "8'-0" window height" and "9'-0" window sill height" were read as main floor plate heights. The real plate is 9'-1 1/8". 0.2.3.4 did the same. Check every plate height taken from an elevation.
 - Room names over a pair of dimensions, or four-figure room numbers in one column, can still be listed as levels. They are never used as a height by themselves.
-- The new level rules also run on OCR text, but that was not measured.
+- The new level rules also run on OCR text, but that was not measured. (Measured since: on 32 scanned pages they left 4 of 15 level suggestions. This also affects 0.2.3.6 and is corrected in 0.2.3.7.)
 
 **Find room**
 - On 80 rooms from the new drawings it gave 75 outlines and refused 5. 36 rooms were within 5% of the area and 44 within 10%.

@@ -40,6 +40,7 @@ public static class DimensionChecks
 
         // A fraction lettered as a text of its own: 7'-11 and 1/2", flat and turned, in one text and stacked.
         test("7'-11 with a separate 1/2\" beside it is 7'-11 1/2\"", Read(Line(100, 204, 300), new("7'-11", new(95, 252), 1.2, 3, 1.2), new("1/2\"", new(97.4, 252), .9, 1.4, .9)) == 7m + 11.5m / 12);
+        test("A text that starts with a space does not lose the ones after it", Read(Line(100, 204, 300), new(" A1", new(20, 20), 1.2, 3, 1.2), new("7'-11", new(95, 252), 1.2, 3, 1.2), new("1/2\"", new(97.4, 252), .9, 1.4, .9)) == 7m + 11.5m / 12);
         test("The same turned on its side", Read(Line(100, 204, 300), new("7'-11", new(98, 252), 1.2, 1.2, 3), new("1/2\"", new(98, 249.6), .9, .9, 1.4)) == 7m + 11.5m / 12);
         test("And turned with the fraction stacked", Read(Line(100, 204, 300), new("7'-11", new(98, 252), 1.2, 1.2, 3), new("1", new(97.7, 249.8), .7, .7, .4), new("2", new(98.5, 249.8), .7, .7, .4)) == 7m + 11.5m / 12);
         test("A fraction farther along is another text", Read(Line(100, 204, 300), new("7'-11", new(98, 252), 1.2, 1.2, 3), new("1/2\"", new(98, 243), .9, .9, 1.4)) == 7m + 11m / 12);
@@ -68,6 +69,8 @@ public static class DimensionChecks
         string Storey(string text, string low, string high, params HeightNote[] marks) => Dimensions.Find(3, Line(100, 204, 300).ToList(), [Turned(text, 98, 252), Flat(low, 240, 300), Flat(high, 240, 204)], marks).Found.Single().Kind;
         test("11.08m beside LEVEL 1 11.07 and LEVEL 2 13.81 is an elevation, not the storey between them", Storey("11.08m", "LEVEL 1", "LEVEL 2", Level("LEVEL 1", 11.07m, 300), Level("LEVEL 2", 13.81m, 204)) == DimensionKind.Unlabelled);
         test("2.74m between them is the storey", Storey("2.74m", "LEVEL 1", "LEVEL 2", Level("LEVEL 1", 11.07m, 300), Level("LEVEL 2", 13.81m, 204)) == DimensionKind.FloorToFloor);
+        test("16.3m beside LEVEL 1, read with it as one line, is its elevation too", Storey("16.3m", "LEVEL 1", "LEVEL 2", new HeightNote(3, "Level", 16.3m / .3048m, "LEVEL 1 16.3m", "") { At = new(240, 300), Level = "LEVEL 1" }, Level("LEVEL 2", 19.34m, 204)) == DimensionKind.Unlabelled);
+        test("A dimension that differs a little from its levels is kept, half a foot more is not", Storey("9'-3\"", "LEVEL 1", "LEVEL 2", Level("LEVEL 1", 0, 300), Level("LEVEL 2", 9m * .3048m, 204)) == DimensionKind.FloorToFloor && Storey("9'-9\"", "LEVEL 1", "LEVEL 2", Level("LEVEL 1", 0, 300), Level("LEVEL 2", 9m * .3048m, 204)) == DimensionKind.Unlabelled);
         test("So is 9'-0\" where the markers turn out to be in feet", Storey("9'-0\"", "LEVEL 1", "LEVEL 2", Level("LEVEL 1", 11.07m, 300), Level("LEVEL 2", 20.07m, 204)) == DimensionKind.FloorToFloor);
         test("Between FLOOR and FLOOR nothing says that it is a storey", Storey("8'-0\"", "FLOOR", "FLOOR") == DimensionKind.Unlabelled && Storey("8'-0\"", "MAIN FLOOR", "UPPER FLOOR") == DimensionKind.FloorToFloor);
 

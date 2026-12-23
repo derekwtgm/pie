@@ -135,7 +135,7 @@ public partial class Main
         finally { if (!process.HasExited) process.Kill(true); }
     }
 
-    // A page read by OCR, as positioned text in page units. It is drawn strip by strip at 300 dots per inch.
+    // A page read by OCR, as positioned text in page units. It is drawn strip by strip (Blueprint.Strip).
     static async Task<List<TextPiece>> RecognizeLines(Blueprint pdf, int number, CancellationToken token)
     {
         var lines = new List<OcrLine>();

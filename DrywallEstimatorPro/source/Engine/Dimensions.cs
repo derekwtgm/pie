@@ -316,7 +316,7 @@ public static partial class Dimensions
             if (f.Purpose != null && kind != DimensionKind.Unlabelled) { mismatch = $"it is lettered \"{f.Purpose}\""; kind = DimensionKind.Unlabelled; }
             ends[i] = (near.Top.FirstOrDefault(x => x.Text == top).From, near.Bottom.FirstOrDefault(x => x.Text == bottom).From);
             if (kind == DimensionKind.FloorToStructure && NoRoomHeight(f, ends[i].Top!, ends[i].Bottom!, words.Where(w => w.K == "Floor").Select(w => w.T), Marker) is { } why) { mismatch = why; kind = DimensionKind.Unlabelled; }
-            if (kind != DimensionKind.Unlabelled && OtherEnds(f, ends[i].Top!, ends[i].Bottom!, Marker) is { } other) { mismatch = other; kind = DimensionKind.Unlabelled; }
+            if (kind != DimensionKind.Unlabelled && OtherEnds(f, ends[i].Top!, ends[i].Bottom!, t => Marker(t) ?? OwnValue(f, t, markers)) is { } other) { mismatch = other; kind = DimensionKind.Unlabelled; }
             found[i] = f with { TopLabel = top, BottomLabel = bottom, Kind = kind, Note = mismatch ?? f.Note };
         }
         // Two dimensions between the same two labels with different values: at most one of them runs from line to
