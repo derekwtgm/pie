@@ -373,6 +373,65 @@ public partial class Main : Window
         Rules.Require(failure == "", failure);
         Rules.Require(current.Traces.Length == traces, "Closing the review window saved a room.");
     }
+    // The scan review with a sound 16 x 7 ft room and above it an outline that takes in two rooms, 16 x 8 ft
+    // with a 6 ft wall inside. The second must be warned about and must not be saved without its own tick.
+    void SmokeScanReview()
+    {
+        var scale = current.Scales[page];
+        double unit = scale.A.Distance(scale.B) / (double)scale.Feet;
+        const int foot = 20;
+        int width = (int)Math.Round(foot * 1000 / unit), height = (int)Math.Round(width * ratio);
+        Rules.Require(width >= 22 * foot && height > 18 * foot, "Scan review smoke page is too small.");
+        var pixels = Enumerable.Repeat((byte)255, width * height * 4).ToArray();
+        void Line(double x, double y, double w, double h)
+        {
+            for (int v = (int)(y * foot); v < (int)(y * foot) + Math.Max(3, (int)(h * foot)); v++)
+            for (int u = (int)(x * foot); u < (int)(x * foot) + Math.Max(3, (int)(w * foot)); u++)
+                pixels[4 * (v * width + u)] = pixels[4 * (v * width + u) + 1] = pixels[4 * (v * width + u) + 2] = 0;
+        }
+        Pt[] Room(double top, double bottom)
+        {
+            foreach (double gap in new[] { 0, .5 })
+            {
+                Line(2.5, top - gap, 17, 0); Line(2.5, bottom + gap, 17, 0);
+                Line(3 - gap, top - .5, 0, bottom - top + 1); Line(19 + gap, top - .5, 0, bottom - top + 1);
+            }
+            Pt At(double x, double y) => new(x * foot * 1000 / width, y * foot * 1000 / width);
+            return [At(3, top), At(19, top), At(19, bottom), At(3, bottom)];
+        }
+        List<Space> spaces = [new(Room(10.5, 17.5), 112, []), new(Room(1.5, 9.5), 128, [])];
+        Line(11, 1.5, 0, 6); Line(11.5, 1.5, 0, 6);
+        var raster = new Raster(pixels, width, height, ratio);
+        var doubts = RoomFinder.Doubts(raster, scale, spaces);
+        Rules.Require(doubts[0] == null && doubts[1] != null, "Scan review smoke rooms were judged wrongly.");
+        var survey = OpeningSurvey.Inspect(spaces, scale, 9, [], [], raster);
+        int traces = current.Traces.Length;
+        string failure = "The scan review window did not open.";
+        reviewingFloor = (d, rooms, alarm) =>
+        {
+            try
+            {
+                Shot("12-scan-review", (FrameworkElement)d.Content);
+                Shot("13-scan-review-plan");
+                var tick = rooms[1].Checked;
+                failure = alarm == null || !alarm.Text.StartsWith("1 of 2 ") || !d.Shows(alarm) ? "The scan review does not show the warning at the top."
+                    : tick == null || tick.IsChecked == true || rooms[0].Checked != null ? "The tick for a doubtful scanned room is missing, already ticked or on the wrong room."
+                    : tick.Content is not TextBlock { Text: var reason } || !reason.Contains("wall about 6 ft") ? "The reason for the doubt is not beside the room."
+                    : rooms.Any(r => r.Include.IsChecked == true) ? "A scanned room starts selected." : "";
+                if (failure != "") return;
+                rooms[1].Include.IsChecked = true;
+                if (!d.Press().Contains("tick its red line") || !d.IsVisible) { failure = "A doubtful scanned room could be saved without its tick."; return; }
+                tick!.IsChecked = true;
+                // This page holds other measurements, so the window may still refuse the room, but no longer for the tick.
+                if (d.Press().Contains("tick its red line")) failure = "A doubtful scanned room is refused after its tick.";
+            }
+            finally { if (d.IsVisible) d.Close(); }
+        };
+        try { ReviewFloor(page, raster, spaces, ["Sound", "Doubtful"], new([page], 9, 0, 0, 0, false, false), [], [], [], survey, [], doubts); }
+        finally { reviewingFloor = null; }
+        Rules.Require(failure == "", failure);
+        Rules.Require(current.Traces.Length == traces, "The scan review saved a room by itself.");
+    }
     // Measurement only (CI): DEP_OCR_JOBS lists downloaded drawings and pages ("path|1,2,3;path|4").
     // Every listed page is read with Windows OCR, whether or not it has a text layer, and the height
     // readings are written for scoring. Nothing is checked here; the drawings are never stored with the program.
@@ -414,7 +473,7 @@ public partial class Main : Window
         if (Testing) { Width = 1366; Height = 820; }
         await LoadProject(Documents.Sample(true), s => { using var f = App.SampleStream(); f.CopyTo(s); });
         Rules.Require(Plan.Source != null && Rows.Items.Count == 1 && current.Calculate().Area.Installed == 451, "First page smoke failed.");
-        Rules.Require(VersionLabel.Text.StartsWith("0.2.3.5 "), "Header shows the wrong version: " + VersionLabel.Text);
+        Rules.Require(VersionLabel.Text.StartsWith("0.2.3.6 "), "Header shows the wrong version: " + VersionLabel.Text);
         await Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
         Shot("01-worked-example");
         var testImage = (BitmapSource)Plan.Source!;
@@ -637,5 +696,6 @@ public partial class Main : Window
         Shot("09-performance-results",(FrameworkElement)results.Content);
         results.Close();
         SmokeRoomWarning();
+        SmokeScanReview();
     }
 }

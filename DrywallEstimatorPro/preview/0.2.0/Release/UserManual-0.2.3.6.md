@@ -1,4 +1,4 @@
-# Drywall Estimator Pro 0.2.3.5 — User Manual
+# Drywall Estimator Pro 0.2.3.6 — User Manual
 
 Development preview for Windows 11 x64. Unsigned. Back up your projects before installing. Every automatic result needs your review before you quote.
 
@@ -6,12 +6,12 @@ The pictures in this manual are real: the window pictures were taken by the app'
 
 ## 1. Install and check
 
-- **Installer:** double-click DrywallEstimatorPro-0.2.3.5-Setup.exe. Start the app from the Start menu.
+- **Installer:** double-click DrywallEstimatorPro-0.2.3.6-Setup.exe. Start the app from the Start menu.
 - **Portable:** right-click the Portable ZIP, choose Extract All, then double-click DrywallEstimatorPro.exe.
 - No other software is needed: no .NET, PDF reader, Python or account. Everything stays on your computer.
 - 60-second check: choose **Open worked example**. The total must read 451.00 sq ft installed, 16 preliminary sheets and $383.35 before tax at the Level 4 rate of $0.85 per sq ft. If it does not, stop and report it. The header must read 0.2.3.5.
 
-![The worked example in 0.2.3.5: 451.00 sq ft and 16 sheets (window picture from the Windows test run).](manual-img/01-worked-example.png)
+![The worked example in 0.2.3.6: 451.00 sq ft and 16 sheets (window picture from the Windows test run).](manual-img/01-worked-example.png)
 
 ## 2. What is new in 0.2.3.5
 

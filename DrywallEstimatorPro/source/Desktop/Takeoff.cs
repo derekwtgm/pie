@@ -34,7 +34,7 @@ public partial class Main
             Mode.MovePoint when movingPoint == null => "Click a point on the selected trace. Esc cancels.",
             Mode.MovePoint => "Click the new location for the highlighted point. Esc cancels.",
             Mode.Guide => (forceAngles?"Free angles • ":"")+$"Mark every inside corner, including bends ({draft.Count} marked). Finish to fit the outline. Backspace undoes.",
-            Mode.Room => "Click a blank spot inside a rectangular room. Avoid labels and door gaps. Esc cancels.",
+            Mode.Room => "Click a blank spot inside a room with square corners. Avoid labels and door gaps. Esc cancels.",
             Mode.Scale => "Click both ends of a known dimension. Enter its length in feet. Esc cancels.",
             Mode.Arc => draft.Count switch
             {

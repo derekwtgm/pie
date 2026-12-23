@@ -10,7 +10,12 @@ public partial class Main
 {
     sealed record ScanSettings(int[] Pages, decimal Height, int Wall, int Ceiling, int Wet, bool FineLines, bool Diagonals);
     sealed record Candidate(int Number, Space Room, CheckBox Include, TextBox Name, ComboBox Wall, ComboBox Ceiling,
-        TextBox Height, List<Opening> Openings) { public bool Reviewed { get; set; } }
+        TextBox Height, List<Opening> Openings)
+    {
+        public bool Reviewed { get; set; }
+        // The user's own tick for an outline that looks doubtful. Null when it does not.
+        public CheckBox? Checked { get; init; }
+    }
 
     string[] Products() => current.Catalogue.Select(b => b.Name).Prepend("Project default").Prepend("Exclude").ToArray();
 
@@ -105,6 +110,7 @@ public partial class Main
                 Raster? raster = null;
                 List<Space>? spaces = null;
                 string[]? labels = null;
+                string?[] doubts = [];
                 List<RoomConflict> overlaps=[];
                 PlanMark[] marks = [];
                 OpeningSurvey? survey=null;
@@ -118,10 +124,12 @@ public partial class Main
                     spaces = await Task.Run(() => OpeningPlacement.ProjectWindows(spaces,current.Scales[number],marks,index.Sizes,cancel.Token));
                     survey=await Task.Run(()=>OpeningSurvey.Inspect(spaces,current.Scales[number],settings.Height,marks,index.Sizes,raster,cancel.Token));
                     labels = await Task.Run(() => source.RoomLabels(number, spaces, raster.Ratio));
+                    // For the review only. Nothing of this is saved.
+                    doubts = await Task.Run(() => RoomFinder.Doubts(raster, current.Scales[number], spaces, cancel.Token));
                 });
                 if (cancel.IsCancellationRequested || raster == null || spaces == null || labels == null || survey == null) return;
                 if (spaces.Count == 0) { summary.Add($"Page {number} • no rooms detected"); continue; }
-                var picks = ReviewFloor(number, raster, spaces, labels, settings, index.Sizes, marks, index.Evidence, survey, overlaps);
+                var picks = ReviewFloor(number, raster, spaces, labels, settings, index.Sizes, marks, index.Evidence, survey, overlaps, doubts);
                 if (picks == null) return;
                 selected.AddRange(picks);
                 if(picks.Count>0) findings.AddRange(survey.Findings(number));
@@ -146,9 +154,18 @@ public partial class Main
         finally { PreviewKeyDown -= Stop; }
     }
 
-    List<RoomSelection>? ReviewFloor(int number, Raster raster, List<Space> spaces, string[] labels, ScanSettings settings, ScheduleSize[] sizes, PlanMark[] marks, PlanEvidence[] evidence, OpeningSurvey survey, List<RoomConflict> overlaps)
+    // Set by the smoke test only, to look at the scan review while it is open.
+    Action<Dialog, List<Candidate>, TextBlock?>? reviewingFloor;
+    List<RoomSelection>? ReviewFloor(int number, Raster raster, List<Space> spaces, string[] labels, ScanSettings settings, ScheduleSize[] sizes, PlanMark[] marks, PlanEvidence[] evidence, OpeningSurvey survey, List<RoomConflict> overlaps, string?[] doubts)
     {
         var dialog = new Dialog(this, $"Review page {number}", "Continue", 880);
+        // First on the page, so it is on screen without scrolling.
+        int doubtful = doubts.Count(d => d != null);
+        TextBlock? alarm = null;
+        if (doubtful > 0)
+            dialog.Add(alarm = new TextBlock { Text = $"{doubtful} of {spaces.Count} outlines look doubtful. They are dashed on the plan and the reason is in red below the room. " +
+                "Each one needs its own tick before it can be saved.", TextWrapping = TextWrapping.Wrap,
+                FontSize = 16, FontWeight = FontWeights.SemiBold, Foreground = Brushes.Firebrick, Margin = new(0, 0, 0, 8) });
         dialog.Note("Select verified outlines only. Click a room to zoom. Orange marks possible openings. Hover over highlighted heights for source notes. Red means conflicting heights. Review each deduction on both faces of a shared wall. Skip title blocks and duplicate views.");
         dialog.Note($"Whole page • {survey.Physical.Length} possible physical openings • {survey.Faces.Length} face matches • {survey.Unhosted.Length} partition or span checks. Open Inventory after saving to locate suggestions. Only confirmed deductions affect costs.");
         var flags = overlaps.SelectMany(c=>new[]{c.First,c.Second}).ToHashSet();
@@ -172,7 +189,12 @@ public partial class Main
             var name = new TextBox { Text = label, Width = 160, MaxLength = 48 };
             int wall = settings.Wet > 0 && label.StartsWith("BATH", StringComparison.OrdinalIgnoreCase) ? settings.Wet : settings.Wall;
             ComboBox Board(int id) => new() { ItemsSource = products, SelectedIndex = id + 1, Width = 145 };
-            var item = new Candidate(i+1, space, include, name, Board(wall), Board(settings.Ceiling), new TextBox { Width=64, Text=settings.Height.ToString(System.Globalization.CultureInfo.InvariantCulture), ToolTip="Wall height in feet" }, []);
+            var item = new Candidate(i+1, space, include, name, Board(wall), Board(settings.Ceiling), new TextBox { Width=64, Text=settings.Height.ToString(System.Globalization.CultureInfo.InvariantCulture), ToolTip="Wall height in feet" }, [])
+            {
+                Checked = doubts[i] is not string doubt ? null : new CheckBox { Margin = new(18, 0, 0, 6), Content = new TextBlock { MaxWidth = 750,
+                    TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Firebrick, FontWeight = FontWeights.SemiBold,
+                    Text = $"I checked this outline against the plan. Doubtful because {doubt}." } }
+            };
             var advice=PlanEvidence.Advice(evidence,label);
             if(advice.Length>0)
             {
@@ -190,7 +212,14 @@ public partial class Main
                 edit.Content = $"Gaps {item.Openings.Count}/{item.Room.Gaps.Length}";
             };
             foreach (UIElement control in new UIElement[]{include,name,item.Wall,item.Ceiling,item.Height,edit}) row.Children.Add(control);
-            list.Items.Add(row);
+            if (item.Checked == null) list.Items.Add(row);
+            else
+            {
+                var both = new StackPanel();
+                both.Children.Add(row);
+                both.Children.Add(item.Checked);
+                list.Items.Add(both);
+            }
         }
         void Show(int index)
         {
@@ -202,7 +231,8 @@ public partial class Main
                 var perimeter=Geometry.Measure([..room.Corners,room.Corners[0]],false,current.Scales[number]);
                 detail.Text=$"Area {index+1} • {room.Corners.Length} corners • {perimeter:N2} ft perimeter • {room.Area:N2} sq ft" +
                     (room.RepairedEntry ? " • Check entry return" : "") +
-                    string.Concat(overlaps.Where(c=>c.First==index || c.Second==index).Take(3).Select(c=>" • "+c.Description));
+                    string.Concat(overlaps.Where(c=>c.First==index || c.Second==index).Take(3).Select(c=>" • "+c.Description)) +
+                    (doubts[index] is string doubt ? $" • Doubtful: {doubt}" : "");
             }
             var points = (index < 0 ? spaces.SelectMany(s=>s.Corners) : spaces[index].Corners).ToArray();
             double x = points.Min(p=>p.X), y = points.Min(p=>p.Y);
@@ -219,9 +249,11 @@ public partial class Main
                 if (index >= 0 && item.Number != index + 1) continue;
                 var outline = item.Room.Corners;
                 var ink=flags.Contains(item.Number-1) ? Brushes.Crimson : item.Room.RepairedEntry ? Brushes.DarkGoldenrod : Brushes.Teal;
-                canvas.Children.Add(new Polygon { Points=new PointCollection(outline.Select(At)), Stroke=ink,
-                    Fill=new SolidColorBrush(Color.FromArgb(35,0,155,130)), StrokeThickness=2 });
-                Add(new TextBlock { Text=$" {item.Number} ", Background=ink, Foreground=Brushes.White }, At(outline[0]));
+                var shape = new Polygon { Points=new PointCollection(outline.Select(At)), Stroke=ink,
+                    Fill=new SolidColorBrush(Color.FromArgb(35,0,155,130)), StrokeThickness=2 };
+                if (item.Checked != null) (shape.StrokeDashArray, shape.StrokeThickness) = ([3, 2], 3);
+                canvas.Children.Add(shape);
+                Add(new TextBlock { Text=item.Checked == null ? $" {item.Number} " : $" {item.Number} check ", Background=ink, Foreground=Brushes.White }, At(outline[0]));
                 if (index < 0) continue;
                 for(int j=0;j<item.Room.Gaps.Length;j++)
                 {
@@ -246,8 +278,11 @@ public partial class Main
         list.SelectionChanged += (s,e) => { if (e.OriginalSource == list) Show(list.SelectedIndex); };
         Show(-1);
         List<RoomSelection>? accepted = null;
+        if (reviewingFloor != null) dialog.ContentRendered += (_, _) => reviewingFloor(dialog, items, alarm);
         dialog.Run(() =>
         {
+            var open = items.Where(x => x.Include.IsChecked == true && x.Checked is { IsChecked: not true }).Select(x => x.Number).ToArray();
+            Rules.Require(open.Length == 0, $"Check the doubtful outline of area {string.Join(", ", open)} against the plan and tick its red line, or leave it out.");
             accepted=items.Where(x=>x.Include.IsChecked==true).Select(x=>new RoomSelection(number,
                 $"{x.Number} {x.Name.Text.Trim()}",x.Room,Feet.Parse(x.Height.Text),x.Wall.SelectedIndex-1,x.Ceiling.SelectedIndex-1,x.Openings.ToArray())).ToList();
             if (accepted.Count > 0)

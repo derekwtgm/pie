@@ -125,7 +125,14 @@ public sealed partial class Blueprint
                 long t2=System.Diagnostics.Stopwatch.GetTimestamp();
                 var page=string.IsNullOrWhiteSpace(text)?null:HeightCollector.Read(p,lines,text,null);
                 long t3=System.Diagnostics.Stopwatch.GetTimestamp();
-                var dims=page!=null && DimensionPage(text)?DimensionNotes(p,lines,text):null;
+                var dims=page!=null && (DimensionPage(text) || page.Notes.Count(Datums.StoodOn)>=2)?DimensionNotes(p,lines,text,page.Notes):null;
+                // Ceiling tags are read where the sheet is a reflected ceiling plan; its lines tell a tag from a dimension.
+                if(page!=null && CeilingTags.Sheet(lines))
+                {
+                    var tags=CeilingTags.Read(p,Vertical.SheetType(text),lines,page.Notes,()=>Strokes(p).Strokes).ToList();
+                    if(PageLevel(p,text) is string level) tags=tags.Select(n=>n with {Level=level}).ToList();
+                    if(tags.Count>0) (dims??=[]).AddRange(tags);
+                }
                 long t4=System.Diagnostics.Stopwatch.GetTimestamp();
                 Stage("1 text extraction",t1-t0);Stage("2 page quality",t2-t1);Stage("3 height notes",t3-t2);Stage("4 dimension lines",t4-t3);
                 work[p]=new(quality,string.IsNullOrWhiteSpace(text) || quality.NeedsOcr,page,dims);
@@ -170,12 +177,24 @@ public sealed partial class Blueprint
         int floors=kinds.Count(k=>k=="Floor");
         return floors>=1 && kinds.Any(k=>k is "Ceiling" or "Plate") || floors>=2;
     }
-    public List<HeightNote> DimensionNotes(int p,List<TextPiece> lines,string text)
+    // A sheet titled as a section, in lettering larger than its ordinary text, and with no elevation on it.
+    static bool SectionSheet(List<TextPiece> lines)
+    {
+        if(lines.Count==0) return false;
+        var sizes=lines.Select(l=>l.Size).Order().ToArray();
+        var titles=lines.Where(l=>l.Text.Length<=60 && l.Size>=1.2*sizes[sizes.Length/2]).Select(l=>Vertical.Normal(l.Text)).ToList();
+        return titles.Any(t=>System.Text.RegularExpressions.Regex.IsMatch(t,@"\bSECTIONS?\b")) && !titles.Any(t=>System.Text.RegularExpressions.Regex.IsMatch(t,@"\bELEVATIONS?$"));
+    }
+    public List<HeightNote> DimensionNotes(int p,List<TextPiece> lines,string text,IReadOnlyList<HeightNote>? read=null)
     {
         var (strokes,_)=Strokes(p);
-        var (found,_)=Dimensions.Find(p,strokes,lines.Select(l=>new PlacedText(l.Text,l.At,l.Size,l.W,l.H)).ToList());
+        var (found,_)=Dimensions.Find(p,strokes,lines.Select(l=>new PlacedText(l.Text,l.At,l.Size,l.W,l.H)).ToList(),read);
         var level=PageLevel(p,text);
-        return Dimensions.Notes(p,Vertical.SheetType(text),found).Select(n=>level!=null?n with {Level=level}:n).ToList();
+        var sheet=Vertical.SheetType(text);
+        var notes=Dimensions.Notes(p,sheet,found);
+        // Unnamed room heights stacked over one another are taken on sections only: an elevation stacks window heads the same way.
+        if(SectionSheet(lines)) notes=notes.Concat(Dimensions.Stacked(p,sheet,found));
+        return notes.Select(n=>level!=null?n with {Level=level}:n).ToList();
     }
 
     // The storey a page shows, taken only from plan titles such as "UPPER FLOOR PLAN".

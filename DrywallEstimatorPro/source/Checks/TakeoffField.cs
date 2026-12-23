@@ -28,6 +28,8 @@ static class TakeoffField
                     var timer = System.Diagnostics.Stopwatch.StartNew();
                     List<Space> spaces; string scanNote = "";
                     try { spaces = BuildingScan.Detect(raster, scale); } catch (ArgumentException e) { spaces = []; scanNote = "scan refused: " + e.Message; }
+                    // The reasons the scan review shows beside a doubtful room.
+                    var doubts = RoomFinder.Doubts(raster, scale, spaces);
                     double seconds = timer.Elapsed.TotalSeconds;
                     foreach (var r in byScale)
                     {
@@ -37,6 +39,7 @@ static class TakeoffField
                         var hit = spaces.Where(s => s.Contains(at)).OrderBy(s => s.Area).FirstOrDefault();
                         double? sa = hit == null ? null : (double)hit.Area, sp = hit == null ? null : (double)Geometry.Measure([.. hit.Corners, hit.Corners[0]], false, scale);
                         if (hit == null) notes.Add("scan found no room at the point");
+                        else if (doubts[spaces.IndexOf(hit)] is string doubt) notes.Add("scan doubtful: " + doubt);
                         double? fa = null, fp = null;
                         // A click on a text or hatch pixel is refused; try nearby points as a user would.
                         foreach (var (dx, dy) in new[] { (0.0, 0.0), (4, 0), (-4, 0), (0, 4), (0, -4), (8, 8), (-8, -8), (8, -8), (-8, 8), (12, 0), (-12, 0) })

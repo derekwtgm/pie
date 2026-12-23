@@ -41,7 +41,7 @@ jobs:
           $diff = Compare-Object (Get-Tree preview) (Get-Tree DrywallEstimatorPro/source)
           if ($diff) { $diff | ForEach-Object { "SOURCE`t$($_.SideIndicator)`t$($_.InputObject)" }; throw 'DrywallEstimatorPro/source differs from the reconstructed source.' }
           "SOURCE`tidentical`t$((Get-Tree preview).Count) files"
-          tar.exe -a -cf DrywallEstimatorPro-0.2.3.5-Source.zip -C preview .
+          tar.exe -a -cf DrywallEstimatorPro-0.2.3.6-Source.zip -C preview .
           if ($LASTEXITCODE -ne 0) { throw 'Source packaging failed.' }
           if (!(Test-Path "${env:ProgramFiles(x86)}\NSIS\makensis.exe")) {
             choco install nsis -y --no-progress
@@ -89,12 +89,12 @@ jobs:
           }
           Set-Location $env:GITHUB_WORKSPACE
           $out = New-Item -ItemType Directory -Path distribution
-          Copy-Item DrywallEstimatorPro-0.2.3.5-Source.zip "$out/DrywallEstimatorPro-0.2.3.5-Source.zip"
-          Copy-Item preview/out/DrywallEstimatorPro-0.2.3.5-Setup.exe "$out/DrywallEstimatorPro-0.2.3.5-Setup.exe"
-          Copy-Item preview/out/DrywallEstimatorPro-0.2.3.5-Portable.zip "$out/DrywallEstimatorPro-0.2.3.5-Portable.zip"
+          Copy-Item DrywallEstimatorPro-0.2.3.6-Source.zip "$out/DrywallEstimatorPro-0.2.3.6-Source.zip"
+          Copy-Item preview/out/DrywallEstimatorPro-0.2.3.6-Setup.exe "$out/DrywallEstimatorPro-0.2.3.6-Setup.exe"
+          Copy-Item preview/out/DrywallEstimatorPro-0.2.3.6-Portable.zip "$out/DrywallEstimatorPro-0.2.3.6-Portable.zip"
           Copy-Item preview/out/Windows-tests.txt "$out/Windows-Validation-Results.txt"
           "Commit $env:GITHUB_SHA" | Add-Content "$out/Windows-Validation-Results.txt"
-          $release = 'DrywallEstimatorPro-0.2.3.5-UserManual.pdf','DrywallEstimatorPro-0.2.3.5-Progress-Report.pdf','Blueprint-Validation-Report.pdf',
+          $release = 'DrywallEstimatorPro-0.2.3.6-UserManual.pdf','DrywallEstimatorPro-0.2.3.6-Progress-Report.pdf','Blueprint-Validation-Report.pdf',
             'Blueprint-Test-Manifest.json','Height-Recognition-Results.csv','OCR-Validation-Results.csv','Cross-Sheet-Validation-Results.csv',
             'Geometry-Validation-Results.csv','Complete-Takeoff-Validation.csv','Performance-Benchmarks.csv','Regression-Test-Results.txt',
             'Known-Limitations.md','Development-Roadmap.md','CHANGELOG.md',
@@ -114,12 +114,12 @@ jobs:
       - uses: actions/upload-artifact@v5
         if: always()
         with:
-          name: drywall-0.2.3.5-windows
+          name: drywall-0.2.3.6-windows
           path: distribution/
           if-no-files-found: warn
   prerelease:
     needs: verify
-    if: github.event_name == 'push' && github.ref == 'refs/heads/drywall-estimator-pro' && startsWith(github.event.head_commit.message, 'Publish Drywall Estimator Pro 0.2.3.5 snapshot')
+    if: github.event_name == 'push' && github.ref == 'refs/heads/drywall-estimator-pro' && startsWith(github.event.head_commit.message, 'Publish Drywall Estimator Pro 0.2.3.6 snapshot')
     runs-on: ubuntu-latest
     permissions:
       actions: read
@@ -127,7 +127,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v5
         with:
-          name: drywall-0.2.3.5-windows
+          name: drywall-0.2.3.6-windows
           path: distribution
       - name: Verify files and publish development assets
         env:
@@ -135,9 +135,9 @@ jobs:
         run: |
           cd distribution
           sha256sum --check SHA256SUMS.txt
-          test -s DrywallEstimatorPro-0.2.3.5-Setup.exe
-          test -s DrywallEstimatorPro-0.2.3.5-Portable.zip
-          for f in DrywallEstimatorPro-0.2.3.5-Source.zip DrywallEstimatorPro-0.2.3.5-UserManual.pdf DrywallEstimatorPro-0.2.3.5-Progress-Report.pdf \
+          test -s DrywallEstimatorPro-0.2.3.6-Setup.exe
+          test -s DrywallEstimatorPro-0.2.3.6-Portable.zip
+          for f in DrywallEstimatorPro-0.2.3.6-Source.zip DrywallEstimatorPro-0.2.3.6-UserManual.pdf DrywallEstimatorPro-0.2.3.6-Progress-Report.pdf \
             Blueprint-Validation-Report.pdf Blueprint-Test-Manifest.json Height-Recognition-Results.csv OCR-Validation-Results.csv \
             Cross-Sheet-Validation-Results.csv Geometry-Validation-Results.csv Complete-Takeoff-Validation.csv Performance-Benchmarks.csv \
             Regression-Test-Results.txt Windows-Validation-Results.txt Known-Limitations.md Development-Roadmap.md CHANGELOG.md \
@@ -146,6 +146,6 @@ jobs:
             Held-Out-Heights-0235.csv Held-Out-Rooms-0235.csv; do test -s "$f"; done
           grep -F 'PASS  installed app' Windows-Validation-Results.txt
           grep -F 'PASS  uninstall removed executable' Windows-Validation-Results.txt
-          gh release create drywall-v0.2.3.5 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
-            --title 'Drywall Estimator Pro 0.2.3.5' \
+          gh release create drywall-v0.2.3.6 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
+            --title 'Drywall Estimator Pro 0.2.3.6' \
             --notes 'Unsigned Windows x64 development preview. Back up your projects before testing. Read Known-Limitations.md first. NEW: Find room uses the drawing scale, warns in red when an outline is doubtful, and will not save it until you tick a box. Auto heights reads more level markers, including values in feet and metres together. TESTED on 40 projects held back until the code was locked: 19.9% of heights printed as text were found (0.2.3.4: 12.6%), so enter most heights by hand. Find room was within 5% on 36 of 80 rooms (0.2.3.4: 20), and 3 were more than 25% off with no warning (0.2.3.4: 33). WATCH OUT: Scan building gives no warnings, and 16 of the 46 rooms it found were more than 25% off. The app can also read a window height on an elevation as a wall plate height. All references are Level C (prepared and checked by AI, not verified by an estimator). The project database is unchanged since 0.2.3.3.' ./*

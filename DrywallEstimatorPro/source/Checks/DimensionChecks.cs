@@ -1,3 +1,4 @@
+using System.Globalization;
 namespace Drywall;
 
 // Section 7 dimension-line recognition on drawn geometry (built here, so the expected answer
@@ -74,6 +75,70 @@ public static class DimensionChecks
         test("The nearest label disagrees, the next one agrees: the agreeing pair is used", further.Kind == DimensionKind.FloorToPlate && further.TopLabel!.Contains("108"));
         var bare = One(Flat("MAIN FLOOR", 240, 300), Flat("T/O PLATE 115'-10\"", 240, 204));
         test("Only one label prints an elevation: labels kept as before", bare.Kind == DimensionKind.FloorToPlate);
+
+        // 0.2.3.6: words lettered beside a dimension say what it measures.
+        test("Control: 8'-0\" between a floor and a plate sets the plate", One(Flat("MAIN FLOOR", 240, 300), Flat("TOP PLATE", 240, 204)).Kind == DimensionKind.FloorToPlate);
+        foreach (var said in new[] { "WINDOW HEIGHT TYP.", "WINDOW SILL HEIGHT", "DOOR HEAD", "R.O. OPENING", "GUARD HT", "HANDRAIL", "COUNTER HEIGHT", "PARAPET", "TILE", "MILLWORK", "R.O.", "KNEE WALL", "HALF WALL", "BULKHEAD", "GRAB BAR" })
+            test($"8'-0\" lettered \"{said}\" is not a plate height although it ends at both labels",
+                One(Flat("MAIN FLOOR", 240, 300), Flat("TOP PLATE", 240, 204), Turned(said, 101, 252)) is { Kind: DimensionKind.Unlabelled } purpose && purpose.Purpose == said && !Dimensions.Notes(3, "S", [purpose]).Any());
+        test("\"14 RISERS\" counts the stair between two floors: still floor to floor", One(Flat("MAIN FLOOR", 240, 300), Flat("UPPER FLOOR", 240, 204), Turned("14 RISERS", 101, 252)).Kind == DimensionKind.FloorToFloor);
+        test("\"CEILING HEIGHT\" beside it is no such word", One(Flat("MAIN FLOOR", 240, 300), Flat("TOP PLATE", 240, 204), Turned("CEILING HEIGHT", 101, 252)).Kind == DimensionKind.FloorToPlate);
+        test("Window words farther along the line, or lettered level, belong to something else", One(Flat("MAIN FLOOR", 240, 300), Flat("TOP PLATE", 240, 204), Turned("WINDOW HEIGHT", 101, 215), Flat("WINDOW", 101, 252)).Kind == DimensionKind.FloorToPlate);
+        // The value of a level lettered under its name counts like one in the same text.
+        HeightNote Mark(string surface, decimal feet, double y) => new(3, surface, feet, "marker", "") { At = new(240, y), Datum = true };
+        VerticalDimension Marked(decimal plate) => Dimensions.Find(3, single, [Turned("8'-0\"", 98, 252), Flat("MAIN FLOOR", 240, 300), Flat("TOP PLATE", 240, 204)], [Mark("Level", 0m, 300), Mark("Plate", plate, 204)]).Found.Single();
+        test("Levels marked 8'-0\" apart prove an 8'-0\" plate", Marked(8m).Kind == DimensionKind.FloorToPlate);
+        test("Levels marked 8'-1 1/8\" apart refuse it", Marked(8m + 1.125m / 12) is { Kind: DimensionKind.Unlabelled, TopLabel: null });
+        test("BASEMENT names a floor where it is lettered as a level marker, and only there", new[] { true, false }.Select(marked => Dimensions.Find(3, single, [Turned("8'-0\"", 98, 252), Flat("BASEMENT", 240, 300), Flat("TOP PLATE", 240, 204)],
+            marked ? [Mark("Level", 92m, 300) with { Level = "BASEMENT" }] : []).Found.Single().Kind).SequenceEqual([DimensionKind.FloorToPlate, DimensionKind.Unlabelled]));
+        test("A plate height with a tolerance is approximate", Dimensions.Notes(3, "", Dimensions.Find(3, single, [Turned("8'-0\" +/-", 98, 252), Flat("MAIN FLOOR", 240, 300), Flat("TOP PLATE", 240, 204)]).Found).Single() is { Feet: 8m, Approximate: true });
+        // Two values between the same two labels: at most one is right.
+        List<Seg> rival = [.. single, .. Line(140, 300, 205.2)];
+        PlacedText[] both = [Turned("8'-0\"", 98, 252), Turned("7'-6\"", 138, 252), Flat("MAIN FLOOR", 240, 300), Flat("TOP PLATE", 240, 204.6)];
+        test("Control: each dimension alone would be read", Dimensions.Find(3, [.. Line(140, 300, 205.2)], both[1..]).Found.Single().Kind == DimensionKind.FloorToPlate);
+        test("Two different values between the same two labels: neither is used", Dimensions.Find(3, rival, both).Found is { Count: 2 } two2 && two2.All(f => f.Kind == DimensionKind.Unlabelled));
+        test("Unless the levels' own elevations prove one", Dimensions.Find(3, rival, both, [Mark("Level", 0m, 300), Mark("Plate", 8m, 204.6)]).Found.Where(f => f.Kind == DimensionKind.FloorToPlate).Select(f => f.Feet).SequenceEqual([8m]));
+        test("The upper line of a plate's name (SECOND FLOOR TOP) is no floor", Dimensions.EndKind("SECOND FLOOR TOP") == null && Dimensions.EndKind("SECOND FLOOR") == "Floor");
+        // The label nearest to the end names the line.
+        test("A roof peak nearer to the end than a plate label is the line measured to", One(Flat("MAIN FLOOR", 240, 300), Flat("ROOF PEAK", 150, 204), Flat("TOP PLATE", 240, 204)).Kind == DimensionKind.Unlabelled);
+        test("A sentence that mentions a plate names no line", One(Flat("MAIN FLOOR", 240, 300), Flat("TOP PLATE PROVIDED, WITH HOLD-DOWNS", 240, 204)).Kind == DimensionKind.Unlabelled);
+
+        // Characters lettered as separate texts, turned: 13'-6 3/4" reads from the bottom up.
+        PlacedText T(string text, double y, double h) => new(text, new(98, y), 2.7, 2.7, h);
+        PlacedText[] apart = [T("1", 260, 1), T("3' -", 256.5, 4.7), T("6", 252, 1.8), T("3", 249, 1.7), T("/", 247.4, 1.1), T("4", 245.9, 1.8), T("\"", 244.2, .9)];
+        test("A turned value in separate characters is read whole (13'-6 3/4\")", Dimensions.JoinTurned(apart).Single() is { Text: "13'-6 3/4\"" } whole && Dimensions.Length(whole.Text) == 13m + 6.75m / 12);
+        test("A value whose inches are missing is refused, not read as whole feet", Dimensions.Length("3' -") == null && Dimensions.JoinTurned([apart[1]]).Single().Text == "3' -");
+        test("Characters far away along the same line do not join it", Dimensions.JoinTurned([.. apart, T("1", 300, 1), T("2\"", 200, 3)]).Count == 3);
+        test("Such a value sets its dimension line", Dimensions.Find(3, Line(100, 300, 137.25).ToList(), [.. apart, Flat("MAIN FLOOR", 240, 300)]).Found.SingleOrDefault()?.Feet == 13m + 6.75m / 12);
+        test("Inches and fraction run together: 8'-111/2\" is 8'-11 1/2\", and 8'-11\" stays", Dimensions.Length("8'-111/2\"") == 8m + 11.5m / 12 && Dimensions.Length("1'-01/2\"") == 1m + .5m / 12 && Dimensions.Length("8'-11\"") == 8m + 11m / 12);
+        test("A tolerance leaves the value: 10'-6\" +/-", Dimensions.Length("10'-6\" +/-") == 10.5m && Dimensions.Length("±2674") == decimal.Round(2674 / 304.8m, 6));
+
+        // Room heights stacked storey over storey on a section (12 units to the foot): 9'-0" rooms, floors 1'-6" thick.
+        List<VerticalDimension> Storeys(double thick, string lower = "MAIN FLOOR", params PlacedText[] more) => Dimensions.Find(3, [.. Line(100, 400, 292), .. Line(100, 292 - thick * 12, 184 - thick * 12)],
+            [Turned("9'-0\"", 98, 346), Turned("9'-0\"", 98, 238 - thick * 12), Flat(lower, 180, 400), .. more]).Found;
+        List<HeightNote> Stack(List<VerticalDimension> f) => Dimensions.Stacked(3, "BUILDING SECTION", f).ToList();
+        test("Two 9'-0\" rooms with a floor's thickness between them are ceiling heights", Stack(Storeys(1.5)) is { Count: 2 } rooms && rooms.All(n => n is { Surface: "Ceiling", Feet: 9m }));
+        test("With 2'-6\" between them (window heads) they are not", Stack(Storeys(2.5)).Count == 0);
+        test("Nor with 9 inches, which ticks alone make up on small scales", Stack(Storeys(.75)).Count == 0);
+        test("Nor when the storeys touch (floor to floor)", Stack(Storeys(0)).Count == 0);
+        test("Nor without a named floor", Stack(Storeys(1.5, "KITCHEN")).Count == 0);
+        test("Nor when one of them runs from floor to floor", Stack(Storeys(1, "MAIN FLOOR", Flat("UPPER FLOOR", 180, 292))).Count == 0);
+        // Any stack, from the lowest room up: room height, floor over it, and how the value is lettered.
+        List<HeightNote> Pile(string text, params (double Feet, double Gap)[] rooms)
+        {
+            var strokes = new List<Seg>(); var words = new List<PlacedText> { Flat("MAIN FLOOR", 180, 700) }; double y = 700;
+            foreach (var (feet, gap) in rooms)
+            {
+                strokes.AddRange(Line(100, y, y - feet * 12)); words.Add(Turned(string.Format(CultureInfo.InvariantCulture, text, (int)feet), 98, y - feet * 6)); y -= (feet + gap) * 12;
+            }
+            return Stack(Dimensions.Find(3, strokes, words).Found);
+        }
+        test("Control: 9'-0\" and 8'-0\" stacked are two ceiling heights; with +/- both are approximate", Pile("{0}'-0\"", (9, 1.5), (8, 0)) is { Count: 2 } sure && sure.All(n => !n.Approximate) && Pile("{0}'-0\" +/-", (9, 1.5), (8, 0)) is { Count: 2 } about && about.All(n => n.Approximate));
+        test("A 6'-0\" or a 15'-0\" dimension makes no stack", Pile("{0}'-0\"", (9, 1.5), (6, 0)).Count == 0 && Pile("{0}'-0\"", (9, 1.5), (15, 0)).Count == 0);
+        test("Dimensions that touch another one are storeys, also under a gap", Pile("{0}'-0\"", (9, 1.5), (9, 0), (9, 0)).Count == 0);
+        test("A dimension that ends at a named line is left to the label rules", Stack(Storeys(1.5, "MAIN FLOOR", Flat("ROOF TRUSS U/S STRUCTURE", 180, 166))).Count == 1);
+        test("A dimension that is not to scale makes no stack", Dimensions.Stacked(3, "", Storeys(1.5).Select(f => f with { Scale = "Inconsistent" }).ToList()).Count() == 0);
+        test("Nor a door height in the stack", Stack(Storeys(1.5, "MAIN FLOOR", Turned("DOOR HEAD", 101, 346))).Count == 0);
 
         // An overall dimension beside the chain must equal the parts.
         var withOverall = strokes.Concat(Line(110, 300, 192)).ToList();

@@ -6,6 +6,8 @@ public record RoomCandidate(Pt[] Corners, int Support)
     // What to check before trusting the outline, in plain language. Null when
     // the walls found on the drawing agree with it.
     public string? Warning { get; init; }
+    // Square feet of the smallest corner Find room left out as walled off, or 0.
+    internal double LeftOut { get; init; }
 }
 
 public static class RoomFinder
@@ -30,6 +32,15 @@ public static class RoomFinder
     // pixels of the rendered page.
     public static RoomCandidate Find(Raster image, Pt seed) => Outline(image, seed, null, null);
 
+    // Outlines are taken to be the same room when their areas are this close.
+    const decimal Same = .15m;
+    // An outline only one method finds needs this share of it on walls to be
+    // trusted, and one the other method contradicts needs the larger share.
+    const double Alone = .8, Contradicted = .9;
+    // Tubs and showers drawn with a rim or curb look like walls and take up to
+    // this many square feet of a corner. Closets are as small, so it is asked.
+    const double Fixture = 25;
+
     // With the page calibration the thresholds are in feet, an outline with a
     // wall running across its inside is never returned, and the outline is
     // compared with the room Scan building finds at the same point. Whatever
@@ -37,34 +48,113 @@ public static class RoomFinder
     // this page at this scale to save scanning again.
     public static RoomCandidate Find(Raster image, Pt seed, Calibration scale, List<Space>? spaces = null)
     {
-        double foot = image.Width / (1000 * (double)scale.Factor);
-        // Below five pixels per foot a wall is about two pixels thick and cannot be told from a line.
-        Rules.Require(foot >= 5, "Check calibration. The plan needs at least 5 pixels per foot.");
+        var room = Compare(image, seed, scale, spaces);
+        if (room.LeftOut is 0 or > Fixture) return room;
+        string corner = $"A corner of about {room.LeftOut:N0} sq ft is left out. If that is a tub or shower and not a separate space, trace the room instead.";
+        return room with { Warning = room.Warning == null ? corner : room.Warning + " " + corner };
+    }
+
+    static RoomCandidate Compare(Raster image, Pt seed, Calibration scale, List<Space>? spaces)
+    {
+        double foot = Scale(image, scale);
         var walls = new WallEvidence(image, foot, Paper(image, seed));
         RoomCandidate? found = null;
         ArgumentException? refusal = null;
-        try { found = Outline(image, seed, foot, walls); }
+        try { found = walls.Check(Outline(image, seed, foot, walls)); }
         catch (ArgumentException e) { refusal = e; }
         Space? scan = null;
         try { scan = (spaces ?? BuildingScan.Detect(image, scale)).Where(s => s.Contains(seed)).OrderBy(s => s.Area).FirstOrDefault(); }
         catch (ArgumentException) { /* Find room stands on its own where the page cannot be scanned. */ }
-        if (scan == null) return found == null ? throw refusal! : walls.Check(found);
-        var room = new RoomCandidate(scan.Corners, walls.Weakest(scan.Corners));
+        var room = scan == null ? null : walls.Check(new(scan.Corners, walls.Weakest(scan.Corners)));
         // What Check finds is kept behind the main warning.
-        RoomCandidate Warn(RoomCandidate shown, string warning)
-        {
-            var check = walls.Check(shown);
-            return check with { Warning = check.Warning == null ? warning : warning + " " + check.Warning };
-        }
-        if (found == null) return Warn(room, "No clear rectangle around the click. This is the outline Scan building finds here. Check every edge.");
+        RoomCandidate Warn(RoomCandidate shown, string warning) =>
+            shown with { Warning = shown.Warning == null ? warning : warning + " " + shown.Warning };
+        if (room == null)
+            return found == null ? throw refusal! : found.Warning != null || walls.Share(found.Corners) >= Alone ? found
+                : Warn(found, "Scan building finds no room here to compare with, and parts of this outline do not follow walls. Check every edge.");
+        if (found == null)
+            return room.Warning == null && walls.Share(room.Corners) >= Alone ? room
+                : Warn(room, "No clear rectangle around the click. This is the outline Scan building finds here. Check every edge.");
         decimal area = Geometry.Measure(found.Corners, true, scale);
-        if (Math.Abs(area - scan.Area) <= .15m * Math.Min(area, scan.Area)) return walls.Check(found);
+        if (Agree(area, scan!.Area)) return found;
         // The scan follows the walls around the whole room, Find room only the
-        // lines near the click, so the scan is preferred unless clearly less of
-        // its outline lies on walls.
-        bool useScan = walls.Share(scan.Corners) >= walls.Share(found.Corners) - .1;
-        return Warn(useScan ? room : found,
+        // lines near the click, so the scan is preferred unless a wall runs
+        // inside it or clearly less of its outline lies on walls.
+        bool split = walls.Inside(room.Corners) >= WallEvidence.LongInside, other = walls.Inside(found.Corners) >= WallEvidence.LongInside;
+        bool useScan = split != other ? other : walls.Share(room.Corners) >= walls.Share(found.Corners) - .1;
+        var (shown, rejected) = useScan ? (room, found) : (found, room);
+        // No need to ask when only the other outline is contradicted by the walls.
+        if (shown.Warning == null && rejected.Warning != null && walls.Share(shown.Corners) >= Contradicted) return shown;
+        return Warn(shown,
             $"Two ways of finding this room disagree: {(useScan ? scan.Area : area):N0} sq ft (shown) and {(useScan ? area : scan.Area):N0} sq ft. Check every edge against the plan.");
+    }
+
+    // For each room of a scan the reason to doubt its outline, in plain
+    // language, or null. The outline is held against the walls on the drawing
+    // and against what Find room gives for a click inside it.
+    public static string?[] Doubts(Raster image, Calibration scale, List<Space> spaces, CancellationToken token = default)
+    {
+        if (spaces.Count == 0) return [];
+        double foot = Scale(image, scale);
+        var evidence = new Dictionary<int, WallEvidence>();
+        return spaces.Select(space =>
+        {
+            token.ThrowIfCancellationRequested();
+            var clicks = Clicks(space);
+            // Rooms on the same paper share the evidence; small differences come from picture compression.
+            int paper = clicks.Length == 0 ? 765 : (Paper(image, clicks[0]) + 23) / 24 * 24;
+            if (!evidence.TryGetValue(paper, out var walls)) evidence[paper] = walls = new(image, foot, paper);
+            var room = walls.Check(new(space.Corners, 0));
+            var reasons = new List<string>();
+            double inside = walls.Inside(space.Corners);
+            if (inside >= WallEvidence.LongInside) reasons.Add($"a wall about {inside:N0} ft long runs inside it, so it may be more than one room");
+            if (room.Unconfirmed.Length > 0) reasons.Add($"{room.Unconfirmed.Length} of its {space.Corners.Length} sides {(room.Unconfirmed.Length == 1 ? "does" : "do")} not follow a wall");
+            if (reasons.Count == 0 && room.Warning != null) reasons.Add("much of its outline does not follow walls");
+            RoomCandidate? found = null;
+            decimal area = 0;
+            foreach (var click in clicks.Take(3))
+                try
+                {
+                    var outline = Outline(image, click, foot, walls);
+                    area = Geometry.Measure(outline.Corners, true, scale);
+                    found = walls.Check(outline);
+                    break;
+                }
+                catch (ArgumentException) { /* The next point may be clear of the lettering. */ }
+            double share = walls.Share(space.Corners);
+            if (found == null) { if (reasons.Count == 0 && share < Alone) reasons.Add("Find room gets no clear outline here and parts of this one do not follow walls"); }
+            else if (!Agree(area, space.Area) && (reasons.Count > 0 || found.Warning == null || share < Contradicted))
+                reasons.Add($"Find room gives {area:N0} sq ft here instead of {space.Area:N0}");
+            else if (reasons.Count == 0 && found.LeftOut is > 0 and <= Fixture)
+                reasons.Add($"a corner of about {found.LeftOut:N0} sq ft is left out, which may be a tub or shower");
+            return reasons.Count == 0 ? null : string.Join("; ", reasons);
+        }).ToArray();
+    }
+
+    static bool Agree(decimal a, decimal b) => Math.Abs(a - b) <= Same * Math.Min(a, b);
+
+    static double Scale(Raster image, Calibration scale)
+    {
+        double foot = image.Width / (1000 * (double)scale.Factor);
+        // Below five pixels per foot a wall is about two pixels thick and cannot be told from a line.
+        Rules.Require(foot >= 5, "Check calibration. The plan needs at least 5 pixels per foot.");
+        return foot;
+    }
+
+    // Points well inside a room, the one furthest from its sides first.
+    static Pt[] Clicks(Space space)
+    {
+        var p = space.Corners;
+        double left = p.Min(c => c.X), top = p.Min(c => c.Y), across = p.Max(c => c.X) - left, down = p.Max(c => c.Y) - top;
+        double Reach(Pt at) => Enumerable.Range(0, p.Length).Min(i =>
+        {
+            var (a, b) = (p[i], p[(i + 1) % p.Length]);
+            double dx = b.X - a.X, dy = b.Y - a.Y;
+            double t = Math.Clamp(((at.X - a.X) * dx + (at.Y - a.Y) * dy) / (dx * dx + dy * dy), 0, 1);
+            return at.Distance(new(a.X + t * dx, a.Y + t * dy));
+        });
+        return Enumerable.Range(1, 9).SelectMany(i => Enumerable.Range(1, 9).Select(j => new Pt(left + across * i / 10, top + down * j / 10)))
+            .Where(space.Contains).OrderByDescending(Reach).ToArray();
     }
 
     // The lightest pixel within a hairline's reach of the click, so a click on a line still gives the paper.
@@ -125,7 +215,28 @@ public static class RoomFinder
             (l, r, t, b) = (l2, r2, t2, b2);
             k = Math.Min(Math.Min(Support(false, l, t, b), Support(false, r, t, b)), Math.Min(Support(true, t, l, r), Support(true, b, l, r)));
         }
-        return Candidate((l, r, t, b, k));
+        // Corners walled off from the room are left out, which makes an L of an L-shaped room.
+        var shape = new List<(int X, int Y)>();
+        var cut = new List<(int Left, int Top, int Right, int Bottom)>();
+        foreach (var (cx, cy, ox, oy) in new[] { (l, t, r, b), (r, t, l, b), (r, b, l, t), (l, b, r, t) })
+        {
+            if (walls?.Corner(cx, cy, ox, oy, x, y) is not { } n) { shape.Add((cx, cy)); continue; }
+            var area = (Left: Math.Min(cx, n.X), Top: Math.Min(cy, n.Y), Right: Math.Max(cx, n.X), Bottom: Math.Max(cy, n.Y));
+            // The room must still be 2.5 ft wide between two of them.
+            double gap = 2.5 * walls.Foot;
+            if (cut.Any(c => area.Left - gap < c.Right && area.Right + gap > c.Left && area.Top - gap < c.Bottom && area.Bottom + gap > c.Top))
+            { shape.Add((cx, cy)); continue; }
+            cut.Add(area);
+            // Clockwise from the top left: the first and third corners are reached along an upright side.
+            shape.AddRange(cx == l == (cy == t) ? [(cx, n.Y), n, (n.X, cy)] : [(n.X, cy), n, (cx, n.Y)]);
+        }
+        // The share of ink stated for every edge holds for the new edges too, doors included.
+        if (cut.Count > 0)
+            k = shape.Select((a, i) => (A: a, B: shape[(i + 1) % shape.Count])).Min(e => e.A.Y == e.B.Y
+                ? Support(true, e.A.Y, Math.Min(e.A.X, e.B.X), Math.Max(e.A.X, e.B.X))
+                : Support(false, e.A.X, Math.Min(e.A.Y, e.B.Y), Math.Max(e.A.Y, e.B.Y)));
+        return new(shape.Select(q => new Pt((q.X + .5) * 1000 / w, (q.Y + .5) * 1000 * image.Ratio / h)).ToArray(), k)
+        { LeftOut = cut.Count == 0 ? 0 : cut.Min(c => (double)(c.Right - c.Left) * (c.Bottom - c.Top)) / (walls!.Foot * walls.Foot) };
 
         // Move a side to the face of its wall nearest the room: to a separate
         // face line just inside the chosen line (a window or a double wall), or
@@ -171,12 +282,6 @@ public static class RoomFinder
             for (int i = edge + 1; i <= last; i++) rest += ink[i];
             rest /= last - edge;
             return rest < peak / 2 && ink[first] >= peak / 2 ? Position(first, edge) : line;
-        }
-
-        RoomCandidate Candidate((int Left, int Right, int Top, int Bottom, int Support) r)
-        {
-            Pt PointAt(int u, int v) => new((u + .5) * 1000 / w, (v + .5) * 1000 * image.Ratio / h);
-            return new([PointAt(r.Left, r.Top), PointAt(r.Right, r.Top), PointAt(r.Right, r.Bottom), PointAt(r.Left, r.Bottom)], r.Support);
         }
 
         // Ink lines crossed by one ray, in order of distance from the start:
