@@ -409,14 +409,22 @@ public partial class Main : Window
         var survey = OpeningSurvey.Inspect(spaces, scale, 9, [], [], raster);
         int traces = current.Traces.Length;
         string failure = "The scan review window did not open.";
+        static IEnumerable<string> Texts(DependencyObject o) => LogicalTreeHelper.GetChildren(o).OfType<DependencyObject>().SelectMany(Texts).Concat(o is TextBlock t ? [t.Text] : []);
+        // Where the outlines come from: the third room was added, and one name has no outline.
+        spaces.Add(new([new(spaces[0].Corners[0].X, spaces[0].Corners[2].Y + 2), new(spaces[0].Corners[1].X, spaces[0].Corners[2].Y + 2),
+            new(spaces[0].Corners[1].X, spaces[0].Corners[2].Y + 6), new(spaces[0].Corners[0].X, spaces[0].Corners[2].Y + 6)], 20, []));
+        var scan = new PageScan(spaces, ["Outline from Find room.", null, "Added by Find room."], [.. doubts, null], [false, false, true], [new("PANTRY", spaces[0].Corners[1], 8)]);
         reviewingFloor = (d, rooms, alarm, good, picked) =>
         {
             try
             {
+                var texts = Texts((DependencyObject)d.Content).ToArray();
+                if (!texts.Contains("Outline from Find room.") || !texts.Contains("Added by Find room.") || !texts.Any(t => t.StartsWith("1 room name on this page is in no outline: PANTRY.")))
+                { failure = "The scan review does not say which outlines are from Find room or which names have none."; return; }
                 Shot("12-scan-review", (FrameworkElement)d.Content);
                 var tick = rooms[1].Checked;
-                failure = alarm == null || !alarm.Text.StartsWith("1 of 2 ") || !d.Shows(alarm) ? "The scan review does not show the warning at the top."
-                    : tick == null || tick.IsChecked == true || rooms[0].Checked != null ? "The tick for a doubtful scanned room is missing, already ticked or on the wrong room."
+                failure = alarm == null || !alarm.Text.StartsWith("1 of 3 ") || !d.Shows(alarm) ? "The scan review does not show the warning at the top."
+                    : tick == null || tick.IsChecked == true || rooms[0].Checked != null || rooms[2].Checked != null ? "The tick for a doubtful scanned room is missing, already ticked or on the wrong room."
                     : tick.Content is not TextBlock { Text: var reason } || !reason.Contains("wall about 6 ft") ? "The reason for the doubt is not beside the room."
                     : rooms[1].Wall.SelectedIndex != 2 || rooms[0].Wall.SelectedIndex != 1 ? "The bathroom board did not reach the washroom, or reached another room."
                     : rooms.Any(r => r.Include.IsChecked == true) ? "A scanned room starts selected." : "";
@@ -427,20 +435,21 @@ public partial class Main : Window
                 // The button takes the sound room only, also when the doubtful one had been selected.
                 rooms[1].Include.IsChecked = true;
                 good.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); d.UpdateLayout();
-                if (rooms[0].Include.IsChecked != true || rooms[1].Include.IsChecked == true || !picked.Text.Contains("Left out as doubtful: 2.")) { failure = "Selecting the good rooms took a doubtful one, or did not say which was left out."; return; }
+                if (rooms[0].Include.IsChecked != true || rooms[1].Include.IsChecked == true || rooms[2].Include.IsChecked == true
+                    || !picked.Text.Contains("Left out as doubtful: 2.") || !picked.Text.Contains("added by Find room): 3.")) { failure = "Selecting the good rooms took a doubtful one or an added one, or did not say which was left out."; return; }
                 good.BringIntoView(); d.UpdateLayout();
                 Shot("14-scan-review-select", (FrameworkElement)d.Content);
                 rooms[1].Include.IsChecked = true;
                 if (!d.Press().Contains("tick its red line") || !d.IsVisible) { failure = "A doubtful scanned room could be saved without its tick."; return; }
                 tick!.IsChecked = true;
                 good.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-                if (rooms.Any(r => r.Include.IsChecked != true)) { failure = "A doubtful room that was ticked as checked is not selected with the others."; return; }
+                if (rooms.Take(2).Any(r => r.Include.IsChecked != true)) { failure = "A doubtful room that was ticked as checked is not selected with the others."; return; }
                 // This page holds other measurements, so the window may still refuse the room, but no longer for the tick.
                 if (d.Press().Contains("tick its red line")) failure = "A doubtful scanned room is refused after its tick.";
             }
             finally { if (d.IsVisible) d.Close(); }
         };
-        try { ReviewFloor(page, raster, spaces, ["Sound", "Washroom"], new([page], 9, 0, 0, 1, false, false), [], [], [], survey, [], doubts); }
+        try { ReviewFloor(page, raster, spaces, ["Sound", "Washroom", ""], new([page], 9, 0, 0, 1, false, false), [], [], [], survey, [], scan.Doubts, scan: scan); }
         finally { reviewingFloor = null; }
         Rules.Require(failure == "", failure);
         Rules.Require(current.Traces.Length == traces, "The scan review saved a room by itself.");
@@ -522,7 +531,7 @@ public partial class Main : Window
         if (Testing) { Width = 1366; Height = 820; }
         await LoadProject(Documents.Sample(true), s => { using var f = App.SampleStream(); f.CopyTo(s); });
         Rules.Require(Plan.Source != null && Rows.Items.Count == 1 && current.Calculate().Area.Installed == 451, "First page smoke failed.");
-        Rules.Require(VersionLabel.Text.StartsWith("0.2.3.7 "), "Header shows the wrong version: " + VersionLabel.Text);
+        Rules.Require(VersionLabel.Text.StartsWith("0.2.3.8 "), "Header shows the wrong version: " + VersionLabel.Text);
         Rules.Require(StartVersion.Text.EndsWith("    " + AppVersion), "Start page shows the wrong version: " + StartVersion.Text);
         await Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
         Shot("01-worked-example");

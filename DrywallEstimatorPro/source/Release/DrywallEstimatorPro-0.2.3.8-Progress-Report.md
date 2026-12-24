@@ -1,5 +1,7 @@
 # Drywall Estimator Pro 0.2.3.7 / Progress report
 
+**Work in progress.** This is a development state of 0.2.3.8. The text below still describes 0.2.3.7 and will be replaced before the release.
+
 23 December 2026. Branch drywall-estimator-pro of derekwtgm/pie, built from 0.2.3.6 (commit 2a5e8f6).
 
 ## In short

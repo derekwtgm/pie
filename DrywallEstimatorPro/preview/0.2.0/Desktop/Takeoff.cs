@@ -111,7 +111,7 @@ public partial class Main
         Mouse.OverrideCursor = Cursors.Wait;
         try
         {
-            candidate = seed.HasValue ? RoomFinder.Find(raster, seed.Value, scale, words: RoomWords.Of(drawing, page))
+            candidate = seed.HasValue ? RoomFinder.Find(raster, seed.Value, scale, words: RoomWords.Of(drawing, page), ink: PlanInk.Of(drawing, page))
                 : forceAngles || AngledRoom.NeedsAngles(sketch.ToArray()) ? AngledRoom.Fit(raster,sketch.ToArray(),scale)
                 : GuidedRoom.Fit(raster, sketch.ToArray(), scale, vertices);
         }

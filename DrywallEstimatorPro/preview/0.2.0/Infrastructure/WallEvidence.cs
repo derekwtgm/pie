@@ -253,7 +253,7 @@ sealed partial class WallEvidence
         int words = horizontal ? acrossWords : downWords;
         int band = (int)Math.Max(2, Foot * .2), total = 0, walls = 0, run = 0, bare = 0;
         int low = Math.Max(0, line - band), high = Math.Min((horizontal ? height : width) - 1, line + band);
-        if (!drawn && fronts.Contains((horizontal, line, from, to))) return (1, 1, 0);
+        if (!drawn && (fronts.Contains((horizontal, line, from, to)) || ends.Contains((horizontal, line, from, to)))) return (1, 1, 0);
         for (int c = from / step + 1; c <= to / step - 1; c++)
         {
             total++;

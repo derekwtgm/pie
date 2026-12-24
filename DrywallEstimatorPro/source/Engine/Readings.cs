@@ -62,6 +62,8 @@ public static class Readings
                 result.Add(new(n, Duplicate, $"same text at the same place as on page {src}"));
             else if (n.Unit is Vertical.MetresOrFeet or Vertical.ElevationUnconfirmed)
                 result.Add(new(n, Ambiguous, "the drawing does not settle whether this is metres or feet"));
+            else if (n.Point != null)
+                result.Add(new(n, Contextual, "the height at the high or low point of a ceiling that is not flat"));
             else if (Datums.Contains(n.Surface) || n.Datum || Vertical.IsElevation(n))
                 result.Add(new(n, Contextual, "a datum or storey value, used to work out heights"));
             else if (RoomHeights.Contains(n.Surface) && n.Feet > 60)

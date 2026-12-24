@@ -9,6 +9,7 @@ public static class PickedNotes
     // Why a ceiling, wall or plate reading is never used as a height by itself; null when it may be.
     public static string? Refused(HeightNote n)=>
         n.Datum || Vertical.IsElevation(n)?"an elevation from the project datum, not a height above this floor":
+        n.Point is string point?point+", not the height of a flat ceiling":
         n.Unit?.Contains(Vertical.NoLegend,StringComparison.Ordinal)==true?"tag not in legend":
         n.Unit is null or Vertical.MetricDrawing or Vertical.MetresMetric or Vertical.FeetImperial?null:
         n.Unit=="m assumed" && n.From==null?"a bare number with three decimals, taken as an elevation in metres":
@@ -43,7 +44,10 @@ public static class PickedNotes
         notes.All(x=>x.From!=null)?" • worked out from two elevations: check that both are measured from the same level":
         notes.All(x=>x.Finish!=null)?" • the drawing does not say that this ceiling is drywall":
         notes.All(x=>x.Pointed)?" • an arrow runs from the note to another place on the drawing: check which ceiling it means":
+        notes.All(CeilingNotes.Low)?" • "+LowCeiling:
         " • none of these notes is certain by itself: check the drawing";
+    // Said of a height at or under CeilingNotes.LowForRoom, here and in Auto heights.
+    internal const string LowCeiling="this is low for the ceiling of a whole room and may be only a bulkhead or a lowered strip: check the drawing";
     // The kinds of notes that give a height directly, the same as in Auto heights.
     static bool Fits(bool ceiling,HeightNote n)=>ceiling?n.Surface is "Ceiling" or "Ceiling datum":n.Surface is "Wall" or "Top AFF";
     // Two levels of one sheet are both elevations, whether or not the line says EL.: the contractor who picks them checks the datum.
@@ -79,9 +83,10 @@ public static class PickedNotes
     public static bool SetByHand(Trace t)=>t.HeightSource is string s && (t.HeightStatus is null or HeightStatus.Confirmed ||
         s.StartsWith("Manual",StringComparison.Ordinal) || Picked(s));
     static bool Picked(string source)=>source.StartsWith(Direct+" • ",StringComparison.Ordinal) || source.StartsWith(TopMinusFloor,StringComparison.Ordinal);
-    // Rows of Auto heights that can be ticked, and those that start ticked: never one over a height set by hand.
+    // Rows of Auto heights that can be ticked, and those that start ticked: never one over a height set by hand, and never a ceiling
+    // with both a height and a slope, because only one of the two can be true of the whole ceiling.
     public static bool CanTick(HeightProposal p,Trace t)=>p.Applicable && !t.Locked && HeightResolver.Protected(t)==null;
-    public static bool StartsTicked(HeightProposal p,Trace t)=>CanTick(p,t) && !SetByHand(t) && p.Status is HeightStatus.High or HeightStatus.Medium;
+    public static bool StartsTicked(HeightProposal p,Trace t)=>CanTick(p,t) && !SetByHand(t) && p.Rise==null && p.Status is HeightStatus.High or HeightStatus.Medium;
 
     // A height taken from drawing notes that are no longer among the readings (ignored or corrected since).
     // A note still counts when it has the same value at the same place, or with the same text, on its page.

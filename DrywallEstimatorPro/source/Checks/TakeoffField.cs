@@ -4,7 +4,7 @@ using System.Text.Json;
 
 // Real-drawing takeoff validation (0.2.3.3 §17). For each reference room (measured by hand from the
 // drawing's printed dimensions), the page is calibrated at the reference scale and the room is taken off
-// two ways: automatically ("Scan building", BuildingScan.Detect) and with one click inside the room
+// two ways: automatically ("Scan building", ScanRooms.Detect) and with one click inside the room
 // ("Find room", RoomFinder.Find), the correction step a contractor uses when the scan misses a room.
 static class TakeoffField
 {
@@ -23,31 +23,37 @@ static class TakeoffField
             {
                 var raster = await doc.Render(byPage.Key);
                 var words = RoomWords.Of(doc, byPage.Key);
+                var ink = PlanInk.Of(doc, byPage.Key);
                 foreach (var byScale in byPage.GroupBy(r => r.GetProperty("page_units_per_foot").GetDouble()))
                 {
                     var scale = new Calibration(new(0, 0), new(byScale.Key, 0), 1);
                     var timer = System.Diagnostics.Stopwatch.StartNew();
-                    List<Space> spaces; string scanNote = "";
-                    try { spaces = BuildingScan.Detect(raster, scale); } catch (ArgumentException e) { spaces = []; scanNote = "scan refused: " + e.Message; }
-                    // The reasons the scan review shows beside a doubtful room.
-                    var doubts = RoomFinder.Doubts(raster, scale, spaces, words: words);
+                    PageScan scan; string scanNote = "";
+                    // The outlines and the reasons the scan review shows. Find room is given what the app gives it, the scan by itself.
+                    try { scan = ScanRooms.Detect(raster, scale, words, ink); } catch (ArgumentException e) { scan = new([], [], [], [], []); scanNote = "scan refused: " + e.Message; }
+                    var (shown, doubts, spaces) = (scan.Rooms, scan.Doubts, scan.Scanned);
                     double seconds = timer.Elapsed.TotalSeconds;
                     foreach (var r in byScale)
                     {
                         var at = new Pt(r.GetProperty("inside_point").GetProperty("x").GetDouble(), r.GetProperty("inside_point").GetProperty("y").GetDouble());
                         double refArea = r.GetProperty("area_sqft").GetDouble(), refPerim = r.GetProperty("perimeter_ft").GetDouble();
                         var notes = new List<string>(); if (scanNote.Length > 0) notes.Add(scanNote);
-                        var hit = spaces.Where(s => s.Contains(at)).OrderBy(s => s.Area).FirstOrDefault();
+                        var hit = shown.Where(s => s.Contains(at)).OrderBy(s => s.Area).FirstOrDefault();
                         double? sa = hit == null ? null : (double)hit.Area, sp = hit == null ? null : (double)Geometry.Measure([.. hit.Corners, hit.Corners[0]], false, scale);
                         if (hit == null) notes.Add("scan found no room at the point");
-                        else if (doubts[spaces.IndexOf(hit)] is string doubt) notes.Add("scan doubtful: " + doubt);
+                        else
+                        {
+                            int n = shown.IndexOf(hit);
+                            if (doubts[n] is string doubt) notes.Add("scan doubtful: " + doubt);
+                            if (scan.Notes[n] is string note) notes.Add("scan says: " + note);
+                        }
                         double? fa = null, fp = null;
                         // A click on a text or hatch pixel is refused; try nearby points as a user would.
                         foreach (var (dx, dy) in new[] { (0.0, 0.0), (4, 0), (-4, 0), (0, 4), (0, -4), (8, 8), (-8, -8), (8, -8), (-8, 8), (12, 0), (-12, 0) })
                         {
                             try
                             {
-                                var c = RoomFinder.Find(raster, new(at.X + dx, at.Y + dy), scale, spaces, words);
+                                var c = RoomFinder.Find(raster, new(at.X + dx, at.Y + dy), scale, spaces, words, ink);
                                 fa = (double)Geometry.Measure(c.Corners, true, scale); fp = (double)Geometry.Measure([.. c.Corners, c.Corners[0]], false, scale);
                                 if (c.Warning != null) notes.Add("find room warned: " + c.Warning);
                                 if (dx != 0 || dy != 0) notes.Add($"find room clicked {dx},{dy} units from the reference point");

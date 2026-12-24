@@ -16,7 +16,7 @@ public static partial class Datums
     // Level markers whose name alone proves nothing (L1, P2, GARAGE, ROOF, 1ST FLOOR) or whose value is
     // printed without a unit. The name of a level, and what it is the elevation of.
     const string Storeys="GROUND|MAIN|UPPER|LOWER|BASEMENT|BSMT|GARAGE|MEZZANINE|MEZZ|PENTHOUSE|ENTRY|PARKING|(?:NEW |EXIST(?:ING)? )?(?:1ST|2ND|3RD|\\d{1,2}TH|FIRST|SECOND|THIRD|FOURTH|FIFTH|SIXTH)";
-    const string Numbered="(?:LEVEL|LVL) [A-Z]?\\d{1,3}[A-Z]?(?: (?:NORTH|SOUTH|EAST|WEST|UPPER|LOWER))?|[LBP]-?\\d{1,2}(?: PARKING)?|(?:LOWER|PARKING|BASEMENT|UPPER) LEVEL \\d{1,2}";
+    const string Numbered="(?:LEVEL|LVL) [A-Z]?\\d{1,3}[A-Z]?(?: (?:NORTH|SOUTH|EAST|WEST|UPPER|LOWER))?|[LBP]-?\\d{1,2}(?: PARKING)?|(?:(?:U/G|UG|UNDERGROUND) )?PARKING P-?\\d{1,2}|(?:LOWER|PARKING|BASEMENT|UPPER) LEVEL \\d{1,2}";
     const string LevelNames="(?:"+Storeys+") (?:FLOOR|FLR|LEVEL|SLAB)(?: SLAB)?|"+Numbered+"|BASEMENT|BSMT|GARAGE|MEZZANINE|PENTHOUSE|CRAWL ?SPACE(?: SLAB)?|FOUNDATION|(?:UPPER |LOWER |MAIN |FLAT |PENTHOUSE )?ROOF(?:TOP)?";
     // A building or unit code around the name ("UNIT A05-UPPER FLOOR", "BK - L-1") does not change what it names.
     static readonly Regex Around=new(@"^(?:(?:(?:UNIT|BLDG|BUILDING) ?)?[A-Z0-9]{1,4}(?: [A-Z]{2,4})? ?- ?(?=[A-Z]))|\s*- ?(?:UNIT|BLDG|BUILDING) ?[A-Z0-9]{1,4}$",RegexOptions.CultureInvariant);
@@ -106,6 +106,8 @@ public static partial class Datums
             && (elevation || surface=="Level" && (agreed && !RoomLike.IsMatch(plain) || Regex.IsMatch(raw,@"^[+-]?\d+\.\d+'$") && how=="inline"));
         // T/O or U/S beside a number of more than 60 ft, whichever of metres and feet it is in: no room is that high.
         if(other is {Led:true} && Math.Abs(unit is Vertical.MetresOrFeet or "m assumed"?feet*.3048m:feet)>60) proved=true;
+        // Nor is a ceiling or a bulkhead lettered 108'-0" that high above its floor.
+        if(other is {Surface:"Ceiling datum" or "Bulkhead"} && unit==null && raw.Contains('\'') && feet>60) proved=true;
         return Math.Abs(feet)>10000?null:new(label,value,plain,surface,feet,unit,proved,how,text){Weak=other is {Weak:true}};
     }
 
@@ -234,8 +236,9 @@ public static partial class Datums
     public static (string System,long Units)? Measure(HeightNote n)
     {
         if(!n.HasValue || n.Rise!=null) return null;
-        if(n.Unit is Vertical.MillimetresInferred or Vertical.MetricDrawing or "m assumed" or Vertical.MetresMetric)
+        if(n.Unit is Vertical.MillimetresInferred or Vertical.MetricDrawing or "m assumed" or Vertical.MetresMetric or Vertical.MetresByFloors)
             return ("metric",(long)Math.Round(n.Feet*304.8m));
+        if(n.Unit==Vertical.FeetByFloors) return ("imperial",(long)Math.Round(n.Feet*192m));
         if(n.Unit==null && (n.Line.Contains('\'') || Regex.IsMatch(n.Line,@"\d\s*FT\b",RegexOptions.IgnoreCase))) return ("imperial",(long)Math.Round(n.Feet*192m));
         return null;
     }
@@ -297,23 +300,27 @@ public static partial class Datums
             long slack=0;
             if(dim==null && Lettered(t) is var (otherSystem,otherUnits,rounded)) (dim,slack)=((otherSystem,otherUnits),rounded);
             if(dim is not var (system,units) || units<=0) continue;
+            bool both=system=="imperial" && Vertical.TwoUnits(t,out _);
             // The value of a marker is not a dimension to it.
             if(markers.Any(n=>n.Datum && EndsWithValue(n.Line,piece.Text.Trim()) && Math.Abs(n.At!.Value.Y-piece.At.Y)<=3*Lettering(piece) && Math.Abs(n.At.Value.X-piece.At.X)<=80)) continue;
             var found=new List<(HeightNote Lo,HeightNote Hi,double Gap,long Off)>();
             foreach(var (lo,l) in floors)
             foreach(var (hi,h) in measured)
             {
-                if(ReferenceEquals(lo,hi) || l.System!=h.System || l.System!=system && l.System!=Open) continue;
-                long off=l.System==Open?OpenGap(h.Units-l.Units,system,units):Math.Abs(h.Units-l.Units-units);
-                if(off>(l.System==Open?OpenRounding:system=="imperial" && lo.Datum && hi.Datum?Rounding:slack)) continue;
+                // 3.07m [10'-0 3/4"] between two levels in metres: the text gives the length in their unit too.
+                bool other=l.System=="metric" && system=="imperial" && both;
+                if(ReferenceEquals(lo,hi) || l.System!=h.System || l.System!=system && l.System!=Open && !other) continue;
+                long off=l.System==Open?OpenGap(h.Units-l.Units,system,units):Math.Abs(h.Units-l.Units-(other?(long)Math.Round(units*304.8m/192):units));
+                if(off>(l.System==Open || other?OpenRounding:system=="imperial" && lo.Datum && hi.Datum?Rounding:slack)) continue;
                 // Higher elevations are drawn higher up the sheet; the dimension text lies between them.
                 double top=hi.At!.Value.Y,bottom=lo.At!.Value.Y;
                 if(top>=bottom || piece.At.Y<=top-piece.Size || piece.At.Y>=bottom+piece.Size) continue;
                 double gap=Math.Min(Math.Abs(piece.At.X-lo.At.Value.X),Math.Abs(piece.At.X-hi.At.Value.X));
                 if(gap>250) continue;
-                // The same level printed again in the column between the two: they belong to two drawings, one above the other.
+                // The same level printed again between the two, in the column of either: they belong to two drawings, one above the
+                // other or side by side.
                 double margin=.1*(bottom-top);
-                if(measured.Any(m=>(m.M==l && IsFloor(m.Note) && Repeats(m.Note,lo) || m.M==h && m.Note.Surface==hi.Surface && Repeats(m.Note,hi)) && m.Note.At!.Value.Y>top+margin && m.Note.At.Value.Y<bottom-margin)) continue;
+                if(measured.Any(m=>(m.M==l && IsFloor(m.Note) || m.M==h && m.Note.Surface==hi.Surface) && (Repeats(m.Note,lo) || Repeats(m.Note,hi)) && m.Note.At!.Value.Y>top+margin && m.Note.At.Value.Y<bottom-margin)) continue;
                 found.Add((lo,hi,gap+250*off,off));
             }
             // A pair that only comes close never puts an exact one in doubt.

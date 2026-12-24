@@ -65,13 +65,20 @@ public static class RoomFinder
     // compared with the room Scan building finds at the same point. Whatever
     // still looks doubtful is put in the warning. Pass the result of a scan of
     // this page at this scale to save scanning again, and the words printed on
-    // the page to tell bathrooms and closets from bedrooms.
-    public static RoomCandidate Find(Raster image, Pt seed, Calibration scale, List<Space>? spaces = null, IReadOnlyList<TextPiece>? words = null)
+    // the page to tell bathrooms and closets from bedrooms, and its lines to tell
+    // dimension lines from walls.
+    public static RoomCandidate Find(Raster image, Pt seed, Calibration scale, List<Space>? spaces = null, IReadOnlyList<TextPiece>? words = null,
+        PlanInk? ink = null) => Find(image, seed, scale, spaces, words, ink, null);
+
+    // A scan clicks in many rooms of one page and prepares the plan and its walls once for all of them.
+    internal static RoomCandidate Find(Raster image, Pt seed, Calibration scale, List<Space>? spaces, IReadOnlyList<TextPiece>? words, PlanInk? ink, ScanSheet? sheet)
     {
-        var room = Compare(image, seed, scale, spaces, words);
+        var room = Compare(image, seed, scale, spaces, words, ink, sheet);
         double area = (double)Geometry.Measure(room.Corners, true, scale);
         var notes = new List<string>();
         if (room.Warning != null) notes.Add(room.Warning);
+        else if (RoomWords.Two(words, room.Corners) is { } names)
+            notes.Add($"\"{names.Wet}\" and \"{names.Living}\" are both printed inside this outline. It may cover more than one room.");
         if (area < Small) notes.Add($"This outline is only {area:N0} sq ft. Check that it is a whole room and not a tub, a shower, a shaft or part of a room.");
         if (room.LeftOut is > 0 and <= Fixture)
             notes.Add($"A corner of about {room.LeftOut:N0} sq ft is left out. If that is a tub or shower and not a separate space, trace the room instead.");
@@ -89,9 +96,9 @@ public static class RoomFinder
         public double Value => Share - (Inside >= RoomLong ? RoomInside : Inside >= WallEvidence.LongInside ? WallInside : 0) - (Room.Unconfirmed.Length > 0 ? WeakSide : 0);
     }
 
-    static Reading Read(WallEvidence walls, RoomCandidate outline, Pt click, Calibration scale, IReadOnlyList<TextPiece>? words)
+    static Reading Read(WallEvidence walls, RoomCandidate outline, Pt click, Calibration scale, IReadOnlyList<TextPiece>? words, bool passages = false)
     {
-        var whole = Whole(walls, outline, click, words);
+        var whole = Whole(walls, outline, click, words, passages);
         decimal area;
         try { area = Geometry.Measure(whole.Corners, true, scale); }
         catch (ArgumentException)
@@ -111,7 +118,7 @@ public static class RoomFinder
         ArgumentException? refusal = null;
         Reading? Try(bool pale)
         {
-            try { return Read(walls, Outline(image, seed, foot, walls, pale), seed, scale, words); }
+            try { return Read(walls, Outline(image, seed, foot, walls, pale), seed, scale, words, true); }
             catch (ArgumentException e) { refusal = e; return null; }
         }
         return (Try(false), Try(true), refusal);
@@ -124,17 +131,31 @@ public static class RoomFinder
     static bool Settled(Reading shown, Reading rejected) => shown.Quiet && shown.Share >= Clear
         && (rejected.Area < (decimal)Small || (!rejected.Quiet || rejected.Share < Alone) && shown.Value - rejected.Value >= Lead);
 
-    static RoomCandidate Compare(Raster image, Pt seed, Calibration scale, List<Space>? spaces, IReadOnlyList<TextPiece>? words)
+    static RoomCandidate Compare(Raster image, Pt seed, Calibration scale, List<Space>? spaces, IReadOnlyList<TextPiece>? words, PlanInk? ink, ScanSheet? sheet)
     {
         double foot = Scale(image, scale);
-        var walls = new WallEvidence(image, foot, Paper(image, seed));
-        var (heavy, light, refusal) = Both(image, seed, foot, walls, scale, words);
+        int paper = Paper(image, seed);
+        Raster plan;
+        WallEvidence walls;
+        if (sheet != null) (plan, walls) = sheet.At(seed, paper);
+        else
+        {
+            plan = PlanInk.Clean(image, seed, foot, paper - 153, ink);
+            walls = new WallEvidence(plan, foot, paper);
+        }
+        var (heavy, light, refusal) = Both(plan, seed, foot, walls, scale, words);
+        if (plan != image && sheet == null && Better(heavy, light) is not { Quiet: true })
+        {
+            // Where lines were taken off and what is left is not clear, the outline with them may still follow the walls better.
+            var raw = Both(image, seed, foot, walls, scale, words);
+            (heavy, light) = (Better(heavy, raw.Heavy), Better(light, raw.Light));
+        }
         var found = Better(heavy, light);
         bool divided = heavy == null || light == null || !Agree(heavy.Area, light.Area);
         Space? space = null;
         try { space = (spaces ?? BuildingScan.Detect(image, scale)).Where(s => s.Contains(seed)).OrderBy(s => s.Area).FirstOrDefault(); }
         catch (ArgumentException) { /* Find room stands on its own where the page cannot be scanned. */ }
-        var scan = space == null ? null : Read(walls, new(space.Corners, walls.Weakest(space.Corners)), seed, scale, words);
+        var scan = space == null ? null : Read(walls, new(space.Corners, walls.Weakest(space.Corners)), seed, scale, words, true);
         // What Check finds is kept behind the main warning.
         RoomCandidate Warn(Reading shown, string warning) =>
             shown.Room with { Warning = shown.Quiet ? warning : warning + " " + shown.Room.Warning };
@@ -164,10 +185,12 @@ public static class RoomFinder
         return Warn(shown, $"Two ways of finding this room disagree: {shown.Area:N0} sq ft (shown) and {rejected.Area:N0} sq ft. Check every edge against the plan.");
     }
 
-    // An outline with the tubs, counters and shelves along its walls and without its closets, checked against the walls.
-    static RoomCandidate Whole(WallEvidence walls, RoomCandidate room, Pt click, IReadOnlyList<TextPiece>? words)
+    // An outline with the tubs, counters and shelves along its walls and, when asked, the passage to its door, and without
+    // its closets, checked against the walls.
+    static RoomCandidate Whole(WallEvidence walls, RoomCandidate room, Pt click, IReadOnlyList<TextPiece>? words, bool passages)
     {
         var (corners, width, depth) = walls.Complete(room.Corners, words);
+        if (passages) corners = walls.WithPassages(corners, RoomWords.Use(words, corners));
         double left = walls.Doubtful(corners, room.LeftOut, RoomWords.Use(words, corners));
         (corners, double asked) = walls.WithoutClosets(corners, click, RoomWords.Use(words, corners));
         if (asked > 0 && (left == 0 || asked < left)) left = asked;
@@ -177,19 +200,21 @@ public static class RoomFinder
     // For each room of a scan the reason to doubt its outline, in plain
     // language, or null. The outline is held against the walls on the drawing
     // and against what Find room gives for a click inside it.
-    public static string?[] Doubts(Raster image, Calibration scale, List<Space> spaces, CancellationToken token = default, IReadOnlyList<TextPiece>? words = null)
+    public static string?[] Doubts(Raster image, Calibration scale, List<Space> spaces, CancellationToken token = default, IReadOnlyList<TextPiece>? words = null) =>
+        Doubts(image, scale, spaces, token, words, null, null);
+
+    internal static string?[] Doubts(Raster image, Calibration scale, List<Space> spaces, CancellationToken token, IReadOnlyList<TextPiece>? words, PlanInk? ink, ScanSheet? sheet)
     {
         if (spaces.Count == 0) return [];
         double foot = Scale(image, scale);
-        var evidence = new Dictionary<int, WallEvidence>();
-        return spaces.Select(space =>
+        sheet ??= new(image, scale, ink);
+        return sheet.Each(spaces.Count, token, n =>
         {
+            var space = spaces[n];
             token.ThrowIfCancellationRequested();
             var clicks = Clicks(space);
             if (clicks.Length == 0) return "it is too thin to check";
-            // Rooms on the same paper share the evidence; small differences come from picture compression.
-            int paper = (Paper(image, clicks[0]) + 23) / 24 * 24;
-            if (!evidence.TryGetValue(paper, out var walls)) evidence[paper] = walls = new(image, foot, paper);
+            var (plan, walls) = sheet.At(clicks[0], Paper(image, clicks[0]));
             var room = walls.Check(new(space.Corners, 0));
             // The outline as Find room would show it, with a tub it stops at and without a closet it takes in.
             var whole = Read(walls, new(space.Corners, 0), clicks[0], scale, words);
@@ -197,6 +222,7 @@ public static class RoomFinder
             var reasons = new List<string>();
             if (whole.Inside >= WallEvidence.LongInside) reasons.Add($"a wall about {whole.Inside:N0} ft long runs inside it, so it may be more than one room");
             if (room.Unconfirmed.Length > 0) reasons.Add($"{room.Unconfirmed.Length} of its {space.Corners.Length} sides {(room.Unconfirmed.Length == 1 ? "does" : "do")} not follow a wall");
+            if (RoomWords.Apart(words, space.Corners, 1 / (double)scale.Factor) is { } names) reasons.Add($"\"{names.First}\" and \"{names.Second}\" are both printed inside it, so it may be more than one room");
             if (reasons.Count == 0 && share < WallEvidence.LeastShare) reasons.Add("much of its outline does not follow walls");
             if (space.Area < (decimal)Small) reasons.Add($"it is only {space.Area:N0} sq ft, which may be a tub, a shower or a shaft");
             decimal more = whole.Area - space.Area;
@@ -205,7 +231,7 @@ public static class RoomFinder
             Reading? found = null;
             foreach (var click in clicks.Take(3))
             {
-                var (heavy, light, _) = Both(image, click, foot, walls, scale, words);
+                var (heavy, light, _) = Both(plan, click, foot, walls, scale, words);
                 if ((found = Better(heavy, light)) != null) break;   // the next point may be clear of the lettering
             }
             if (found == null) { if (reasons.Count == 0 && share < Alone) reasons.Add("Find room gets no clear outline here and parts of this one do not follow walls"); }
@@ -214,12 +240,12 @@ public static class RoomFinder
             else if (reasons.Count == 0 && found.Room.LeftOut is > 0 and <= Fixture)
                 reasons.Add($"a corner of about {found.Room.LeftOut:N0} sq ft is left out, which may be a tub or shower");
             return reasons.Count == 0 ? null : string.Join("; ", reasons);
-        }).ToArray();
+        });
     }
 
-    static bool Agree(decimal a, decimal b) => Math.Abs(a - b) <= Same * Math.Min(a, b);
+    internal static bool Agree(decimal a, decimal b) => Math.Abs(a - b) <= Same * Math.Min(a, b);
 
-    static double Scale(Raster image, Calibration scale)
+    internal static double Scale(Raster image, Calibration scale)
     {
         double foot = image.Width / (1000 * (double)scale.Factor);
         // Below five pixels per foot a wall is about two pixels thick and cannot be told from a line.
@@ -228,7 +254,7 @@ public static class RoomFinder
     }
 
     // Points well inside a room, the one furthest from its sides first.
-    static Pt[] Clicks(Space space)
+    internal static Pt[] Clicks(Space space)
     {
         var p = space.Corners;
         double left = p.Min(c => c.X), top = p.Min(c => c.Y), across = p.Max(c => c.X) - left, down = p.Max(c => c.Y) - top;

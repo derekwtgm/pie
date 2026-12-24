@@ -36,6 +36,7 @@ public static class MarkerNames
     static readonly Regex Says=new(@" (?:ELEVATION|ELEV|EL)$",RegexOptions.NonBacktracking);
     static readonly Regex Ceiling=new(@"\b(?:CEILINGS?|CLG|GYPSUM|GWB|GYP|GB|DRYWALL|T-BAR|ACT)\b",RegexOptions.NonBacktracking);
     static readonly Regex Drop=new(@"\b(?:SOFFITS?|BULKHEADS?|B/H)\b",RegexOptions.NonBacktracking);
+    static readonly Regex Bulkhead=new("^(?:(?:GWB|GB|GYP|GYPSUM|DRYWALL) )?BULKHEAD$",RegexOptions.NonBacktracking);
     static readonly Regex Plate=new(@"\bPLATES?$|\bTRUSS(?:ES)? (?:BEARING|BRG)$",RegexOptions.NonBacktracking);
     // Plates of steel, laminate or brass, and the plate under a stud wall.
     static readonly Regex OtherPlate=new(@"\b(?:CAP|BASE|BEARING|BOTTOM|SILL|SOLE|STEEL|KNIFE|KICK|NAME|FACE|COVER|ADDRESS|CHECKER|TREAD|SCUFF|END|ANCHOR|CHANNEL|MM|THK) PLATES?$",RegexOptions.NonBacktracking);
@@ -49,10 +50,18 @@ public static class MarkerNames
     // A floor or level by its number alone, or a storey called a level as well: no room or finish is named like that.
     static readonly Regex Storey=new(@"^(?:LEVEL|LVL|FLOOR) [A-Z]?\d{1,3}[A-Z]?\b|\b(?:\d{1,2}(?:ST|ND|RD|TH)|FIRST|SECOND|THIRD|FOURTH|FIFTH|SIXTH|GROUND|MAIN|UPPER|LOWER|BASEMENT) (?:FLOOR|FLR|FL)(?: (?:LEVEL|LVL|SLAB|L?\d{1,2}))?$",RegexOptions.NonBacktracking);
 
+    // T/O WALL SECOND FLOOR, T/O PLATE - MAIN FLOOR: the wall or the plate of that storey, not the storey's floor.
+    static readonly Regex OfStorey=new(@"^(?<what>WALLS?|(?:WALL )?PLATES?)(?: ?[-@,] ?| )(?:(?:AT|OF|FOR) )?(?:(?:LEVEL|LVL|FLOOR) [A-Z]?\d{1,3}|(?:\d{1,2}(?:ST|ND|RD|TH)|FIRST|SECOND|THIRD|FOURTH|FIFTH|SIXTH|GROUND|MAIN|UPPER|LOWER|BASEMENT)(?: (?:FLOOR|FLR|FL|LEVEL|LVL))?)$",RegexOptions.NonBacktracking);
+    // A second elevation of the same line in brackets behind its name: FIRST FLOOR (138').
+    static readonly Regex Again=new(@"(?<=[A-Z]) ?\((?:EL(?:EV)? ?)?\d{1,4}(?:\.\d{1,3})?'?(?: ?- ?\d{1,2}"")?\)$",RegexOptions.CultureInvariant);
+    // Main, upper, lower, basement or garage floor elevation.
+    static readonly Regex FloorElevation=new("^[BGLMU]FE$",RegexOptions.NonBacktracking);
+
     // The name of a line, or null when the text names none.
     public static Name? Read(string spelled)
     {
         var s=spelled.Trim().TrimEnd(':','=','@','-',' ');
+        if(s.EndsWith(')')) s=Again.Replace(s,"");
         if(s.Length is <2 or >48 || !char.IsAsciiLetterOrDigit(s[0]) && s[0]!='(' || Refused.IsMatch(s)) return null;
         bool elevation=Says.IsMatch(s),tall=WallTop.IsMatch(s);
         string name=s;
@@ -64,6 +73,7 @@ public static class MarkerNames
             Name Of(string surface)=>new(surface,surface=="Level"?part:end+" "+part,true,false,elevation);
             if(Drop.IsMatch(part)) return Of(top?Support:"Bulkhead");
             if(Ceiling.IsMatch(part)) return Of(top?Support:"Ceiling datum");
+            if(top && OfStorey.Match(part) is {Success:true} of) return Of(of.Groups["what"].Value[^1] is 'L' || of.Groups["what"].Value.EndsWith("WALLS",StringComparison.Ordinal)?"Top":"Plate");
             if(Plate.IsMatch(part) && !OtherPlate.IsMatch(part)) return Of("Plate");
             if(top && (Stood.IsMatch(part) || part.EndsWith("ROOF",StringComparison.Ordinal))) return Of("Level");
             // The top of a window, a guard or a parapet, a roof's peak or a footing is no height of a room.
@@ -71,7 +81,9 @@ public static class MarkerNames
             if(top && Wall.IsMatch(part)) return Of("Top");
             return Of(Part.IsMatch(part)?"Structure":Support);
         }
+        if(FloorElevation.IsMatch(name)) return new("Level",name,false,false,elevation);
         if(tall) return new("Top",s,false,false,elevation);
+        if(Bulkhead.IsMatch(name)) return new("Bulkhead",name,false,true,elevation);
         if(Ceiling.IsMatch(name) && Regex.IsMatch(name,"(?:CEILING|CLG)$")) return new("Ceiling datum",name,false,true,elevation);
         if(Plate.IsMatch(name)) return OtherPlate.IsMatch(name)?null:new("Plate",name,false,true,elevation);
         if(Outer.IsMatch(name)) return null;
@@ -82,7 +94,7 @@ public static class MarkerNames
 
     // A quick look before the patterns: most of the text on a sheet names no line at all.
     static readonly string[] Leads=["T/","T.O","T .","T. O","T.0","TOP ","U/S","U.S","U/","UNDER","B/","B.O","B.0","BOTTOM"];
-    static readonly string[] Ends=["PLATE","BEARING","BRG","FLOOR","FLR"," FL","SLAB","LEVEL","LVL","CEILING","CLG","TRUSS","WALL H"];
+    static readonly string[] Ends=["PLATE","BEARING","BRG","FLOOR","FLR"," FL","SLAB","LEVEL","LVL","CEILING","CLG","TRUSS","WALL H","BULKHEAD","F.E","MFE","UFE","LFE","BFE","GFE"];
     public static bool MayLead(string raw)=>raw.Length<=60 && Leads.Any(w=>raw.Contains(w,StringComparison.OrdinalIgnoreCase));
     public static bool MayName(string raw)=>raw.Length<=60 && (MayLead(raw) || Ends.Any(w=>raw.Contains(w,StringComparison.OrdinalIgnoreCase)));
 
@@ -140,8 +152,10 @@ public static partial class Datums
         {
             var t=MarkerNames.Spelled(pieces[i].Text);
             bool agreed=Vertical.TwoUnits(t,out var one);
-            if(MarkerNames.Read(one) is {} name && !agreed) names.Add(new(name,[i],pieces[i]));
-            else if(one.Any(char.IsAsciiDigit) && MarkerNames.Split(one,MarkerValue) is var (n,value))
+            // T/O PLATE 103.050 is a name with its value, not a longer name.
+            var both=one.Any(char.IsAsciiDigit)?MarkerNames.Split(one,MarkerValue):null;
+            if(both==null && MarkerNames.Read(one) is {} name && !agreed) names.Add(new(name,[i],pieces[i]));
+            else if(both is var (n,value))
             {
                 if(Make(pieces[i],pieces[i],n.Plain,value,"inline",pieces[i].Text.Trim(),agreed,n) is Mark mark) marks.Add(mark);
                 continue;
@@ -195,7 +209,8 @@ public static partial class Datums
             int label=IndexOf(pieces,m.Label),value=IndexOf(pieces,m.Value);
             if(label>=0 && gone.Contains(label) || gone.Contains(value)) continue;
             var on=OnScale(m,all);
-            var peer=all.FirstOrDefault(o=>!m.Weak && !o.Weak && Supports(m,o))??on;
+            // A name other notes use as well is as good as any once its own text says that the value is an elevation (CLG EL. 109'-0").
+            var peer=all.FirstOrDefault(o=>(!m.Weak || m.Proved) && (!o.Weak || o.Proved) && Supports(m,o))??on;
             if(!m.Proved && (peer==null || OffScale(m,known))) continue;
             if(m.Surface==MarkerNames.Support) continue;
             // The top of a wall alone, with no level in its column, is a retaining or foundation wall on a site or foundation plan.
@@ -241,7 +256,10 @@ public static partial class Datums
     const string Open="open";
     const long OpenRounding=13;
     static (string System,long Units)? Printed(HeightNote n)=>Measure(n)??(n.Datum && n.HasValue && n.Unit==Vertical.MetresOrFeet?(Open,(long)Math.Round(n.Feet*304.8m)):null);
-    static long OpenGap(long apart,string system,long units)=>Math.Abs(apart-(system=="imperial"?(long)Math.Round(units/.192m):units));
+    // Feet and inches between two of them measure elevations in feet, or in metres on a sheet that is dimensioned in feet:
+    // 8'-1" between 19.15 and 16.69.
+    static long OpenGap(long apart,string system,long units)=>system!="imperial"?Math.Abs(apart-units):
+        Math.Min(Math.Abs(apart-(long)Math.Round(units/.192m)),Math.Abs(apart-(long)Math.Round(units*304.8m/192)));
     static readonly Regex OpenDim=new(@"^\d{1,2}\.\d{2,3}$",RegexOptions.NonBacktracking),UnitSaid=new("M\\b|'|\"",RegexOptions.NonBacktracking);
     // Dimensions lettered in other ways than feet and inches or whole millimetres, and how far their last decimal may be off.
     static (string System,long Units,long Rounded)? Lettered(string text)
@@ -250,6 +268,102 @@ public static partial class Datums
         if(OpenDim.IsMatch(text)) return (Open,(long)Math.Round(decimal.Parse(text,CultureInfo.InvariantCulture)*1000),0);
         if(Dimensions.Length(text) is not decimal feet) return null;
         return text.Contains('\'') || text.Contains("FT",StringComparison.Ordinal)?("imperial",(long)Math.Round(feet*192m),0):("metric",(long)Math.Round(feet*304.8m),text.Contains('.')?6:0);
+    }
+
+    // The storey a floor is named for, counted from the main floor (1); null for a garage, a landing, a roof or grade.
+    static readonly (Regex Name,int Rank)[] Ranks=[
+        (new(@"\b(?:BASEMENT|BSMT|LOWER (?:FLOOR|FLR|LEVEL)|[BL]FE)\b",RegexOptions.NonBacktracking),0),
+        (new(@"\b(?:(?:MAIN|GROUND|FIRST|1ST) (?:FLOOR|FLR|FL|LEVEL)|MFE|LEVEL 0?1)\b",RegexOptions.NonBacktracking),1),
+        (new(@"\b(?:(?:UPPER|SECOND|2ND) (?:FLOOR|FLR|FL|LEVEL)|UFE|LEVEL 0?2)\b",RegexOptions.NonBacktracking),2),
+        (new(@"\b(?:THIRD|3RD) (?:FLOOR|FLR|FL|LEVEL)\b",RegexOptions.NonBacktracking),3),
+        (new(@"\b(?:FOURTH|4TH) (?:FLOOR|FLR|FL|LEVEL)\b",RegexOptions.NonBacktracking),4)];
+    static readonly Regex LevelNumber=new(@"\bLEVEL 0?(?<n>[3-9]|[1-9]\d)\b",RegexOptions.CultureInvariant);
+    static readonly Regex OpenValue=new(@"^-?\d{1,4}\.\d{1,3} |[ :=@-]+\d{1,4}\.\d{1,3}$",RegexOptions.CultureInvariant);
+    static int? Rank(HeightNote n)
+    {
+        // The value itself is no part of the name: UPPER LEVEL 32.61.
+        var line=OpenValue.Replace(MarkerNames.Spelled(n.Line),"").Trim();
+        if(Side.IsMatch(line) || RoofName.IsMatch(line)) return null;
+        var found=Ranks.Where(r=>r.Name.IsMatch(line)).Select(r=>r.Rank).ToList();
+        if(LevelNumber.Match(line) is {Success:true} m) found.Add(int.Parse(m.Groups["n"].Value,CultureInfo.InvariantCulture));
+        return found.Count==1?found[0]:null;
+    }
+    // More than one storey is marked on the sheet, as on elevations and sections.
+    public static bool Several(IReadOnlyList<HeightNote> notes,int page)=>notes.Where(n=>n.Page==page && StoodOn(n)).Select(Rank).Where(r=>r!=null).Distinct().Count()>1;
+    // Whether two names mean the same storey: MAIN and LEVEL 1 do, SECOND FLOOR and BASEMENT do not. Null when the names do not
+    // tell: UPPER FLOOR is the second one or any above it.
+    public static bool? SameStorey(string a,string b)
+    {
+        static (string Name,int? Rank) Of(string s)
+        {
+            s=Regex.Replace(Vertical.Normal(s)," (?:FLOOR|FLR|FL|LEVEL)$","");
+            int? rank=LevelNumber.Match(s) is {Success:true} m?int.Parse(m.Groups["n"].Value,CultureInfo.InvariantCulture):Ranks.Where(r=>r.Name.IsMatch(s) || r.Name.IsMatch(s+" FLOOR")).Select(r=>(int?)r.Rank).FirstOrDefault();
+            return (s,rank);
+        }
+        var (x,y)=(Of(a),Of(b));
+        if(x.Name==y.Name || x.Rank!=null && x.Rank==y.Rank) return true;
+        if(x.Rank==null || y.Rank==null || (x.Name=="UPPER" || y.Name=="UPPER") && x.Rank>1 && y.Rank>1) return null;
+        return false;
+    }
+    static bool Undecided(HeightNote n)=>n.Unit is Vertical.MetresOrFeet or Vertical.ElevationUnconfirmed && n.HasValue && n.At!=null;
+    static bool InColumn(HeightNote a,HeightNote b)=>a.Marker!=null && b.Marker!=null?Aligned(a.Marker,b.Marker):Math.Abs(a.At!.Value.X-b.At!.Value.X)<=12;
+    // The unit of elevations printed with two decimals and none ("M.F.E. 13.60", "U.F.E. 16.69"), page by page: "metric",
+    // "imperial", or "open" where the floors contradict the rest of the drawings and nothing else decides. From one floor
+    // to the next, and from a floor to the top of its walls, 3.09 can only be metres and 10.1 only feet. Two different
+    // distances must say the same and none the other; where they agree with the other dimensions of the set, most of them. Against
+    // those dimensions one of the distances has to be from floor to floor: a hall can be 9.5 m high, and a low wall 3.5 ft. A page without such floors
+    // follows the pages that have them, for values in the same range, and is left out otherwise.
+    public static Dictionary<int,string> OpenUnits(IReadOnlyList<HeightNote> notes,string? system)
+    {
+        var result=new Dictionary<int,string>();
+        var pages=notes.Where(Undecided).GroupBy(n=>n.Page).ToDictionary(g=>g.Key,g=>g.ToList());
+        foreach(var (page,marks) in pages)
+        {
+            var metres=new HashSet<decimal>();var feet=new HashSet<decimal>();bool neither=false,between=false;
+            var floors=marks.Where(n=>IsFloor(n) && Rank(n)!=null).ToList();
+            foreach(var m in marks.Where(n=>floors.Contains(n) || n.Surface is "Top" or "Plate" or "Ceiling datum" || n.Surface=="Structure" && Overhead(n)))
+            {
+                // The nearest storey below it in its column.
+                if(floors.Where(f=>f.At!.Value.Y>m.At!.Value.Y && InColumn(f,m)).MinBy(f=>f.At!.Value.Y) is not {} floor) continue;
+                bool storey=floors.Contains(m);
+                if(storey && Rank(m)-Rank(floor)!=1) continue;
+                // ENTRY WALLS TOP PLATE over the second floor stands on another floor.
+                if(!storey && Words(m) is {Count:>0} own && !own.Overlaps(Words(floor))) continue;
+                decimal apart=decimal.Round((m.Feet-floor.Feet)*.3048m,2);
+                if(apart is >=2.1m and <=4.6m) {metres.Add(apart);between|=storey;}
+                else if(apart is >=7 and <=25) {feet.Add(apart);between|=storey;}
+                // 5.5 m to the next floor is a high storey, which only a metric set has: it cannot be feet either.
+                else if(storey && apart>0 && system!="metric") neither=true;
+            }
+            int m2=metres.Count,f2=feet.Count;
+            if(!neither && (m2+f2==0 || system=="metric" && m2==0 && !between)) continue;
+            between&=!neither;
+            result[page]=f2==0 && m2>1 && between || system=="metric" && m2>f2?"metric":m2==0 && f2>1 && between || system=="imperial" && f2>m2?"imperial":"open";
+        }
+        var said=result.Values.Where(v=>v!="open").Distinct().ToList();
+        if(said.Count!=1) return result;
+        var sure=result.Where(r=>r.Value!="open").SelectMany(r=>pages[r.Key]).Where(IsFloor).Select(n=>n.Feet*.3048m).ToList();
+        foreach(var (page,marks) in pages)
+            if(!result.ContainsKey(page) && marks.All(n=>n.Feet*.3048m>=sure.Min()-10 && n.Feet*.3048m<=sure.Max()+20)) result[page]=said[0];
+        return result;
+    }
+    public static HeightNote Settle(HeightNote n,string? system,IReadOnlyDictionary<int,string> pages)
+    {
+        if(!Undecided(n) || !pages.TryGetValue(n.Page,out var unit) || unit==system) return Vertical.Settle(n,system);
+        if(unit=="open") return n;
+        // Measured from the datum of its floors, a top of wall or a plate is an elevation like they are.
+        n=n with {Datum=n.Datum || n.Surface is "Top" or "Plate" or "Structure" || Vertical.IsElevation(n)};
+        return unit=="metric"?n with {Unit=Vertical.MetresByFloors}:n with {Feet=decimal.Round(n.Feet*.3048m,2),Unit=Vertical.FeetByFloors};
+    }
+
+    // TOP OF PLATE 19'-0" on a sheet that marks the second floor at 11'-0" is measured from the first floor: like the floors
+    // beside it, it is an elevation and not the height of the wall that stands on the upper floor.
+    public static List<HeightNote> FromLowerFloor(List<HeightNote> notes)
+    {
+        var floors=notes.Where(n=>StoodOn(n) && n.At!=null).GroupBy(n=>n.Page).ToDictionary(g=>g.Key,g=>g.ToList());
+        if(floors.Count==0) return notes;
+        return notes.Select(n=>n.Surface is "Plate" or "Top" or "Structure" && !n.Datum && n.From==null && n.At is Pt at && n.Feet is >=13 and <=60 && !n.Line.Contains(" to ",StringComparison.Ordinal)
+            && floors.TryGetValue(n.Page,out var on) && on.Any(f=>f.Feet>=6.5m && n.Feet-f.Feet>=6.5m && f.At!.Value.Y>at.Y && on.Any(g=>Math.Abs(g.Feet)<.5m && g.At!.Value.Y>f.At.Value.Y && InColumn(f,g)))?n with {Datum=true}:n).ToList();
     }
 
     // The words before a value that end in "@" or "=" say what the value is.
@@ -263,7 +377,7 @@ public static partial class Datums
     static readonly Regex Underside=new(@"\b(?:U/S|UNDERSIDE|UNDER SIDE|B/O|BOTTOM|BEARING|BRG|T/O (?:STEEL|JOISTS?|TRUSS(?:ES)?))\b",RegexOptions.NonBacktracking);
     static readonly Regex Local=new(@"\b(?:BEAMS?|BMS?|LINTELS?|GIRTS?|HEADERS?|GRADE|CAP)\b",RegexOptions.NonBacktracking);
     public static bool IsUnderside(string spelled)=>Underside.IsMatch(spelled) && !Local.IsMatch(spelled);
-    static bool Overhead(HeightNote n)=>n.Surface is "Plate" or "Ceiling datum" or "Bulkhead" || n.Surface=="Structure" && IsUnderside(MarkerNames.Spelled(n.Line));
+    static bool Overhead(HeightNote n)=>n.Surface is "Plate" or "Ceiling datum" or "Bulkhead" or "Top" || n.Surface=="Structure" && IsUnderside(MarkerNames.Spelled(n.Line));
     static readonly Regex Word=new(@"\b(?:[A-Z]{3,}|\d{1,2}(?:ST|ND|RD|TH)|[A-Z]+\d+)\b",RegexOptions.NonBacktracking);
     static readonly Regex Common=new("^(?:TOP|THE|PLATES?|CEILINGS?|CLG|WALLS?|TRUSS(?:ES)?|BEARING|ROOF|DECK|FLOORS?|FLR|LEVEL|LVL|SLAB|NEW|EXISTING|EXIST|EXG|PROPOSED|PROP|FUTURE|CONC|CONCRETE|STEEL|JOISTS?|FIN|FINISHED|FINISH|SHEATHING|STRUCTURE|STRUCT|ELEV|ELEVATION|UNDERSIDE|HIGH|LOW|HIGHER)$",RegexOptions.NonBacktracking);
     static readonly Regex StoreyWord=new(@"^(?:GROUND|MAIN|UPPER|LOWER|BASEMENT|BSMT|GARAGE|MEZZANINE|MEZZ|PENTHOUSE|ENTRY|FIRST|SECOND|THIRD|FOURTH|FIFTH|SIXTH|\d{1,2}(?:ST|ND|RD|TH))$",RegexOptions.NonBacktracking);
@@ -320,12 +434,15 @@ public static partial class Datums
                 // A whole storey marked between the two, also in another column (a mezzanine): it is no height of one room.
                 if(marks.Any(o=>StoodOn(o) && o.Unit==m.Unit && o.Feet-floor.Feet>=6.5m && m.Feet-o.Feet>=6.5m)) continue;
                 if(feet is <6.5m or >40 || Above(m) is not {} surface) continue;
-                // A dimension that says the same, to the quarter inch that elevations are rounded by, is the better source.
-                bool Same(HeightNote n)=>n.Surface==surface && Math.Abs(n.Feet-feet)<.022m;
+                // A wall that runs up past the roof or the framing marked over that floor is a parapet, not a wall of a room.
+                if(m.Surface=="Top" && marks.Any(o=>!ReferenceEquals(o,m) && Aligned(o.Marker!,m.Marker!) && (IsRoof(o) || o.Surface=="Structure") && o.Unit==m.Unit && o.Feet>=floor.Feet+6.5m && o.Feet<m.Feet-.5m)) continue;
+                // A dimension that says the same is the better source. Two elevations rounded to a quarter inch or to a centimetre
+                // differ from it by up to half an inch.
+                bool Same(HeightNote n)=>n.Surface==surface && Math.Abs(n.Feet-feet)<.042m;
                 if(printed.Any(Same) || result.Any(r=>r.Page==m.Page && r.Level==floor.Level && Same(r))) continue;
                 // One that needs an unconfirmed text recognition suggestion is itself only a suggestion.
                 string how=floor.Method==OcrText.Suggested?OcrText.Suggested:m.Method??floor.Method??Subtracted;
-                result.Add(CeilingNotes.Of(new HeightNote(m.Page,surface,feet,m.Line+" minus "+floor.Line,m.Sheet){At=m.At,Level=floor.Level,Unit=m.Unit??floor.Unit,Method=how,From=(m,floor)},m.Line));
+                result.Add(CeilingNotes.Of(new HeightNote(m.Page,surface,feet,m.Line+" minus "+floor.Line,m.Sheet){At=m.At,Level=floor.Level,Unit=(m.Unit??floor.Unit) is var unit && unit is Vertical.MetresByFloors or Vertical.FeetByFloors?null:unit,Method=how,From=(m,floor)},m.Line));
             }
         }
         return result;

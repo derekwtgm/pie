@@ -89,7 +89,9 @@ public static class HeightResolver
         var result=new List<(HeightNote,string)>();
         foreach(var n in notes)
         {
-            if(n.Surface is "Level" or "Floor" or "Floor AFF" or "Roof slope" || n.Surface=="Board note" && n.Tag==null) continue;
+            if(n.Surface is "Level" or "Floor" or "Floor AFF" or "Roof slope") continue;
+            // GYP BD 13MM is the thickness of a board. A number that can be a height is named in the row as not used.
+            if(n.Surface=="Board note" && n.Tag==null && n.Feet<3) continue;
             if(n.Page==t.Page && n.At is Pt at)
             {
                 var around=outlines.Where(o=>Inside(at,o)).ToList();
@@ -173,6 +175,15 @@ public static class HeightResolver
     // Why a printed value cannot be used as a height above this floor, or null when it can.
     static string? Unusable(HeightNote n)=>PickedNotes.Refused(n)??(n.Feet is <3 or >60?"outside 3 to 60 ft":null);
 
+    // True for a height whose own words name another storey than the sheet shows, false for one that names this storey or none,
+    // null when the app cannot tell. A dimension or a difference of two elevations stands at its floor and names nothing by itself,
+    // but on a sheet that marks several storeys a dimension from a floor to the top of its walls is for the walls on that floor.
+    static bool? Elsewhere(HeightNote n,string? storey,IReadOnlyList<HeightNote> notes)=>
+        n.Surface=="Top AFF" && n.Level!=null && n.From==null && n.Corrected==null && Datums.Several(notes,n.Page)?storey==null?null:!Datums.SameStorey(n.Level,storey):
+        n.Surface is not ("Ceiling" or "Wall" or "Plate" or "Bulkhead" or "Acoustic") || n.Level==null || n.From!=null || n.Corrected!=null || n.Datum || n.Line.Contains(" to ",StringComparison.Ordinal) || n.Line.Contains(" minus ",StringComparison.Ordinal)
+            || !Vertical.Normal(n.Line).Contains(Vertical.Normal(n.Level),StringComparison.Ordinal)?false:
+        storey==null?null:!Datums.SameStorey(n.Level,storey);
+
     public static HeightProposal Propose(Trace t,IEnumerable<Trace> traces,IReadOnlyList<HeightNote> notes,Func<int,string?> level)
     {
         if(t.Locked) return new(t.Id,HeightStatus.Confirmed,t.Ceiling?t.CeilingLevel:t.Height,t.Ceiling?t.RisePer12:null,"Contractor confirmed",[],"Locked. Automatic heights never change this measurement.");
@@ -185,6 +196,8 @@ public static class HeightResolver
         var slopes=new List<(HeightNote Note,string Why)>();
         foreach(var (n,why) in found)
         {
+            // LEVEL 2 CEILING 9'-0" is the ceiling of that storey, wherever it is lettered.
+            if(Elsewhere(n,level(t.Page),notes)==true){warnings.Add($"Not used: {n.Line}. This is a height on {n.Level}, and this sheet shows {level(t.Page)}.");continue;}
             // An elevation whose height above the floor is listed too is not listed a second time as not used.
             if(found.Any(x=>x.Note.From?.Upper==n)) continue;
             switch(n.Surface)
@@ -198,6 +211,10 @@ public static class HeightResolver
                     break;
                 case "Open to above":
                     warnings.Add("Open to above: a double-height space. Walls and ceiling here are taller than the storey; check the sections.");
+                    break;
+                // The high or low point of a slope: the row says what the number is, and it sets nothing.
+                case "Ceiling" when n.Point!=null:
+                    warnings.Add($"Not used: {n.Line}. This is {n.Point}, not the height of a flat ceiling or of a wall. The ceiling is sloped"+(CeilingNotes.Stepped(n.Point)?" or has more than one height."+(t.Ceiling?" Check the sections.":""):".")+(t.Ceiling?CeilingNotes.Stepped(n.Point) || found.Any(x=>x.Note.Surface=="Vault")?"":" Enter slope and ridge.":" Check the wall height on the sections."));
                     break;
                 case "Vault":
                     warnings.Add($"Vaulted or sloped ceiling noted ({n.Line}). Enter slope and ridge.");
@@ -216,6 +233,9 @@ public static class HeightResolver
                     break;
                 case "Other finish":
                     warnings.Add($"Another ceiling finish noted ({n.Line}; {n.Tag} = {n.Legend}). Its height is not used for drywall.");
+                    break;
+                case "Board note" when n.Tag==null:
+                    warnings.Add($"Not used: {n.Line}. The note does not say whether this is the height of a ceiling or about the board on a wall. If it is the height you need, enter it by hand.");
                     break;
                 case "Board note" or "Finish tag":
                     warnings.Add($"Not used: {n.Line} (tag not in legend).");
@@ -271,7 +291,8 @@ public static class HeightResolver
         var sources=used.Select(x=>x.Note).Distinct().ToArray();
         if(values[^1]-values[0]>Same)
             return new(t.Id,HeightStatus.Conflict,null,rise,"Conflicting notes",sources,
-                "Notes disagree: "+string.Join(", ",used.Select(x=>$"{x.Note.Feet:0.###} ft on p{x.Note.Page} ({x.Why})"))+". Confirm which applies."+notesText);
+                "Notes disagree: "+string.Join(", ",used.Select(x=>$"{x.Note.Feet:0.###} ft on p{x.Note.Page} ({x.Why})"))+". "+
+                (t.Ceiling?"Check which height is the main ceiling and enter it. A lower height may be only a bulkhead or a lowered strip, for example over cabinets.":"Confirm which applies.")+notesText);
         // OCR readings never raise confidence: alone they are Low, and they do not count as an
         // independent confirmation of a note read from embedded text.
         bool scanned=sources.All(OcrText.Unconfirmed);
@@ -280,10 +301,14 @@ public static class HeightResolver
         // uncertain do not make one another certain: together they still start unticked (Vertical.Uncertain).
         bool unknown=sources.All(x=>x.Finish!=null),subtracted=sources.All(x=>x.From!=null),
             pointed=!scanned && !unknown && !subtracted && sources.All(x=>x.Pointed),
-            mixed=!scanned && !unknown && !subtracted && !pointed && sources.All(Vertical.Uncertain);
+            // So low that it may not be the ceiling of the whole room.
+            low=sources.All(CeilingNotes.Low),
+            mixed=!scanned && !unknown && !subtracted && !pointed && !low && sources.All(Vertical.Uncertain);
         // The drawing says that this room has more than one ceiling height: a single printed one is not the whole ceiling's.
-        bool uneven=found.Any(x=>x.Note.Surface=="Open to above" || t.Ceiling && (x.Note.Surface=="Ceiling varies" || x.Note.Surface=="Vault" && rise==null));
-        string status=direct.Count==0 || uneven || sources.All(Vertical.Uncertain)?HeightStatus.Low:
+        // A height beside a slope (6:12 VAULTED CLG) keeps its status, because both are printed, but never starts ticked (PickedNotes.StartsTicked).
+        bool uneven=found.Any(x=>x.Note.Surface=="Open to above" || t.Ceiling && (x.Note.Surface is "Ceiling varies" or "Vault" || x.Note.Point!=null));
+        var unplaced=sources.Where(x=>Elsewhere(x,level(t.Page),notes)==null).ToList();
+        string status=direct.Count==0 || uneven || unplaced.Count==sources.Length || sources.All(Vertical.Uncertain)?HeightStatus.Low:
             used.All(x=>x.Note.General)?HeightStatus.Low:
             Independent(sources.Where(Vertical.Confirms))>1?HeightStatus.High:HeightStatus.Medium;
         // A value printed with a tolerance (+/-) is approximate on the drawing itself: it confirms nothing, so it never makes High.
@@ -292,12 +317,18 @@ public static class HeightResolver
         if(scanned) method+=" (OCR)";
         return new(t.Id,status,values[0],rise,method,[..sources,..slopes.Select(x=>x.Note).Distinct()],string.Join("; ",used.Select(x=>x.Why).Distinct())+"."+
             (scanned?" Read by OCR from a scanned page: check every digit against the drawing.":"")+
-            (unknown?" "+string.Join(" ",sources.Select(x=>x.Finish).Distinct().Select(f=>f==CeilingNotes.NotKnown
+            (unknown?" "+string.Join(" ",sources.Select(x=>x.Finish).Distinct().Select(f=>f==CeilingNotes.TileElsewhere
+                ?"The drawings also have acoustic ceilings, and this note does not say that this one is drywall: check the drawing before you use this height."
+                :f==CeilingNotes.NotKnown
                 ?"The app does not know what this ceiling is made of. It may be acoustic tile, not drywall: check the drawing before you use this height."
                 :$"The drawing gives this ceiling as {f}.")):"")+
             (subtracted?" Worked out from two elevations on the drawing: check that both are measured from the same level.":"")+
+            (sources.FirstOrDefault(x=>x.From?.Upper.Unit is Vertical.MetresByFloors or Vertical.FeetByFloors)?.From?.Upper.Unit is string by?$" The drawing prints no unit for them: they are taken as {(by==Vertical.MetresByFloors?"metres":"feet")}, because the distances between the marks do not fit {(by==Vertical.MetresByFloors?"feet":"metres")}.":"")+
             (pointed?(sources.Length==1?" An arrow runs from this note to another place on the drawing: check which ceiling it means.":" Arrows run from these notes to other places on the drawing: check which ceilings they mean."):"")+
-            (mixed?(sources.Any(x=>x.Pointed)?" None of these notes is certain by itself":sources.Any(x=>x.From!=null)?" Part of this was worked out from two elevations, and the rest is not certain either":" Part of this was read by OCR from a scanned page, and the rest does not say that the ceiling is drywall")+
+            (unplaced.Count>0 && unplaced.Count==sources.Length?$" This height is for {string.Join(" or ",unplaced.Select(x=>x.Level).Distinct())}, and the app does not know "+(level(t.Page) is string shown?$"whether that is the {shown} this sheet shows":"which storey this sheet shows")+": check that it is this room's storey.":"")+
+            (low?" "+char.ToUpperInvariant(PickedNotes.LowCeiling[0])+PickedNotes.LowCeiling[1..]+".":"")+
+            (t.Ceiling && rise!=null?" The drawing gives this ceiling both a height and a slope, so this row starts unticked: check which part of the ceiling the height is for.":"")+
+            (mixed?(sources.Any(x=>x.Pointed || CeilingNotes.Low(x))?" None of these notes is certain by itself":sources.Any(x=>x.From!=null)?" Part of this was worked out from two elevations, and the rest is not certain either":" Part of this was read by OCR from a scanned page, and the rest does not say that the ceiling is drywall")+
                 ": check the drawing before you use this height.":"")+
             (approximate?(sources.All(x=>x.Approximate)?" The drawing gives this height as approximate (+/-)":" One of the notes gives this height as approximate (+/-)")+": measure it on site before ordering.":"")+notesText);
     }

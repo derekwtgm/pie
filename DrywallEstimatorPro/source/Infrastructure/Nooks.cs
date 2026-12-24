@@ -311,4 +311,68 @@ sealed partial class WallEvidence
         }
         return points.ToArray();
     }
+
+    // Beside a closet or a bathroom a bedroom often runs on to its door as a passage 2.2 to 5.5 ft wide.
+    // Where a side stops short of a corner, with nothing drawn across the opening, not even the stub that
+    // holds a door frame, while the wall round the corner runs straight on, the outline is taken
+    // on to the wall at the end of the passage.
+    internal Pt[] WithPassages(Pt[] corners, RoomUse use)
+    {
+        for (int round = 0; round < 2; round++)
+        {
+            Pt[]? larger = null;
+            for (int i = 0; i < corners.Length && larger == null; i++)
+                larger = Passage(corners, i, true, use) ?? Passage(corners, i, false, use);
+            if (larger == null) break;
+            corners = larger;
+        }
+        return corners;
+    }
+
+    // Ends of passages, which may be all door.
+    readonly HashSet<(bool, int, int, int)> ends = [];
+
+    // The outline with the passage at the first or the last corner of a side, or null.
+    Pt[]? Passage(Pt[] corners, int side, bool first, RoomUse use)
+    {
+        int n = corners.Length, start = first ? side : (side + 1) % n;
+        Pt corner = corners[start], other = corners[first ? (side + 1) % n : side], next = corners[first ? (side + n - 1) % n : (side + 2) % n];
+        if (Place(corners, side) is not { } e || Place(corners, first ? (side + n - 1) % n : (side + 1) % n) is not { } round || round.Horizontal == e.Horizontal) return null;
+        bool level = e.Horizontal;
+        double unit = width / 1000.0;
+        double Along(Pt p) => (level ? p.X : p.Y) * unit;
+        double Across(Pt p) => (level ? p.Y : p.X) * unit;
+        int line = e.Line, near = (int)Along(corner), turn = Math.Sign(Along(other) - near), o = -Math.Sign(Across(next) - Across(corner));
+        int Feet(double feet) => (int)(feet * Foot);
+        if (turn == 0 || o == 0) return null;
+        // The corner points out of the room, or the passage would lie inside it.
+        Pt Point(double along, double across) => level ? new(along / unit, across / unit) : new(across / unit, along / unit);
+        if (new Space(corners, 0, []).Contains(Point(near + turn * Foot, line + o * Foot))) return null;
+        // The other wall of the passage, where the side begins.
+        int far = 0, widest = Math.Min(Feet(5.5), e.To - e.From - Feet(2));
+        for (int w = Feet(2.2); w <= widest && far == 0; w++)
+            if (Inked(!level, near + turn * w, line + o * Feet(.1), line + o * Feet(.6), 0) >= .9) far = near + turn * w;
+        if (far == 0) return null;
+        for (int d = -Feet(.1); d <= Feet(.5); d++)
+        {
+            int at = line + o * d;
+            if (Inked(level, at, near + turn * Feet(.15), far - turn * Feet(.2), 1) <= .25 && Inked(level, at, near + turn * Feet(.15), near + turn * Feet(.4), 1) <= .5) continue;
+            // An extension or grid line, often dashed, runs on through the wall round the corner and has no second face.
+            if (Inked(level, at, near - turn * Feet(.6), near - turn * Feet(1.6), 1) < .4 || Faced(level, at, near + turn * Feet(.15), far - turn * Feet(.2), 1).Share > .2) return null;
+        }
+        for (int d = Feet(1.5); d <= Feet(7.5); d++)
+        {
+            int end = line + o * d;
+            // The wall at the end has the door in it. It is known by going on behind one of the two side walls.
+            if (Faced(level, end, far + turn * Feet(.6), far + turn * Feet(2.1), 1).Share < .8 && Faced(level, end, near - turn * Feet(.6), near - turn * Feet(2.1), 1).Share < .8) continue;
+            if (Inked(level, end, near + turn * Feet(.1), far - turn * Feet(.1), 1) < .05) continue;
+            // A bathroom may open off the passage to a bedroom, so that wall may have a door.
+            if (Faced(!level, near, line, end, Feet(.25)).Share < .8 || (use == RoomUse.Wet ? Faced(!level, far, line, end, 2).Share < .8
+                : !Follows(!level, far, Math.Min(line, end), Math.Max(line, end), .4))) return null;
+            ends.Add((level, end, Math.Min(near, far), Math.Max(near, far)));
+            Pt[] passage = [Point(near + .5, end + .5), Point(far + .5, end + .5), Point(far + .5, line + .5)];
+            return [.. corners.Take(start), .. first ? passage : passage.Reverse(), .. corners.Skip(start + 1)];
+        }
+        return null;
+    }
 }

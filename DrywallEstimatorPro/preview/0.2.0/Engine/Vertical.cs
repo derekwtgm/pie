@@ -26,6 +26,9 @@ public record HeightNote(int Page,string Surface,decimal Feet,string Line,string
     public string? Finish { get; init; }
     // A line with an arrowhead runs from this ceiling plan tag to another place (CeilingTags.Points): it may be a beam or a bulkhead there.
     public bool Pointed { get; init; }
+    // What a ceiling height is when it is only that of the high or low point of a slope (CeilingNotes.AtPoint): "the height under the
+    // ridge beam". It is never the height of a flat ceiling or of the walls. Null for every other note.
+    public string? Point { get; init; }
     // The lettering of a level marker's name, which shows the column it stands in.
     internal TextPiece? Marker { get; init; }
     // Where the first storey named below it in that column without a value that could be read stands (Datums.Unread).
@@ -37,7 +40,7 @@ public record HeightNote(int Page,string Surface,decimal Feet,string Line,string
     public bool HasValue => Feet!=0 || Surface is "Floor" or "Level" or "Floor AFF";
     public override string ToString()=>$"p{Page} {Sheet} • {Surface}"+(Datum && !Vertical.IsElevation(this) && Surface is not ("Level" or "Ceiling datum")?" elevation":"")+
         (Rise is decimal r?$" {r:0.##}/12":HasValue?$" {Feet:0.###} ft":"")+
-        (Unit==null?"":" ("+Unit+")")+(Finish==null?"":" • "+Finish)+(Legend==null?"":" • "+Tag+" = "+Legend)+(Room==null?"":" • "+Room)+(General?" • typical":"")+(Method==null?"":Method==Datums.Subtracted?" • worked out from two elevations":" • read by "+Method)+(Corrected==null?"":" • "+Corrected)+$" • {Line}";
+        (Unit==null?"":" ("+Unit+")")+(Finish==null?"":" • "+Finish)+(Point==null?"":" • "+Point)+(Legend==null?"":" • "+Tag+" = "+Legend)+(Room==null?"":" • "+Room)+(General?" • typical":"")+(Method==null?"":Method==Datums.Subtracted?" • worked out from two elevations":" • read by "+Method)+(Corrected==null?"":" • "+Corrected)+$" • {Line}";
 }
 // One positioned line of drawing text. Size is the character height in page units.
 public record TextPiece(string Text,Pt At,double Size)
@@ -51,6 +54,8 @@ public static class Vertical
 {
     public const string MillimetresInferred="mm inferred", MetresOrFeet="m or ft unconfirmed", MetricDrawing="mm (metric drawing)",
         MetresMetric="m (metric drawing)", FeetImperial="ft (imperial drawing)",
+        // No unit printed: the distances between the floors only fit this one (Datums.OpenUnits).
+        MetresByFloors="m (by the distances between the marks)", FeetByFloors="ft (by the distances between the marks)",
         // An EL value measured from the project datum. A bare number keeps its unit open until the set settles it.
         Elevation="elevation", ElevationUnconfirmed="elevation, m or ft unconfirmed",
         ElevationMetric="elevation, m (metric drawing)", ElevationImperial="elevation, ft (imperial drawing)";
@@ -92,7 +97,7 @@ public static class Vertical
         return n;
     }
 
-    static readonly Regex SurveyLevel=new(@"^[BGLMU]FE\b",RegexOptions.NonBacktracking);
+    static readonly Regex SurveyLevel=new(@"^[BGLMU]FE\b|\b[BGLMU]FE$",RegexOptions.NonBacktracking);
 
     public static decimal Dimension(string input)
     {
@@ -251,7 +256,9 @@ public static class Vertical
                     if(Parse(page,pair.Value,sheet,pair.Value) is HeightNote tagged) yield return tagged with {At=at};
                 continue;
             }
-            var note=Parse(page,line,sheet,piece.Text.Trim())??CeilingNotes.Read(page,line,sheet,piece.Text.Trim());
+            HeightNote? One(string text)=>Parse(page,text,sheet,piece.Text.Trim())??CeilingNotes.Read(page,text,sheet,piece.Text.Trim());
+            // 9'-7" CLG UNDER RIDGE BEAM: the rest is read as usual, and the note keeps what the number is.
+            var note=CeilingNotes.WithoutPoint(line,out var point) is string flat && One(flat) is {Surface:"Ceiling" or "Vault",HasValue:true} high?high with {Point=point}:One(line);
             if(note!=null) {yield return note with {At=at};continue;}
             // Several notes printed on one line ("BULKHEAD @6'9" BULKHEAD @6'10"") are read one by one.
             var parts=Several.Split(line);
@@ -264,6 +271,7 @@ public static class Vertical
     const string FeetValue=@"[+-]?\d{1,4}(?:'(?:\s*-?\s*\d{1,2}(?:\s+\d{1,2}/\d{1,2})?\s*"")?|(?:\.\d{1,3})?\s*(?:'|FT))",MetreValue=@"[+-]?\d{1,4}\.\d{1,3}\s*M|\d{3,6}(?:\s*MM)?";
     const string EitherValue="(?:"+FeetValue+"|"+MetreValue+")";
     static readonly Regex Two=new(@"(?:^|[^\d.'])(?<a>"+EitherValue+@")\s*(?:/\s*(?<b>"+EitherValue+@")|\(\s*(?<b>"+EitherValue+@")\s*\)|(?<square>\[)\s*(?<b>"+EitherValue+@")\s*\])(?:$|(?<after>[^\w.'""]))",RegexOptions.NonBacktracking);
+    static readonly Regex Apart=new(@"^(?<a>"+FeetValue+@") (?<b>\d{1,3}\.\d{1,3} ?M)$|^(?<a>\d{1,3}\.\d{1,3} ?M) (?<b>"+FeetValue+")$",RegexOptions.NonBacktracking);
     // One value printed in feet and in metres ("12.70 m (41.67 ft)", "68'-6\"/20.89M", "9'-0\" [2.7M]").
     // True when they agree within the rounding of the coarser one: the line is returned with the value in feet
     // only. Otherwise the line is returned as printed, which no label rule reads: when the two contradict each
@@ -271,8 +279,10 @@ public static class Vertical
     public static bool TwoUnits(string line,out string one)
     {
         one=line;
-        if(line.AsSpan().IndexOfAny("/([")<0 || !Imperial(line) && !line.Contains("FT",StringComparison.Ordinal)) return false;
-        var m=Two.Match(line);
+        if(!Imperial(line) && !line.Contains("FT",StringComparison.Ordinal)) return false;
+        var m=line.AsSpan().IndexOfAny("/([")<0?Match.Empty:Two.Match(line);
+        // Side by side with nothing between them, both lettered with their units: 12'-1" 3.68 M, 3.30 M 10'-9 3/4".
+        if(!m.Success && line.Contains('M') && line.Contains('.')) m=Apart.Match(line);
         if(!m.Success) return false;
         string a=m.Groups["a"].Value,b=m.Groups["b"].Value;
         bool imperial=Imperial(a);
@@ -404,7 +414,7 @@ public static class Vertical
             if(deg is >0 and <=60)
                 return new(page,roof?"Roof slope":"Slope",0,raw,sheet){Rise=decimal.Round((decimal)(12*Math.Tan(deg*Math.PI/180)),4)};
         }
-        if(Regex.IsMatch(line,@"\b(?:VAULTED|CATHEDRAL|SLOPED|SLOPE|SLOPING|SCISSOR) (?:CLG|CEILING)\b") && line.Length<=60)
+        if(Regex.IsMatch(line,@"\b(?:VAULTED|CATHEDRAL|SLOPED|SLOPE|SLOPING|SCISSOR) (?:CLG|CEILING)\b") && line.Length<=60 || CeilingNotes.SlopedAlone(line))
             return new(page,"Vault",0,raw,sheet);
         // C.H. VARIES: whatever other height is printed in the room, it is not the height of the whole ceiling.
         if(Regex.IsMatch(line,@"^(?:C ?H|CLG(?: HT| HEIGHT)?|CEILING(?: HT| HEIGHT)?)[ .:]*VARIES$")) return new(page,"Ceiling varies",0,raw,sheet);
@@ -635,8 +645,9 @@ public static class Vertical
         if(a.All(Uncertain)) return "Low confidence";
         return a.Where(Confirms).Select(x=>x.Page).Distinct().Count()>1?"High confidence":"Medium confidence";
     }
-    // Read by text recognition, for a ceiling not known to be drywall, worked out from two elevations, or with an arrow to another place.
-    public static bool Uncertain(HeightNote n)=>OcrText.Unconfirmed(n) || n.Finish!=null || n.From!=null || n.Pointed;
+    // Read by text recognition, for a ceiling not known to be drywall, worked out from two elevations, with an arrow to another place,
+    // or lower than a whole room usually is.
+    public static bool Uncertain(HeightNote n)=>OcrText.Unconfirmed(n) || n.Finish!=null || n.From!=null || n.Pointed || CeilingNotes.Low(n);
     // Only a note read from printed text, without a tolerance (+/-), can confirm another sheet, and only one for a drywall ceiling
     // or a wall: the height of a ceiling of another or unknown finish says nothing about drywall.
     public static bool Confirms(HeightNote n)=>n.Method is not (OcrText.Method or OcrText.Suggested) && !n.Approximate && n.Finish==null && !n.Pointed;

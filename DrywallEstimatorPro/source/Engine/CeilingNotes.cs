@@ -11,6 +11,12 @@ public static class CeilingNotes
 {
     // HeightNote.Finish: a ceiling height with nothing beside it that says what the ceiling is made of.
     public const string NotKnown = "finish not known";
+    // A ceiling this low is as often a bulkhead or the lowered strip over kitchen cabinets as the ceiling of a whole room. Canadian building
+    // codes ask for about 2.1 m of headroom in the living areas of a dwelling, which drawings round to 7'-0" (2134 mm). Basements as low
+    // and lower exist, so the height is still offered. It only never starts ticked.
+    public const decimal LowForRoom = 7;
+    // The same 7'-0" is lettered 2134, 2135 or 2140 on metric drawings, which is a hair more.
+    public static bool Low(HeightNote n) => n.Surface == "Ceiling" && n.HasValue && n.Feet < LowForRoom + .03m;
     // Far more than any line needs: a busy computer can hold up a thread for a quarter of a second.
     static readonly TimeSpan Limit = TimeSpan.FromSeconds(10);
     static Regex Words(string pattern) => new(@"\b(?:" + pattern + @")(?:\b|$)", RegexOptions.CultureInvariant, Limit);
@@ -72,6 +78,8 @@ public static class CeilingNotes
     // Words before a ceiling label that only describe how it is built are not a room (U/S GB CEILING).
     public static bool Construction(string words) => Rest(words).Length == 0;
     public static bool Drywall(string words) => Board.IsMatch(words);
+    // A drywall finish with no word for ceiling or bulkhead beside it (GWB 2100).
+    public static bool BoardAlone(string line) => Board.IsMatch(line) && !Named.IsMatch(line);
 
     // Words in front of CEILING or CLEAR that make the number a limit, a clearance or a distance, not the ceiling's height.
     static readonly Regex Limited = Words("MIN|MINIMUM|MAX|MAXIMUM|LEAST|LESS|MORE|THAN|EXCEED(?:S|ING)?|HEADROOM|OPENINGS?|CLEARANCE|WIDTH|WIDE"), Leads = new(@"\b(?:AT|TO|FROM|ABOVE|BELOW|OVER|UNDER|ON|WITH|THRU|THROUGH)$", RegexOptions.CultureInvariant), Numbered = new(@"\b(?:ROOM|RM|SUITE|UNIT|NO|#)$", RegexOptions.CultureInvariant);
@@ -122,10 +130,99 @@ public static class CeilingNotes
         if (room.Length == 0) room = null;
         return Slope.IsMatch(words);
     }
+    // The same words behind the ceiling (CEILING VAULTED, ABOVE), or VAULTED alone, as house plans letter it over or under a room name.
+    // SLOPED alone can be a floor, a roof or a counter.
+    static readonly Regex Behind = new(@"^(?:(?:THE |THIS )?(?:CEILINGS?|CLGS?)(?: IS| TO BE)?,? (?:VAULTED|VAULTS|CATHEDRAL|SLOPED|SLOPES|SLOPING)\b(?!,? (?:ROOF|JOISTS?|TRUSS(?:ES)?|INSULATION|DETAIL))|\(?(?:VAULTED|CATHEDRAL)\)?$)", RegexOptions.CultureInvariant, Limit);
+    public static bool SlopedAlone(string line) => line.Length <= 60 && Behind.IsMatch(line);
+
+    // The high or low point of a sloped ceiling, in the words of a note about its height. What is returned says what the number is.
+    static readonly (string Words, string Name)[] Points =
+        [(@"RIDGE ?BEAM", "the height under the ridge beam"), (@"RIDGE(?: (?:LINE|BOARD))?", "the height at the ridge"), ("PEAK|APEX", "the height at the peak"),
+         (@"HI(?:GH(?:EST)?)? ?(?:POINT|PT)|HP|H/P", "the height at the highest point"), (@"HI(?:GH(?:ER|EST)?)? ?(?:SIDE|END|PART)", "the height at the high side"), ("HIGHEST", "the highest height"),
+         (@"LOW(?:EST)? ?(?:POINT|PT)|LP|L/P", "the height at the lowest point"), (@"LOW(?:ER|EST)? ?(?:SIDE|END|PART)", "the height at the low side"), ("LOWEST", "the lowest height"),
+         ("EAVES?", "the height at the eave"), ("KNEE ?WALLS?", "the height at the knee wall")];
+    // The point with the words around it: UNDER RIDGE BEAM, @ PEAK, (LOW END), HEIGHT TO HIGHEST POINT OF the ceiling named next.
+    static readonly Regex Where = new(@"\(?\s?(?:(?<lead>@\s?|\b(?:MEASURED|TAKEN|AT|TO|UNDER|BELOW|FROM|OF|U/S|UNDERSIDE)\s)|\b(?:THE|ITS|THIS|HEIGHT|HT)\s)*\b(?<at>" + string.Join("|", Points.Select(p => p.Words)) + @")\b(?:\s(?:ABOVE|ONLY|OF(?: THE)?(?=\s(?:CEILING|CLG|VAULTED|SLOPED)\b)|OF (?:THE )?(?:VAULT|SLOPE|ROOF|ROOM)\b))?\s?\)?,?", RegexOptions.CultureInvariant, Limit);
+    // HIGH SIDE and LOWEST can also be the parts of a ceiling with a step in it: only a ridge, a peak, an eave or a point means a slope.
+    public static bool Stepped(string point) => point is "the height at the high side" or "the highest height" or "the height at the low side" or "the lowest height";
+    static string PointName(Match m) => Points.First(p => Regex.IsMatch(m.Groups["at"].Value, "^(?:" + p.Words + ")$", RegexOptions.CultureInvariant)).Name;
+    static readonly Regex NamesCeiling = Words("CEILINGS?|CLGS?|CH|C H");
+    // A line about a ceiling height without the words for the point: the rest is read like any other note. Null when it names no point.
+    public static string? WithoutPoint(string line, out string? point)
+    {
+        point = null;
+        if (line.Length > 90 || !line.Any(char.IsDigit) || !NamesCeiling.IsMatch(line) || Where.Match(line) is not { Success: true } m) return null;
+        point = PointName(m);
+        return Vertical.Normal(line.Remove(m.Index, m.Length).Insert(m.Index, " ")).TrimStart('-', ',', ':', ' ').TrimEnd('-', ',', ' ');
+    }
+    // CEILING HEIGHT = 9'-7" over UNDER RIDGE BEAM: the next line of the same note says that this is only one point of a slope. RIDGE or
+    // EAVE alone beside a height can be the name of another line on the drawing: those need a word that leads to them.
+    public static HeightNote AtPoint(HeightNote n, IReadOnlyList<TextPiece> lines)
+    {
+        if (n.Surface is not ("Ceiling" or "Vault") || !n.HasValue || n.Point != null || n.At is not Pt at || lines.FirstOrDefault(l => l.At == at) is not { W: > 0 } line || line.H > line.W) return n;
+        foreach (int way in new[] { 1, -1 })
+            for (var from = line; from != null;)
+            {
+                var next = lines.Where(l => l != from && (l.At.Y - from.At.Y) * way is var off && off > .8 * from.Size && off <= 2 * from.Size && Math.Abs(l.Size - from.Size) <= .2 * from.Size && l.W > l.H
+                    && (Math.Abs(Left(l) - Left(from)) <= from.Size || Math.Abs(l.At.X - from.At.X) <= from.Size || Math.Abs(l.At.X + l.W / 2 - from.At.X - from.W / 2) <= from.Size)).MinBy(l => Math.Abs(l.At.Y - from.At.Y));
+                if (next == null) break;
+                var words = Regex.Replace(Vertical.Normal(next.Text), " OF(?: THE)?(?: VAULTED| SLOPED)? (?:CEILING|CLG)$", "").TrimEnd('.');
+                if (Where.Match(words) is { Success: true } m && m.Length == words.Length && (m.Groups["lead"].Success || !Regex.IsMatch(words, @"^\(?(?:RIDGE|EAVE|KNEE)")))
+                {
+                    var both = way > 0 ? $"{n.Line} {next.Text.Trim()}" : $"{next.Text.Trim()} {n.Line}";
+                    return n with { Line = both, Point = PointName(m) };
+                }
+                // The label and its height can be two lines already joined: the words for the point come after both.
+                from = n.Line.Contains(next.Text.Trim(), StringComparison.Ordinal) ? next : null;
+            }
+        return n;
+    }
+    // SLOPED over CEILING, also lettered up the page: one note on two lines.
+    static readonly Regex SlopeWord = new("^(?:VAULTED|CATHEDRAL|SLOPED|SLOPING)$", RegexOptions.CultureInvariant), CeilingWord = new("^(?:CEILING|CLG)S?$", RegexOptions.CultureInvariant);
+    static List<TextPiece> JoinSloped(List<TextPiece> pieces)
+    {
+        var slopes = pieces.Where(p => p.W > 0 && SlopeWord.IsMatch(Vertical.Normal(p.Text))).ToList();
+        if (slopes.Count == 0) return pieces;
+        var words = pieces.Where(p => p.W > 0 && CeilingWord.IsMatch(Vertical.Normal(p.Text))).ToList();
+        var result = pieces.ToList();
+        foreach (var s in slopes)
+        {
+            bool up = s.H > s.W;
+            var word = words.Where(w => w.H > w.W == up && Math.Abs(w.Size - s.Size) <= .2 * s.Size && (up ? Math.Abs(w.At.X - s.At.X) : w.At.Y - s.At.Y) is var over && over > .8 * s.Size && over <= 2 * s.Size
+                && (up ? Math.Abs(w.At.Y - s.At.Y) <= s.Size : Math.Abs(w.At.X - s.At.X) <= s.Size || Math.Abs(Left(w) - Left(s)) <= s.Size)).MinBy(w => w.At.Distance(s.At));
+            if (word == null) continue;
+            words.Remove(word); result.Remove(word);
+            result[result.IndexOf(s)] = s with { Text = s.Text.Trim() + " " + word.Text.Trim() };
+        }
+        return result;
+    }
     // A line that only names an acoustic ceiling: ACT CLG, SUSP. CLG, T-BAR, ACOUSTICAL CLG.
     // A line that breaks off (EXISTING ACT CEILING TO BE) says the rest on the next one.
     static readonly Regex TBar = Words("T-? ?BAR"), Overall = Words("CEILINGS?|CLGS?"), Broken = new(@"(?:\b(?:TO|BE|OF|OR|AND|ON|WITH)|[/&,-])$", RegexOptions.CultureInvariant);
     public static bool AcousticAlone(string line) => line.Length <= 45 && !Broken.IsMatch(line) && !line.Any(char.IsDigit) && Tile.IsMatch(line) && (Overall.IsMatch(line) || TBar.IsMatch(line)) && !Bulkhead.IsMatch(line) && !Board.IsMatch(line) && !Refused.IsMatch(line) && !Hung(line) && Rest(line).Length == 0;
+
+    // The places on a page that name an acoustic tile ceiling without a height: ACT CLG, T-BAR, ACT-1 in a finish schedule or on a plan. ACP and
+    // the like are left out, because on an elevation they are metal panels, and so are the lines of an abbreviation list.
+    static readonly Regex TileCode = new(@"^(?:(?:EX|EXG|EXIST|EXISTING|NEW) )?(?:(?:ACT|ATC)(?: ?-? ?\d{1,2}[A-Z]?)?|(?:SUSP(?:ENDED)? )?ACOUSTIC(?:AL)? (?:CEILING )?TILES?)$", RegexOptions.CultureInvariant, Limit);
+    public static int Tiles(IReadOnlyList<TextPiece> lines) => lines.Count(l => l.Text.Length is >= 3 and <= 45 && Vertical.Normal(l.Text) is var t && (TileCode.IsMatch(t) || AcousticAlone(t) && TileWord.IsMatch(t)) && !Coded(l, lines));
+    // The code or the meaning of an entry in a list of abbreviations: other short codes with their meanings stand over and under it.
+    static bool Coded(TextPiece piece, IReadOnlyList<TextPiece> lines) => piece.W > 0 && (Listed(piece, lines) || lines.Where(t => t != piece && Text(t) && Math.Abs(t.At.Y - piece.At.Y) <= .5 * piece.Size && Left(t) > piece.At.X && Left(t) - piece.At.X <= 30 * piece.Size).MinBy(Left) is { } meaning && Listed(meaning, lines));
+
+    // A ceiling height with no word on what the ceiling is made of (9'-0" CLG) is drywall as far as anyone can tell while the drawings name no
+    // other ceiling. Where the same page names acoustic tile, or the other pages do so in three places or more, it can as well be the
+    // height of a tile ceiling. One or two places in a whole set (the lobby in a set of houses) say nothing about the other pages.
+    public const string TileElsewhere = "the note does not say drywall, and the drawings also have acoustic ceilings";
+    const int Often = 3;
+    public static List<HeightNote> Unsaid(List<HeightNote> notes, IReadOnlyDictionary<int, int> tiles)
+    {
+        // A tag and its height are one place, so the two ways of finding tile on a page are not added up.
+        var places = notes.Where(n => n.Surface == "Acoustic" && !OnlySuspended(n)).GroupBy(n => n.Page).ToDictionary(g => g.Key, g => g.Count());
+        foreach (var (page, count) in tiles) places[page] = Math.Max(count, places.GetValueOrDefault(page));
+        int all = places.Values.Sum();
+        if (all == 0) return notes;
+        return notes.Select(n => n.Surface == "Ceiling" && n.HasValue && n.Finish == null && !n.Datum && n.Legend == null && n.Unit?.Contains(Vertical.NoLegend, StringComparison.Ordinal) != true && !Board.IsMatch(Vertical.Normal(n.Line))
+            && (places.GetValueOrDefault(n.Page) > 0 || all >= Often) ? n with { Finish = TileElsewhere } : n).ToList();
+    }
 
     // A one-line note that names a ceiling, a bulkhead or a finish and gives one height, with nothing else on it that could change what
     // the height is. A finish of drywall alone (GB - P @ 3000) is a ceiling only on a ceiling plan: elsewhere it is as often a wall's board.
@@ -161,6 +258,17 @@ public static class CeilingNotes
             Room = room, Unit = unit, Datum = datum, General = Everywhere.IsMatch(rest), Approximate = Tolerance.IsMatch(rest) || Rough.IsMatch(rest), Finish = !datum && kind == "Ceiling" ? Other(rest) : null
         };
     }
+    // GWB 9'-0", 2750 MM GWB: by its words alone a number with a board (Vertical calls it a Board note), which on a wall section or in a
+    // wall type list is about the board on a wall. On a sheet titled as a ceiling plan it is the height of the drywall ceiling, like
+    // GWB over 2750 there. A thickness, a size and a note with other words on it stay what they are.
+    public static HeightNote CeilingBoard(HeightNote n)
+    {
+        if (n.Surface != "Board note" || n.Tag != null || n.Datum || Vertical.IsElevation(n) || n.Feet is < 6.5m or > 20) return n;
+        var words = Ignored.Replace(Vertical.Normal(n.Line), " ");
+        if (Refused.IsMatch(words) || Hung(words)) return n;
+        var rest = Rest(Value.Replace(words, " "));
+        return rest.Length == 0 ? n with { Surface = "Ceiling", Room = null } : rest.Length <= 30 && RoomName.IsMatch(rest) && n.Room != null ? n with { Surface = "Ceiling", Room = rest } : n;
+    }
     // Lights, signs and doors have heights of their own; the tiles of an acoustic ceiling are the ceiling.
     static bool Hung(string s) => CeilingTags.Hung(Tile.Replace(s, " "));
 
@@ -189,6 +297,7 @@ public static class CeilingNotes
     // Joins such a label with its height, when each has only the other to go with.
     public static List<TextPiece> Join(List<TextPiece> pieces)
     {
+        pieces = JoinSloped(pieces);
         var labels = Enumerable.Range(0, pieces.Count).Where(i => Label(Vertical.Normal(pieces[i].Text))).ToList();
         if (labels.Count == 0) return pieces;
         var values = Enumerable.Range(0, pieces.Count).Where(i => HeightAlone(Vertical.Normal(pieces[i].Text))).ToList();
@@ -226,7 +335,7 @@ public static class CeilingNotes
     public static bool Explained(HeightNote note, TextPiece piece, IReadOnlyList<TextPiece> lines)
     {
         if (piece.W <= 0) return false;
-        if (note.Surface is "Open to above" or "Open to below") return Listed(piece, lines);
+        if (note.Surface is "Open to above" or "Open to below" || note.Surface == "Acoustic" && !note.HasValue && Listed(piece, lines)) return Listed(piece, lines);
         // 6'-8" CLEAR with HEADROOM LINE under it is the clearance over a stair.
         if (note.Surface == "Ceiling" && Clear.IsMatch(Vertical.Normal(piece.Text)) && lines.Any(l => l != piece && Clearance.IsMatch(Vertical.Normal(l.Text)) && Math.Abs(l.At.Y - piece.At.Y) <= 2.6 * piece.Size && Math.Abs(l.At.X - piece.At.X) <= (l.W + piece.W) / 2)) return true;
         if (note.Surface is not ("Ceiling" or "Acoustic" or "Bulkhead" or "Board note" or "Finish tag" or "Other finish")) return false;

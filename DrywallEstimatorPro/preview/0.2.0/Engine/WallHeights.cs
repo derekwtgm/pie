@@ -17,6 +17,10 @@ public static class WallHeights
     const string Kind="(?:(?:"+Low+"|GUARD ?RAIL|GUARD|NEW|EXISTING|INTERIOR|INT|DRYWALL|GYPSUM BOARD|GWB|GYP BD|STUD|FRAMED|WOOD FRAMED) )*";
     static readonly Regex Before=new(@"^(?:\d{1,3}\.? )?"+State+V+@" ?-?(?:HIGH|TALL|HT|H|\(H\)|\(HIGH\)) "+Kind+"(?:WALLS?|PARTITIONS?)(?<tail>.*)$",RegexOptions.NonBacktracking);
     static readonly Regex After=new(@"^(?:\d{1,3}\.? )?"+State+Low+" (?:WALLS?|PARTITIONS?)[ ,:-]*(?:@ ?|AT |TO )?"+V+@" ?-?(?:HIGH|TALL|HT|H|AFF|FF|(?:ABOVE|FROM) (?:THE )?(?:FIN(?:ISHED)? )?(?:FLOOR|FLR|SLAB))(?<tail>.*)$",RegexOptions.NonBacktracking);
+    // KNEE WALL HEIGHT = 5'-2": the words say what the number is, so nothing has to follow it.
+    static readonly Regex Named=new(@"^(?:\d{1,3}\.? )?"+State+Low+" (?:WALLS?|PARTITIONS?) (?:HEIGHT|HT|HGT) ?(?:[=:@-] ?|IS |AT )?"+V+"(?<tail>.*)$",RegexOptions.NonBacktracking);
+    // GWB BULKHEAD @ 2100mm TO U.S. (to its underside), usually over two lines.
+    static readonly Regex Drop=new(@"^(?:\d{1,3}\.? )?"+State+"(?:(?:GWB|GB|GYP BD|GYP|GYPSUM BOARD|DRYWALL) )?(?:BULKHEAD|B/H) (?:HEIGHT |HT )?(?:[=:@] ?|AT )"+V+@"(?: ?(?:AFF|FF|TO (?:THE )?(?:U/S|US|UNDERSIDE)(?: OF (?:THE )?(?:BULKHEAD|B/H))?))?(?<tail>.*)$",RegexOptions.NonBacktracking);
     // What may follow in the same sentence. Any other word can turn the wall into something else: WALL PROTECTION, WALL BASE.
     static readonly Regex Ends=new(@"^(?: ?[,;:(.-].*| (?:W/|C/W|WITH|TYP|SEE|REFER|TO REMAIN|AT|AND|AS|FOR|BETWEEN|IN|BEHIND|AROUND|BY)(?:[ ,.:;].*)?|)$",RegexOptions.NonBacktracking);
     static readonly Regex Gone=new(@"\b(?:REMOVED?|DEMOLISH(?:ED)?|DEMO|RETAINING)\b",RegexOptions.NonBacktracking);
@@ -30,13 +34,25 @@ public static class WallHeights
         unit=null;
         var s=Vertical.Normal(text);
         if(s.Length>160 || Gone.IsMatch(s)) return null;
-        var m=Before.Match(s);if(!m.Success) m=After.Match(s);
+        var m=Before.Match(s);if(!m.Success) m=After.Match(s);if(!m.Success) m=Named.Match(s);
         if(!m.Success || !Ends.IsMatch(m.Groups["tail"].Value)) return null;
-        var v=m.Groups["v"].Value;
+        return Value(m.Groups["v"].Value,out unit) is decimal feet && feet is >=Lowest and <Highest?feet:null;
+    }
+    // The underside of a bulkhead above the floor: high enough to walk under.
+    public static decimal? Bulkhead(string text,out string? unit)
+    {
+        unit=null;
+        var s=Vertical.Normal(text);
+        if(s.Length>160 || Gone.IsMatch(s) || Drop.Match(s) is not {Success:true} m || !(Ends.IsMatch(m.Groups["tail"].Value) || m.Groups["tail"].Value==" UNLESS NOTED OTHERWISE")) return null;
+        return Value(m.Groups["v"].Value,out unit) is decimal feet && feet is >=6 and <=20?feet:null;
+    }
+    static decimal? Value(string v,out string? unit)
+    {
+        unit=null;
         // Whole inches: 42" is 3'-6".
         if(v.EndsWith('"') && !v.Contains('\'') && int.Parse(v[..2],System.Globalization.CultureInfo.InvariantCulture) is var inches) v=$"{inches/12}'-{inches%12}{v[2..]}";
         else if(v.All(char.IsAsciiDigit)) {v+="MM";unit=Vertical.MillimetresInferred;}
-        return Vertical.Value(v,out _) is decimal feet && feet is >=Lowest and <Highest?feet:null;
+        return Vertical.Value(v,out _);
     }
 
     static double Wide(TextPiece p)=>p.W>0?p.W:p.Text.Length*p.Size*.55;
@@ -49,15 +65,20 @@ public static class WallHeights
         var found=new List<HeightNote>();
         bool Has(TextPiece p,params string[] words)=>words.Any(w=>p.Text.Contains(w,StringComparison.OrdinalIgnoreCase));
         // The low walls of a site or landscape plan stand outside.
-        if(!pieces.Any(p=>Has(p,"WALL","PARTITION")) || Readings.SitePage(pieces)) return found;
+        if(!pieces.Any(p=>Has(p,"WALL","PARTITION","BULKHEAD","B/H")) || Readings.SitePage(pieces)) return found;
         foreach(var first in pieces)
         {
-            if(first.Size<=0 || first.Text.Length>160 || !(first.Text.Any(char.IsAsciiDigit) || Has(first,"HALF","PONY","KNEE","STUB","LOW","PARTIAL"))) continue;
+            if(first.Size<=0 || first.Text.Length>160 || !(first.Text.Any(char.IsAsciiDigit) || Has(first,"HALF","PONY","KNEE","STUB","LOW","PARTIAL","BULKHEAD","B/H"))) continue;
             var lines=new List<TextPiece>{first};var text=first.Text.Trim();
             bool turned=first.H>1.2*Math.Max(first.W,.1);
             while(true)
             {
                 var below=turned?null:Next(lines[^1],pieces);
+                if(Bulkhead(text,out var own) is decimal under)
+                {
+                    found.Add(new(page,"Bulkhead",under,text,sheet){At=first.At,Unit=own});
+                    break;
+                }
                 if(Read(text,out var unit) is decimal feet)
                 {
                     if(below!=null && GoesOn.IsMatch(Vertical.Normal(below.Text)) && Regex.IsMatch(Vertical.Normal(text),"(?:WALLS?|PARTITIONS?)$")) break;

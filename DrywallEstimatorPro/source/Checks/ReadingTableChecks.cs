@@ -159,6 +159,8 @@ public static class ReadingTableChecks
         Ceilings(test);
         OtherNames(test);
         LowWalls(test);
+        MainCeiling(test);
+        PrintedWalls(test);
 
         // An approximate note can set a height but never at High confidence, and says to measure on site.
         var room1 = new Trace(Guid.NewGuid(), 1, true, [new(200, 200), new(400, 200), new(400, 400), new(200, 400)], 0, 1, []) { ScannedRoom = "BEDROOM 2" };
@@ -623,7 +625,8 @@ public static class ReadingTableChecks
         Is("nothing over 40 ft", Above(Two("U/S DECK", "145'-0\"", "MAIN FLOOR", "100'-0\"", 5, 180)), "");
         Is("nothing for a beam", Above(Two("U/S BEAM", "109'-0\"", "MAIN FLOOR", "100'-0\"", 5, 36)), "");
         Is("nothing for the top of a block wall", Above(Two("T.O. BLOCK", "112'-0\"", "MAIN FLOOR", "100'-0\"", 5, 48)), "");
-        Is("nothing for the top of a wall, which would be used as that wall's height at once", Above(Two("T/O WALL", "109'-0\"", "MAIN FLOOR", "100'-0\"", 5, 36)), "");
+        // Since 0.2.3.8 it is offered, but as a worked out height it never starts ticked (PrintedWalls).
+        Is("the top of a wall above its floor", Above(Two("T/O WALL", "109'-0\"", "MAIN FLOOR", "100'-0\"", 5, 36)), "Top AFF 9 T/O WALL 109'-0\" minus MAIN FLOOR 100'-0\"");
         Is("nothing under 6'-6\"", Above(Two("TOP PLATE", "105'-0\"", "MAIN FLOOR", "100'-0\"", 5, 20)), "");
         Is("nothing in another column", Above([.. Column(("T/O STEEL", "124'-0\"", 240), ("U/S DECK", "122'-0\"", 250)), P("UPPER FLOOR", 600, 298), P("110'-0\"", 600, 303), P("MAIN FLOOR", 600, 338), P("100'-0\"", 600, 343)]), "");
         test("Other names: a dimension that says the same is the only reading", All([.. Two("TOP PLATE", "109'-0\"", "MAIN FLOOR", "100'-0\"", 5, 36), P("9'-0\"", 330, 320)]).Where(n => n.Surface == "Plate" && n.Feet == 9m).ToList() is [{ Method: null }]);
@@ -679,7 +682,8 @@ public static class ReadingTableChecks
         test("A page that names a floor and an underside is read for dimension lines, one with an underside alone is not", Blueprint.DimensionPage("MAIN FLOOR\nU/S DECK") && !Blueprint.DimensionPage("U/S DECK\nNOTES"));
         Is("2.46 m between millimetres", Between("102460", "100000", "2.46 m"), "Plate 8.071");
         Is("8'-0\" between 108.00 and 100.00, which are feet then", Between("108.00", "100.00", "8'-0\""), "Plate 8");
-        Is("8'-0\" between 19.44 and 17.00", Between("19.44", "17.00", "8'-0\""), "");
+        Is("8'-0\" between 19.44 and 17.00, which are metres then", Between("19.44", "17.00", "8'-0\""), "Plate 8");
+        Is("8'-0\" between 19.60 and 17.00, which it fits in neither unit", Between("19.60", "17.00", "8'-0\""), "");
         Is("a value that a label ending in @ announces", Between("102460", "100000", "2460", P("EX. B'HD @", 330, 281)), "Bulkhead 8.071");
     }
 
@@ -725,5 +729,251 @@ public static class ReadingTableChecks
         foreach (var text in new[] { "42\" HIGH PONY WALL", "PONY WALL @ 2'-7\"", "KNEE WALL 2'-6\"", "HALF WALL 1200mm AFF" })
             test($"Low walls: {text} in a room is a warning and no wall height", Inside(text) is { Status: HeightStatus.Missing, Feet: null } p && p.Explanation.Contains($"Short wall noted ({text}). Trace it separately at that height."));
         test("Low walls: under a foot it is a curb, and a ceiling under 3 ft stays impossible", !Inside("PONY WALL @ 0'-6\"").Explanation.Contains("Short wall") && !Inside("CEILING HEIGHT 2'-7\"").Explanation.Contains("2'-7"));
+    }
+
+    // 0.2.3.8: what may be the height of a whole drywall ceiling, and what is only said to the contractor.
+    static void MainCeiling(Action<string, bool> test)
+    {
+        TextPiece title = new("REFLECTED CEILING PLAN", new(500, 650), 6) { W = 90, H = 6 };
+        TextPiece[] filler = [P("CORRIDOR", 100, 600), P("OFFICE", 100, 560)];
+        TextPiece Up(string text, double x, double y) => new(text, new(x, y), 3) { W = 3, H = text.Length * 1.6 };
+        List<HeightNote> Set(bool plan, TextPiece[] pieces, params TextPiece[][] others)
+        {
+            var set = new HeightCollector();
+            int page = 0;
+            foreach (var one in others.Prepend(pieces)) set.Merge(HeightCollector.Read(++page, [.. one, .. filler, .. plan ? new[] { title } : []], "1:100 " + string.Concat(Enumerable.Range(0, 30).Select(i => $"{2400 + i} MM ")), null));
+            return set.Finish().Notes;
+        }
+        string All(IEnumerable<HeightNote> notes) => string.Join("; ", notes.Where(n => n.Page == 1).OrderBy(n => n.At?.Y).Select(n => $"{n.Surface}{(n.Feet == 0 ? "" : " " + n.Feet.ToString("0.##", CultureInfo.InvariantCulture))}{(n.Room == null ? "" : " in " + n.Room)}{(n.Point == null ? "" : ", " + n.Point)}{(n.Finish == null ? "" : ", " + n.Finish)}"));
+        void Is(string label, string got, string expected) => test($"Main ceiling: {label}: {(expected.Length == 0 ? "nothing" : expected)}{(got == expected ? "" : " but read " + got)}", got == expected);
+        Trace ceiling = ReliabilityChecks.Room(), wall = ReliabilityChecks.Room(false);
+        // One row of Auto heights: ticked or not, the height, and a sentence that has to be there.
+        void Row(string label, Trace t, List<HeightNote> notes, bool ticked, decimal? feet, string sentence)
+        {
+            var p = HeightResolver.Propose(t, [ceiling, wall], notes, _ => null);
+            bool right = PickedNotes.StartsTicked(p, t with { HeightSource = "scan" , HeightStatus = HeightStatus.Low }) == ticked && (p.Feet is decimal f ? decimal.Round(f, 2) : null) == feet && p.Explanation.Contains(sentence, StringComparison.Ordinal);
+            test($"Main ceiling: {label}: {(feet is decimal x ? x.ToString("0.##", CultureInfo.InvariantCulture) + " ft" : "no height")}{(ticked ? ", ticked" : ", not ticked")}, \"{sentence}\"{(right ? "" : $" but {p.Status} {p.Feet:0.##} {p.Explanation}")}", right);
+        }
+
+        // 1. GWB with a height is the ceiling on a ceiling plan. Elsewhere it can be the board on a wall: named, never offered.
+        foreach (var (text, expected) in new[]
+        {
+            ("2750 mm GWB", "Ceiling 9.02"), ("GWB 9'-0\"", "Ceiling 9"), ("2450 GWB", "Ceiling 8.04"), ("GWB 2450", "Ceiling 8.04"), ("GYP. BD. 8'-6\"", "Ceiling 8.5"), ("GYP BD @ 8'-6\"", "Ceiling 8.5"), ("KITCHEN 2440 GWB", "Ceiling 8.01 in KITCHEN"),
+            // A thickness, a height no ceiling has, and words about something else.
+            ("GYP BD 13MM", "Board note 0.04"), ("GWB 4'-0\"", "Board note 4"), ("GWB 24'-0\"", "Board note 24"), ("WALL 9'-0\" GWB", "Board note 9 in WALL"), ("MIN 9'-0\" GWB", ""), ("DOOR 7'-0\" GWB", "Board note 7 in DOOR"), ("GWB 9'-0\" EXISTING", "Ceiling 9")
+        }) Is($"{text} on a ceiling plan", All(Set(true, [P(text, 300, 300)])), expected);
+        foreach (var text in new[] { "2750 mm GWB", "GWB 9'-0\"", "2450 GWB" })
+            Is($"{text} on another sheet", All(Set(false, [P(text, 300, 300)])).Split(' ')[0], "Board");
+        TextPiece[] board = [P("GWB 2750", 300, 300)];
+        Row("GWB 2750 on a ceiling plan", ceiling, Set(true, board), true, 9.02m, "inside the room.");
+        const string OnWall = "Not used: GWB 2750. The note does not say whether this is the height of a ceiling or about the board on a wall. If it is the height you need, enter it by hand.";
+        Row("GWB 2750 on another sheet", ceiling, Set(false, board), false, null, OnWall);
+        Row("GWB 2750 on another sheet, for a wall", wall, Set(false, board), false, null, OnWall);
+        test("Main ceiling: the thickness of a board is not listed as a height that was not used", !HeightResolver.Propose(ceiling, [ceiling], Set(false, [P("GYP BD 13MM", 300, 300)]), _ => null).Explanation.Contains("13MM"));
+        Seg Line(double ax, double ay, double bx, double by, bool filled = false) => new(new(ax, ay), new(bx, by)) { Filled = filled };
+        Seg[] arrow = [Line(307, 300, 350, 300), Line(350, 300, 346, 299, true), Line(350, 300, 346, 301, true), Line(346, 299, 346, 301, true)];
+        var plain = Vertical.Read(1, [P("GWB 2750", 300, 300)], "").Select(CeilingNotes.CeilingBoard).Single();
+        test("Main ceiling: GWB 2750 with an arrow to another place is marked like GWB over 2750", CeilingTags.Board(plain) && CeilingTags.Arrow(plain, board, arrow).Pointed && !CeilingTags.Arrow(plain, board, arrow[..1]).Pointed);
+        test("Main ceiling: a note with the word ceiling is no tag with an arrow", !CeilingTags.Board(plain with { Line = "GWB CEILING 2750" }));
+
+        // 2. The high or low point of a slope: said as what it is, in one line or on the next one.
+        foreach (var (text, expected) in new[]
+        {
+            ("CEILING HEIGHT = 9'-7\" UNDER RIDGE BEAM", "Ceiling 9.58, the height under the ridge beam"), ("12'-0\" CLG @ RIDGE", "Ceiling 12, the height at the ridge"), ("CLG HT @ PEAK 14'-0\"", "Ceiling 14, the height at the peak"),
+            ("CEILING HEIGHT (LOW END) 13'-4\"", "Ceiling 13.33, the height at the low side"), ("CH: 12'-1\" (HIGH SIDE)", "Ceiling 12.08, the height at the high side"), ("HIGH POINT OF CEILING 12'-0\"", "Ceiling 12, the height at the highest point"),
+            ("CLG 12'-0\" AT H.P.", "Ceiling 12, the height at the highest point"), ("CLG 8'-0\" AT L.P.", "Ceiling 8, the height at the lowest point"), ("9'-0\" CLG AT KNEE WALL", "Ceiling 9, the height at the knee wall"), ("CLG. 7'-6\" @ EAVE", "Ceiling 7.5, the height at the eave"),
+            ("LOWEST CEILING HEIGHT 7'-6\"", "Ceiling 7.5, the lowest height"), ("VAULTED CEILING 12'-0\" AT PEAK", "Vault 12, the height at the peak"),
+            ("9'-0\" CLG", "Ceiling 9"), ("LOWER FLOOR CEILING 9'-0\"", "Ceiling 9"), ("HIGH CEILING 9'-0\"", "Ceiling 9"), ("KNEE WALL 5'-2\"", "Pony wall 5.17"), ("T.O. RIDGE 25'-0\"", "")
+        }) Is(text, All(Set(false, [P(text, 300, 300)])), expected);
+        foreach (var under in new[] { "UNDER RIDGE BEAM", "@ PEAK", "(HIGH POINT)", "AT EAVE", "AT HIGH POINT OF CEILING" })
+            test($"Main ceiling: {under} under CEILING HEIGHT = 9'-7\" belongs to it", Set(false, [P("CEILING HEIGHT = 9'-7\"", 300, 300), P(under, 300, 304.5)]) is [{ Surface: "Ceiling", Point: not null } n] && n.Line.EndsWith(under, StringComparison.Ordinal));
+        Is("HIGH POINT over 12'-0\" CLG", All(Set(false, [P("HIGH POINT", 300, 300), P("12'-0\" CLG", 300, 304.5)])), "Ceiling 12, the height at the highest point");
+        Is("CLG HT, 12'-0\" and AT PEAK on three lines", All(Set(false, [P("CLG HT", 300, 300), P("12'-0\"", 300, 304.5), P("AT PEAK", 300, 309)])), "Ceiling 12, the height at the peak");
+        foreach (var beside in new[] { "RIDGE", "KNEE WALL", "BEDROOM", "SEE RIDGE DETAIL" })
+            Is($"{beside} alone under 9'-0\" CLG is something else", All(Set(false, [P("9'-0\" CLG", 300, 300), P(beside, 300, 304.5)])), "Ceiling 9");
+        Is("UNDER RIDGE BEAM farther away", All(Set(false, [P("9'-0\" CLG", 300, 300), P("UNDER RIDGE BEAM", 300, 312)])), "Ceiling 9");
+        // The slope itself.
+        foreach (var text in new[] { "CEILING VAULTED, ABOVE", "CEILING IS SLOPED", "CLG. SLOPES", "VAULTED", "(VAULTED)", "CATHEDRAL" }) Is(text, All(Set(false, [P(text, 300, 300)])), "Vault");
+        foreach (var text in new[] { "SLOPED", "SLOPED ROOF", "CEILING SLOPED JOISTS", "UTILITY VAULT", "VAULT", "VAULTED AREA" }) Is(text, All(Set(false, [P(text, 300, 300)])), "");
+        Is("SLOPED over CEILING", All(Set(false, [P("SLOPED", 300, 300), P("CEILING", 300, 303)])), "Vault");
+        Is("SLOPED beside CEILING, both up the page", All(Set(false, [Up("SLOPED", 300, 300), Up("CEILING", 304, 300)])), "Vault");
+        Is("SLOPED far from CEILING", All(Set(false, [P("SLOPED", 300, 300), P("CEILING", 300, 315)])), "");
+        var ridge = Set(false, [P("CEILING HEIGHT = 9'-7\"", 300, 300), P("UNDER RIDGE BEAM", 300, 304.5)]);
+        const string Ridge = "Not used: CEILING HEIGHT = 9'-7\" UNDER RIDGE BEAM. This is the height under the ridge beam, not the height of a flat ceiling or of a wall. The ceiling is sloped. ";
+        Row("the height under a ridge beam", ceiling, ridge, false, null, Ridge + "Enter slope and ridge.");
+        Row("the low part of a ceiling with a step", ceiling, Set(false, [P("CEILING HEIGHT (LOW PART) 8'-0\"", 300, 300)]), false, null, "This is the height at the low side, not the height of a flat ceiling or of a wall. The ceiling is sloped or has more than one height. Check the sections.");
+        Row("the high side of a ceiling, for a wall", wall, Set(false, [P("CH: 12'-1\" (HIGH SIDE)", 300, 300)]), false, null, "The ceiling is sloped or has more than one height. Check the wall height on the sections.");
+        Row("the height under a ridge beam, for a wall", wall, ridge, false, null, Ridge + "Check the wall height on the sections.");
+        test("Main ceiling: the height under a ridge beam cannot be picked for a ceiling", PickedNotes.Read(true, ridge) is { Feet: null } picked && picked.Message == "Not used: CEILING HEIGHT = 9'-7\" UNDER RIDGE BEAM (the height under the ridge beam, not the height of a flat ceiling). Enter the height by hand.");
+        test("Main ceiling: the list beside Floor heights says what the height is", FloorHeights.Found(ridge) is [var found] && found.EndsWith(" • the height under the ridge beam", StringComparison.Ordinal));
+        TextPiece nine = P("9'-0\" CLG", 300, 300);
+        Row("9'-0\" CLG alone", ceiling, Set(false, [nine]), true, 9, "inside the room.");
+        Row("9'-0\" CLG beside a peak", ceiling, Set(false, [nine, P("12'-0\" CLG @ PEAK", 400, 400)]), false, 9, "This is the height at the peak");
+        Row("9'-0\" CLG beside VAULTED", ceiling, Set(false, [nine, P("VAULTED", 400, 400)]), false, 9, "Vaulted or sloped ceiling noted (VAULTED). Enter slope and ridge.");
+        const string Both = "The drawing gives this ceiling both a height and a slope, so this row starts unticked: check which part of the ceiling the height is for.";
+        Row("9'-0\" CLG beside 6:12 VAULTED CLG", ceiling, Set(false, [nine, P("6:12 VAULTED CLG", 400, 400)]), false, 9, Both);
+        Row("9'-0\" CLG beside 6:12 VAULTED CLG and VAULTED", ceiling, Set(false, [nine, P("6:12 VAULTED CLG", 400, 400), P("VAULTED", 400, 450)]), false, 9, Both);
+
+        // 3. A height so low that it may be a lowered strip.
+        const string Strip = "This is low for the ceiling of a whole room and may be only a bulkhead or a lowered strip: check the drawing.";
+        Row("CLG 6'-11\"", ceiling, Set(false, [P("CLG 6'-11\"", 300, 300)]), false, 6.92m, Strip);
+        Row("GWB 2100 on a ceiling plan", ceiling, Set(true, [P("GWB 2100", 300, 300)]), false, 6.89m, Strip);
+        Row("GWB 2100 on two sheets", ceiling, [.. Set(true, [P("GWB 2100", 300, 300)]), .. Set(true, [P("GWB 2100", 320, 330)])], false, 6.89m, Strip);
+        Row("CLG 7'-0\"", ceiling, Set(false, [P("CLG 7'-0\"", 300, 300)]), false, 7, Strip);
+        foreach (var seven in new[] { "2134", "2140" }) Row($"CLG {seven}, which is 7'-0\" too", ceiling, Set(false, [P("CLG " + seven, 300, 300)]), false, seven == "2134" ? 7 : 7.02m, Strip);
+        Row("CLG 7'-1\"", ceiling, Set(false, [P("CLG 7'-1\"", 300, 300)]), true, 7.08m, "inside the room.");
+        test("Main ceiling: a low height picked in the Heights window is Low and says why", PickedNotes.Read(true, Set(false, [P("CLG 6'-11\"", 300, 300)])).Message == "Low confidence • this is low for the ceiling of a whole room and may be only a bulkhead or a lowered strip: check the drawing");
+        Row("GWB 2100 and GWB 2450 in one room", ceiling, Set(true, [P("GWB 2100", 300, 300), P("GWB 2450", 400, 400)]), false, null, "Check which height is the main ceiling and enter it. A lower height may be only a bulkhead or a lowered strip, for example over cabinets.");
+
+        // 4. A height that says nothing about drywall, in drawings that also have acoustic ceilings.
+        const string Tile = "The drawings also have acoustic ceilings, and this note does not say that this one is drywall: check the drawing before you use this height.";
+        TextPiece[] none = [P("OFFICE", 300, 300)], one = [P("ACT CLG", 300, 300)], three = [P("ACT-1", 300, 300), P("ACT-1", 400, 300), P("T-BAR CEILING", 500, 300)];
+        Row("9'-0\" CLG with tile named on another sheet in three places", ceiling, Set(false, [nine], none, three), false, 9, Tile);
+        Row("9'-0\" CLG with tile named on three other sheets", ceiling, Set(false, [nine], one, one, one), false, 9, Tile);
+        Row("9'-0\" CLG with tile named once on another sheet", ceiling, Set(false, [nine], none, one), true, 9, "inside the room.");
+        Row("9'-0\" CLG with tile named on the same sheet, outside the room", ceiling, Set(false, [nine, P("ACT", 800, 300)]), false, 9, Tile);
+        Row("GWB CLG 9'-0\" with tile named everywhere", ceiling, Set(false, [P("GWB CLG 9'-0\"", 300, 300)], one, three), true, 9, "inside the room.");
+        Row("9'-0\" CLG with suspended ceilings of no known kind", ceiling, Set(false, [nine], [P("SUSP. CLG", 300, 300), P("SUSP. CLG", 400, 300), P("SUSP. CLG", 500, 300)]), true, 9, "inside the room.");
+        Row("9'-0\" CLG with metal panels on an elevation", ceiling, Set(false, [nine], [P("ACP-1", 300, 300), P("ACP-1", 400, 300), P("ACP-2", 500, 300)]), true, 9, "inside the room.");
+        TextPiece Left(string text, double x, double y) => P(text, x, y) is var t ? t with { At = new(x + t.W / 2, y) } : t;
+        TextPiece[] list = [Left("ACT", 300, 300), Left("ACOUSTIC CEILING TILE", 330, 300), Left("AFF", 300, 305), Left("ABOVE FINISHED FLOOR", 330, 305), Left("BLDG", 300, 310), Left("BUILDING", 330, 310)];
+        Row("9'-0\" CLG with tile only in the abbreviations of three sheets", ceiling, Set(false, [nine], list, list, list), true, 9, "inside the room.");
+        HeightNote said = new(1, "Ceiling", 9, "9'-0\" CLG", "");
+        test("Main ceiling: tile elsewhere does not touch a tag whose legend says drywall, nor an elevation", CeilingNotes.Unsaid([said, said with { Tag = "C1", Legend = "GYPSUM BOARD" }, said with { Datum = true }], new Dictionary<int, int> { [1] = 5 }).Select(n => n.Finish != null).SequenceEqual([true, false, false]));
+        test("Main ceiling: the height under a ridge beam is listed as said, not as used", Readings.Classify(ridge, _ => false) is [{ Class: Readings.Contextual, Why: "the height at the high or low point of a ceiling that is not flat" }]);
+        test("Main ceiling: drywall confirms a height that says nothing, tile elsewhere or not", HeightResolver.Propose(ceiling, [ceiling], Set(false, [nine, P("GWB CLG 9'-0\"", 400, 400)], three), _ => null).Status == HeightStatus.Medium);
+        test("Main ceiling: picked in the Heights window it is Low as well", PickedNotes.Read(true, Set(false, [nine], three).Where(n => n.HasValue && n.Page == 1).ToList()).Message == "Low confidence • the drawing does not say that this ceiling is drywall");
+        test("Main ceiling: the list beside Floor heights says it too", FloorHeights.Found(Set(false, [nine], three)).Any(l => l.EndsWith(" • the note does not say drywall, and the drawings also have acoustic ceilings", StringComparison.Ordinal)));
+    }
+
+    // 0.2.3.8: wall heights and elevations as drafters letter them, and what looks like one.
+    static void PrintedWalls(Action<string, bool> test)
+    {
+        const string Feet = "1/4\"=1'-0\" 8'-0\" ", Metres = "1:50 2400 MM ";
+        // One sheet of pieces, or several, in a set that is dimensioned in feet, in metres, or says nothing about it.
+        List<HeightNote> Set(string signs, params TextPiece[][] sheets)
+        {
+            var set = new HeightCollector(); int page = 0;
+            foreach (var one in sheets) set.Merge(HeightCollector.Read(++page, [.. one], string.Concat(Enumerable.Repeat(signs, 30)), null));
+            return set.Finish().Notes;
+        }
+        TextPiece[] Column(params (string Text, double Y)[] marks) => marks.Select(m => P(m.Text, 300, m.Y)).ToArray();
+        string F(decimal v) => v.ToString("0.##", CultureInfo.InvariantCulture);
+        string All(IEnumerable<HeightNote> notes) => string.Join("; ", notes.OrderBy(n => n.Page).ThenBy(n => n.At?.Y).ThenBy(n => n.Datum ? 0 : 1).Select(n => $"{n.Surface} {F(n.Feet)}{(n.Datum ? " elevation" : "")}{(n.Unit == Vertical.MetresOrFeet ? " open" : "")}{(n.Line.Contains(" minus ", StringComparison.Ordinal) ? " worked out" : "")}"));
+        void Is(string label, string got, string expected) => test($"Printed walls: {label}: {(expected.Length == 0 ? "nothing" : expected)}{(got == expected ? "" : " but read " + got)}", got == expected);
+        Trace ceiling = ReliabilityChecks.Room(), wall = ReliabilityChecks.Room(false);
+        void Row(string label, Trace t, List<HeightNote> notes, string? storey, bool ticked, decimal? feet, string sentence)
+        {
+            var p = HeightResolver.Propose(t, [ceiling, wall], notes, _ => storey);
+            bool right = PickedNotes.StartsTicked(p, t with { HeightSource = "scan", HeightStatus = HeightStatus.Low }) == ticked && (p.Feet is decimal f ? decimal.Round(f, 2) : null) == feet && p.Explanation.Contains(sentence, StringComparison.Ordinal);
+            test($"Printed walls: {label}: {(feet is decimal x ? F(x) + " ft" : "no height")}{(ticked ? ", ticked" : ", not ticked")}, \"{sentence}\"{(right ? "" : $" but {p.Status} {p.Feet:0.##} {p.Explanation}")}", right);
+        }
+
+        // 1. One length in feet and in metres is one value; two that do not agree are none.
+        foreach (var (text, feet) in new (string, decimal?)[]
+        {
+            ("8'-1\" [2.46M]", 8.08m), ("11'-0\" [3.4M]", 11), ("3.07m [10'-0 3/4\"]", 10.06m), ("12.00 ft / 3.66 m", 12), ("12' - 1\" 3.68 m", 12.08m), ("3.30 m 10'-9 3/4\"", 10.81m), ("9'-0\" [2743]", 9), ("9'-0\" (2.74m)", 9),
+            ("8'-1\" [2.64M]", null), ("12.00 ft / 3.86 m", null), ("12' - 1\" 3.86 m", null), ("8'-0\" 24.0 m", null), ("8'-0\" 2438", null), ("8'-1\" [2.46M] WINDOW", null)
+        }) test($"Printed walls: {text} as a dimension: {(feet is decimal f ? F(f) + " ft" : "nothing")}", (Dimensions.Length(text) is decimal v ? decimal.Round(v, 2) : (decimal?)null) == feet);
+        string Dimensioned(string high, string low, string dimension) => All(Set(Feet, [P(high, 300, 268), P(low, 300, 300), P(dimension, 330, 285)]).Where(n => !n.Datum));
+        Is("8'-1\" [2.46M] between U.F.E. 16.69 and T/O WALL 19.15", Dimensioned("19.15 T/O WALL", "16.69 U.F.E.", "8'-1\" [2.46M]"), "Top AFF 8.08");
+        Is("8'-1\" [2.46M] between metres to three decimals", Dimensioned("T/O WALL 102.464", "MAIN FLOOR 100.000", "8'-1\" [2.46M]"), "Top AFF 8.08");
+        Is("8'-1\" [2.64M] there, which contradicts itself, leaves the difference of the two", Dimensioned("T/O WALL 102.464", "MAIN FLOOR 100.000", "8'-1\" [2.64M]"), "Top AFF 8.08 worked out");
+        Is("9'-1\" [2.77M] there, which measures something else", Dimensioned("T/O WALL 102.464", "MAIN FLOOR 100.000", "9'-1\" [2.77M]"), "Top AFF 8.08 worked out");
+        Is("2.46 between 27.00 and 29.45, which are rounded, is one height and not two", All(Set(Metres, [P("TOP OF PLATE 29.45", 300, 268), P("LEVEL 3 27.00", 300, 300), P("2.46", 330, 285)]).Where(n => !n.Datum)), "Plate 8.07");
+
+        // 2. The top of a wall named with its storey, and other marks with their value in one text.
+        TextPiece[] house = Column(("T/O WALL SECOND FLOOR 105325", 200), ("T/O SECOND FLOOR 102820", 255), ("T/O WALL MAIN FLOOR 102505", 267), ("MAIN FLOOR 100000", 326));
+        Is("T/O WALL SECOND FLOOR and T/O WALL MAIN FLOOR", All(Set(Metres, house)), "Top 345.55 elevation; Top AFF 8.22 worked out; Level 337.34 elevation; Top 336.3 elevation; Top AFF 8.22 worked out; Level 328.08 elevation");
+        Row("T/O WALL MAIN FLOOR 102505 for a wall", wall, Set(Metres, Column(("T/O WALL MAIN FLOOR 102505", 267), ("MAIN FLOOR 100000", 326))), null, false, 8.22m, "Worked out from two elevations on the drawing: check that both are measured from the same level.");
+        Is("T/O WALL MAIN FLOOR over the basement floor, a foundation wall", All(Set(Metres, Column(("T/O WALL MAIN FLOOR 99700", 267), ("BASEMENT FLOOR 97200", 326))).Where(n => !n.Datum)), "");
+        Is("T/O WALL above the roof marked in its column, a parapet", All(Set(Feet, Column(("T/O WALL 124'-0\"", 200), ("U/S ROOF DECK 118'-0\"", 224), ("MAIN FLOOR 100'-0\"", 296))).Where(n => !n.Datum)), "Structure AFF 18 worked out");
+        Is("T/O PLATE MAIN FLOOR is that storey's plate", All(Set(Feet, Column(("T/O PLATE MAIN FLOOR 109'-1\"", 264), ("MAIN FLOOR 100'-0\"", 300)))), "Plate 109.08 elevation; Plate 9.08 worked out; Level 100 elevation");
+        Is("T/O SECOND FLOOR is a floor", All(Set(Feet, Column(("T/O SECOND FLOOR 110'-0\"", 260), ("MAIN FLOOR 100'-0\"", 300)))), "Level 110 elevation; Level 100 elevation");
+        foreach (var (name, value, expected) in new[]
+        {
+            ("CLG EL.", "109'-0\"", "Ceiling 9 worked out"), ("BULKHEAD", "108'-0\"", "Bulkhead 8 worked out"), ("T/O PLATE", "109'-0\"", "Plate 9 worked out"), ("T/O PLATE", "103.050", "Plate 10.01 worked out"), ("U/S JOIST", "103.050", "Structure AFF 10.01 worked out"), ("U/S CEILING", "109'-0\"", "Ceiling 9 worked out"),
+            // No elevation: a height above the floor, a thickness, a size.
+            ("CLG", "9'-0\"", ""), ("BULKHEAD", "8'-0\"", ""), ("T/O SLAB", "150", ""), ("TILE", "103.050", "")
+        })
+            Is($"{name} {value} as one text over MAIN FLOOR", All(Set(value.Contains('\'') ? Feet : Metres, Column(($"{name} {value}", 264), (value.Contains('\'') ? "MAIN FLOOR 100'-0\"" : "MAIN FLOOR 100.000", 300))).Where(n => n.Line.Contains(" minus ", StringComparison.Ordinal))), expected);
+
+        Is("U/G PARKING P1 with its value in two units", All(Set(Metres, Column(("U/G PARKING P1 83.16 m [272'-10\"]", 264)))), "Level 272.83 elevation");
+        Is("PARKING 12 is a stall", All(Set(Metres, Column(("PARKING 12 83.16 m [272'-10\"]", 264)))), "");
+
+        // 3. Elevations with two decimals and no unit: the distances between the floors say what they are in.
+        TextPiece[] site = Column(("19.15 T/O WALL", 268), ("16.69 U.F.E.", 296), ("13.60 M.F.E.", 331)), survey = Column(("T/O WALL 119.15", 200), ("UPPER FLOOR 110.10", 296), ("MAIN FLOOR 100.00", 400));
+        Is("M.F.E. 13.60, U.F.E. 16.69 and T/O WALL 19.15 on a set in feet", All(Set(Feet, site)), "Top 62.83 elevation; Top AFF 8.07 worked out; Level 54.76 elevation; Level 44.62 elevation");
+        Row("T/O WALL 19.15 for a wall", wall, Set(Feet, site), null, false, 8.07m, "The drawing prints no unit for them: they are taken as metres, because the distances between the marks do not fit feet.");
+        Is("100.00, 110.10 and 119.15 on a metric set", All(Set(Metres, survey)), "Top 119.15 elevation; Top AFF 9.05 worked out; Level 110.1 elevation; Level 100 elevation");
+        Row("T/O WALL 119.15 on a metric set, for a wall", wall, Set(Metres, survey), null, false, 9.05m, "they are taken as feet, because the distances between the marks do not fit metres.");
+        Is("the same on a set in feet", All(Set(Feet, survey)), "Top 119.15 elevation; Top AFF 9.05 worked out; Level 110.1 elevation; Level 100 elevation");
+        Is("one distance that contradicts the set settles nothing", All(Set(Feet, Column(("16.69 U.F.E.", 296), ("13.60 M.F.E.", 331)))), "Level 54.76 elevation open; Level 44.62 elevation open");
+        Is("distances that say both settle nothing", All(Set(Feet, Column(("THIRD FLOOR 113.10", 200), ("SECOND FLOOR 103.10", 296), ("MAIN FLOOR 100.00", 331)))).Contains("open", StringComparison.Ordinal) ? "open" : "settled", "open");
+        string Unit(params (string, double)[] marks) => All(Set(Feet, Column(marks))).Contains("open", StringComparison.Ordinal) ? "open" : "settled";
+        Is("two distances in metres and one in feet settle nothing either", Unit(("FOURTH FLOOR 116.30", 104), ("THIRD FLOOR 106.30", 200), ("SECOND FLOOR 103.10", 230), ("MAIN FLOOR 100.00", 260)), "open");
+        Is("the plate of the entry above the second floor says nothing about the unit", Unit(("ENTRY WALLS TOP PLATE EL. 112.11", 270), ("SECOND FLOOR EL. 109.00", 300), ("MAIN FLOOR EL. 100.00", 386)), "settled");
+        Is("one odd plate against two distances that agree with the set", Unit(("TOP PLATE EL. 112.11", 270), ("SECOND FLOOR EL. 109.00", 300), ("TOP PLATE EL. 108.00", 310), ("MAIN FLOOR EL. 100.00", 386)), "settled");
+        Is("a distance that fits neither settles nothing", All(Set(Feet, Column(("SECOND FLOOR 105.60", 296), ("MAIN FLOOR 100.00", 331)))), "Level 346.46 elevation open; Level 328.08 elevation open");
+        Is("a garage slab beside the main floor is no storey", All(Set(Feet, Column(("MAIN FLOOR 103.00", 296), ("GARAGE SLAB 100.00", 316)))), "Level 103 elevation; Level 100 elevation");
+        Is("a sheet without floors one over another follows the sheets that have them", All(Set(Feet, site, [P("MAIN FLOOR EL. 13.60", 300, 300)]).Where(n => n.Page == 2)), "Level 44.62 elevation");
+        Is("but not for a value in another range", All(Set(Feet, site, [P("MAIN FLOOR EL. 113.60", 300, 300)]).Where(n => n.Page == 2)), "Level 113.6 elevation");
+        Row("T/O WALL 19.15 where nothing settles the unit", wall, Set(Feet, Column(("T/O WALL 116.69", 296), ("SECOND FLOOR 113.10", 331), ("MAIN FLOOR 103.10", 400))), null, false, null, "Not used: T/O WALL 116.69 (an elevation from the project datum, not a height above this floor).");
+
+        Is("two distances in metres settle nothing beside a floor distance that fits neither", Unit(("T/O WALL 111.30", 170), ("THIRD FLOOR 108.70", 200), ("SECOND FLOOR 105.60", 235), ("MAIN FLOOR 100.00", 300)), "open");
+        Is("walls alone settle nothing on a set that says nothing", All(Set("", Column(("T/O WALL 109.50", 200), ("T/O WALL 108.20", 215), ("MAIN FLOOR 100.00", 300)))).Contains("worked out", StringComparison.Ordinal) ? "a height" : "", "");
+        // A hall in metres is as high as a room in feet, and a low wall in feet is as many feet high as a room is metres.
+        Is("walls 9.50 and a deck 8.20 over 100.00 on a metric set are a hall", All(Set(Metres, Column(("T/O WALL 109.50", 200), ("U/S DECK 108.20", 215), ("MAIN FLOOR 100.00", 300))).Where(n => n.Surface == "Level" || !n.Datum)), "Structure AFF 26.9 worked out; Level 328.08 elevation");
+        Is("walls 4.00 and 3.50 over 100.00 on a set in feet are no rooms in metres", All(Set(Feet, Column(("T/O WALL 104.00", 250), ("T/O WALL 103.50", 260), ("MAIN FLOOR 100.00", 300))).Where(n => !n.Datum)), "");
+        Is("a high storey of 5.50 on a metric set stays in metres", All(Set(Metres, Column(("LEVEL 2 105.50", 200), ("U/S DECK 104.80", 215), ("LEVEL 1 100.00", 300))).Where(n => !n.Datum)), "Structure AFF 15.75 worked out");
+        var marks = Set(Metres, survey);
+        test("Printed walls: a top of wall and a floor taken as feet can be picked together", PickedNotes.Read(false, [marks.Single(n => n.Surface == "Top"), marks.Last(n => n.Surface == "Level")]).Feet is decimal apartInFeet && decimal.Round(apartInFeet, 2) == 19.15m);
+        foreach (string g in new[] { "GFE 12.62", "12.62 GFE" }) Is($"{g} alone on a set in feet, where the lot is surveyed in metres", All(Set(Feet, [P(g, 300, 300)])), "Floor 41.4 open");
+
+        // 4. A plate measured from the floor below the one it stands on.
+        TextPiece[] upper = Column(("TOP OF PLATE 19'-0\"", 200), ("SECOND FLOOR(149') 11'-0\"", 256), ("FIRST FLOOR(138') 0'-0\"", 333));
+        Is("TOP OF PLATE 19'-0\" over SECOND FLOOR(149') 11'-0\"", All(Set(Feet, upper)), "Plate 19 elevation; Plate 8 worked out; Level 11 elevation; Level 0 elevation");
+        Row("TOP OF PLATE 19'-0\" for an upper wall", wall, Set(Feet, upper), null, false, 8, "Worked out from two elevations");
+        TextPiece[] apart = [P("TOP OF PLATE 19'-0\"", 300, 200), P("SECOND FLOOR 11'-0\"", 600, 256), P("FIRST FLOOR 0'-0\"", 600, 333)];
+        Row("TOP OF PLATE 19'-0\" with the floors in another column", wall, Set(Feet, apart), null, false, null, "Not used: TOP OF PLATE 19'-0\" (an elevation from the project datum, not a height above this floor).");
+        Row("TOP OF PLATE 9'-0\" with the same floors", wall, Set(Feet, [P("TOP OF PLATE 9'-0\"", 300, 270), .. apart[1..]]), null, false, 9, "verify it is measured from this floor");
+        Row("TOP OF PLATE 19'-0\" with no floor between", wall, Set(Feet, [apart[0], apart[2]]), null, false, 19, "verify it is measured from this floor");
+
+        Row("TOP OF PLATE 19'-0\" with the second floor at 15'-0\", too close under it", wall, Set(Feet, [apart[0], P("SECOND FLOOR 15'-0\"", 600, 228), apart[2]]), null, false, 19, "verify it is measured from this floor");
+
+        Row("TOP OF PLATE 19'-0\" with the second floor marked above it, on another drawing", wall, Set(Feet, [P("TOP OF PLATE 19'-0\"", 300, 260), P("SECOND FLOOR 11'-0\"", 600, 200), P("FIRST FLOOR 0'-0\"", 600, 333)]), null, false, 19, "verify it is measured from this floor");
+        Row("TOP OF PLATE 19'-0\" with the two floors in different columns", wall, Set(Feet, [P("TOP OF PLATE 19'-0\"", 300, 200), P("SECOND FLOOR EL. 11'-0\"", 600, 256), P("FIRST FLOOR EL. 0'-0\"", 900, 333)]), null, false, 19, "verify it is measured from this floor");
+
+        // 5. A height that names its storey counts there only.
+        var second = Set(Feet, [P("LEVEL 2 CEILING 9'-0\"", 300, 300)]);
+        Row("LEVEL 2 CEILING 9'-0\" on LEVEL 2", ceiling, second, "LEVEL 2", true, 9, "inside the room.");
+        Row("LEVEL 2 CEILING 9'-0\" on SECOND FLOOR", ceiling, second, "SECOND FLOOR", true, 9, "inside the room.");
+        Row("LEVEL 2 CEILING 9'-0\" on MAIN FLOOR", ceiling, second, "MAIN FLOOR", false, null, "Not used: LEVEL 2 CEILING 9'-0\". This is a height on LEVEL 2, and this sheet shows MAIN FLOOR.");
+        Row("LEVEL 2 CEILING 9'-0\" on a sheet of no known storey", ceiling, second, null, false, 9, "This height is for LEVEL 2, and the app does not know which storey this sheet shows: check that it is this room's storey.");
+        Row("LEVEL 3 CEILING 9'-0\" on UPPER FLOOR", ceiling, Set(Feet, [P("LEVEL 3 CEILING 9'-0\"", 300, 300)]), "UPPER FLOOR", false, 9, "This height is for LEVEL 3, and the app does not know whether that is the UPPER FLOOR this sheet shows: check that it is this room's storey.");
+        Row("CEILING 9'-0\" on MAIN FLOOR", ceiling, Set(Feet, [P("CEILING 9'-0\"", 300, 300)]), "MAIN FLOOR", true, 9, "inside the room.");
+        foreach (var (a, b, same) in new (string, string, bool?)[] { ("MAIN", "LEVEL 1", true), ("GROUND FLOOR", "MAIN FLOOR", true), ("LOWER LEVEL", "BASEMENT", true), ("UPPER FLOOR", "SECOND FLOOR", true), ("SECOND FLOOR", "THIRD FLOOR", false), ("BASEMENT", "MAIN FLOOR", false), ("LEVEL 4", "FOURTH FLOOR", true), ("LEVEL 12", "LEVEL 2", false), ("UPPER FLOOR", "THIRD FLOOR", null), ("MEZZANINE", "MAIN FLOOR", null) })
+            test($"Printed walls: {a} and {b} are {(same == true ? "one storey" : same == false ? "two storeys" : "not known to be one storey")}", Datums.SameStorey(a, b) == same && Datums.SameStorey(b, a) == same);
+
+        // A dimension from a floor to the top of its walls is for that floor, where the sheet marks more than one.
+        TextPiece[] high = [P("T/O WALL 118'-1\"", 300, 200), P("SECOND FLOOR 110'-0\"", 300, 260), P("8'-1\"", 330, 230)], floors = [.. high, P("MAIN FLOOR 100'-0\"", 300, 335)];
+        Row("8'-1\" from SECOND FLOOR to T/O WALL beside MAIN FLOOR", wall, Set(Feet, floors), null, false, 8.08m, "This height is for SECOND FLOOR, and the app does not know which storey this sheet shows: check that it is this room's storey.");
+        Row("the same on the sheet of SECOND FLOOR", wall, Set(Feet, floors), "SECOND FLOOR", true, 8.08m, "inside the room.");
+        Row("the same on the sheet of MAIN FLOOR", wall, Set(Feet, floors), "MAIN FLOOR", false, null, "This is a height on SECOND FLOOR, and this sheet shows MAIN FLOOR.");
+        Row("the same where no other floor is marked", wall, Set(Feet, high), null, true, 8.08m, "inside the room.");
+        Row("the same where only another sheet marks another floor", wall, Set(Feet, high, [P("MAIN FLOOR 100'-0\"", 300, 335), P("BASEMENT 91'-0\"", 300, 400)]), null, true, 8.08m, "inside the room.");
+        // Two elevations side by side at different heights on the sheet, and a dimension from the main floor to its ceiling.
+        TextPiece[] View(double x, double y) => [P("T/O WALL 118'-1\"", x, y), P("SECOND FLOOR 110'-0\"", x, y + 60), P("MAIN FLOOR 100'-0\"", x, y + 135)];
+        Is("8'-1\" above MAIN FLOOR, beside a second view", All(Set(Feet, [.. View(300, 200), .. View(100, 350), P("8'-1\"", 270, 300)]).Where(n => n.Surface == "Top AFF" && !n.Line.Contains(" minus ", StringComparison.Ordinal))), "");
+
+        // 6. Written notes.
+        foreach (var (text, expected) in new[]
+        {
+            ("KNEE WALL HEIGHT = 5'-2\"", "Pony wall 5.17"), ("PONY WALL HT. 42\"", "Pony wall 3.5"), ("HALF WALL HEIGHT: 1060 MM", "Pony wall 3.48"), ("WALL HEIGHT = 9'-1\"", "Wall 9.08"), ("GWB BULKHEAD @ 2100mm TO U.S.", "Bulkhead 6.89"),
+            ("NEW GWB BULKHEAD @ 8'-0\" TO UNDERSIDE OF BULKHEAD", "Bulkhead 8"), ("KNEE WALL HEIGHT = 9'-0\"", ""), ("KNEE WALL HEIGHT = 5'-2\" STUDS", ""), ("RETAINING KNEE WALL HEIGHT = 5'-2\"", ""), ("BULKHEAD @ 400mm TO U.S.", ""), ("BULKHEAD @ 4'-0\" TO U.S.", ""), ("REMOVE BULKHEAD @ 2100mm TO U.S.", ""), ("BULKHEAD @ 2100mm TO U.S. (TO BE REMOVED)", ""), ("BULKHEAD @ 2100 WIDE", "")
+        }) Is(text, All(Set("", [P(text, 300, 300)])), expected);
+        Is("KNEE WALL over HEIGHT = 5'-2\"", All(Set("", [P("KNEE WALL", 300, 300), P("HEIGHT = 5'-2\"", 300, 304.5)])), "Pony wall 5.17");
+        Is("GWB BULKHEAD @ over 2100mm TO U.S. and PROVIDE PAINT FINISH", All(Set("", [P("GWB BULKHEAD @", 300, 300), P("2100mm TO U.S.", 300, 304.5), P("PROVIDE PAINT FINISH", 300, 309)])), "Bulkhead 6.89");
+        Row("KNEE WALL HEIGHT = 5'-2\" for the walls of a room", wall, Set("", [P("KNEE WALL HEIGHT = 5'-2\"", 300, 300)]), null, false, null, "Short wall noted (KNEE WALL HEIGHT = 5'-2\"). Trace it separately at that height.");
     }
 }

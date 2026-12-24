@@ -62,7 +62,7 @@ public partial class Main
         var proposals=HeightResolver.ProposeAll(current,notes,p=>heightLevels.GetValueOrDefault(p));
         var numbers=current.Traces.GroupBy(t=>t.Page).SelectMany(g=>g.Select((t,i)=>(t.Id,N:i+1))).ToDictionary(x=>x.Id,x=>x.N);
         var d=new Dialog(this,"Automatic heights","Apply ticked",900);
-        d.Note("Each row is one measurement. Ticked rows are applied. High and medium confidence rows start ticked; low confidence rows and heights you typed, picked or confirmed start unticked. Conflicts and missing heights never change anything. Locked measurements are never changed.");
+        d.Note("Each row is one measurement. Ticked rows are applied. High and medium confidence rows start ticked, except a ceiling that has both a height and a slope; low confidence rows and heights you typed, picked or confirmed start unticked. Conflicts and missing heights never change anything. Locked measurements are never changed.");
         int kept=current.Traces.Count(t=>!t.Locked && HeightResolver.Protected(t)!=null);
         if(kept>0) d.Note($"{kept} bulkhead sides, profiled faces and vault planes are not listed: edit them by hand.");
         var counts=proposals.GroupBy(p=>p.Status).ToDictionary(g=>g.Key,g=>g.Count());

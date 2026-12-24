@@ -111,7 +111,7 @@ public partial class Main
                 Raster? raster = null;
                 List<Space>? spaces = null;
                 string[]? labels = null;
-                string?[] doubts = [];
+                PageScan? scan = null;
                 IReadOnlyList<TextPiece>? words = null;
                 List<RoomConflict> overlaps=[];
                 PlanMark[] marks = [];
@@ -119,20 +119,21 @@ public partial class Main
                 await Run($"Scanning page {number} • Esc cancels", async () =>
                 {
                     raster = await source.Render(number);
-                    spaces = await Task.Run(() => BuildingScan.Detect(raster, current.Scales[number], cancel.Token,
-                        settings.FineLines, settings.Diagonals));
+                    words = await Task.Run(() => RoomWords.Of(source, number));
+                    var shown = new Progress<string>(done => Status.Text = $"Scanning page {number} • {done} places checked • Esc cancels");
+                    // What the review says about the outlines is not saved.
+                    scan = await Task.Run(() => ScanRooms.Detect(raster, current.Scales[number], words, PlanInk.Of(source, number), cancel.Token,
+                        settings.FineLines, settings.Diagonals, shown));
+                    spaces = scan.Rooms;
                     overlaps = await Task.Run(() => Footprints.Conflicts(spaces,current.Scales[number],cancel.Token));
                     marks = await Task.Run(() => source.OpeningMarks(number,raster.Ratio,index.Sizes,cancel.Token));
                     spaces = await Task.Run(() => OpeningPlacement.ProjectWindows(spaces,current.Scales[number],marks,index.Sizes,cancel.Token));
                     survey=await Task.Run(()=>OpeningSurvey.Inspect(spaces,current.Scales[number],settings.Height,marks,index.Sizes,raster,cancel.Token));
                     labels = await Task.Run(() => source.RoomLabels(number, spaces, raster.Ratio));
-                    // For the review only. Nothing of this is saved.
-                    words = await Task.Run(() => RoomWords.Of(source, number));
-                    doubts = await Task.Run(() => RoomFinder.Doubts(raster, current.Scales[number], spaces, cancel.Token, words));
                 });
-                if (cancel.IsCancellationRequested || raster == null || spaces == null || labels == null || survey == null) return;
-                if (spaces.Count == 0) { summary.Add($"Page {number} • no rooms detected"); continue; }
-                var picks = ReviewFloor(number, raster, spaces, labels, settings, index.Sizes, marks, index.Evidence, survey, overlaps, doubts, words);
+                if (cancel.IsCancellationRequested || raster == null || spaces == null || labels == null || survey == null || scan == null) return;
+                if (spaces.Count == 0) { summary.Add($"Page {number} • no rooms detected" + (scan.Missed.Length > 0 ? $" • named on the plan: {string.Join(", ", scan.Missed.Select(m => m.Text.Trim()).Distinct())}" : "")); continue; }
+                var picks = ReviewFloor(number, raster, spaces, labels, settings, index.Sizes, marks, index.Evidence, survey, overlaps, scan.Doubts, words, scan);
                 if (picks == null) return;
                 selected.AddRange(picks);
                 if(picks.Count>0) findings.AddRange(survey.Findings(number));
@@ -159,7 +160,7 @@ public partial class Main
 
     // Set by the smoke test only, to look at the scan review while it is open.
     Action<Dialog, List<Candidate>, TextBlock?, Button, TextBlock>? reviewingFloor;
-    List<RoomSelection>? ReviewFloor(int number, Raster raster, List<Space> spaces, string[] labels, ScanSettings settings, ScheduleSize[] sizes, PlanMark[] marks, PlanEvidence[] evidence, OpeningSurvey survey, List<RoomConflict> overlaps, string?[] doubts, IReadOnlyList<TextPiece>? words = null)
+    List<RoomSelection>? ReviewFloor(int number, Raster raster, List<Space> spaces, string[] labels, ScanSettings settings, ScheduleSize[] sizes, PlanMark[] marks, PlanEvidence[] evidence, OpeningSurvey survey, List<RoomConflict> overlaps, string?[] doubts, IReadOnlyList<TextPiece>? words = null, PageScan? scan = null)
     {
         var dialog = new Dialog(this, $"Review page {number}", "Continue", 880);
         // First on the page, so it is on screen without scrolling.
@@ -177,6 +178,10 @@ public partial class Main
                 string.Join(" • ",overlaps.Take(3).Select(c=>c.Description)));
         if (spaces.Any(s=>s.RepairedEntry))
             dialog.Note("Gold outlines include a reconstructed entry. Check the doorway, return and closet before including it.");
+        // Rooms the plan names and nothing outlines would otherwise be missing from the takeoff without a word.
+        if (scan is { Missed.Length: > 0 and var missing })
+            dialog.Add(new TextBlock { Text = $"{missing} room {(missing == 1 ? "name" : "names")} on this page {(missing == 1 ? "is" : "are")} in no outline: {string.Join(", ", scan.Missed.Select(m => m.Text.Trim()).GroupBy(t => t).Select(g => g.Count() == 1 ? g.Key : $"{g.Key} ({g.Count()} times)"))}. " +
+                "The plan shows them in brown. Use Find room or trace these rooms after saving.", TextWrapping = TextWrapping.Wrap, FontWeight = FontWeights.SemiBold, Foreground = Brushes.SaddleBrown, Margin = new(0, 0, 0, 8) });
         var detail=dialog.Note("Click a row to check its perimeter and corners.");
         var bitmap = ImageOf(raster);
         var canvas = new Canvas { Width = 780, Height = 320, Background = Brushes.White, ClipToBounds = true };
@@ -199,7 +204,9 @@ public partial class Main
             {
                 Checked = doubts[i] is not string doubt ? null : new CheckBox { Margin = new(18, 0, 0, 6), Content = new TextBlock { MaxWidth = 750,
                     TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Firebrick, FontWeight = FontWeights.SemiBold,
-                    Text = $"I checked this outline against the plan. Doubtful because {doubt}." } }
+                    // A bathroom run together with another room: the board goes on the walls of both.
+                    Text = $"I checked this outline against the plan. Doubtful because {doubt}." + (bath && RoomWords.Apart(words, space.Corners, 1 / (double)current.Scales[number].Factor) != null
+                        ? $" The bathroom board {products[settings.Wet + 1]} is set for all its walls." : "") } }
             };
             var advice=PlanEvidence.Advice(evidence,label);
             if(advice.Length>0)
@@ -218,12 +225,13 @@ public partial class Main
                 edit.Content = $"Gaps {item.Openings.Count}/{item.Room.Gaps.Length}";
             };
             foreach (UIElement control in new UIElement[]{include,name,item.Wall,item.Ceiling,item.Height,edit}) row.Children.Add(control);
-            if (item.Checked == null) list.Items.Add(row);
+            if (item.Checked == null && scan?.Notes[i] == null) list.Items.Add(row);
             else
             {
                 var both = new StackPanel();
                 both.Children.Add(row);
-                both.Children.Add(item.Checked);
+                if (scan?.Notes[i] is string note) both.Children.Add(new TextBlock { Text = note, Margin = new(18, 0, 0, 6), MaxWidth = 750, TextWrapping = TextWrapping.Wrap, HorizontalAlignment = HorizontalAlignment.Left });
+                if (item.Checked != null) both.Children.Add(item.Checked);
                 list.Items.Add(both);
             }
         }
@@ -238,9 +246,10 @@ public partial class Main
                 detail.Text=$"Area {index+1} • {room.Corners.Length} corners • {perimeter:N2} ft perimeter • {room.Area:N2} sq ft" +
                     (room.RepairedEntry ? " • Check entry return" : "") +
                     string.Concat(overlaps.Where(c=>c.First==index || c.Second==index).Take(3).Select(c=>" • "+c.Description)) +
+                    (scan?.Notes[index] is string from ? $" • {from}" : "") +
                     (doubts[index] is string doubt ? $" • Doubtful: {doubt}" : "");
             }
-            var points = (index < 0 ? spaces.SelectMany(s=>s.Corners) : spaces[index].Corners).ToArray();
+            var points = (index < 0 ? spaces.SelectMany(s=>s.Corners).Concat((scan?.Missed ?? []).Select(m=>m.At)) : spaces[index].Corners).ToArray();
             double x = points.Min(p=>p.X), y = points.Min(p=>p.Y);
             double width = points.Max(p=>p.X)-x, height = points.Max(p=>p.Y)-y;
             double zoom = Math.Min(740/width,280/height);
@@ -250,6 +259,8 @@ public partial class Main
                 Canvas.SetLeft(control,point.X); Canvas.SetTop(control,point.Y); canvas.Children.Add(control);
             }
             Add(new Image { Source=bitmap, Width=1000*zoom, Height=raster.Ratio*1000*zoom, Stretch=Stretch.Fill },At(new(0,0)));
+            foreach (var name in index < 0 ? scan?.Missed ?? [] : [])
+                Add(new TextBlock { Text=$" {name.Text.Trim()} ",Background=Brushes.SaddleBrown,Foreground=Brushes.White,FontSize=9 },At(name.At));
             foreach (var item in items)
             {
                 if (index >= 0 && item.Number != index + 1) continue;
@@ -277,8 +288,8 @@ public partial class Main
         var all = new Button { Content = "Show all outlines" };
         all.Click += (_,_) => { list.SelectedIndex=-1; Show(-1); };
         dialog.Add(all);
-        // The good rooms in one step. Red and gold outlines have a question of their own, so they stay as the user has them.
-        var good = new Button { Content = "Select all rooms except red, gold and unticked doubtful ones" };
+        // The good rooms in one step. Red and gold outlines and rooms added by Find room have a question of their own, so they stay as the user has them.
+        var good = new Button { Content = "Select all rooms except red, gold, unticked doubtful and added ones" };
         dialog.Add(good);
         var picked = dialog.Note("");
         good.Click += (_, _) =>
@@ -286,11 +297,11 @@ public partial class Main
             var skipped = new List<int>(); var kept = new List<int>();
             foreach (var item in items)
                 if (item.Checked is { IsChecked: not true }) { item.Include.IsChecked = false; skipped.Add(item.Number); }
-                else if (flags.Contains(item.Number-1) || item.Room.RepairedEntry) kept.Add(item.Number);
+                else if (flags.Contains(item.Number-1) || item.Room.RepairedEntry || scan?.Loose[item.Number-1] == true) kept.Add(item.Number);
                 else item.Include.IsChecked = true;
             picked.Text = $"{items.Count(x => x.Include.IsChecked == true)} of {items.Count} rooms are selected."
                 + (skipped.Count == 0 ? "" : $" Left out as doubtful: {string.Join(", ", skipped)}.")
-                + (kept.Count == 0 ? "" : $" Not changed, decide yourself (red or gold outline): {string.Join(", ", kept)}.");
+                + (kept.Count == 0 ? "" : $" Not changed, decide yourself (red or gold outline, or added by Find room): {string.Join(", ", kept)}.");
         };
         // The numbers above are only true until the next tick.
         foreach (var item in items)

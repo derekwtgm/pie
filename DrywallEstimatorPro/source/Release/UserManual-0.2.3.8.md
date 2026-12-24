@@ -1,4 +1,6 @@
-# Drywall Estimator Pro 0.2.3.7 — User Manual
+# Drywall Estimator Pro 0.2.3.8 — User Manual
+
+**Work in progress.** This is a development state of 0.2.3.8. The text below still describes 0.2.3.7 and will be replaced before the release.
 
 Development preview for Windows 11 x64. Unsigned. Back up your projects before installing. Every automatic result needs your review before you quote.
 

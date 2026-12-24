@@ -71,6 +71,8 @@ public static partial class Dimensions
     {
         // A tolerance (10'-6" +/-, ±2674) does not change the value; the note says it is approximate.
         var s = Tolerance.Replace(Vertical.Normal(text), "").Trim();
+        // The same length in feet and in metres (8'-1" [2.46M]) is one value; two that do not agree are none.
+        if (Vertical.TwoUnits(s, out var one)) s = one;
         s = Regex.Replace(s, @"^(\d{1,3})'(\d)", "$1'-$2");
         // A dash with nothing after it: the inches are lettered as a separate text, so this is not the whole value.
         if (s.EndsWith('-')) return null;
@@ -562,6 +564,9 @@ public static class CeilingTags
         }
     }
     static bool Drywall(HeightNote n) => n.Surface == "Ceiling" && n.Finish == null;
+    // GWB 2100 as one text, read by its words (CeilingNotes.CeilingBoard): the same tag as GWB over 2100, so its arrow counts the same.
+    public static bool Board(HeightNote n) => Drywall(n) && n.At != null && CeilingNotes.BoardAlone(Vertical.Normal(n.Line));
+    public static HeightNote Arrow(HeightNote n, IReadOnlyList<TextPiece> lines, IReadOnlyList<Seg> strokes) => lines.FirstOrDefault(l => l.At == n.At) is { } piece && Points(piece, null, strokes) ? n with { Pointed = true } : n;
     // True when a line starts at the tag, straight or with one bend, and ends in a filled arrowhead somewhere else.
     static bool Points(TextPiece value, TextPiece? over, IReadOnlyList<Seg> strokes)
     {

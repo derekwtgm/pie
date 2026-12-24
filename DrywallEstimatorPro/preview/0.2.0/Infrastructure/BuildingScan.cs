@@ -24,7 +24,11 @@ public static class BuildingScan
 {
     // Keep dense, long horizontal/vertical strokes. Close short gaps before
     // finding enclosed components, but retain original ink for opening review.
-    public static List<Space> Detect(Raster r, Calibration scale, CancellationToken token = default, bool fineLines = false, bool diagonals = false)
+    public static List<Space> Detect(Raster r, Calibration scale, CancellationToken token = default, bool fineLines = false, bool diagonals = false) =>
+        Detect(r, scale, token, fineLines, diagonals, out _);
+
+    // Also gives a way to look for openings in the sides of any other outline on the same page, as in the sides of the rooms found.
+    internal static List<Space> Detect(Raster r, Calibration scale, CancellationToken token, bool fineLines, bool diagonals, out Func<Pt[], Gap[]> openings)
     {
         int w = r.Width, h = r.Height;
         double foot = w / (1000 * (double)scale.Factor);
@@ -262,6 +266,56 @@ public static class BuildingScan
             if(mask[i-w]==0) mask[i-w]=4;
             if(mask[i+w]==0) mask[i+w]=4;
         }
+        // Stretches without ink along the sides of an outline in pixels, and how much of it has ink.
+        (List<Gap> Gaps, int Total, int Supported) Sides(Pt[] corners)
+        {
+            var gaps = new List<Gap>();
+            int total=0, supported=0;
+            for(int i=0;i<corners.Length;i++)
+            {
+                var a=corners[i]; var b=corners[(i+1)%corners.Length];
+                double length=a.Distance(b);
+                double dx=(b.X-a.X)/length, dy=(b.Y-a.Y)/length;
+                int bit=Math.Abs(dx)<.2 ? 2 : Math.Abs(dy)<.2 ? 1 : 64;
+                int len=(int)a.Distance(b), start=-1;
+                for(int j=0;j<len;j++)
+                {
+                    double x=a.X+dx*j,y=a.Y+dy*j;
+                    bool ink=false;
+                    for(int k=-5;k<=5;k++)
+                    {
+                        int u=(int)Math.Round(x+dy*k),v=(int)Math.Round(y-dx*k);
+                        if(u>=0 && u<w && v>=0 && v<h && (mask[v*w+u] & bit)!=0) { ink=true; break; }
+                    }
+                    total++;
+                    if(ink) supported++;
+                    if(!ink && start<0) start=j;
+                    if(start>=0 && (ink || j==len-1))
+                    {
+                        int end=ink?j:j+1;
+                        if(end-start>=foot*1.5 && end-start<=foot*18)
+                            gaps.Add(new Gap(i,decimal.Round((decimal)(start/foot),2),decimal.Round((decimal)((end-start)/foot),2)));
+                        start=-1;
+                    }
+                }
+            }
+            return (gaps, total, supported);
+        }
+        // The openings that still fit once the corners have moved to the walls.
+        Gap[] Fitting(List<Gap> gaps, Pt[] normalized)
+        {
+            var valid = new List<Gap>();
+            foreach (var gap in gaps)
+            {
+                var a = normalized[gap.Edge];
+                var b = normalized[(gap.Edge+1)%normalized.Length];
+                decimal length = decimal.Floor((decimal)a.Distance(b)*scale.Factor*100)/100;
+                decimal span = Math.Min(length-gap.Offset, gap.Width);
+                if (span >= 1.5m) valid.Add(gap with { Width = span });
+            }
+            return valid.ToArray();
+        }
+        openings = corners => Fitting(Sides(corners.Select(p=>new Pt(p.X*w/1000,p.Y*h/(1000*r.Ratio))).ToArray()).Gaps,corners);
         var rooms = new List<Space>();
         var queue = new int[w*h];
         for (int seed=0; seed<mask.Length; seed++)
@@ -295,36 +349,7 @@ public static class BuildingScan
             try { area = Geometry.Measure(normalized,true,scale); }
             catch (ArgumentException) { continue; }
             if (Math.Abs((double)area - tail/(foot*foot)) > (double)area*.14) continue;
-            var gaps = new List<Gap>();
-            int total=0, supported=0;
-            for(int i=0;i<corners.Length;i++)
-            {
-                var a=corners[i]; var b=corners[(i+1)%corners.Length];
-                double length=a.Distance(b);
-                double dx=(b.X-a.X)/length, dy=(b.Y-a.Y)/length;
-                int bit=Math.Abs(dx)<.2 ? 2 : Math.Abs(dy)<.2 ? 1 : 64;
-                int len=(int)a.Distance(b), start=-1;
-                for(int j=0;j<len;j++)
-                {
-                    double x=a.X+dx*j,y=a.Y+dy*j;
-                    bool ink=false;
-                    for(int k=-5;k<=5;k++)
-                    {
-                        int u=(int)Math.Round(x+dy*k),v=(int)Math.Round(y-dx*k);
-                        if(u>=0 && u<w && v>=0 && v<h && (mask[v*w+u] & bit)!=0) { ink=true; break; }
-                    }
-                    total++;
-                    if(ink) supported++;
-                    if(!ink && start<0) start=j;
-                    if(start>=0 && (ink || j==len-1))
-                    {
-                        int end=ink?j:j+1;
-                        if(end-start>=foot*1.5 && end-start<=foot*18)
-                            gaps.Add(new Gap(i,decimal.Round((decimal)(start/foot),2),decimal.Round((decimal)((end-start)/foot),2)));
-                        start=-1;
-                    }
-                }
-            }
+            var (gaps, total, supported) = Sides(corners);
             if (supported < total*.48 || area < 18) continue;
             // Return to the original ink after the flood-fill mask expansion.
             try
@@ -338,16 +363,7 @@ public static class BuildingScan
                 }
             }
             catch (ArgumentException) { /* Keep the enclosed component when ink is ambiguous. */ }
-            var valid = new List<Gap>();
-            foreach (var gap in gaps)
-            {
-                var a = normalized[gap.Edge];
-                var b = normalized[(gap.Edge+1)%normalized.Length];
-                decimal length = decimal.Floor((decimal)a.Distance(b)*scale.Factor*100)/100;
-                decimal span = Math.Min(length-gap.Offset, gap.Width);
-                if (span >= 1.5m) valid.Add(gap with { Width = span });
-            }
-            rooms.Add(new(normalized,area,valid.ToArray()));
+            rooms.Add(new(normalized,area,Fitting(gaps,normalized)));
         }
         // Suppress detached small title lettering on otherwise large plans.
         bool Neighbor(Space a, Space b)
