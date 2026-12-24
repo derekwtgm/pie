@@ -3,7 +3,7 @@ Drywall Estimator Pro 0.2.3.8 - regression test results
 
 1. Automated checks
    Linux build container:            2747 checks passed, 0 failed. 0.2.3.7 had 2441.
-   Windows CI (commit 40b6b54):      2747 checks passed, 0 failed.
+   Windows CI (commit b6b0b78):      2747 checks passed, 0 failed.
    The release build runs these checks again: see Windows-Validation-Results.txt.
    Scan review with a real mouse     New, at every Windows build: 158 steps, all must pass. In a copy where clicks get lost, the
    pointer and real keys:            same steps must notice it. The results are in the log of the build, not in the file above.
