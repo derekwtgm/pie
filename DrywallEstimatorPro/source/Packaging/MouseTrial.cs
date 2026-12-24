@@ -29,12 +29,12 @@ public partial class Main
             doubts.Add(i % 3 != 1 ? null : i % 2 == 0 ? "a wall about 6 ft long stands inside it" : "a wall about 6 ft long stands inside it, one side has no wall on the plan for about 9 ft, and the size printed in the room is far from the size of this outline");
             notes.Add(i % 4 == 2 ? "Outline from Find room." : null);
         }
-        var lines = new List<string>();
+        var lines = new List<string>(); bool ended = false;
         reviewingFloor = async (d, rooms, alarm, good, picked) =>
         {
             try { await MouseSteps(d, rooms, good, picked, lines); }
             catch (Exception ex) { lines.Add("BAD\tthe trial stopped\t" + ex.GetType().Name + " " + ex.Message); }
-            finally { if (d.IsVisible) d.Close(); }
+            finally { ended = true; if (d.IsVisible) d.Close(); }
         };
         try
         {
@@ -43,6 +43,7 @@ public partial class Main
                 scan: new(spaces, notes.ToArray(), doubts.ToArray(), new bool[12], []));
         }
         finally { reviewingFloor = null; }
+        if (!ended) lines.Add($"BAD\tthe window closed before the trial had ended\tafter step {lines.Count}");
         File.WriteAllLines(Path.Combine(Path.GetTempPath(), "mouse-trial.txt"), lines);
         var bad = lines.Where(l => l.StartsWith("BAD")).ToArray();
         Rules.Require(bad.Length == 0, $"{bad.Length} of {lines.Count} steps, first: {bad.FirstOrDefault()?.Replace('\t', ' ')}");

@@ -11,7 +11,7 @@
 - **The select button still takes wrong outlines.** On 12 plans it took 40: 29 were right, 4 were wrong and 7 were no room at all. Look at every one.
 - **Fixed: a doubtful room could get lost.** In the scan review it needs two ticks, its red line and the box beside its area. With the red line alone the room was left out of the takeoff without a word (since 0.2.3.6). Now a message says so before you go on.
 - **Fixed: Enter could end a page of the review.** After a typed wall height it was the same as Continue, and every room not ticked yet was left out. Now Enter after a typed value does nothing there.
-- **Fixed: the mouse wheel could change a board.** With the pointer over a list of boards that was just used, the wheel changed the board without a word, in older versions too. Now it scrolls.
+- **Fixed: lost clicks and changed boards in the room list.** The first click on a tick or on Gaps did nothing when the row was cut off at the edge of the list. And with the pointer over a list of boards that was just used, the mouse wheel changed the board without a word. Both were measured in 0.2.3.7. Now the click counts and the wheel scrolls.
 - **Scanning a page takes about one and a half times as long** and needs about twice the memory.
 - **The worked example still gives 451 sq ft, 16 sheets and $383.35.** The project database has not changed since 0.2.3.3, and saved jobs keep their area, sheets and price.
 
@@ -40,7 +40,8 @@
 
 - 2,747 checks (0.2.3.7: 2,441).
 - The Windows build installs the app, runs its automatic test and uninstalls it. The test now also runs Scan building from start to finish on the practice drawing: Esc at four points, Cancel in both windows, nothing selected, not saved, saved and undone.
-- To see whether that test can fail, the app was broken on purpose in eight ways on Windows, for example with Esc doing nothing or "No" taken as "Yes". All eight were caught.
+- New: at every Windows build, the scan review is used with a real mouse pointer and real keys, in 158 steps.
+- To see whether these tests can fail, the app was broken on purpose in 18 ways on Windows, for example with Esc doing nothing, "No" taken as "Yes" or a list that moves while you click. All 18 were caught, one of them only after its test was corrected.
 - An independent review of each change, and two more of the joined version, found and fixed faults before the code was locked.
 - Nobody has worked through these changes by hand on Windows, and nothing was measured on your own PC.
 

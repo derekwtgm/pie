@@ -3,7 +3,12 @@ Drywall Estimator Pro 0.2.3.8 - regression test results
 
 1. Automated checks
    Linux build container:            2747 checks passed, 0 failed. 0.2.3.7 had 2441.
-   Windows CI (commit 7c4a10d):      2747 checks passed, 0 failed.
+   Windows CI (commit 40b6b54):      2747 checks passed, 0 failed.
+   Scan review with a real mouse     158 steps, 0 failed (same commit). New, and repeated at every Windows build.
+   pointer and real keys:            The same trial on the published 0.2.3.7: the first click on a tick, a red line or Gaps did
+                                     nothing in 19 of 19 tries in rows cut off at the edge of the list (0 of 5 in whole rows),
+                                     the wheel changed a board that was just used in 12 of 12 tries, and Enter after a typed
+                                     height ended the page.
    The release build runs them again: see Windows-Validation-Results.txt.
 
 2. Worked example: 451 sq ft, 16 sheets, $383.35, also after upgrading 0.2.0 and 0.2.3.2 databases.  PASS
@@ -21,7 +26,9 @@ Drywall Estimator Pro 0.2.3.8 - regression test results
                           (for example the width of a passage and the share of overlap).
    Title block rule:      8 changes, 7 noticed. The last rule had no check and got one.
    Reading corrections:   2 changes, both noticed.
-   Scan windows:          8 changes on Windows (Esc, Cancel, "No", saving, the select button), all noticed (commit c35b4ab).
+   Scan windows:          18 changes on Windows (Esc, Cancel, "No", saving, the select button, the red line, Enter, clicks and
+                          the wheel in the room list), all noticed. One of them was noticed only after its test was corrected.
+                          (commits c35b4ab, b1059e5, 1011e71 and 01ef21d)
 
 5. Earlier drawings (all development data), heights in the text with a value, found / not in the key
                                    0.2.3.7          0.2.3.8
