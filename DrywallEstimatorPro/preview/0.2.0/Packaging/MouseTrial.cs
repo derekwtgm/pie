@@ -92,6 +92,17 @@ public partial class Main
             Keyboard.ClearFocus(); list.SelectedIndex = -1; bars.ScrollToVerticalOffset(first); d.UpdateLayout(); await Task.Delay(60);
         }
         string State() => string.Join(",", rooms.Where(r => r.Include.IsChecked == true).Select(r => r.Number.ToString()).Concat(rooms.Where(r => r.Checked?.IsChecked == true).Select(r => "red" + r.Number)));
+        // Two clicks must set the tick once and take it back once. Nothing ticked at the end alone would also fit two lost clicks.
+        async Task Twice(CheckBox box, string what, string row, Func<Task> clicks)
+        {
+            int on = 0, off = 0;
+            void Set(object sender, RoutedEventArgs e) => on++;
+            void Back(object sender, RoutedEventArgs e) => off++;
+            box.Checked += Set; box.Unchecked += Back;
+            await clicks();
+            box.Checked -= Set; box.Unchecked -= Back;
+            Report(on == 1 && off == 1 && State() == "", what, $"{row}: set {on}, taken back {off}, ticked [{State()}]");
+        }
         double Place() => outer.VerticalOffset * 10000 + bars.VerticalOffset + list.TranslatePoint(new(), outer).Y / 1000;
 
         for (int first = 0; first < rooms.Count; first++)
@@ -118,11 +129,9 @@ public partial class Main
                     Report(Place() == place, $"{name}: the list stays", $"{row}: {(Place() == place ? "stayed" : "MOVED")}");
                     Shown($"{name}: a click");
                     await Reset(first); await Point(box);
-                    Press(); Lift(); Press(); Lift(); await Task.Delay(250);
-                    Report(State() == "", $"{name}: a double click sets it and takes it back", $"{row}: ticked [{State()}]");
+                    await Twice(box, $"{name}: a double click sets it and takes it back", row, async () => { Press(); Lift(); Press(); Lift(); await Task.Delay(250); });
                     await Reset(first); await Point(box);
-                    await Click(30); await Click(30);
-                    Report(State() == "", $"{name}: two clicks set it and take it back", $"{row}: ticked [{State()}]");
+                    await Twice(box, $"{name}: two clicks set it and take it back", row, async () => { await Click(30); await Click(30); });
                 }
                 await Reset(first);
                 if (await Point(((Panel)room.Include.Parent).Children.OfType<Button>().Single(), 20))
@@ -157,7 +166,7 @@ public partial class Main
                     await Click(); await Key(0x38);
                     Report(room.Height.Text.Length == before.Length + 1 && room.Height.Text.Contains('8'), "height: click and type 8", $"{row}: \"{before}\" became \"{room.Height.Text}\"");
                     Shown("height: a click");
-                    if (Environment.GetEnvironmentVariable("DEP_TRIAL_NO_ENTER") == null) await Key(0x0D);
+                    await Key(0x0D);
                     Report(d.IsVisible, "height: Enter does not end the page", $"{row}: window {(d.IsVisible ? "still open" : "CLOSED")}");
                     if (!d.IsVisible) return;
                     room.Height.Text = before;

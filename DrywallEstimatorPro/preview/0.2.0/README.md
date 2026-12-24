@@ -88,7 +88,7 @@ The independent checks also run on Linux x64 with the SDK. Optionally add --samp
 
 The packaged executable's --smoke option is for CI. It creates an isolated temporary database, shows the WPF window, imports the worked fixture, checks page 1, saves, reopens, renders page 2, verifies the selected ceiling and exports an estimate. It exits with code 0 on success or 1 on failure. Check the temporary folder for DrywallEstimatorPro-smoke.log on failure. No real projects are opened by that option.
 
-Packaging/MouseTrial.ps1 uses the scan review with a real mouse pointer and real keys, in a temporary copy of the source. It runs at every Windows validation. Run it yourself only on Windows with a desktop session, and do not touch the mouse meanwhile. It is not part of the app.
+Packaging/MouseTrial.ps1 uses the scan review with a real mouse pointer and real keys, in a temporary copy of the source. It runs at every Windows validation, and once more with -Broken in a copy where clicks get lost, which the steps must notice. Run it yourself only on Windows with a desktop session, and do not touch the mouse meanwhile. It is not part of the app.
 
 ## Continuation
 

@@ -62,6 +62,7 @@ These figures come from 39 projects and 100 rooms the app had never seen (Bluepr
 
 **Testing**
 - No estimator has checked the answer keys, and nobody has worked through 0.2.3.8 by hand on Windows.
+- At every Windows build the scan review is now also used with a real mouse pointer and real keys. The other windows are not tested that way.
 - Which heights start ticked was tested with a program that follows the steps of the app, not in its windows.
 - Scanned pages were not measured again for 0.2.3.8, and Windows text recognition was not used in the test.
 

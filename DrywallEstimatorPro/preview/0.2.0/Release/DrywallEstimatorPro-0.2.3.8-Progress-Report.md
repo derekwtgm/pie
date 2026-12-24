@@ -40,7 +40,7 @@
 
 - 2,747 checks (0.2.3.7: 2,441).
 - The Windows build installs the app, runs its automatic test and uninstalls it. The test now also runs Scan building from start to finish on the practice drawing: Esc at four points, Cancel in both windows, nothing selected, not saved, saved and undone.
-- New: at every Windows build, the scan review is used with a real mouse pointer and real keys, in 158 steps.
+- New: at every Windows build, the scan review is used with a real mouse pointer and real keys, in 158 steps. The same steps are done in a copy where clicks get lost, and they must notice it.
 - To see whether these tests can fail, the app was broken on purpose in 18 ways on Windows, for example with Esc doing nothing, "No" taken as "Yes" or a list that moves while you click. All 18 were caught, one of them only after its test was corrected.
 - An independent review of each change, and two more of the joined version, found and fixed faults before the code was locked.
 - Nobody has worked through these changes by hand on Windows, and nothing was measured on your own PC.

@@ -93,9 +93,13 @@ jobs:
           }
           $hashes | Set-Content "$out/SHA256SUMS.txt" -Encoding ascii
       # The scan review used with a real mouse pointer and real keys, in a copy of the app that is thrown away.
+      # The second run uses a copy where clicks get lost: it proves that the steps can fail.
       - name: Try the scan review with a real mouse pointer
         shell: pwsh
-        run: ./preview/Packaging/MouseTrial.ps1
+        run: |
+          $ErrorActionPreference = 'Stop'
+          ./preview/Packaging/MouseTrial.ps1
+          ./preview/Packaging/MouseTrial.ps1 -Broken
       - uses: actions/upload-artifact@v5
         if: always()
         with:
