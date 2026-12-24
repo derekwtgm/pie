@@ -216,8 +216,7 @@ public partial class Main
         {
             var space = spaces[i];
             var label = string.IsNullOrWhiteSpace(labels[i]) ? $"Area {i+1}" : labels[i];
-            // Both ticks are set when the mouse goes down. A row cut off at the edge of the list moves at that moment, and the click would be lost.
-            var include = new CheckBox { Content = $"{i+1}   {space.Area:N1} sf", Width = 122, VerticalAlignment = VerticalAlignment.Center, ClickMode = ClickMode.Press };
+            var include = new CheckBox { Content = $"{i+1}   {space.Area:N1} sf", Width = 122, VerticalAlignment = VerticalAlignment.Center };
             var name = new TextBox { Text = label, Width = 160, MaxLength = 48 };
             bool bath = settings.Wet > 0 && (RoomWords.Bathroom(label) || RoomWords.Bathroom(words, space.Corners));
             if (bath) baths.Add($"{i+1} {label}");
@@ -225,7 +224,7 @@ public partial class Main
             ComboBox Board(int id) => new() { ItemsSource = products, SelectedIndex = id + 1, Width = 145 };
             var item = new Candidate(i+1, space, include, name, Board(wall), Board(settings.Ceiling), new TextBox { Width=64, Text=settings.Height.ToString(System.Globalization.CultureInfo.InvariantCulture), ToolTip="Wall height in feet" }, [])
             {
-                Checked = doubts[i] is not string doubt ? null : new CheckBox { Margin = new(18, 0, 0, 6), ClickMode = ClickMode.Press, Content = new TextBlock { MaxWidth = 750,
+                Checked = doubts[i] is not string doubt ? null : new CheckBox { Margin = new(18, 0, 0, 6), Content = new TextBlock { MaxWidth = 750,
                     TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Firebrick, FontWeight = FontWeights.SemiBold,
                     // A bathroom run together with another room: the board goes on the walls of both.
                     Text = $"I checked this outline against the plan. Doubtful because {doubt}." + (bath && RoomWords.Apart(words, space.Corners, 1 / (double)current.Scales[number].Factor) != null
@@ -249,8 +248,9 @@ public partial class Main
             };
             foreach (UIElement control in new UIElement[]{include,name,item.Wall,item.Ceiling,item.Height,edit}) row.Children.Add(control);
             var both = new StackPanel();
-            // Whatever is clicked in a row, the plan shows that room.
+            // Whatever is clicked in a row, the plan shows that room. A row cut off at the edge of the list must not scroll at that moment, or the click is lost.
             both.GotKeyboardFocus += (_, _) => list.SelectedIndex = item.Number - 1;
+            both.RequestBringIntoView += (_, e) => e.Handled = System.Windows.Input.Mouse.LeftButton == System.Windows.Input.MouseButtonState.Pressed;
             both.Children.Add(row);
             if (scan?.Notes[i] is string note) both.Children.Add(new TextBlock { Text = note, Margin = new(18, 0, 0, 6), MaxWidth = 750, TextWrapping = TextWrapping.Wrap, HorizontalAlignment = HorizontalAlignment.Left });
             if (item.Checked != null) both.Children.Add(item.Checked);
@@ -334,10 +334,10 @@ public partial class Main
             picked.MinHeight = 0; picked.UpdateLayout(); picked.MinHeight = picked.ActualHeight;
         };
         // The numbers above are only true until the next tick.
-        foreach (var item in items)
+        foreach (var box in items.SelectMany(x => new[] { x.Include, x.Checked }).OfType<CheckBox>())
         {
-            item.Include.Click += (_, _) => picked.Text = "";
-            if (item.Checked != null) item.Checked.Click += (_, _) => picked.Text = "";
+            box.Checked += (_, _) => picked.Text = "";
+            box.Unchecked += (_, _) => picked.Text = "";
         }
         if (settings.Wet > 0)
             dialog.Note(baths.Count == 0 ? $"No bathroom name could be read inside a room here, so {products[settings.Wet + 1]} is not set for any room. Choose it in the list where it is needed."

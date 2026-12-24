@@ -9,7 +9,8 @@
 - Boxes of the title block at the right or lower edge of a sheet with a drawn frame are marked as doubtful, so the select button no longer takes them. On 98 development plans the button of 0.2.3.7 took 25 such boxes, 13% of the floor area it selected.
 - **Fixed:** a doubtful room needs two ticks in the review, its red line and the box beside its area. With the red line alone the room was left out of the takeoff without a word (since 0.2.3.6). Now a message says so before you go on.
 - **Fixed:** in the review, Enter after a typed wall height was the same as Continue. Every room not ticked yet was left out, and there is no way back to a page. Enter after a typed value no longer presses the main button in the three windows of Scan building.
-- A click anywhere in a row of the room list shows that room on the plan. Before, only a click on the empty part of the row or on Gaps did. A tick is now set when the mouse button goes down.
+- A click anywhere in a row of the room list shows that room on the plan. Before, only a click on the empty part of the row or on Gaps did. The list also stays in place while the mouse button is down. Before, the first click in a row that was cut off at the edge of the list could be lost.
+- The mouse wheel no longer changes a choice by itself, in any window. When a closed list, for example of boards, was the last thing used, the wheel over it changed the choice without a word. Now the wheel scrolls instead.
 - Esc during a scan ends it without an error message, and the status line says how the scan ended.
 - Find room and Scan building leave out dimension lines whose printed size is true at the page scale, and most single coloured lines marked over a black or grey plan (navy and dark red still count as black). This needs a PDF with drawn lines and text, not a scan.
 - Find room follows the open passage from a bedroom to its door.

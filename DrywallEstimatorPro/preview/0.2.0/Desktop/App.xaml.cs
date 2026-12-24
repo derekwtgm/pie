@@ -1,6 +1,9 @@
 using System.Globalization;
 using System.IO;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
 using Microsoft.Win32;
 namespace Drywall;
 
@@ -13,6 +16,13 @@ public partial class App : Application
         base.OnStartup(e);
         CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("en-CA");
         ShutdownMode = ShutdownMode.OnExplicitShutdown;
+        // The wheel over a closed list, of boards for example, scrolls the window. Windows would change the choice without a word when that list was the last thing used.
+        EventManager.RegisterClassHandler(typeof(ComboBox), UIElement.PreviewMouseWheelEvent, new MouseWheelEventHandler((s, wheel) =>
+        {
+            if (s is not ComboBox { IsDropDownOpen: false } box || VisualTreeHelper.GetParent(box) is not UIElement above) return;
+            wheel.Handled = true;
+            above.RaiseEvent(new MouseWheelEventArgs(wheel.MouseDevice, wheel.Timestamp, wheel.Delta) { RoutedEvent = UIElement.MouseWheelEvent });
+        }));
         bool test = e.Args.Contains("--smoke") || e.Args.Contains("--ocr-measure");
         string home = test ? Path.Combine(Path.GetTempPath(), "Drywall-test-" + Guid.NewGuid()) :
             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DrywallEstimatorPro");
