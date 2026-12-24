@@ -820,10 +820,22 @@ public static class ReadingTableChecks
         Row("GWB 2100 on a ceiling plan", ceiling, Set(true, [P("GWB 2100", 300, 300)]), false, 6.89m, Strip);
         Row("GWB 2100 on two sheets", ceiling, [.. Set(true, [P("GWB 2100", 300, 300)]), .. Set(true, [P("GWB 2100", 320, 330)])], false, 6.89m, Strip);
         Row("CLG 7'-0\"", ceiling, Set(false, [P("CLG 7'-0\"", 300, 300)]), false, 7, Strip);
-        foreach (var seven in new[] { "2134", "2140" }) Row($"CLG {seven}, which is 7'-0\" too", ceiling, Set(false, [P("CLG " + seven, 300, 300)]), false, seven == "2134" ? 7 : 7.02m, Strip);
+        foreach (var seven in new[] { "2134", "2140", "2150" }) Row($"CLG {seven}, which is 7'-0\" too", ceiling, Set(false, [P("CLG " + seven, 300, 300)]), false, seven switch { "2134" => 7, "2140" => 7.02m, _ => 7.05m }, Strip);
         Row("CLG 7'-1\"", ceiling, Set(false, [P("CLG 7'-1\"", 300, 300)]), true, 7.08m, "inside the room.");
         test("Main ceiling: a low height picked in the Heights window is Low and says why", PickedNotes.Read(true, Set(false, [P("CLG 6'-11\"", 300, 300)])).Message == "Low confidence • this is low for the ceiling of a whole room and may be only a bulkhead or a lowered strip: check the drawing");
         Row("GWB 2100 and GWB 2450 in one room", ceiling, Set(true, [P("GWB 2100", 300, 300), P("GWB 2450", 400, 400)]), false, null, "Check which height is the main ceiling and enter it. A lower height may be only a bulkhead or a lowered strip, for example over cabinets.");
+
+        // The drywall is only a part of the traced area when acoustic tile is noted there at another height.
+        const string Shared = "An acoustic or suspended ceiling is noted for the same area too, so the drywall may be only a part of it: check where it is.";
+        Row("GWB 3000 and ACT 3050 in one room", ceiling, Set(true, [P("GWB 3000", 300, 300), P("ACT 3050", 400, 400)]), false, 9.84m, Shared);
+        Row("GWB 3000 and ACT without a height in one room", ceiling, Set(true, [P("GWB 3000", 300, 300), P("ACT CLG", 400, 400)]), false, 9.84m, Shared);
+        Row("GWB 3000 and ACT 3000 in one room", ceiling, Set(true, [P("GWB 3000", 300, 300), P("ACT 3000", 400, 400)]), true, 9.84m, "Acoustic ceiling noted (ACT 3000).");
+        Row("GWB 3000 in the room and ACT 3050 outside it", ceiling, Set(true, [P("GWB 3000", 300, 300), P("ACT 3050", 800, 300)]), true, 9.84m, "inside the room.");
+        // An acoustic ceiling of another storey says nothing about this room.
+        HeightNote drywall = new(1, "Ceiling", 9, "GWB 9'-0\"", "") { At = new(300, 300) }, tile = new(1, "Acoustic", 8, "LEVEL 2 ACT CEILING 8'-0\"", "") { At = new(400, 400), Level = "LEVEL 2" };
+        foreach (var (storey, low) in new[] { ("LEVEL 1", false), ("LEVEL 2", true) })
+            test($"Ceiling: GWB 9'-0\" and an acoustic ceiling of LEVEL 2 on a sheet of {storey}", HeightResolver.Propose(ceiling, [ceiling], [drywall, tile], _ => storey) is var row
+                && row.Status == (low ? HeightStatus.Low : HeightStatus.Medium) && row.Explanation.Contains(Shared, StringComparison.Ordinal) == low);
 
         // 4. A height that says nothing about drywall, in drawings that also have acoustic ceilings.
         const string Tile = "The drawings also have acoustic ceilings, and this note does not say that this one is drywall: check the drawing before you use this height.";

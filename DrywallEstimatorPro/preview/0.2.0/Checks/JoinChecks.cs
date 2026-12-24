@@ -198,7 +198,7 @@ static class JoinChecks
         {
             var note = CeilingTags.Read(1, "", [P("REFLECTED CEILING PLAN", 500, 700) with { Size = 9 }, P("CORRIDOR", 100, 600), P("GWB", 300, 300), P("9'-0\"", 300, 304.5)], [], () => drawn).Single();
             var row = For(ceiling, [note]); var pick = PickedNotes.Read(true, [note]);
-            return $"{row.Status}, {pick.Status}{(row.Explanation.Contains("An arrow runs from this note to another place", StringComparison.Ordinal) ? ", row" : "")}{(pick.Message.Contains("an arrow runs from the note to another place", StringComparison.Ordinal) ? ", Heights" : "")}{(FloorHeights.Found([note]).Single().Contains("an arrow runs from it to another place", StringComparison.Ordinal) ? ", Floor heights" : "")}";
+            return $"{row.Status}, {pick.Status}{(row.Explanation.Contains("A line with an arrow or a dot runs from this note to another place", StringComparison.Ordinal) ? ", row" : "")}{(pick.Message.Contains("a line with an arrow or a dot runs from the note to another place", StringComparison.Ordinal) ? ", Heights" : "")}{(FloorHeights.Found([note]).Single().Contains("a line with an arrow or a dot runs from it to another place", StringComparison.Ordinal) ? ", Floor heights" : "")}";
         }
         // An arrow as programs draw it: a line, and a filled triangle whose short side stands on the end of the line.
         Seg[] Arrowhead(Pt from, Pt end)
@@ -211,6 +211,21 @@ static class JoinChecks
         Is("a line from the tag with one bend to an arrowhead", Tagged([.. Arrowhead(new(286, 302), new(280.7, 319.5)), new(new(286, 302), new(291, 302))]), Arrow);
         Is("a straight line from the tag to an arrowhead", Tagged(Arrowhead(new(292.5, 308.8), new(280.7, 319.5))), Arrow);
         Is("the same line without an arrowhead", Tagged(new(new(280.7, 319.5), new(286, 302)), new(new(286, 302), new(291, 302))), Sure);
+        Is("an arrowhead of two sides that the filling closes", Tagged([.. Arrowhead(new(292.5, 308.8), new(280.7, 319.5)).Where((_, i) => i != 2)]), Arrow);
+        Is("a line from the end of a wide ring around the tag", Tagged(Arrowhead(new(312.5, 302), new(330, 302))), Arrow);
+        Is("a bend close to the tag", Tagged([.. Arrowhead(new(306.4, 302), new(306.4, 330)), new(new(305, 302), new(306.4, 302))]), Arrow);
+        // A line that ends in a round dot, as the reader of the linework gives it (Linework.Dots): one slanted filled stroke across its end.
+        Seg Dot(double x, double y) => new(new(x - .7, y + .7), new(x + .7, y - .7), true);
+        Is("a level line from the tag to a dot", Tagged(new(new(305, 302), new(330, 302)), Dot(330, 302)), Arrow);
+        Is("a line from the tag with one bend to a dot", Tagged(new(new(305, 302), new(310, 302)), new(new(310, 302), new(310, 330)), Dot(310, 330)), Arrow);
+        Is("a line of the ceiling grid that ends at the starting point of the grid, a circle with two filled quarters", Tagged(new(new(305, 302), new(330, 302)), Dot(330, 302), new(new(330, 302), new(330, 301.3), true), new(new(329.3, 302), new(330, 302), true),
+            new(new(330, 302), new(330, 302.7), true), new(new(330.7, 302), new(330, 302), true)), Sure);
+        Is("the same line with a dot in its middle only", Tagged(new(new(305, 302), new(330, 302)), Dot(318, 302)), Sure);
+        Is("the same line that ends at a filled square", Tagged(new(new(305, 302), new(330, 302)), Dot(330, 302), new(new(330.7, 301.3), new(330.7, 302.7), true)), Sure);
+        Is("the same line that ends at the middle of the side of a larger filled square", Tagged(new(new(305, 302), new(330, 302)), new(new(330, 300), new(334, 300), true), new(new(334, 300), new(334, 304), true),
+            new(new(334, 304), new(330, 304), true), new(new(330, 304), new(330, 300), true)), Sure);
+        Is("the same line that runs into a narrow filled bar", Tagged(new(new(305, 302), new(330, 302)), new(new(330, 301.8), new(333.6, 301.8), true), new(new(333.6, 301.8), new(333.6, 302.5), true),
+            new(new(333.6, 302.5), new(330, 302.5), true), new(new(330, 302.5), new(330, 301.8), true)), Sure);
         Is("an arrow of another note that passes by", Tagged(Arrowhead(new(250, 280), new(280.7, 319.5))), Sure);
         Is("an arrow line that crosses the sheet and only starts near the tag", Tagged(Arrowhead(new(291, 303), new(120, 330))), Sure);
         Is("an arrow beside the tag whose line does not lead to it", Tagged(Arrowhead(new(290, 302), new(290, 340))), Sure);
@@ -238,6 +253,32 @@ static class JoinChecks
         // Floor heights: the list beside the boxes says what is not known to be drywall.
         test("Together: Floor heights names a finish that is not drywall or not known", FloorHeights.Found([new(1, "Ceiling", 9, "CONCRETE CEILING 9'-0\"", "") { Finish = "concrete, not drywall" }, new(1, "Ceiling", 9, "9'-0\"", "") { Finish = CeilingNotes.NotKnown }, new(1, "Ceiling", 9, "CLG 9'-0\"", "")])
             is { Length: 3 } listed && listed.Count(x => x.Contains("concrete, not drywall", StringComparison.Ordinal)) == 1 && listed.Count(x => x.EndsWith(" • " + CeilingNotes.NotKnown, StringComparison.Ordinal)) == 1);
+
+        test("Together: Floor heights says as well that a ceiling is low, and that a height was worked out from two elevations", FloorHeights.Found([new(1, "Ceiling", 7, "CLG 7'-0\"", ""), new(1, "Ceiling", 8, "CLG 8'-0\"", ""), .. level]) is [var strip, var eight, var apart]
+            && strip.EndsWith(" • this is low for the ceiling of a whole room and may be only a bulkhead or a lowered strip: check the drawing", StringComparison.Ordinal) && eight.EndsWith("\"CLG 8'-0\"\"", StringComparison.Ordinal) && apart.EndsWith(" • worked out from two elevations, check that both are measured from the same level", StringComparison.Ordinal));
+
+        // The height at the ridge can be corrected to the height the contractor wants, and a rule saved before 0.2.3.8 for the first of its two lines still counts.
+        HeightNote ridge = new(1, "Ceiling", 9.58m, "CEILING HEIGHT = 9'-7\" UNDER RIDGE BEAM", "") { At = new(300, 260), Point = "the height under the ridge beam" };
+        foreach (var line in new[] { ridge.Line, "CEILING HEIGHT = 9'-7\"" })
+        {
+            Correction flat = new(Corrections.Value, line, 1, new(300, 260), 8, null, "flat part", DateTimeOffset.UnixEpoch);
+            var given = Corrections.Apply([ridge], [flat]).Notes;
+            test($"Together: a corrected value for {line} is used in both windows", For(ceiling, [.. given]) is { Feet: 8, Status: HeightStatus.Medium } && PickedNotes.Read(true, given).Feet == 8);
+            test($"Together: ... and only there ({line})", !Corrections.Matches(flat, ridge with { At = new(500, 260) }) && (line == ridge.Line || !Corrections.Matches(flat, ridge with { Point = null })));
+        }
+
+        Correction Given(string line, decimal feet) => new(Corrections.Value, line, 1, new(300, 260), feet, null, "measured", DateTimeOffset.UnixEpoch);
+        test("Together: a rule for the whole note is used before an older one for its first line only", Corrections.Apply([ridge], [Given("CEILING HEIGHT = 9'-7\"", 8), Given(ridge.Line, 9)]) is { Notes: [{ Feet: 9 }], Log: [var older, var newer] }
+            && older.Contains(" 0 readings ", StringComparison.Ordinal) && newer.Contains(" 1 reading ", StringComparison.Ordinal) && Corrections.Apply([ridge], [Given("CEILING HEIGHT = 9'-7\"", 8)]).Notes is [{ Feet: 8 }]);
+
+        // A height given for a ceiling's elevation is of the ceiling that its words name.
+        foreach (var (line, surface, status) in new[] { ("U/S ACOUSTIC PANEL CEILING 103.050", "Acoustic", HeightStatus.Missing), ("U/S CONC. CEILING 103.050", "Ceiling", HeightStatus.Low), ("U/S GWB CEILING 103.050", "Ceiling datum", HeightStatus.Medium) })
+        {
+            HeightNote up = new(1, "Ceiling datum", 338.09m, line, "") { At = new(300, 260), Datum = true };
+            var given = Corrections.Apply([up], [new(Corrections.Value, line, 1, new(300, 260), 10, null, "measured", DateTimeOffset.UnixEpoch)]).Notes;
+            var row = For(ceiling, [.. given]);
+            test($"Together: a corrected value for {line} is of that ceiling: {given[0].Surface}, {row.Status}", given[0].Surface == surface && row.Status == status && PickedNotes.Read(true, given).Feet == (surface == "Acoustic" ? null : 10m));
+        }
 
         // 2700 mm is 8.858267... ft with 28 digits. The walls, ceilings and bulkhead sides of a job are added in two
         // orders, and the last digit can then differ. Such a job must open, save and take a floor height like any other.

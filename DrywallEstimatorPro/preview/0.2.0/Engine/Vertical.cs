@@ -24,7 +24,7 @@ public record HeightNote(int Page,string Surface,decimal Feet,string Line,string
     // What a ceiling is made of, when that is not drywall as far as the drawing says: CeilingNotes.NotKnown, or the material named.
     // Null for every other note.
     public string? Finish { get; init; }
-    // A line with an arrowhead runs from this ceiling plan tag to another place (CeilingTags.Points): it may be a beam or a bulkhead there.
+    // A line with an arrowhead or a dot at its end runs from this ceiling plan tag to another place (CeilingTags.Points): it may be a beam or a bulkhead there.
     public bool Pointed { get; init; }
     // What a ceiling height is when it is only that of the high or low point of a slope (CeilingNotes.AtPoint): "the height under the
     // ridge beam". It is never the height of a flat ceiling or of the walls. Null for every other note.

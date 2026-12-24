@@ -88,7 +88,20 @@ public sealed class PlanInk
     // Foot is pixels per foot, limit the sum of the three colours below which a pixel is ink.
     internal static Raster Clean(Raster image, Pt click, double foot, int limit, PlanInk? ink)
     {
-        byte[]? pixels = WithoutMarkUps(image, click, foot, limit);
+        var colours = Colours(image, foot, limit);
+        return Clean(image, foot, limit, ink, colours, MarkUps(image, colours, click, foot));
+    }
+
+    // The same with the colours that only mark up the plan already known.
+    internal static Raster Clean(Raster image, double foot, int limit, PlanInk? ink, byte[]? colours, int over)
+    {
+        byte[]? pixels = null;
+        if (colours != null && over != 0)
+        {
+            pixels = (byte[])image.Pixels.Clone();
+            for (int i = 0; i < colours.Length; i++)
+                if (colours[i] is > 0 and <= Black && (over & 1 << colours[i] - 1) != 0) pixels.AsSpan(4 * i, 3).Fill(255);
+        }
         double unit = image.Width / 1000.0;
         foreach (var line in ink?.DimensionLines(foot / unit) ?? [])
             Rub(pixels ??= (byte[])image.Pixels.Clone(), image.Width, image.Height, line, unit, foot, limit);
@@ -101,21 +114,21 @@ public sealed class PlanInk
     // Colours are judged this many feet around the click: borders, logos and legends elsewhere on the sheet say nothing about the plan.
     const double Around = 40;
 
-    // The pixels without the colours that only mark up a plan with black or grey walls, or null when there are none.
-    static byte[]? WithoutMarkUps(Raster image, Pt click, double foot, int limit)
+    // Red, yellow, green, cyan, blue and magenta are 0 to 5, black and grey this.
+    const int Black = 6;
+    static int Shortest(double foot) => (int)Math.Max(6, foot);
+
+    // Per pixel 0 for paper, or one more than its colour, or null when no colour has enough ink for three strokes.
+    internal static byte[]? Colours(Raster image, double foot, int limit)
     {
-        const int black = 6;
-        int width = image.Width, height = image.Height, shortest = (int)Math.Max(6, foot), quarter = Math.Max(1, (int)(foot / 4));
-        int near = Math.Max(3, (int)(foot * .28)), far = Math.Max(near, (int)(foot * .8));
         var pixels = image.Pixels;
-        // Per pixel 0 for paper, or one more than its colour: red, yellow, green, cyan, blue, magenta, black or grey.
-        var colour = new byte[width * height];
-        var ink = new int[black + 1];
+        var colour = new byte[image.Width * image.Height];
+        var ink = new int[Black + 1];
         for (int i = 0, p = 0; i < colour.Length; i++, p += 4)
         {
             int b = pixels[p], g = pixels[p + 1], r = pixels[p + 2], sum = r + g + b;
             if (sum >= limit) continue;
-            int high = Math.Max(r, Math.Max(g, b)), spread = high - Math.Min(r, Math.Min(g, b)), c = black;
+            int high = Math.Max(r, Math.Max(g, b)), spread = high - Math.Min(r, Math.Min(g, b)), c = Black;
             // Mixed with white at the edge of a stroke a colour keeps this ratio. Scanned and dark inks stay below it.
             if (spread >= 40 && spread * 4 >= 765 - sum)
             {
@@ -125,11 +138,18 @@ public sealed class PlanInk
             colour[i] = (byte)(c + 1);
             ink[c]++;
         }
-        // Too little for three strokes.
-        if (ink.Take(black).Max() < 3 * shortest) return null;
+        return ink.Take(Black).Max() < 3 * Shortest(foot) ? null : colour;
+    }
+
+    // The colours that only mark up a plan with black or grey walls around a point, one bit for each.
+    internal static int MarkUps(Raster image, byte[]? colour, Pt click, double foot)
+    {
+        if (colour == null) return 0;
+        int width = image.Width, height = image.Height, shortest = Shortest(foot), quarter = Math.Max(1, (int)(foot / 4));
+        int near = Math.Max(3, (int)(foot * .28)), far = Math.Max(near, (int)(foot * .8));
         // Quarter feet of strokes at least a foot long in each colour, and how many have company a wall apart in the same colour.
-        var strokes = new int[black + 1];
-        var walls = new int[black + 1];
+        var strokes = new int[Black + 1];
+        var walls = new int[Black + 1];
         (int From, int To) Reach(double at, int size) => (Math.Max(0, (int)(at * width / 1000 - Around * foot)), Math.Min(size, (int)(at * width / 1000 + Around * foot)));
         foreach (bool level in new[] { true, false })
         {
@@ -154,13 +174,7 @@ public sealed class PlanInk
             }
         }
         // Nearly all walls must be black or grey: on a plan drawn in one colour that colour is the plan.
-        bool Over(int c) => strokes[c] > 0 && walls[c] < MarkUp * strokes[c] && walls[black] > 2 * walls[c];
-        var over = Enumerable.Range(0, black).Select(Over).ToArray();
-        if (!over.Contains(true)) return null;
-        var clean = (byte[])pixels.Clone();
-        for (int i = 0; i < colour.Length; i++)
-            if (colour[i] is > 0 and <= black && over[colour[i] - 1]) clean.AsSpan(4 * i, 3).Fill(255);
-        return clean;
+        return Enumerable.Range(0, Black).Where(c => strokes[c] > 0 && walls[c] < MarkUp * strokes[c] && walls[Black] > 2 * walls[c]).Sum(c => 1 << c);
     }
 
     // Takes one straight thin line off the page. Where a wall or another line crosses it the ink stays.

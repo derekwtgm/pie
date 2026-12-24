@@ -567,14 +567,14 @@ public static class CeilingTags
     // GWB 2100 as one text, read by its words (CeilingNotes.CeilingBoard): the same tag as GWB over 2100, so its arrow counts the same.
     public static bool Board(HeightNote n) => Drywall(n) && n.At != null && CeilingNotes.BoardAlone(Vertical.Normal(n.Line));
     public static HeightNote Arrow(HeightNote n, IReadOnlyList<TextPiece> lines, IReadOnlyList<Seg> strokes) => lines.FirstOrDefault(l => l.At == n.At) is { } piece && Points(piece, null, strokes) ? n with { Pointed = true } : n;
-    // True when a line starts at the tag, straight or with one bend, and ends in a filled arrowhead somewhere else.
+    // True when a line starts at the tag, straight or with one bend, and ends in a filled arrowhead or a filled dot somewhere else.
     static bool Points(TextPiece value, TextPiece? over, IReadOnlyList<Seg> strokes)
     {
         double h = value.H;
         if (h <= 0) return false;
         var parts = over == null ? new[] { value } : [value, over];
         // The outline drawn around a tag stands a little off its lettering.
-        double left = parts.Min(p => p.At.X - p.W / 2) - 2.5 * h, right = parts.Max(p => p.At.X + p.W / 2) + 2.5 * h, top = parts.Min(p => p.At.Y - p.H / 2) - h, bottom = parts.Max(p => p.At.Y + p.H / 2) + h;
+        double left = parts.Min(p => p.At.X - p.W / 2) - 3 * h, right = parts.Max(p => p.At.X + p.W / 2) + 3 * h, top = parts.Min(p => p.At.Y - p.H / 2) - h, bottom = parts.Max(p => p.At.Y + p.H / 2) + h;
         double Off(Pt p) => Math.Max(Math.Max(left - p.X, p.X - right), Math.Max(top - p.Y, p.Y - bottom));
         // A narrow filled triangle in line with the end of the line, which stops at its tip or at the middle of its short side.
         // The stipple of a drywall ceiling is made of small filled triangles too: those lie any way.
@@ -583,7 +583,16 @@ public static class CeilingTags
             double run = from.Distance(end);
             // A leader reaches a place nearby. A line across the sheet only happens to pass the tag.
             if (Off(end) < .5 * h || run < h || run > 40 * h) return false;
-            var sides = strokes.Where(s => s.Filled && s.Length > .5 * h && s.Length <= 2 * h && Math.Min(s.A.Distance(end), s.B.Distance(end)) <= 2.1 * h).SelectMany(s => new[] { (Tip: s.A, Back: s.B), (Tip: s.B, Back: s.A) }).ToList();
+            // A round dot on the end of a level or upright line is given as the one slanted stroke across it, joined to nothing (Linework).
+            if (strokes.Any(s => s.Filled && s.Mid.Distance(end) <= .2 * h && s.Length >= .3 * h && s.Length <= 1.5 * h && Math.Abs(s.Dx + s.Dy) <= .02 * s.Length
+                // The starting point of a ceiling grid is a circle with two filled quarters, whose sides meet in its middle.
+                && !strokes.Any(o => o.Filled && Math.Min(o.A.Distance(s.Mid), o.B.Distance(s.Mid)) <= .2 * s.Length)
+                && !strokes.Any(o => o != s && o.Filled && new[] { o.A, o.B }.Any(p => p.Distance(s.A) <= .02 || p.Distance(s.B) <= .02)))) return true;
+            var by = strokes.Where(s => s.Filled && s.Length <= 2 * h && Math.Min(s.A.Distance(end), s.B.Distance(end)) <= 2.1 * h).Distinct().ToList();
+            // Some programs draw only two sides of the triangle, and the filling closes it: the third side is added.
+            bool Free(Pt p) => by.Count(s => s.A == p || s.B == p) == 1;
+            by.AddRange(by.SelectMany(a => by.Where(b => a.B == b.A && a.A != b.B && Free(a.A) && Free(b.B)).Select(b => new Seg(a.A, b.B, true))).ToList());
+            var sides = by.Where(s => s.Length > .5 * h && s.Length <= 2 * h).SelectMany(s => new[] { (Tip: s.A, Back: s.B), (Tip: s.B, Back: s.A) }).ToList();
             foreach (var (tip, one) in sides)
                 foreach (var (_, two) in sides.Where(t => t.Tip.Distance(tip) <= .05 * h && t.Back.Distance(one) is var wide && wide > .1 * h && wide <= .7 * tip.Distance(one)))
                 {
@@ -601,7 +610,7 @@ public static class CeilingTags
                 if (new Pt(near.X + on * x, near.Y + on * y) is var p && parts.Any(t => Math.Abs(p.X - t.At.X) <= t.W / 2 && Math.Abs(p.Y - t.At.Y) <= t.H)) return true;
             return false;
         }
-        IEnumerable<(Pt Near, Pt Far)> From(Func<Pt, bool> near) => strokes.Where(s => !s.Filled && s.Length > .5 * h).SelectMany(s => new[] { (s.A, s.B), (s.B, s.A) }).Where(e => near(e.Item1));
+        IEnumerable<(Pt Near, Pt Far)> From(Func<Pt, bool> near) => strokes.Where(s => !s.Filled && s.Length > .4 * h).SelectMany(s => new[] { (s.A, s.B), (s.B, s.A) }).Where(e => near(e.Item1));
         foreach (var (at, far) in From(p => Off(p) <= 0))
             if (Aims(at, far) && (Head(at, far) || From(p => p.Distance(far) <= .2 * h).Any(e => Head(far, e.Far)))) return true;
         return false;

@@ -1309,6 +1309,29 @@ static class RoomDetectionChecks
         test("Scan building: two bedrooms in one outline are always marked", Scanned(whole, ("BEDROOM 1", 24, 24), ("BEDROOM 2", 44, 24)).Doubts is
             ["\"BEDROOM 1\" and \"BEDROOM 2\" are both printed inside it, so it may be more than one room"]);
 
+        // A line across the room, for the scan a wall and for Find room none. One of the two is wrong.
+        var lined = Paper();
+        Box(lined, 20, 20, 50.5, 34, 3); VLine(lined, 38, 20.2, 33.8, 3);
+        var halves = Scanned(lined); Tell("two rooms for the scan and one for Find room", halves);
+        test("Scan building: an outline that takes in two of the scan is always marked", halves.Scanned.Count == 2 && halves.Rooms.Count == 1 && Near(halves.Rooms[0].Area, 427, 1)
+            && halves.Doubts[0] is string split && System.Text.RegularExpressions.Regex.IsMatch(split, "^Scan building has 2 outlines here, of 2[45][0-9] and 17[0-9] sq ft, so it may be more than one room$"));
+
+        // A room that stands free inside a scanned one: the scan has both, and the smaller one must not vanish without a word.
+        var island = Paper();
+        Box(island, 20, 20, 60, 44, 3); Box(island, 38, 30, 44, 34, 3);
+        foreach (double y in new[] { 29.2, 33.8 }) Fill(island, 39.8, y, 42.2, y + 1, 255);
+        var over = Scanned(island, ("WC", 41, 32)); Tell("a room inside a room", over);
+        test("Scan building: a scanned room that Find room takes in with another is mentioned", over.Rooms.Count == 1 && over.Scanned.Count == 2 && over.Missed.Length == 0
+            && over.Doubts[0] is string both && both.StartsWith("Scan building has 2 outlines here, of 960 and "));
+
+        // Outlines made up for the rule itself: across the lower wall, all inside, a sliver along the wall and beside it.
+        static Space Made(double x0, double y0, double x1, double y1) => new([At(x0, y0), At(x1, y0), At(x1, y1), At(x0, y1)], (decimal)((x1 - x0) * (y1 - y0)), []);
+        var made = Made(20, 20, 50, 40);
+        const string Across = "Find room gives another outline that runs across it or lies inside it";
+        test("Scan building: a scanned outline that Find room has another one across or inside is marked",
+            ScanRooms.Crossed(made, [Made(30, 38, 38, 46)], Scale) == Across && ScanRooms.Crossed(made, [Made(70, 20, 80, 30), Made(30, 25, 35, 30)], Scale) == Across);
+        test("Scan building: outlines that only touch are not marked", ScanRooms.Crossed(made, [Made(30, 39.5, 38, 47), Made(50.5, 20, 60, 40)], Scale) == null);
+
         // A corner cut off at 45 degrees, which Find room can only square off.
         var cut = Paper();
         Box(cut, 20, 20, 40, 34, 3);
@@ -1328,6 +1351,47 @@ static class RoomDetectionChecks
         for (int u = 1; u < 10; u++) for (int v = 1; v < 10; v++) Fill(dotted, 60 + 1.4 * u - .15, 20 + 1.4 * v - .15, 60 + 1.4 * u + .15, 20 + 1.4 * v + .15);
         var once = Scanned(dotted, ("OFFICE", 65, 25)); Tell("one click only", once);
         test("Scan building: an outline that no other click in the room confirms is not taken", once.Rooms.Count == 1 && once.Missed.Length == 1);
+
+        // A sheet 120 x 84 ft with its frame, a dark edge from scanning and a 16 x 14 ft room. The title block is a column
+        // from x = 100 or a strip from y = 70, with a small gap in its line and boxes the size of rooms.
+        static Raster Sheet(double column = 0, double strip = 0, double from = 3, double to = 81)
+        {
+            var r = Paper();
+            Fill(r, 119.8, 0, 120, 84);
+            foreach (double x in new[] { 3.0, 117 }) VLine(r, x, 3, 81, 3);
+            foreach (double y in new[] { 3.0, 81 }) HLine(r, y, 3, 117, 3);
+            Box(r, 20, 20, 36, 34, 3);
+            if (column > 0) { VLine(r, column, from, to, 3); Fill(r, column - 1, 60, column + 1, 60.1, 255); foreach (double y in new[] { 20.0, 34, 52 }) HLine(r, y, column, 117, 3); }
+            if (strip > 0) { HLine(r, strip, 3, 117, 3); foreach (double x in new[] { 20.0, 40, 58 }) VLine(r, x, strip, 81, 3); }
+            return r;
+        }
+        // Without the outlines between the frame and the dark edge.
+        static (Space Room, string? Doubt, string? Note)[] Framed(PageScan s) => [.. s.Rooms.Zip(s.Doubts, s.Notes).Where(r => r.First.Corners.Any(c => c.X < At(116, 0).X))];
+        static bool Marked(PageScan s, Func<Pt, bool> beside, int boxes) => Framed(s) is var all && all.Length == boxes + 1
+            && all.All(r => r.Room.Corners.All(beside) ? r.Doubt == ScanRooms.Beside && r.Note == null : Near(r.Room.Area, 224, 1) && r.Doubt == null);
+        var titled = Scanned(Sheet(column: 100)); Tell("a title block at the right", titled);
+        test("Scan building: boxes of a title block at the right are marked, a room of the plan is not", Marked(titled, c => c.X >= At(99.8, 0).X, 4));
+        var below = Scanned(Sheet(strip: 70)); Tell("a title block below", below);
+        test("Scan building: boxes of a title block below are marked", Marked(below, c => c.Y >= At(0, 69.8).Y, 4));
+        // The scan does not see grey lines.
+        var pale = Sheet(column: 100); Fill(pale, 100.2, 4, 116.8, 80.8, 255); Grey(pale, 102, 40, 115, 54);
+        test("Scan building: nothing is added in a title block", Scanned(pale, ("OFFICE", 108, 46)) is { Rooms: var kept } && !kept.Any(r => Near(r.Area, 182, 3)));
+        // A wall that is not as long as the frame, a line as long as the frame further left, and no line at all.
+        static bool Unmarked(PageScan s, decimal area) => Framed(s) is var all && all.All(r => r.Doubt != ScanRooms.Beside) && all.Any(r => Near(r.Room.Area, area, 2));
+        var walled = Scanned(Sheet(column: 100, from: 12, to: 78)); Tell("a long wall", walled);
+        test("Scan building: a room behind a long wall is not in the title block", Unmarked(walled, 238));
+        var middle = Scanned(Sheet(column: 84)); Tell("a line further left", middle);
+        test("Scan building: a line in the middle of the sheet begins no title block", Unmarked(middle, 462));
+        var plain = Sheet(); Box(plain, 95, 20, 110, 34, 3);
+        test("Scan building: a room near the edge of a sheet is no title block", Unmarked(Scanned(plain), 210));
+        var bare = Paper(); Box(bare, 92, 20, 104, 50, 3); Box(bare, 104.5, 20, 115, 50, 3);
+        test("Scan building: a sheet without a frame has no title block", Unmarked(Scanned(bare), 315) && Unmarked(Scanned(bare), 360));
+
+        // Two lines of the grid as long as each other, the lower one in the last quarter of the sheet, and dimension lines across it.
+        var grid = Paper(); HLine(grid, 10, 3, 117, 1); HLine(grid, 66, 3, 117, 1); Box(grid, 20, 68, 36, 80, 3);
+        for (int x = 50; x < 115; x += 5) VLine(grid, x, 56, 76, 1);
+        var gridded = Scanned(grid); Tell("a room behind a line of the grid", gridded);
+        test("Scan building: a line of the grid that other lines cross begins no title block", Unmarked(gridded, 192));
 
         string All(PageScan s) => string.Join("|", s.Rooms.Select((r, i) => $"{string.Join(" ", r.Corners.Select(c => $"{c.X},{c.Y}"))} {s.Notes[i]} {s.Doubts[i]}"));
         string first = All(Scanned(third));

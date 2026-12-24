@@ -29,7 +29,7 @@ public partial class Main
             var rule=new Correction(k,k==Corrections.Tag?n.Tag!:n.Line,one?n.Page:null,one?n.At:null,
                 k==Corrections.Value?Vertical.Dimension(feet.Text):null,k==Corrections.Tag?(string)meaning.SelectedItem:null,note.Text.Trim(),DateTimeOffset.Now);
             Corrections.Validate(rule);
-            Commit(current with {Corrections=[..current.Corrections,rule]},SelectedTrace?.Id);
+            Commit(current with {Corrections=Corrections.With(current.Corrections,rule)},SelectedTrace?.Id);
             Status.Text="Correction saved. It applies the next time automatic heights are listed.";
         });
     }

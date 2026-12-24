@@ -43,7 +43,7 @@ public static class PickedNotes
         notes.All(OcrText.Unconfirmed)?" • read by text recognition: check every digit against the drawing":
         notes.All(x=>x.From!=null)?" • worked out from two elevations: check that both are measured from the same level":
         notes.All(x=>x.Finish!=null)?" • the drawing does not say that this ceiling is drywall":
-        notes.All(x=>x.Pointed)?" • an arrow runs from the note to another place on the drawing: check which ceiling it means":
+        notes.All(x=>x.Pointed)?" • a line with an arrow or a dot runs from the note to another place on the drawing: check which ceiling it means":
         notes.All(CeilingNotes.Low)?" • "+LowCeiling:
         " • none of these notes is certain by itself: check the drawing";
     // Said of a height at or under CeilingNotes.LowForRoom, here and in Auto heights.

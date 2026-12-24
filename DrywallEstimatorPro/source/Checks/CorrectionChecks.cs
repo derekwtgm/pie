@@ -35,6 +35,28 @@ static class CorrectionChecks
         test("P9 tag meaning acoustic keeps it out of drywall", Corrections.Apply([untagged], [act]).Notes.Single().Surface == "Acoustic");
 
         test("P9 first matching rule wins, rules applied in their listed order", Corrections.Apply([door], [one, all with { Kind = Corrections.Value, Feet = 9, Note = "x" }]).Notes.Count == 0);
+        // A reading that is corrected again takes the newest correction, for one place and for the same text anywhere.
+        var again = Corrections.Apply([ceiling], Corrections.With([fix], fix with { Feet = 10, Note = "measured on site" }));
+        test("Corrections: a second correction of the same reading counts, and the list says that the first one no longer does", again is { Notes: [{ Feet: 10 }], Log: [var second, var earlier] }
+            && second.Contains(" 1 reading ", StringComparison.Ordinal) && earlier.Contains(" 0 readings ", StringComparison.Ordinal));
+        var far = ceiling with { At = new Pt(700, 300) };
+        var each = fix with { Page = null, At = null, Feet = 9.5m, Note = "all of them" };
+        test("Corrections: one reading corrected after all with the same text", Corrections.Apply([ceiling, far], Corrections.With([each], fix)).Notes is [{ Feet: 8.5m }, { Feet: 9.5m }]);
+        test("Corrections: all with the same text corrected after one", Corrections.Apply([ceiling, far], Corrections.With([fix], each)).Notes is [{ Feet: 9.5m }, { Feet: 9.5m }]);
+
+        // What a finish tag means and what this reading is are two things: both rules count, whichever was made first.
+        var (here, there) = (untagged with { At = new Pt(100, 100) }, untagged with { At = new Pt(500, 100) });
+        var value = new Correction(Corrections.Value, here.Line, here.Page, here.At, 8, null, "A7 shows 8 ft", When);
+        foreach (var (order, rules) in new[] { ("the value", Corrections.With([meaning], value)), ("the meaning", Corrections.With([value], meaning)) })
+        {
+            var both = Corrections.Apply([here, there], rules);
+            test($"Corrections: a tag with a meaning and a value of its own ({order} last)", both.Notes is [{ Surface: "Ceiling", Feet: 8, Unit: null }, { Surface: "Ceiling" }] && both.Notes[1].Feet == there.Feet
+                && both.Notes[0].Corrected is string why && why.Contains("A7 shows 8 ft", StringComparison.Ordinal) && why.Contains("per spec 09 21 16", StringComparison.Ordinal)
+                && both.Log.Count(l => l.StartsWith(Corrections.Tag, StringComparison.Ordinal) && l.Contains(" 2 readings ", StringComparison.Ordinal)) == 1 && both.Log.Count(l => l.Contains(" 1 reading ", StringComparison.Ordinal)) == 1);
+        }
+        var drop = value with { Kind = Corrections.Ignore, Feet = null, Note = "legend sample" };
+        test("Corrections: an ignored tag stays ignored when its code has a meaning", new[] { Corrections.With([meaning], drop), Corrections.With([drop], meaning) }.All(r => Corrections.Apply([here, there], r).Notes is [{ Surface: "Ceiling", At.X: 500 }]));
+        test("Corrections: a value without the meaning of the tag is still not used", Corrections.Apply([here], [value]).Notes is [{ Feet: 8, Surface: not "Ceiling" }]);
         test("P9 no rules changes nothing", Corrections.Apply([door, ceiling], []).Notes.SequenceEqual([door, ceiling]));
         reject("P9 correction without a reason refused", () => Corrections.Apply([door], [one with { Note = " " }]));
         reject("P9 value correction without a height refused", () => Corrections.Apply([door], [fix with { Feet = null }]));

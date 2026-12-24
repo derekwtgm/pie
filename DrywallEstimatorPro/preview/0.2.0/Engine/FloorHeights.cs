@@ -240,7 +240,8 @@ public static class FloorHeights
     static IEnumerable<string> RoomHeights(IEnumerable<HeightNote> notes) => notes
         .Where(n => Listed.Any(p => p.Surface == n.Surface) && n.Rise == null && !n.Datum && !Vertical.IsElevation(n) && n.Feet is >= 3 and <= 60)
         .GroupBy(n => (n.Page, Kind: Listed.First(p => p.Surface == n.Surface).Name, n.Feet, Caution: n.Corrected != null ? " • corrected by you" :
-            (n.Unit is null or Vertical.MetricDrawing or Vertical.MetresMetric or Vertical.FeetImperial ? "" : " • no unit printed, check it") + (n.Method == OcrText.Method ? " • read from a scan, check the digits" : "") + (n.Finish == null ? "" : " • " + n.Finish) + (n.Point == null ? "" : " • " + n.Point) + (n.Pointed ? " • an arrow runs from it to another place, check which ceiling it means" : "")))
+            (n.Unit is null or Vertical.MetricDrawing or Vertical.MetresMetric or Vertical.FeetImperial ? "" : " • no unit printed, check it") + (n.Method == OcrText.Method ? " • read from a scan, check the digits" : "") + (n.Finish == null ? "" : " • " + n.Finish) + (n.Point == null ? "" : " • " + n.Point) + (n.Pointed ? " • a line with an arrow or a dot runs from it to another place, check which ceiling it means" : "") +
+            (n.From == null ? "" : " • worked out from two elevations, check that both are measured from the same level") + (n.Point == null && CeilingNotes.Low(n) ? " • " + PickedNotes.LowCeiling : "")))
         .OrderBy(g => g.Key.Page).ThenBy(g => Array.FindIndex(Listed, p => p.Name == g.Key.Kind)).ThenByDescending(g => g.Count()).ThenBy(g => g.Key.Feet)
         .Select(g =>
         {

@@ -66,7 +66,7 @@ public static class ScanRooms
             return null;
         }
         decimal Common(Space a, Space b) => Footprints.Intersection(a.Corners, b.Corners, scale);
-        bool Clash(Space a, Space b) => Common(a, b) > Overlap * Math.Min(a.Area, b.Area);
+        bool Clash(Space a, Space b) => ScanRooms.Clash(a, b, scale);
         // Find room gives level and upright sides only, so a scanned room of the same size with slanted sides stays as it is.
         bool Slanted(Space room) => scanned.Any(s => RoomFinder.Agree(s.Area, room.Area) && Common(s, room) > Replaced * s.Area && AngledRoom.NeedsAngles(s.Corners));
         var rooms = new List<Space>();
@@ -74,7 +74,7 @@ public static class ScanRooms
         void Add(IEnumerable<Space?> found)
         {
             foreach (var room in found)
-                if (room != null && !rooms.Any(r => Clash(r, room)) && !Slanted(room) && !RoomWords.Outdoors(words, room.Corners)) rooms.Add(room);
+                if (room != null && !rooms.Any(r => Clash(r, room)) && !Slanted(room) && !RoomWords.Outdoors(words, room.Corners) && !sheet.Margin(room.Corners)) rooms.Add(room);
         }
         bool Free(Pt at) => !rooms.Any(r => r.Contains(at));
         Add(sheet.Each(scanned.Count, token, i => Sure(RoomFinder.Clicks(scanned[i]).Take(1))));
@@ -84,7 +84,7 @@ public static class ScanRooms
         // A name in a title, a schedule or a note has no walls around it. A room may be open to one side.
         var names = (words ?? []).Where(w => RoomWords.Title(w.Text) && sheet.Walled(w.At) >= 3).ToArray();
         var left = names.Where(n => Free(n.At)).ToArray();
-        Add(sheet.Each(left.Length, token, i => Sure(Beside(left[i], foot))));
+        Add(sheet.Each(left.Length, token, i => Sure(Around(left[i], foot))));
         int sure = rooms.Count;
         // The scan keeps its outline where Find room has none that is sure.
         var gone = scanned.Where(s => rooms.Take(sure).Sum(r => Common(s, r)) > Replaced * s.Area).ToList();
@@ -93,9 +93,12 @@ public static class ScanRooms
         var all = rooms.Select((room, i) =>
         {
             if (i >= sure)
-                return (Room: room, Note: null, Doubt: why[i - sure] ?? (rooms.Take(sure).Any(r => Clash(r, room)) ? "Find room gives another outline that runs across it or lies inside it" : null), Loose: false);
+                return (Room: room, Note: null, Doubt: sheet.Margin(room.Corners) ? Beside : why[i - sure] ?? Crossed(room, rooms.Take(sure), scale), Loose: false);
             var before = gone.Where(s => Clash(s, room)).MaxBy(s => Common(s, room));
-            if (before != null && before.Corners.SequenceEqual(room.Corners)) return (before, null, null, false);
+            // Where the scan has several outlines in one of Find room it follows a wall that Find room does not.
+            var parts = scanned.Where(s => Common(s, room) > Replaced * s.Area).Select(s => $"{s.Area:N0}").ToArray();
+            string? split = parts.Length < 2 ? null : $"Scan building has {parts.Length} outlines here, of {string.Join(", ", parts[..^1])} and {parts[^1]} sq ft, so it may be more than one room";
+            if (before != null && before.Corners.SequenceEqual(room.Corners)) return (before, null, split, false);
             bool loose = before == null;
             string note = before == null ? "Added by Find room." : $"{before.Area:N0}" == $"{room.Area:N0}" ? "Outline from Find room."
                 : $"Outline from Find room. Scan building has {before.Area:N0} sq ft here.";
@@ -103,11 +106,20 @@ public static class ScanRooms
             // Rooms cut through in a section have names and walls on four sides too.
             if (loose) note += RoomWords.Named(words, room.Corners) ? " Check that it is on the floor plan and not in a section."
                 : " No room name was recognised in it, so check that it is a room and not a balcony, a roof or a detail.";
-            return (Room: room with { Gaps = sheet.Openings(room.Corners, openings(room.Corners)) }, Note: (string?)note, Doubt: (string?)null, Loose: loose);
+            return (Room: room with { Gaps = sheet.Openings(room.Corners, openings(room.Corners)) }, Note: (string?)note, Doubt: split, Loose: loose);
         }).OrderByDescending(r => r.Room.Area).ToArray();
         return new([.. all.Select(r => r.Room)], [.. all.Select(r => r.Note)], [.. all.Select(r => r.Doubt)], [.. all.Select(r => r.Loose)],
             [.. names.Where(n => Free(n.At))]) { Scanned = scanned };
     }
+
+    // Boxes of the title block have four sides and lettering like a room.
+    public const string Beside = "it lies at the edge of the sheet, where the title block and the notes usually are";
+
+    static bool Clash(Space a, Space b, Calibration scale) => Footprints.Intersection(a.Corners, b.Corners, scale) > Overlap * Math.Min(a.Area, b.Area);
+
+    // Why a scanned outline is doubtful next to the ones taken from Find room, or null.
+    public static string? Crossed(Space scanned, IEnumerable<Space> found, Calibration scale) =>
+        found.Any(f => Clash(f, scanned, scale)) ? "Find room gives another outline that runs across it or lies inside it" : null;
 
     // Points in a room, each as far as possible from the ones before.
     static IEnumerable<Pt> Spread(Space room, Pt first)
@@ -125,7 +137,7 @@ public static class ScanRooms
     }
 
     // Clear paper beside a name. Rooms are clicked there because lettering stops the rays.
-    static IEnumerable<Pt> Beside(TextPiece w, double foot)
+    static IEnumerable<Pt> Around(TextPiece w, double foot)
     {
         double x = w.W / 2 + foot, y = Math.Max(w.H, w.Size) / 2 + foot;
         return [w.At, new(w.At.X, w.At.Y + y), new(w.At.X, w.At.Y - y), new(w.At.X + x, w.At.Y), new(w.At.X - x, w.At.Y)];
@@ -154,9 +166,11 @@ sealed class ScanSheet(Raster image, Calibration scale, PlanInk? ink, IProgress<
     }
 
     readonly double foot = RoomFinder.Scale(image, scale);
-    readonly ConcurrentDictionary<(int, int, int), Lazy<(Raster, WallEvidence)>> parts = [];
-    // Most parts come out the same, and a picture of a page is large.
-    readonly List<(int Paper, Raster Plan, Lazy<(Raster Plan, WallEvidence Walls)> Both)> plans = [];
+    // The colours of the page for a level of paper, those that only mark up the plan in one part of it, and the page without them.
+    // Most parts leave out the same colours, and a picture of a page is large, so each picture is made once.
+    readonly ConcurrentDictionary<int, Lazy<byte[]?>> colours = [];
+    readonly ConcurrentDictionary<(int, int, int), Lazy<int>> parts = [];
+    readonly ConcurrentDictionary<(int, int), Lazy<(Raster Plan, WallEvidence Walls)>> plans = [];
     // Feet across a part of the page whose clicks share one judgement of the colours.
     const double Part = 40;
     // Mark-ups are told by their colour around the click, so a black and white page is one part.
@@ -167,6 +181,53 @@ sealed class ScanSheet(Raster image, Calibration scale, PlanInk? ink, IProgress<
             if (Math.Max(p[i], Math.Max(p[i + 1], p[i + 2])) - Math.Min(p[i], Math.Min(p[i + 1], p[i + 2])) >= 40) return true;
         return false;
     });
+
+    // Where the strips for the title block and the notes begin at the right and at the lower edge of the sheet, in page units.
+    readonly Lazy<(double Right, double Bottom)> strips = new(() => (Strip(image, false), Strip(image, true)));
+    // Whether an outline lies in one of them. Four units are a tenth of an inch on a sheet 24 inches wide.
+    public bool Margin(Pt[] corners) => corners.All(c => c.X >= strips.Value.Right - 4) || corners.All(c => c.Y >= strips.Value.Bottom - 4);
+
+    // A strip begins at a line in the last quarter of the sheet that is as long as the longest one, which is the frame of the sheet.
+    static double Strip(Raster image, bool level)
+    {
+        int across = level ? image.Height : image.Width, along = level ? image.Width : image.Height, side = level ? 4 * image.Width : 4, gap = Math.Max(2, along / 500);
+        double unit = image.Width / 1000.0;
+        var pixels = image.Pixels;
+        bool Ink(int p) => pixels[p] + pixels[p + 1] + pixels[p + 2] < 600;
+        // The longest stroke on each line, with the small gaps of a drawn line and one pixel to either side.
+        int[] start = new int[across], last = Enumerable.Repeat(int.MinValue / 2, across).ToArray(), from = new int[across], to = new int[across];
+        for (int y = 0, p = 0; y < image.Height; y++)
+            for (int x = 0; x < image.Width; x++, p += 4)
+            {
+                var (line, at) = level ? (y, x) : (x, y);
+                if (line == 0 || line == across - 1 || !(Ink(p) || Ink(p - side) || Ink(p + side))) continue;
+                if (at - last[line] > gap) start[line] = at;
+                last[line] = at;
+                if (at - start[line] > to[line] - from[line]) (from[line], to[line]) = (start[line], at);
+            }
+        // The edges of the picture are no lines of the drawing.
+        var lines = Enumerable.Range(across / 200, across - across / 100).Where(l => to[l] - from[l] >= .75 * along).ToArray();
+        if (lines.Length == 0) return double.MaxValue;
+        int frame = lines.MaxBy(l => to[l] - from[l]);
+        // Lines of the grid may be as long as each other, but walls and dimension lines run across them. Hardly any stroke crosses the edge of a title block.
+        int Crossing(int line)
+        {
+            int count = 0, reach = (int)(4 * unit);
+            bool before = false;
+            for (int at = from[line]; at <= to[line]; at++)
+            {
+                bool now = true;
+                for (int l = Math.Max(0, line - reach); now && l <= Math.Min(across - 1, line + reach); l++)
+                    now = Ink(4 * (level ? l * image.Width + at : at * image.Width + l));
+                if (now && !before) count++;
+                before = now;
+            }
+            return count;
+        }
+        var first = lines.Where(l => l >= .75 * across && Math.Abs(from[l] - from[frame]) <= 15 * unit && Math.Abs(to[l] - to[frame]) <= 15 * unit)
+            .Where(l => Crossing(l) <= 10).Take(1).ToArray();
+        return first.Length == 0 ? double.MaxValue : first[0] / unit;
+    }
 
     // The walls of the whole page as it is, to see where rooms may be.
     readonly Lazy<WallEvidence> page = new(() => new(image, RoomFinder.Scale(image, scale), 765));
@@ -206,17 +267,13 @@ sealed class ScanSheet(Raster image, Calibration scale, PlanInk? ink, IProgress<
         // Small differences of the paper come from picture compression.
         paper = (paper + 23) / 24 * 24;
         double part = Part * foot * 1000 / image.Width;
-        var (u, v) = coloured.Value ? ((int)(click.X / part), (int)(click.Y / part)) : (0, 0);
-        var (plan, walls) = parts.GetOrAdd((paper, u, v), _ => new(() =>
+        var (u, v) = ((int)(click.X / part), (int)(click.Y / part));
+        var page = coloured.Value ? colours.GetOrAdd(paper, _ => new(() => PlanInk.Colours(image, foot, paper - 153))).Value : null;
+        int over = page == null ? 0 : parts.GetOrAdd((paper, u, v), _ => new(() => PlanInk.MarkUps(image, page, new((u + .5) * part, (v + .5) * part), foot))).Value;
+        var (plan, walls) = plans.GetOrAdd((paper, over), _ => new(() =>
         {
-            var plan = PlanInk.Clean(image, coloured.Value ? new((u + .5) * part, (v + .5) * part) : click, foot, paper - 153, ink);
-            Lazy<(Raster Plan, WallEvidence Walls)>? same;
-            lock (plans)
-            {
-                same = plans.Where(p => p.Paper == paper && (p.Plan == plan || p.Plan.Pixels.AsSpan().SequenceEqual(plan.Pixels))).Select(p => p.Both).FirstOrDefault();
-                if (same == null) plans.Add((paper, plan, same = new(() => (plan, new(plan, foot, paper)))));
-            }
-            return same.Value;
+            var plan = PlanInk.Clean(image, foot, paper - 153, ink, page, over);
+            return (plan, new(plan, foot, paper));
         })).Value;
         // What one click moves must not reach the next, or the outlines would depend on the order.
         return (plan, new(walls));

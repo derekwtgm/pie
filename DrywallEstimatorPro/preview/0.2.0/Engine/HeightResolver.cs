@@ -307,8 +307,10 @@ public static class HeightResolver
         // The drawing says that this room has more than one ceiling height: a single printed one is not the whole ceiling's.
         // A height beside a slope (6:12 VAULTED CLG) keeps its status, because both are printed, but never starts ticked (PickedNotes.StartsTicked).
         bool uneven=found.Any(x=>x.Note.Surface=="Open to above" || t.Ceiling && (x.Note.Surface is "Ceiling varies" or "Vault" || x.Note.Point!=null));
+        // An acoustic ceiling at another height noted in the same room, or by its name: the drywall may be only a strip or a border of it.
+        bool shared=t.Ceiling && found.Any(x=>x.Note.Surface=="Acoustic" && !x.Note.General && !(x.Note.HasValue && Math.Abs(x.Note.Feet-values[0])<=Same) && Elsewhere(x.Note,level(t.Page),notes)!=true);
         var unplaced=sources.Where(x=>Elsewhere(x,level(t.Page),notes)==null).ToList();
-        string status=direct.Count==0 || uneven || unplaced.Count==sources.Length || sources.All(Vertical.Uncertain)?HeightStatus.Low:
+        string status=direct.Count==0 || uneven || shared || unplaced.Count==sources.Length || sources.All(Vertical.Uncertain)?HeightStatus.Low:
             used.All(x=>x.Note.General)?HeightStatus.Low:
             Independent(sources.Where(Vertical.Confirms))>1?HeightStatus.High:HeightStatus.Medium;
         // A value printed with a tolerance (+/-) is approximate on the drawing itself: it confirms nothing, so it never makes High.
@@ -324,9 +326,10 @@ public static class HeightResolver
                 :$"The drawing gives this ceiling as {f}.")):"")+
             (subtracted?" Worked out from two elevations on the drawing: check that both are measured from the same level.":"")+
             (sources.FirstOrDefault(x=>x.From?.Upper.Unit is Vertical.MetresByFloors or Vertical.FeetByFloors)?.From?.Upper.Unit is string by?$" The drawing prints no unit for them: they are taken as {(by==Vertical.MetresByFloors?"metres":"feet")}, because the distances between the marks do not fit {(by==Vertical.MetresByFloors?"feet":"metres")}.":"")+
-            (pointed?(sources.Length==1?" An arrow runs from this note to another place on the drawing: check which ceiling it means.":" Arrows run from these notes to other places on the drawing: check which ceilings they mean."):"")+
+            (pointed?(sources.Length==1?" A line with an arrow or a dot runs from this note to another place on the drawing: check which ceiling it means.":" Lines with an arrow or a dot run from these notes to other places on the drawing: check which ceilings they mean."):"")+
             (unplaced.Count>0 && unplaced.Count==sources.Length?$" This height is for {string.Join(" or ",unplaced.Select(x=>x.Level).Distinct())}, and the app does not know "+(level(t.Page) is string shown?$"whether that is the {shown} this sheet shows":"which storey this sheet shows")+": check that it is this room's storey.":"")+
             (low?" "+char.ToUpperInvariant(PickedNotes.LowCeiling[0])+PickedNotes.LowCeiling[1..]+".":"")+
+            (shared?" An acoustic or suspended ceiling is noted for the same area too, so the drywall may be only a part of it: check where it is.":"")+
             (t.Ceiling && rise!=null?" The drawing gives this ceiling both a height and a slope, so this row starts unticked: check which part of the ceiling the height is for.":"")+
             (mixed?(sources.Any(x=>x.Pointed || CeilingNotes.Low(x))?" None of these notes is certain by itself":sources.Any(x=>x.From!=null)?" Part of this was worked out from two elevations, and the rest is not certain either":" Part of this was read by OCR from a scanned page, and the rest does not say that the ceiling is drywall")+
                 ": check the drawing before you use this height.":"")+

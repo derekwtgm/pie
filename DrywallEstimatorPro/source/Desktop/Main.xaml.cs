@@ -41,7 +41,9 @@ public partial class Main : Window
         if (busy || !Discard()) { e.Cancel = true; return; }
         drawing?.Dispose(); drawing = null;
     }
-    bool Ask(string message) => MessageBox.Show(this, message, "Drywall Estimator Pro", MessageBoxButton.YesNo,
+    // Set by the smoke test only, to read a message and answer it.
+    Func<string, bool>? answering;
+    bool Ask(string message) => answering?.Invoke(message) ?? MessageBox.Show(this, message, "Drywall Estimator Pro", MessageBoxButton.YesNo,
         MessageBoxImage.Question, MessageBoxResult.No) == MessageBoxResult.Yes;
     // The unattended smoke test must fail rather than wait on a message box.
     internal bool Testing;
@@ -454,6 +456,85 @@ public partial class Main : Window
         Rules.Require(failure == "", failure);
         Rules.Require(current.Traces.Length == traces, "The scan review saved a room by itself.");
     }
+    // The whole of Scan building on the practice drawing, in its real windows: Esc and Cancel at every step, nothing selected, not saved, saved and undone.
+    async Task SmokeScan()
+    {
+        await LoadProject(Documents.Sample(true) with { Traces = [] }, s => { using var f = App.SampleStream(); f.CopyTo(s); });
+        var id = current.Id;
+        string esc = "", failure = "", asked = "";
+        int settings = 0, reviews = 0;
+        void Escape() => RaiseEvent(new System.Windows.Input.KeyEventArgs(System.Windows.Input.Keyboard.PrimaryDevice, PresentationSource.FromVisual(this)!, 0, System.Windows.Input.Key.Escape)
+            { RoutedEvent = System.Windows.Input.Keyboard.PreviewKeyDownEvent });
+        void Follow(object? sender, EventArgs e)
+        {
+            if (esc == "" || !Status.Text.Contains(esc, StringComparison.Ordinal)) return;
+            esc = "";
+            // The count of places comes from the work itself. The other lines are shown before it starts, so the key waits until it runs.
+            if (Status.Text.Contains("places checked", StringComparison.Ordinal)) Escape(); else Dispatcher.BeginInvoke(Escape);
+        }
+        async Task Flow(string name, string key, int[] pages, bool select, bool save, string status, int windows, int looked, string message)
+        {
+            esc = key; failure = asked = ""; settings = reviews = 0;
+            configuringScan = (d, height, boxes) =>
+            {
+                try
+                {
+                    settings++;
+                    if (pages.Length == 0) return;
+                    height.Text = "8";
+                    foreach (var (number, box) in boxes) box.IsChecked = pages.Contains(number);
+                    failure = d.Press();
+                }
+                finally { if (d.IsVisible) d.Close(); }
+            };
+            reviewingFloor = (d, rooms, alarm, good, picked) =>
+            {
+                try
+                {
+                    reviews++;
+                    if (message == "" && !select) return;
+                    if (select)
+                    {
+                        // One line is no wall, so the practice room is doubtful and needs its own tick.
+                        if (rooms is not [{ Checked: { IsChecked: false } tick }]) { failure = "The practice room is missing, or it is not marked as doubtful."; return; }
+                        tick.IsChecked = true;
+                        good.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                    }
+                    failure = d.Press();
+                }
+                finally { if (d.IsVisible) d.Close(); }
+            };
+            answering = m => { asked = m; return save; };
+            await ScanPlans();
+            await Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+            Rules.Require(failure == "" && esc == "", $"Scan building, {name}: {(failure == "" ? "Esc was never pressed" : failure)}");
+            Rules.Require(Status.Text == status && settings == windows && reviews == looked && (message == "" ? asked == "" : asked.Contains(message, StringComparison.Ordinal)) && !busy && Root.IsEnabled,
+                $"Scan building, {name}: status \"{Status.Text}\", {settings} settings and {reviews} reviews opened, message \"{asked}\".");
+            Rules.Require(current.Traces.Length == (save ? 2 : 0) && store.Load(id).Traces.Length == current.Traces.Length, $"Scan building, {name}: {current.Traces.Length} measurements.");
+        }
+        var status = DependencyPropertyDescriptor.FromProperty(TextBlock.TextProperty, typeof(TextBlock));
+        status.AddValueChanged(Status, Follow);
+        try
+        {
+            const string cancelled = "Scan cancelled.";
+            await Flow("Esc while the schedules are read", "Reading schedules", [1], false, false, cancelled, 0, 0, "");
+            await Flow("Cancel in the settings", "", [], false, false, cancelled, 1, 0, "");
+            await Flow("Esc while the page is drawn", "Scanning page 1", [1], false, false, cancelled, 1, 0, "");
+            await Flow("Esc while the rooms are measured", "places checked", [1], false, false, cancelled, 1, 0, "");
+            await Flow("Cancel in the review", "", [1], false, false, cancelled, 1, 1, "");
+            await Flow("Esc on the second page", "Scanning page 2", [1, 2], true, false, cancelled, 1, 1, "");
+            await Flow("nothing selected", "", [1], false, false, "No measurements selected.", 1, 1, "Page 1 • 0 of 1 areas");
+            await Flow("not saved", "", [1], true, false, "Scan not saved.", 1, 1, "Page 1 • 1 of 1 areas");
+            await Flow("saved", "", [1], true, true, "Scan saved.", 1, 1, "Page 1 • 1 of 1 areas");
+            var saved = store.Load(id);
+            var area = saved.Calculate().Area;
+            // 44 ft of wall at 8 ft and 120 sq ft of ceiling. No opening was entered, so none is deducted.
+            Rules.Require(saved.Traces.All(t => t.ScannedRoom != null) && Math.Abs(area.Ceiling - 120) < 2 && Math.Abs(area.Installed - 472) < 6, $"Scan building saved {area.Installed:N1} sq ft, {area.Ceiling:N1} of it ceiling.");
+            MoveHistory(false);
+            Rules.Require(store.Load(id).Traces.Length == 0, "Undo did not take the scan back.");
+        }
+        finally { status.RemoveValueChanged(Status, Follow); configuringScan = null; reviewingFloor = null; answering = null; }
+    }
     // Floor heights in the real window. The practice wall has a typed height, so 9 ft typed for its page changes
     // it only with the replace tick, and the locked ceiling never. One undo puts the saved project back.
     void SmokeFloorHeights()
@@ -766,5 +847,6 @@ public partial class Main : Window
         SmokeRoomWarning();
         SmokeScanReview();
         SmokeFloorHeights();
+        await SmokeScan();
     }
 }

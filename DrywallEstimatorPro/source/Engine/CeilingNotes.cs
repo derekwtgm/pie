@@ -15,8 +15,8 @@ public static class CeilingNotes
     // codes ask for about 2.1 m of headroom in the living areas of a dwelling, which drawings round to 7'-0" (2134 mm). Basements as low
     // and lower exist, so the height is still offered. It only never starts ticked.
     public const decimal LowForRoom = 7;
-    // The same 7'-0" is lettered 2134, 2135 or 2140 on metric drawings, which is a hair more.
-    public static bool Low(HeightNote n) => n.Surface == "Ceiling" && n.HasValue && n.Feet < LowForRoom + .03m;
+    // Metric drawings letter it 2134, 2135, 2140 or rounded to 2150, which is a hair more.
+    public static bool Low(HeightNote n) => n.Surface == "Ceiling" && n.HasValue && n.Feet < LowForRoom + .06m;
     // Far more than any line needs: a busy computer can hold up a thread for a quarter of a second.
     static readonly TimeSpan Limit = TimeSpan.FromSeconds(10);
     static Regex Words(string pattern) => new(@"\b(?:" + pattern + @")(?:\b|$)", RegexOptions.CultureInvariant, Limit);

@@ -19,6 +19,8 @@ public partial class Main
 
     string[] Products() => current.Catalogue.Select(b => b.Name).Prepend("Project default").Prepend("Exclude").ToArray();
 
+    // Set by the smoke test only, to fill in the plan settings while their window is open.
+    Action<Dialog, TextBox, List<(int Number, CheckBox Box)>>? configuringScan;
     ScanSettings? ConfigureBuilding(PlanIndex index)
     {
         var dialog = new Dialog(this, "Building takeoff", "Scan plans", 560);
@@ -65,6 +67,7 @@ public partial class Main
         var wet = dialog.Choice("Wall board for bathrooms, washrooms, ensuites, powder rooms, WCs and shower rooms, where the name can be read as text in the room", 0, current.Catalogue.Select(x => x.Name).Prepend("Same as other walls").ToArray());
         dialog.Note("One layer per exposed face. Review materials against the specifications. Adjust individual layer stacks after saving.");
         ScanSettings? settings = null;
+        if (configuringScan != null) dialog.ContentRendered += (_, _) => configuringScan(dialog, height, pages);
         dialog.Run(() =>
         {
             int[] selected = pages.Where(p => p.Box.IsChecked == true).Select(p => p.Number).ToArray();
@@ -76,7 +79,8 @@ public partial class Main
         return settings;
     }
 
-    async void ScanBuilding(object sender, RoutedEventArgs e)
+    async void ScanBuilding(object sender, RoutedEventArgs e) => await ScanPlans();
+    async Task ScanPlans()
     {
         if (drawing == null || !Discard()) return;
         if (current.Scales.Count == 0)
@@ -102,10 +106,11 @@ public partial class Main
                 try { index = await Task.Run(() => source.IndexPlans(cancel.Token)); }
                 catch (OperationCanceledException) { Status.Text = "Scan cancelled."; }
             });
+            if (cancel.IsCancellationRequested) Status.Text = "Scan cancelled.";
             if (index == null || cancel.IsCancellationRequested) return;
             Status.Text = "Review plan settings.";
             var settings = ConfigureBuilding(index);
-            if (settings == null) return;
+            if (settings == null) { Status.Text = "Scan cancelled."; return; }
             foreach (int number in settings.Pages)
             {
                 Raster? raster = null;
@@ -118,23 +123,31 @@ public partial class Main
                 OpeningSurvey? survey=null;
                 await Run($"Scanning page {number} • Esc cancels", async () =>
                 {
-                    raster = await source.Render(number);
-                    words = await Task.Run(() => RoomWords.Of(source, number));
-                    var shown = new Progress<string>(done => Status.Text = $"Scanning page {number} • {done} places checked • Esc cancels");
-                    // What the review says about the outlines is not saved.
-                    scan = await Task.Run(() => ScanRooms.Detect(raster, current.Scales[number], words, PlanInk.Of(source, number), cancel.Token,
-                        settings.FineLines, settings.Diagonals, shown));
-                    spaces = scan.Rooms;
-                    overlaps = await Task.Run(() => Footprints.Conflicts(spaces,current.Scales[number],cancel.Token));
-                    marks = await Task.Run(() => source.OpeningMarks(number,raster.Ratio,index.Sizes,cancel.Token));
-                    spaces = await Task.Run(() => OpeningPlacement.ProjectWindows(spaces,current.Scales[number],marks,index.Sizes,cancel.Token));
-                    survey=await Task.Run(()=>OpeningSurvey.Inspect(spaces,current.Scales[number],settings.Height,marks,index.Sizes,raster,cancel.Token));
-                    labels = await Task.Run(() => source.RoomLabels(number, spaces, raster.Ratio));
+                    try
+                    {
+                        raster = await source.Render(number);
+                        words = await Task.Run(() => RoomWords.Of(source, number));
+                        var shown = new Progress<string>(done => Status.Text = $"Scanning page {number} • {done} places checked • Esc cancels");
+                        // What the review says about the outlines is not saved.
+                        scan = await Task.Run(() => ScanRooms.Detect(raster, current.Scales[number], words, PlanInk.Of(source, number), cancel.Token,
+                            settings.FineLines, settings.Diagonals, shown));
+                        spaces = scan.Rooms;
+                        overlaps = await Task.Run(() => Footprints.Conflicts(spaces,current.Scales[number],cancel.Token));
+                        marks = await Task.Run(() => source.OpeningMarks(number,raster.Ratio,index.Sizes,cancel.Token));
+                        spaces = await Task.Run(() => OpeningPlacement.ProjectWindows(spaces,current.Scales[number],marks,index.Sizes,cancel.Token));
+                        survey=await Task.Run(()=>OpeningSurvey.Inspect(spaces,current.Scales[number],settings.Height,marks,index.Sizes,raster,cancel.Token));
+                        labels = await Task.Run(() => source.RoomLabels(number, spaces, raster.Ratio));
+                    }
+                    catch (OperationCanceledException) { /* Esc is no mistake, so no message box. */ }
+                    // The scan works on several large copies of the page. Windows gets that memory back before the review opens.
+                    finally { await Task.Run(() => GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, true, true)); }
                 });
+                if (cancel.IsCancellationRequested) Status.Text = "Scan cancelled.";
                 if (cancel.IsCancellationRequested || raster == null || spaces == null || labels == null || survey == null || scan == null) return;
                 if (spaces.Count == 0) { summary.Add($"Page {number} • no rooms detected" + (scan.Missed.Length > 0 ? $" • named on the plan: {string.Join(", ", scan.Missed.Select(m => m.Text.Trim()).Distinct())}" : "")); continue; }
+                Status.Text = $"Review page {number}.";
                 var picks = ReviewFloor(number, raster, spaces, labels, settings, index.Sizes, marks, index.Evidence, survey, overlaps, scan.Doubts, words, scan);
-                if (picks == null) return;
+                if (picks == null) { Status.Text = "Scan cancelled."; return; }
                 selected.AddRange(picks);
                 if(picks.Count>0) findings.AddRange(survey.Findings(number));
                 var pairs = BuildingTakeoff.Shared(picks.Where(x=>x.WallBoard>=0).Select(x=>x.Room).ToArray(),current.Scales[number]);
@@ -142,7 +155,9 @@ public partial class Main
             }
             if (selected.Count == 0)
             {
-                MessageBox.Show(this, string.Join(Environment.NewLine, summary), "No measurements selected");
+                Status.Text = "No measurements selected.";
+                string none = string.Join(Environment.NewLine, summary);
+                if (answering?.Invoke(none) == null) MessageBox.Show(this, none, "No measurements selected");
                 return;
             }
             var next = BuildingTakeoff.Apply(current, selected);
@@ -152,9 +167,13 @@ public partial class Main
             string replacement = current.Traces.Any(t => selected.Any(s => s.Page == t.Page))
                 ? "Saving replaces every prior scan and its edits on the accepted pages.\n" : "";
             if (Ask(string.Join(Environment.NewLine, summary) + $"\n\n{replacement}Project after saving: {q.Area.Installed:N2} sq ft finish after {q.Area.Deduction:N2} sq ft deductions, {q.Sheets:N0} sheets, {Cash(q.Subtotal)} subtotal.\nEach room contributes its own wall face. Check missing areas and unconfirmed gaps. Save together?"))
+            {
                 Commit(next);
+                Status.Text = "Scan saved.";
+            }
+            else Status.Text = "Scan not saved.";
         }
-        catch (Exception ex) { Error(ex); }
+        catch (Exception ex) { Status.Text = "Action could not be completed."; Error(ex); }
         finally { PreviewKeyDown -= Stop; }
     }
 
@@ -181,7 +200,7 @@ public partial class Main
         // Rooms the plan names and nothing outlines would otherwise be missing from the takeoff without a word.
         if (scan is { Missed.Length: > 0 and var missing })
             dialog.Add(new TextBlock { Text = $"{missing} room {(missing == 1 ? "name" : "names")} on this page {(missing == 1 ? "is" : "are")} in no outline: {string.Join(", ", scan.Missed.Select(m => m.Text.Trim()).GroupBy(t => t).Select(g => g.Count() == 1 ? g.Key : $"{g.Key} ({g.Count()} times)"))}. " +
-                "The plan shows them in brown. Use Find room or trace these rooms after saving.", TextWrapping = TextWrapping.Wrap, FontWeight = FontWeights.SemiBold, Foreground = Brushes.SaddleBrown, Margin = new(0, 0, 0, 8) });
+                "The plan marks them in brown while all outlines are shown. Use Find room or trace these rooms after saving.", TextWrapping = TextWrapping.Wrap, FontWeight = FontWeights.SemiBold, Foreground = Brushes.SaddleBrown, Margin = new(0, 0, 0, 8) });
         var detail=dialog.Note("Click a row to check its perimeter and corners.");
         var bitmap = ImageOf(raster);
         var canvas = new Canvas { Width = 780, Height = 320, Background = Brushes.White, ClipToBounds = true };
@@ -206,7 +225,7 @@ public partial class Main
                     TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Firebrick, FontWeight = FontWeights.SemiBold,
                     // A bathroom run together with another room: the board goes on the walls of both.
                     Text = $"I checked this outline against the plan. Doubtful because {doubt}." + (bath && RoomWords.Apart(words, space.Corners, 1 / (double)current.Scales[number].Factor) != null
-                        ? $" The bathroom board {products[settings.Wet + 1]} is set for all its walls." : "") } }
+                        ? $" The bathroom board {products[settings.Wet + 1]} was set for all its walls." : "") } }
             };
             var advice=PlanEvidence.Advice(evidence,label);
             if(advice.Length>0)
@@ -260,7 +279,14 @@ public partial class Main
             }
             Add(new Image { Source=bitmap, Width=1000*zoom, Height=raster.Ratio*1000*zoom, Stretch=Stretch.Fill },At(new(0,0)));
             foreach (var name in index < 0 ? scan?.Missed ?? [] : [])
-                Add(new TextBlock { Text=$" {name.Text.Trim()} ",Background=Brushes.SaddleBrown,Foreground=Brushes.White,FontSize=9 },At(name.At));
+            {
+                // In the middle of the printed name, and whole also at the edge of the plan.
+                var tag = new TextBlock { Text=$" {name.Text.Trim()} ",Background=Brushes.SaddleBrown,Foreground=Brushes.White,FontSize=9 };
+                tag.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+                var at = At(name.At);
+                Add(tag,new(Math.Clamp(at.X-tag.DesiredSize.Width/2,0,Math.Max(0,canvas.Width-tag.DesiredSize.Width)),
+                    Math.Clamp(at.Y-tag.DesiredSize.Height/2,0,Math.Max(0,canvas.Height-tag.DesiredSize.Height))));
+            }
             foreach (var item in items)
             {
                 if (index >= 0 && item.Number != index + 1) continue;
