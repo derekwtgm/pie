@@ -16,7 +16,7 @@ public partial class App : Application
         base.OnStartup(e);
         CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("en-CA");
         ShutdownMode = ShutdownMode.OnExplicitShutdown;
-        // The wheel over a closed list, of boards for example, scrolls the window. Windows would change the choice without a word when that list was the last thing used.
+        // The wheel over a closed list, of boards for example, scrolls what is around it. Windows would change the choice without a word when that list was the last thing used.
         EventManager.RegisterClassHandler(typeof(ComboBox), UIElement.PreviewMouseWheelEvent, new MouseWheelEventHandler((s, wheel) =>
         {
             if (s is not ComboBox { IsDropDownOpen: false } box || VisualTreeHelper.GetParent(box) is not UIElement above) return;

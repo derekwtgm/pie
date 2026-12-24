@@ -88,6 +88,8 @@ The independent checks also run on Linux x64 with the SDK. Optionally add --samp
 
 The packaged executable's --smoke option is for CI. It creates an isolated temporary database, shows the WPF window, imports the worked fixture, checks page 1, saves, reopens, renders page 2, verifies the selected ceiling and exports an estimate. It exits with code 0 on success or 1 on failure. Check the temporary folder for DrywallEstimatorPro-smoke.log on failure. No real projects are opened by that option.
 
+Packaging/MouseTrial.ps1 uses the scan review with a real mouse pointer and real keys, in a temporary copy of the source. It runs at every Windows validation. Run it yourself only on Windows with a desktop session, and do not touch the mouse meanwhile. It is not part of the app.
+
 ## Continuation
 
 Retain this entire archive and the published package checksums. Schema user_version 3 stores per-project JSON and immutable PDF bytes in separate SQLite tables. Run the current checks before modifying either schema or pricing. Add an explicit migration with rollback tests before changing persisted records. Keep v0.1.0 backups as compatibility fixtures after obtaining permission for any customer data.

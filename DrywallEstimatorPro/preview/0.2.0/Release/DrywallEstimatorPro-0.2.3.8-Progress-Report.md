@@ -11,6 +11,7 @@
 - **The select button still takes wrong outlines.** On 12 plans it took 40: 29 were right, 4 were wrong and 7 were no room at all. Look at every one.
 - **Fixed: a doubtful room could get lost.** In the scan review it needs two ticks, its red line and the box beside its area. With the red line alone the room was left out of the takeoff without a word (since 0.2.3.6). Now a message says so before you go on.
 - **Fixed: Enter could end a page of the review.** After a typed wall height it was the same as Continue, and every room not ticked yet was left out. Now Enter after a typed value does nothing there.
+- **Fixed: the mouse wheel could change a board.** With the pointer over a list of boards that was just used, the wheel changed the board without a word, in older versions too. Now it scrolls.
 - **Scanning a page takes about one and a half times as long** and needs about twice the memory.
 - **The worked example still gives 451 sq ft, 16 sheets and $383.35.** The project database has not changed since 0.2.3.3, and saved jobs keep their area, sheets and price.
 
