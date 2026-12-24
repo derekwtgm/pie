@@ -1,3 +1,45 @@
+## 0.2.3.8 development preview • 24 December 2026
+
+**Rooms**
+- Scan building now also measures each room the way Find room does. It uses Find room's outline when that one has nothing to warn about and two more clicks in the same room give the same area. The room list says where the outline comes from and what the scan had there.
+- Scan building adds rooms it used to miss. An added room can also be a balcony, a stair, a window on an elevation or a room cut through in a section, so the select button never takes one: you tick it yourself.
+- Some of the room names that stand between walls but in no outline are listed in brown, at the top of the review and on the plan. The list is not complete.
+- The name of a bathroom printed in one outline with a bedroom, kitchen, hall or other living space marks it as doubtful in Scan building. So do two bedrooms. Other pairs, such as KITCHEN and GARAGE or two offices, do not. Find room warns about the bathroom pairs only.
+- An outline of Find room that takes in two or more outlines of the scan is marked as doubtful, with their sizes.
+- Boxes of the title block are marked as doubtful on a sheet with a drawn frame, so the select button no longer takes them. On 98 development plans the button of 0.2.3.7 took 25 such boxes, 13% of the floor area it selected.
+- **Fixed:** a doubtful room needs two ticks in the review, its red line and the box beside its area. With the red line alone the room was left out of the takeoff without a word (since 0.2.3.6). Now a message says so before you go on.
+- Esc during a scan ends it without an error message, and the status line says how the scan ended.
+- Find room and Scan building leave out dimension lines whose printed size is true at the page scale, and single coloured lines marked over a black or grey plan. This needs a PDF with drawn lines and text, not a scan.
+- Find room follows the open passage from a bedroom to its door.
+- The button is now called "Select all rooms except red, gold, unticked doubtful and added ones".
+- Scanning a page takes about one and a half times as long (typically 2.1 seconds on 98 development plans, before 1.3), and the largest plan needs 1.6 GB of memory (before 0.7 GB).
+
+**Heights**
+- GWB with a height on one line (2750 mm GWB) is offered as a drywall ceiling height on a sheet titled as a ceiling plan. On other sheets the row names it as not used.
+- The high or low point of a ceiling (CEILING HEIGHT = 9'-7" UNDER RIDGE BEAM, CEILING HEIGHT (LOW END)) is named in the row and never offered as a flat height.
+- These ceiling heights now start unticked: 7'-0" (2150 mm) or less, a ceiling with both a height and a slope, a height with no finish where the drawings name acoustic tile (on the same page, or in three places or more on other pages), and a drywall ceiling in a room where an acoustic or suspended ceiling is noted too, at another height or with none.
+- A ceiling plan tag whose line ends in a round dot at another place is treated like one with an arrow: unticked, with the reason. More kinds of arrowheads are recognised.
+- **Reading corrections:** when you correct the same reading twice, the newest correction counts. Until now the first one went on counting and the second did nothing. Where both were saved by an older version the first still counts, until you remove it or correct the reading again. A finish tag meaning and a corrected height for the same tag now both count.
+- A height you corrected on a note about the high or low point of a ceiling is used. A height corrected on the elevation of an acoustic or suspended ceiling is no longer offered for a drywall ceiling.
+- The list in Floor heights says when a ceiling is low and when a height was worked out from two elevations.
+- When notes disagree about a ceiling, the row says that the lower one may be only a bulkhead or a lowered strip over cabinets.
+- Read now: lengths in two units on dimension lines (8'-1" [2.46M]), the top of a wall minus its floor (always unticked), KNEE WALL HEIGHT = 5'-2", GWB BULKHEAD @ 2100mm TO U.S., VAULTED or CATHEDRAL alone, and SLOPED over CEILING on two lines.
+- Elevations with no unit: the distances between the floors on the sheet decide between feet and metres, and the row says so.
+- A height that names another storey than the sheet shows (LEVEL 2 CEILING 9'-0" on a main floor sheet) is not used. When the app does not know the storey of the sheet, the row starts unticked.
+- A plate measured from a lower floor (TOP OF PLATE 19'-0" over a second floor at 11'-0") is no longer offered as the wall height. The 8'-0" above its own floor is offered instead, unticked.
+
+**Saved jobs**
+- Nothing changes in saved jobs: 213 test jobs (200 written by 0.2.3.7 and 13 from the sample databases of older versions) gave the same area, sheets, price and quotation in both versions.
+- The database layout is unchanged (version 3). The worked example still gives 451 sq ft, 16 sheets and $383.35.
+
+**Test on new drawings** (39 projects, 100 rooms from 30 of them, scored once with the code locked)
+- Scan building: 43 of 100 rooms within 5% of the area (0.2.3.7: 23), and an outline for 74 (60).
+- Find room: 52 within 5% (51), and more than 25% off with no warning on 3 (8). Two rooms of one apartment that 0.2.3.7 had within 10% are refused now.
+- Heights: 268 of 677 printed heights found, exactly the same ones as 0.2.3.7. The new forms are hardly ever printed on these drawings. None of the 36 printed wall heights was found.
+- Ticks: 5 heights started ticked on 30 plans (0.2.3.7: 9). 3 were right (6) and 2 were wrong, the same 2 as before.
+- Checks: 2,747, up from 2,441.
+- Scanned pages were not measured again. The automatic Windows test used to download two plan sets, one from Winnipeg and one from Somerville, Massachusetts, to try Windows text recognition on them. It no longer does, because the Winnipeg plan may not be reproduced without permission.
+
 ## 0.2.3.7 development preview • 23 December 2026
 
 **New**

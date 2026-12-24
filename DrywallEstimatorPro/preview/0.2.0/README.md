@@ -1,8 +1,12 @@
-# Drywall Estimator Pro 0.2.3.7
+# Drywall Estimator Pro 0.2.3.8
 
-Development preview for Windows 11 x64 • 23 December 2026 • unsigned
+Development preview for Windows 11 x64 • 24 December 2026 • unsigned
 
-**Floor heights, and safer rooms and heights.** 0.2.3.7 lets you type the wall and ceiling height of a drawing page once, and shows the effect on area, sheets and price before you apply it. Find room compares several readings of a room and warns when it cannot settle which is right. No warning does not mean that they agreed. Auto heights reads more wall, ceiling and level notes, and starts more of the uncertain ones unticked. A ticked height can still be wrong. The manual was compared with the app, and 78 places that did not match were corrected. On 39 projects the app had never seen, it found 190 of 462 heights printed as text (0.2.3.6: 162), but only 2 of 35 wall heights. Find room was more than 25% off with no warning on 2 of 91 rooms (0.2.3.6: 6). Check every room and every height against the drawing.
+**More rooms from Scan building, and more doubtful heights left unticked.** 0.2.3.8 lets Scan building use the outline of Find room where that one has nothing to warn about, and adds rooms the scan missed (you tick each of those yourself). It lists some of the room names that no outline holds. The select button no longer takes title block boxes at the right or lower edge of a sheet with a drawn frame. On plans with drawn lines and text, Find room no longer stops at a dimension line whose printed size is true at the page scale, or at most coloured mark-ups (navy and dark red still count as black). Auto heights offers GWB heights on ceiling plans and no longer offers a height whose note says it is the peak or ridge of a ceiling. Ceilings of 7'-0" or less start unticked, and so do heights with no finish where the same page names acoustic tile, or other pages do in three places or more.
+
+The app was tested on 39 projects it had never seen. On 100 rooms from 30 of them, Scan building was within 5% of the area on 43 (0.2.3.7: 23) and Find room on 52 (51). Find room was more than 25% off with no warning on 3 (8). Heights did not improve there: 268 of 677 printed heights were found, the same ones as before and most of them floor and roof levels. None of 36 wall heights was found. Check every room and every height against the drawing.
+
+**From 0.2.3.7.** 0.2.3.7 added Floor heights: type the wall and ceiling height of a drawing page once, and see the effect on area, sheets and price before you apply it. Find room compares several readings of a room and warns when it cannot settle which is right. No warning does not mean that they agreed. The manual was compared with the app, and 78 places that did not match were corrected.
 
 **From 0.2.3.6.** 0.2.3.6 marked doubtful outlines in Scan building and asked for a tick on each one before it could be saved. Auto heights read tags on ceiling plans and no longer took a dimension lettered as a window, door or guard for a wall height.
 

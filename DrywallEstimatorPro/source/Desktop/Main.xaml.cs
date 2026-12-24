@@ -378,7 +378,7 @@ public partial class Main : Window
         Rules.Require(current.Traces.Length == traces, "Closing the review window saved a room.");
     }
     // The scan review with a sound 16 x 7 ft room and above it an outline that takes in two rooms, 16 x 8 ft
-    // with a 6 ft wall inside. The second must be warned about and must not be saved without its own tick.
+    // with a 6 ft wall inside. The second must be warned about. It must not be saved without the tick on its red line, nor be left out unnoticed with that tick alone.
     void SmokeScanReview()
     {
         var scale = current.Scales[page];
@@ -443,7 +443,8 @@ public partial class Main : Window
                 Shot("14-scan-review-select", (FrameworkElement)d.Content);
                 rooms[1].Include.IsChecked = true;
                 if (!d.Press().Contains("tick its red line") || !d.IsVisible) { failure = "A doubtful scanned room could be saved without its tick."; return; }
-                tick!.IsChecked = true;
+                (tick!.IsChecked, rooms[1].Include.IsChecked) = (true, false);
+                if (!d.Press().Contains("not the box beside its area") || !d.IsVisible) { failure = "A doubtful scanned room with only its red line ticked is left out without a word."; return; }
                 good.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                 if (rooms.Take(2).Any(r => r.Include.IsChecked != true)) { failure = "A doubtful room that was ticked as checked is not selected with the others."; return; }
                 // This page holds other measurements, so the window may still refuse the room, but no longer for the tick.

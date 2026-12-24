@@ -1,50 +1,54 @@
-# Drywall Estimator Pro 0.2.3.7 / Progress report
+# Drywall Estimator Pro 0.2.3.8 / Progress report
 
-**Work in progress.** This is a development state of 0.2.3.8. The text below still describes 0.2.3.7 and will be replaced before the release.
-
-23 December 2026. Branch drywall-estimator-pro of derekwtgm/pie, built from 0.2.3.6 (commit 2a5e8f6).
+24 December 2026. Branch drywall-estimator-pro of derekwtgm/pie, built from 0.2.3.7 (commit dec734d).
 
 ## In short
 
-- **Floor heights is new.** Type the wall and ceiling height of a drawing page once. The app shows what changes, what stays and the price before and after.
-- **Find room is better, not perfect.** On new drawings 47 of 91 rooms were within 5% (0.2.3.6: 40), and 2 were badly wrong with no warning (6). Two rooms that were right before are now too small without a warning.
-- **More heights are read, but mostly levels and structure.** Heights found on new drawings rose from 35.1% to 41.1%. Only 3 of the 28 extra finds are ceiling heights, and wall heights stay at 2 of 35. Enter wall heights by hand; Floor heights makes that quicker.
-- **More of the uncertain heights start unticked.** That covers bare heights on ceiling plans, heights worked out from two elevations, and everything read from a scan. A note such as 9'-0" CLG still counts as drywall and starts ticked. A ticked height can be wrong: look at tile ceilings, vaulted rooms and kitchens.
-- **Two old faults are fixed.** A change could be refused with "Surface types do not add up", and Auto heights could stop with an error on a busy computer.
-- **The worked example still gives 451 sq ft, 16 sheets and $383.35.** The project database has not changed since 0.2.3.3, and jobs saved with 0.2.0 to 0.2.3.6 keep their area, sheets and price.
+- **Scan building is clearly better.** On new drawings 43 of 100 rooms were within 5% of the area (0.2.3.7: 23). It uses the outline of Find room where that one has nothing to warn about, and it adds rooms it used to miss. You tick each added room yourself.
+- **Find room makes fewer silent mistakes.** 3 of 100 rooms were more than 25% off with no warning (0.2.3.7: 8). The number of good outlines is about the same: 52 within 5% (51).
+- **No gain in heights on new drawings.** 268 of 677 printed heights were found, exactly the same ones as before, and 178 of them are floor and roof levels. The new forms gave 87 more on the drawings used in development, but they are hardly ever printed on the new ones. None of 36 printed wall heights was found. Enter wall heights by hand; Floor heights makes that quicker.
+- **More doubtful heights start unticked:** low ceilings, ceilings that may be tile, and a height beside a slope. A height whose note says it is the high or low point of a ceiling is no longer offered. On 30 new plans this did not catch the wrong ones: 5 heights started ticked (0.2.3.7: 9), 3 right (6) and 2 wrong, the same 2 as before. The 3 right ones that are gone belong to rooms Find room gives no outline for any more.
+- **The select button still takes wrong outlines.** On 12 plans it took 40: 29 were right, 4 were wrong and 7 were no room at all. Look at every one.
+- **Fixed: a doubtful room could get lost.** In the scan review it needs two ticks, its red line and the box beside its area. With the red line alone the room was left out of the takeoff without a word (since 0.2.3.6). Now a message says so before you go on.
+- **Scanning a page takes about one and a half times as long** and needs about twice the memory.
+- **The worked example still gives 451 sq ft, 16 sheets and $383.35.** The project database has not changed since 0.2.3.3, and saved jobs keep their area, sheets and price.
 
 ## Test on new drawings
 
-39 projects were held back until the code was locked, then scored once. References are Level C (prepared and checked by AI, not by an estimator).
+39 projects were held back until the code was locked, then scored once. The 100 rooms come from 30 of them. References are Level C (prepared and checked by AI, not by an estimator).
 
-| | 0.2.3.6 | 0.2.3.7 |
+| | 0.2.3.7 | 0.2.3.8 |
 |---|---|---|
-| Heights found, of 462 printed as text | 162 (35.1%) | 190 (41.1%) |
-| Room ceiling heights found, of 79 | 20 | 23 |
-| Wall heights found, of 35 | 2 | 2 |
-| Readings that match the key (most of the rest are levels, storey heights and roof slopes) | 47.1% | 46.1% |
-| Find room within 5%, of 91 rooms | 40 | 47 |
-| Find room more than 25% off, no warning | 6 | 2 |
-| Find room warnings on good outlines | 22 | 18 |
-| Scan building within 5%, of 91 rooms | 27 | 27 |
-| Scan building more than 25% off, no warning | 2 | 1 |
+| Scan building within 5%, of 100 rooms | 23 | 43 |
+| Scan building gives an outline, of 100 rooms | 60 | 74 |
+| Find room within 5%, of 100 rooms | 51 | 52 |
+| Find room more than 25% off, no warning | 8 | 3 |
+| Find room warnings on outlines within 10% | 20 | 17 |
+| Heights found, of 677 printed as text | 268 (39.6%) | 268 (39.6%) |
+| Room ceiling heights found, of 98 | 43 | 43 |
+| Wall heights found, of 36 | 0 | 0 |
+| Readings that match the key | 65.2% | 66.2% |
+| Heights that start ticked on 30 plans | 9 | 5 |
+| Of these, right | 6 | 3 |
+| Of these, wrong | 2 | 2 |
 
 ## Tests
 
-- 2,441 checks (0.2.3.6: 1,567).
-- The Windows build installs the app, runs its automatic test and uninstalls it. The test now also opens Floor heights and applies heights to a page.
-- An independent review of each change found and fixed faults before the code was locked.
+- 2,747 checks (0.2.3.7: 2,441).
+- The Windows build installs the app, runs its automatic test and uninstalls it. The test now also runs Scan building from start to finish on the practice drawing: Esc at four points, Cancel in both windows, nothing selected, not saved, saved and undone.
+- To see whether that test can fail, the app was broken on purpose in eight ways on Windows, for example with Esc doing nothing or "No" taken as "Yes". All eight were caught.
+- An independent review of each change, and two more of the joined version, found and fixed faults before the code was locked.
 - Nobody has worked through these changes by hand on Windows, and nothing was measured on your own PC.
 
 ## About the attached result files
 
-- **New:** Held-Out-Heights-0237.csv, Held-Out-Rooms-0237.csv, and Part 1 of Blueprint-Validation-Report.pdf.
-- **From earlier versions:** files ending in 0236, 0235 and 0234 describe those versions. The Height, OCR, Cross-Sheet, Dimension, Takeoff, Geometry, Performance and Comparison files describe 0.2.3.3.
+- **New:** Held-Out-Heights-0238.csv, Held-Out-Rooms-0238.csv, and Part 1 of Blueprint-Validation-Report.pdf.
+- **From earlier versions:** files ending in 0237, 0236, 0235 and 0234 describe those versions. The Height, OCR, Cross-Sheet, Dimension, Takeoff, Geometry, Performance and Comparison files describe 0.2.3.3.
 
 ## Next
 
-1. Offer ceiling heights written like "2750 mm GWB". They are read now, but not offered.
-2. Never start a vault peak or the lowest of several ceiling heights in a room ticked.
-3. Stop Find room from taking dimension lines and pipe lines drawn over the plan for walls.
-4. Read wall heights written like 8'-1" [2.46M], and tops of walls that are now filed as levels.
-5. Test on another fresh set, if possible with rooms measured by a contractor.
+1. Bring printed ceiling heights to the rooms: read finish schedules and bare heights on ceiling plans, and match them by room number.
+2. Let you click a number printed on the drawing to use it as the height. This helps with wall heights, which the app still misses.
+3. Warn when a bathroom is cut off at a tub, shower or stall, and follow inside walls that are drawn hatched or dashed.
+4. Let you draw a frame around the floor plan before a scan, so title blocks, notes and ceiling plans stay out.
+5. Show rooms that Find room has with a warning as doubtful in the scan, instead of leaving them out.

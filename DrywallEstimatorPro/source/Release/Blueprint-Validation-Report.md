@@ -1,8 +1,89 @@
-# Drywall Estimator Pro 0.2.3.7 / Blueprint validation report
+# Drywall Estimator Pro 0.2.3.8 / Blueprint validation report
 
-Part 1 is the new test of 0.2.3.7. Parts 2 and 3 are the 0.2.3.6 and 0.2.3.5 tests. Part 4 is the 0.2.3.3 report, kept for its OCR, cross-sheet, geometry and speed results, which were not measured again.
+Part 1 is the new test of 0.2.3.8. Parts 2 to 4 are the 0.2.3.7, 0.2.3.6 and 0.2.3.5 tests. Part 5 is the 0.2.3.3 report, kept for its OCR, cross-sheet, geometry and speed results, which were not measured again.
 
-## Part 1: 0.2.3.7 on drawings it had never seen
+## Part 1: 0.2.3.8 on drawings it had never seen
+
+**Summary.**
+- Scan building: 43 of 100 rooms within 5% of the area (0.2.3.7: 23), and 74 rooms with an outline (60). More than 25% off and not marked as doubtful: 1 (0). That one was added by Find room, so the select button never takes it.
+- Find room: 52 of 100 rooms within 5% (0.2.3.7: 51). More than 25% off with no warning: 3 (8).
+- Heights printed as text with a value: 268 of 677 found (39.6%), exactly the same ones as 0.2.3.7. The new forms are hardly ever printed on these drawings.
+- Printed wall heights: none of 36 found. Walls, plates and structure together: 2 of 114.
+- Heights that start ticked on the 30 plans: 5 (0.2.3.7: 9). 3 are right (6) and 2 are wrong, the same 2 as in 0.2.3.7. The 3 right ones that are gone belong to rooms Find room gives no outline for any more. The other one that is gone is a low ceiling, which now starts unticked.
+- The accuracy targets for walls (80%), ceilings (85%) and area (5%) are still missed.
+- All references are Level C: prepared by AI and checked by a second AI pass. No estimator has verified them.
+
+**How it was run.**
+- 39 projects (43 PDF files, 1,610 pages), new to this work: 26 from the US, 12 from Canada and one US Army clinic in Japan. 30 are in feet and inches, 5 in metric units and 4 in both. Last time 35 of 39 projects were Canadian, so these figures and the ones in Part 2 come from different kinds of drawings.
+- Before any run, 11 more projects were left out because their site or title block limits how the drawings may be used. They are named in Blueprint-Test-Manifest.json. A file that repeated a project and one without a drawing were dropped too.
+- For each project, the 8 pages with the lowest SHA-256 of the page label were chosen, the same rule as for 0.2.3.5 to 0.2.3.7: 250 pages.
+- AI readers listed the height statements without seeing the app or its results. A second AI pass made 22 corrections. The key holds 1,139 statements. 897 of them are about walls, ceilings or levels. 677 of these are text in the PDF with a value and make up the main score.
+- 102 rooms on 30 plans, one plan each from 30 of the projects, were measured twice, independently. The 100 that agreed within 5% are used. Two washrooms differed by 5.5% and 6.5% and were left out. 29 of the 100 are bathrooms, washrooms or toilet rooms.
+- The keys and the code were locked, then both versions were run once. The room and height code was not changed afterwards. Afterwards only the review window of Scan building was changed: one more message and a clearer line at the top (see the change log).
+
+**Heights printed as text with a value.** "Matched" is the share of the app's readings that agree with the key.
+
+| Surface | In the key | Found by 0.2.3.7 | Found by 0.2.3.8 | Matched, 0.2.3.7 | Matched, 0.2.3.8 |
+|---|---|---|---|---|---|
+| Ceilings, bulkheads and slopes | 193 | 88 (45.6%) | 88 (45.6%) | 76.5% | 80.7% |
+| Walls, plates and structure | 114 | 2 (1.8%) | 2 (1.8%) | 28.6% | 28.6% |
+| Levels | 370 | 178 (48.1%) | 178 (48.1%) | 61.6% | 61.6% |
+| All | 677 | 268 (39.6%) | 268 (39.6%) | 65.2% | 66.2% |
+
+- **Nothing gained, nothing lost.** On the development drawings 0.2.3.8 found 87 more heights, 79 of them on the drawings of the last test. Here it found none. The text of all 1,610 pages was searched for the new forms. A drywall ceiling height like "2750 mm GWB", a height under a ridge beam, a dimension in two units, KNEE WALL HEIGHT and GWB BULKHEAD @ are not printed on any page.
+- **By kind:** 43 of 98 room ceilings, 17 of 25 acoustic ceilings, 13 of 23 slopes, 15 of 19 notes about an opening to another floor, and none of 25 bulkheads and 3 vaults. None of 36 wall heights, 2 of 20 plates and none of 58 heights of structure. 167 of 317 levels and 11 of 53 floors.
+- **Readings that match nothing in the key:** 137 (0.2.3.7: 143). 111 are levels, floors and storey heights, 21 belong to ceilings and slopes, 5 to walls and structure. The 6 fewer are lines of a legend, so dropping them is right. All 9 readings of the kinds ceiling, plate and structure were looked at: 7 are right. The other 2 are the head room over a stair, taken for a ceiling height. They start unticked now.
+- **Why 409 heights were missed.** The largest groups: 92 bare floor elevations beside a round symbol, 59 of them on one parking plan; 55 level marks in feet with metres in brackets, on one project; 42 bare heights beside a symbol on a ceiling plan, on 2 projects; 33 level or roof marks with an unknown name or layout; 29 plain dimensions with no words beside them; 23 heights inside a note about a wall type; 21 plate or level marks with a second value in brackets, on one project. 17 were read with the right value, but the key files them under another kind.
+- **What starts ticked.** A test program put a small room around each of the 124 ceiling heights read in these files. 40 of them would start ticked (0.2.3.7: 57). Of the 17 that no longer do, 2 were wrong (head room over a stair) and 1 belongs to another place. The other 14 are printed as ceiling heights: 12 are 7'-0" or less, and 2 are on drawings that also name acoustic tile. They need one more click.
+- **What a contractor gets on the 30 plans.** After Scan building, Auto heights had a height for 8 of 1,380 wall and ceiling rows (0.2.3.7: 6 of 1,048). One click of Find room at each height note outside the outlines gave 16 more rows, 6 with a height (26 and 14). 5 rows started ticked (9): 3 were right (6) and 2 were wrong (the same 2). One is the 8'-0" of a strip beside the door of a bedroom whose ceiling slopes (d1-030). The other is the 8'-2" of one bedroom, on an outline that holds a whole attic floor (d1-051). Scan building had marked that outline as doubtful. Auto heights does not say so.
+- **Most printed ceiling heights do not reach a room.** 34 of the 100 measured rooms have a ceiling height printed somewhere in the set. 3 of them got one from the app. In 20 of the others, taken by a fixed rule, the height was on a ceiling plan, in a finish schedule or on another view in 15. One finish schedule (d4-035) lists 15 drywall ceilings with their heights, and none of them was read.
+- Counting everything in the key, with drawn or scanned text and statements with no value: 268 of 897 (29.9%) in both versions. Windows text recognition was not used in this test.
+- The review found places where the key itself is doubtful, such as roof marks filed as structure. The score was left as it was.
+
+**Rooms (100).**
+
+| | Find room 0.2.3.7 | Find room 0.2.3.8 | Scan building 0.2.3.7 | Scan building 0.2.3.8 |
+|---|---|---|---|---|
+| Rooms with a result | 97 | 95 | 60 | 74 |
+| Median area error | 3.9% | 3.8% | 18.1% | 2.7% |
+| Within 5% | 51 | 52 | 23 | 43 |
+| Within 10% | 61 | 60 | 27 | 49 |
+| More than 25% off | 27 | 24 | 25 | 18 |
+| More than 25% off, no warning | 8 | 3 | 0 | 1 |
+| 10 to 25% off, no warning | 2 | 4 | 2 | 4 |
+| Warned | 46 | 45 | 38 | 22 |
+| Warned although within 10% | 20 | 17 | 7 | 2 |
+
+For Scan building "warned" means marked as doubtful. "Added by Find room" is not counted as a warning, although the select button never takes such a room.
+
+- **Where the gain comes from.** 31 of the 74 outlines were taken over from Find room: 24 are within 5% and none is more than 25% off. 15 rooms were added: 12 are within 5% and 1 is more than 25% off. The scan's own 28 outlines are still poor: 7 within 5% and 17 more than 25% off, all 17 marked as doubtful.
+- **26 rooms have no outline** (0.2.3.7: 40). In 8 of them Find room was within 10% but had a warning, so the scan did not add the room. For about half of the 26 nothing on the screen says that a room is missing.
+- **What else the scan outlines.** 12 of the 30 plans, taken by a fixed rule, were gone through by eye. Of 220 outlines 54 are rooms with a right outline, 59 are rooms with a wrong one, and 107 are no room of the floor plan: 48 boxes of the title block or notes, 23 on a ceiling plan of the same sheet or in a crossed-out area, and roofs, elevations, a crawl space and others. 100 of the 107 are marked as doubtful or say "Added by Find room". 0.2.3.7 had 182 outlines: 37, 58 and 87.
+- **The select button** took 40 outlines on these 12 plans: 29 right ones, 4 wrong ones and 7 that are no room (0.2.3.7: 33, of these 19, 3 and 11). About 98 rooms and closets on these plans are in no outline.
+- **Find room** refuses 5 rooms (0.2.3.7: 3). The bath and the bedroom of unit D on d2-008 are new: the step that takes off dimension lines also removed the inner face of a hatched wall there. 0.2.3.7 had both within 10%. On the same plan Find room no longer gives an outline for a bathroom and a dining area with kitchen in unit A, which are not among the 100 rooms.
+- **The most common mistakes of Find room,** in the 40 rooms that are more than 10% off or have no result: 10 were cut off at a tub, shower, toilet stall or counter; in 10 another line was taken for a wall; in 8 the inside walls are drawn hatched, dashed or as thin double lines and were not seen.
+- The reference areas looked right in all 40 rooms.
+
+**The silent errors.** Each was looked at on the drawing afterwards.
+
+| Room | Area error | What happened in Find room |
+|---|---|---|
+| Closet, e2-001 | 349 instead of 7.5 sq ft | Did not see the hatched inside walls. Same in 0.2.3.7 |
+| Bedroom 3, d2-005 | +41% | Took in the walk-in closet and the hall closet. Same in 0.2.3.7 |
+| Bath 3, d1-007 | -35% | Left out the shower. Same in 0.2.3.7 |
+| Bath with tub, unit F04, d2-024 | -25% | Stopped at a line drawn across the tub. 0.2.3.7 was 48% off |
+| Bedroom 2, d1-008 | -24% | Stopped at a dimension line beside the bed on a scanned plan, and ran through the closet into the hall. Same in 0.2.3.7 |
+| Bedroom 1, e1-RZ000134 | -14% | Left out the corner at the door. Same in 0.2.3.7 |
+| Bedroom, unit C, d2-008 | -11% | Stopped at a dashed double line. 0.2.3.7 was 39% off |
+
+- **Scan building** has the same mistake in five of these rooms with no doubt shown. Bedroom 3 and the bedroom of unit C say "Added by Find room", so the button leaves them out. The bath of unit F04, Bedroom 2 and Bedroom 1 have no mark, and the button takes them. 0.2.3.7 had marked the bath and Bedroom 1 as doubtful.
+- **Other marks that were lost.** Wash Down 119A on d4-034 is only about half the room now, with no mark; 0.2.3.7 had the whole room, marked as doubtful. A crawl space on d1-008 and a strip of a ceiling plan on d4-032 are no longer marked either.
+
+**Compared with development.** On the 316 rooms used while making the changes, Scan building went from 96 to 170 rooms within 5% (54%), and Find room from 188 to 199 (63%). New drawings gave 43 and 52 of 100. So the gain of Scan building carried over, at a lower level. The gain in heights did not: 87 more on the development drawings, none here. Expect the lower figures on your own jobs.
+
+Files: Held-Out-Heights-0238.csv, Held-Out-Rooms-0238.csv, and Blueprint-Test-Manifest.json for the source of each drawing.
+
+## Part 2: 0.2.3.7 on drawings it had never seen
 
 **Summary.**
 - Heights printed as text with a value: 190 of 462 found (41.1%). 0.2.3.6 found 162 (35.1%) on the same pages. None that 0.2.3.6 found was lost.
@@ -77,7 +158,7 @@ Without the CanadaBuys projects, 62 rooms: Find room 29 within 5% (0.2.3.6: 25) 
 
 Files: Held-Out-Heights-0237.csv, Held-Out-Rooms-0237.csv, and Blueprint-Test-Manifest.json for the source of each drawing.
 
-## Part 2: 0.2.3.6 on drawings it had never seen
+## Part 3: 0.2.3.6 on drawings it had never seen
 
 **Summary.**
 - Heights printed as text with a value: 111 of 383 found (29.0%). 0.2.3.5 found 79 (20.6%) on the same pages. 14 of the 32 extra finds are roof slopes.
@@ -140,7 +221,7 @@ Files: Held-Out-Heights-0237.csv, Held-Out-Rooms-0237.csv, and Blueprint-Test-Ma
 
 Files: Held-Out-Heights-0236.csv, Held-Out-Rooms-0236.csv, and Blueprint-Test-Manifest.json for the source of each drawing.
 
-## Part 3: 0.2.3.5 on drawings it had never seen
+## Part 4: 0.2.3.5 on drawings it had never seen
 
 **Summary.**
 - Heights printed as text with a value: 57 of 286 found (19.9%). 0.2.3.4 found 36 (12.6%) on the same pages.
@@ -189,7 +270,7 @@ Files: Held-Out-Heights-0236.csv, Held-Out-Rooms-0236.csv, and Blueprint-Test-Ma
 
 Files: Held-Out-Heights-0235.csv, Held-Out-Rooms-0235.csv, and Blueprint-Test-Manifest.json for the source of each drawing.
 
-## Part 4: 0.2.3.3 report (20 December 2026)
+## Part 5: 0.2.3.3 report (20 December 2026)
 
 This report shows how well 0.2.3.3 reads real drawings it has never seen, compared with 0.2.3.2 on the same pages. It also lists what was not measured.
 

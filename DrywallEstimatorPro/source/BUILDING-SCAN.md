@@ -1,12 +1,18 @@
 # Scan building • Preview D
 
-Calibrate each floor plan, then choose Scan building. Select one view per level. Omit roof, reflected ceiling and alternate layouts. Set the typical height and board products. Check each proposed room against the drawing before selecting it. Review the bathroom boards and the room names, especially where several labels share one outline. Embedded PDF text is optional.
+Calibrate each floor plan, then choose Scan building. Select one view per level. Omit roof, reflected ceiling and alternate layouts. Set the typical height and board products. No room starts selected. Check each one against the drawing, then tick the box beside its area. Review the bathroom boards and the room names, especially where several labels share one outline.
 
-Use Gaps to check numbered orange spans against the schedule. Enter width, height and sill in feet. A blank height skips that deduction. Only enable mirroring for through-openings. Check the opposite face because nearby parallel walls within 15 inches can match. Each room contributes its own finished face. Confirm the combined estimate to save. Rescanning replaces previous scan edits on accepted pages. Manual traces lock that page against replacement.
+The review explains each outline. A dashed outline labelled "check" is doubtful, and the reason stands under it in the room list. To keep the room, tick that red line and the box beside its area. "Outline from Find room" means that Find room had nothing to warn about there and two more clicks gave the same area. "Added by Find room" is a place the scan missed: tick it yourself after looking at the plan, because it can also be a balcony, a stair or a detail. Some of the room names that are in no outline are listed at the top and marked in brown on the plan. The list is not complete. The button "Select all rooms except red, gold, unticked doubtful and added ones" ticks the rest in one step. Look at every outline all the same.
 
-This first pass favours horizontal and vertical walls and flat ceilings. Check alcoves, open rooms, stairs, missing returns, double-height spaces and closets. Correct traces, layers and specifications before quoting. Use guided or manual measurement where needed.
+The scan also works on a page without text. Room names and printed sizes help it: a name can lead it to a room it missed, and the printed size tells a dimension line from a wall.
+
+Use Gaps to check numbered orange spans against the schedule. Enter width, height and sill in feet. A blank height skips that deduction. Only enable mirroring for through-openings. Check the opposite face because nearby parallel walls within 15 inches can match. Each room contributes its own finished face. At the end choose Yes to save all pages together. Enter means No. Esc, Cancel or No drops the whole scan, also the pages you already reviewed. Rescanning replaces previous scan edits on accepted pages. Manual traces lock that page against replacement.
+
+The scan favours horizontal and vertical walls and flat ceilings. Outlines from Find room have level and upright sides only. A scanned room with a slanted wall keeps its outline when the two areas are within 15%. Otherwise it can lose the slant, so check rooms with slanted walls. Check alcoves, open rooms, stairs, missing returns, double-height spaces and closets. Correct traces, layers and specifications before quoting. Use guided or manual measurement where needed.
 
 ## Reproduce the development benchmark
+
+This older benchmark counts the first step of the scan alone. Since 0.2.3.8 the review shows more and other outlines.
 
 Download the following public drawings into one folder. Run the Release Checks.dll with --scan followed by that folder. The runner checks SHA-256 hashes. See FIELD-CHECKS.md for the other two downloads, river.pdf and bc.pdf.
 

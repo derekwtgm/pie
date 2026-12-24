@@ -1,3 +1,11 @@
+0.2.3.8   /   More rooms from Scan building, more doubtful heights left unticked
+
+Back up projects before opening them. 0.2.3.8 uses the same project database as 0.2.3.3 to 0.2.3.7 (version 3). Coming from 0.2.3.2 or older, the first start upgrades the database and keeps an untouched copy beside it (projects.db.before-v3-...depbackup). The area, sheets and price of saved jobs do not change.
+
+New: Scan building uses the outline of Find room where that one has nothing to warn about, and says so under the room. It also adds rooms it used to miss: an added room can be a balcony, a stair or a room in a section, so tick those yourself after looking at the plan. Some room names without an outline are listed in brown. The list is not complete, so look for missing rooms yourself. A doubtful room needs a tick on its red line and one in the box beside its area, and the review now says so when one of them is missing. Boxes of the title block are marked as doubtful on a sheet with a drawn frame, so the select button no longer takes them. Auto heights offers GWB heights on ceiling plans (2750 mm GWB) and no longer offers a height whose note says it is the peak or ridge of a ceiling. A plain height in a vaulted room can still be offered: check it. Ceilings of 7'-0" or less start unticked, and so do heights with no finish where the same page also names acoustic tile, or other pages do in three places or more. A ticked ceiling can still be tile: check it.
+
+IMPORTANT: compare every room's area with the plan, marked or not. On 100 rooms from 30 projects the app had never seen, Scan building was within 5% of the area on 43 and Find room on 52. Find room was more than 25% off with no warning on 3. The button that selects the rooms also took some wrong outlines, so look at every ticked one. Enter wall heights by hand: none of the 36 printed ones was found. Check every ticked ceiling height.
+
 0.2.3.7   /   Floor heights, safer rooms and heights
 
 Back up projects before opening them. 0.2.3.7 uses the same project database as 0.2.3.3 to 0.2.3.6 (version 3). Coming from 0.2.3.2 or older, the first start upgrades the database and keeps an untouched copy beside it (projects.db.before-v3-...depbackup). A project file from the test builds 0.2.1, 0.3.0 or 0.4.0 of 11 December is converted, after keeping a copy, and the app lists what it did. The area, sheets and price of saved jobs do not change, with one exception: a test-build job with several PDFs becomes one job per PDF, with the sheets rounded up in each.
@@ -22,7 +30,7 @@ Back up projects before opening them. 0.2.3.5 uses the same project database as 
 
 New: Find room uses the drawing scale. When an outline is doubtful it says so in red, marks weak edges in orange, and asks you to tick a box before it can be saved. Auto heights reads more level markers, including L1, GARAGE and values printed in feet and metres together.
 
-IMPORTANT: compare every room's area with the plan, warned or not. In a test on new drawings, 3 of 39 rooms with no warning were still more than 25% off. Scan building gives no warnings at all. On elevations, check that a wall height is not really a window height.
+IMPORTANT: compare every room's area with the plan, warned or not. In a test on new drawings, 3 of 39 rooms with no warning were still more than 25% off. Scan building gives no warnings at all (it does since 0.2.3.6). On elevations, check that a wall height is not really a window height.
 
 0.2.3.4   /   Tolerance tags, metric sets, room outlines
 
@@ -151,9 +159,9 @@ Check the Windows validation results for this build. Use copies of drawings for 
 
 Scan building • Preview D
 
-Calibrate each floor plan, then choose Scan building. Select one view per level. Omit roof, reflected ceiling and alternate layouts. Set the typical height and board products. Check each proposed room against the drawing before selecting it. Review the bathroom boards and the room names, especially where several labels share one outline. Embedded PDF text is optional.
+Calibrate each floor plan, then choose Scan building. Select one view per level. Omit roof, reflected ceiling and alternate layouts. Set the typical height and board products. No room starts selected. Check each one against the drawing, then tick the box beside its area. A doubtful room also needs a tick on its red line. Review the bathroom boards and the room names, especially where several labels share one outline. Embedded PDF text is optional.
 
-Use Gaps to check numbered orange spans against the schedule. Enter width, height and sill in feet. A blank height skips that deduction. Only enable mirroring for through-openings. Check the opposite face because nearby parallel walls within 15 inches can match. Each room contributes its own finished face. Confirm the combined estimate to save. Rescanning replaces previous scan edits on accepted pages. Manual traces lock that page against replacement.
+Use Gaps to check numbered orange spans against the schedule. Enter width, height and sill in feet. A blank height skips that deduction. Only enable mirroring for through-openings. Check the opposite face because nearby parallel walls within 15 inches can match. Each room contributes its own finished face. At the end choose Yes to save all pages together. Enter means No. Esc, Cancel or No drops the whole scan, also the pages you already reviewed. Rescanning replaces previous scan edits on accepted pages. Manual traces lock that page against replacement.
 
 This first pass favours horizontal and vertical walls and flat ceilings. Check alcoves, open rooms, stairs, missing returns, double-height spaces and closets. Correct traces, layers and specifications before quoting. Use guided or manual measurement where needed.
 

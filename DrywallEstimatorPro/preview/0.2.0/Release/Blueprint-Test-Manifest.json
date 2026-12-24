@@ -1,5 +1,5 @@
 {
- "version": "0.2.3.7",
+ "version": "0.2.3.8",
  "description": "Drawing packages used to develop and test Drywall Estimator Pro. Third-party drawings are not stored in the public repository: each entry gives the public source URL and SHA-256 so the exact file can be fetched and checked.",
  "split_method_0233": "Within each category, projects ordered by SHA-256 of the project name; the first ceil(35%) are validation. Fixed before any recognizer run on these files.",
  "summary_0233": {
@@ -8939,6 +8939,838 @@
     ],
     "url": "https://legacy.winnipeg.ca/PPD/Documents/CityPlanning/Reports/25-131982-VC.pdf",
     "sha256": "990116455456ab767b6f8fd2e0dd26cbe8af734ab8cff9c3f1a03e6599a6e3ea"
+   }
+  ]
+ },
+ "held_out_0238": {
+  "reference_level": "C (AI-prepared, AI-checked; not verified by an estimator)",
+  "projects": 39,
+  "files": 43,
+  "keyed_pages": 250,
+  "statements": 1139,
+  "rooms": 100,
+  "rule": "Per project, the 8 pages with the lowest SHA-256 of \"<file sha256>:<page>\" over all its files (all pages if 8 or fewer). Same rule as 0.2.3.5 to 0.2.3.7. Where a file is a committee agenda that also holds other projects, only the pages of the listed project take part. Every project is held out. Fixed before any recognizer run on this collection.",
+  "left_out_before_the_test": {
+   "why": "Left out before any version was run, because of their conditions of use. The choice does not depend on any result.",
+   "projects": [
+    {
+     "project": "269 Washington Street, Somerville MA",
+     "reason": "title block forbids use of the plans without written consent"
+    },
+    {
+     "project": "3, 5, 7 and 9 Elkhorn Street, Winnipeg (DAV 23-139867)",
+     "reason": "legacy.winnipeg.ca: conditions of use, as quoted by a search result, allow only personal use without written permission"
+    },
+    {
+     "project": "1005 Jessie Avenue, Winnipeg (DAV 24-127979)",
+     "reason": "legacy.winnipeg.ca: conditions of use, as quoted by a search result, allow only personal use without written permission"
+    },
+    {
+     "project": "47 Pennsylvania Avenue (45-47), Somerville MA",
+     "reason": "cover says that the content is confidential; not to be used or disclosed without consent"
+    },
+    {
+     "project": "80 South Broadway, Nyack NY",
+     "reason": "title block forbids use without written consent"
+    },
+    {
+     "project": "UBC Pacific Residence (DP19001), Vancouver BC",
+     "reason": "title block: cannot be used for any purpose without written consent"
+    },
+    {
+     "project": "419 Aulneau Street 8-plex, Winnipeg (DCU 25-145929)",
+     "reason": "legacy.winnipeg.ca: conditions of use, as quoted by a search result, allow only personal use without written permission"
+    },
+    {
+     "project": "184 Balmoral Street 6-unit, Winnipeg (DCU 23-226420)",
+     "reason": "legacy.winnipeg.ca: conditions of use, as quoted by a search result, allow only personal use without written permission"
+    },
+    {
+     "project": "192-198 Main Street new townhouse, Medway MA",
+     "reason": "civil sheets forbid utilization for any purpose without authorization"
+    },
+    {
+     "project": "Michif Manor, 790 Notre Dame Avenue, Winnipeg MB",
+     "reason": "legacy.winnipeg.ca: conditions of use, as quoted by a search result, allow only personal use without written permission"
+    },
+    {
+     "project": "333 Maryland Street office and residential conversion, Winnipeg MB",
+     "reason": "legacy.winnipeg.ca: conditions of use, as quoted by a search result, allow only personal use without written permission"
+    }
+   ]
+  },
+  "order": "drawings chosen and pages fixed, answer keys and room measurements locked, code locked (SHA-256), then both versions scored once",
+  "results": [
+   "Held-Out-Heights-0238.csv",
+   "Held-Out-Rooms-0238.csv"
+  ],
+  "status_change": "these projects are development data from now on",
+  "packages": [
+   {
+    "file": "d1-002.pdf",
+    "project": "6 Buckeye Road, Belvedere CA",
+    "location": "Belvedere, California, USA",
+    "category": "vaulted custom home",
+    "units": "imperial",
+    "pages": 18,
+    "keyed_pages": [
+     4,
+     6,
+     7,
+     8,
+     11,
+     12,
+     14,
+     15
+    ],
+    "url": "https://storage.googleapis.com/proudcity/belvedereca/uploads/2024/02/Item-4-6-Buckeye-Road-PLANS.pdf",
+    "sha256": "4583cc2778870f3c5bfd52d995a35deeb244ec4b51ff91615ae13ebc1f4ec1a4"
+   },
+   {
+    "file": "d1-005.pdf",
+    "project": "McCarvel Residence, 997 Squirrel Lane, McCall ID",
+    "location": "McCall, Idaho, USA",
+    "category": "vaulted custom home",
+    "units": "imperial",
+    "pages": 10,
+    "keyed_pages": [
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     9,
+     10
+    ],
+    "url": "https://currentplanner2.s3.amazonaws.com/mccall/McCarvel_Residence/230320_issued_for_design_review_-_997_squirrel_ln.pdf",
+    "sha256": "5fb707563f76e0197b92ec44d2b7b3d03958ccbaecabcfb56ee945d44e5653e0"
+   },
+   {
+    "file": "d1-007.pdf",
+    "project": "Smith Residence, 59 Wood Lane, Fairfax CA",
+    "location": "Fairfax, California, USA",
+    "category": "single-family",
+    "units": "imperial",
+    "pages": 132,
+    "keyed_pages": [
+     30,
+     61,
+     76,
+     78,
+     101,
+     112,
+     122,
+     130
+    ],
+    "url": "https://storage.googleapis.com/proudcity/fairfaxca/2024/11/Item-2-59-Wood-Lane.pdf",
+    "sha256": "0319757fe73c4ce4e504f2346aa8613355571d3745fac7d658d89970a1d05d73"
+   },
+   {
+    "file": "d1-008.pdf",
+    "project": "Simenic Residence, 34 Hill Avenue, Fairfax CA",
+    "location": "Fairfax, California, USA",
+    "category": "vaulted custom home",
+    "units": "imperial",
+    "pages": 94,
+    "keyed_pages": [
+     3,
+     22,
+     23,
+     33,
+     46,
+     59,
+     67,
+     94
+    ],
+    "url": "https://storage.googleapis.com/proudcity/fairfaxca/uploads/2023/07/Item-3-34-Hill.pdf",
+    "sha256": "fa44b7ec1445d1d486639c9728737776ae1c43ad3ceb2a63213d89b58bed81af"
+   },
+   {
+    "file": "d1-013.pdf",
+    "project": "791 Windsor Lane sleeping cabin (Pal Cottage), Gananoque ON",
+    "location": "Gananoque, Ontario, Canada",
+    "category": "single-family",
+    "units": "imperial",
+    "pages": 10,
+    "keyed_pages": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     8,
+     9
+    ],
+    "url": "https://s3.ca-central-1.amazonaws.com/gananoque.ca/s3fs-public/meetings/supporting-materials/DP2022-12%20-%20Notice%20of%20Public%20Meeting.pdf",
+    "sha256": "d8cd3ed02f1aed4561c3dbab1e2b5772ea6dc1040db9c9cb10aeef6f7191d152"
+   },
+   {
+    "file": "d1-030.pdf",
+    "project": "Vives Rabbanifard Residence, 148 Bayview Avenue, Belvedere CA",
+    "location": "Belvedere, California, USA",
+    "category": "vaulted custom home",
+    "units": "imperial",
+    "pages": 167,
+    "keyed_pages": [
+     26,
+     28,
+     29,
+     30,
+     31,
+     32,
+     34,
+     35
+    ],
+    "url": "https://storage.googleapis.com/proudcity/belvedereca/2024/04/Planning-Commission-11.15.2022-Special-and-Regular.pdf",
+    "sha256": "1d134644c6484840962720cbf3e1fa9566c1ff5cea9655ca179199e10d7c60b3"
+   },
+   {
+    "file": "d1-043.pdf",
+    "project": "City of Oakland pre-approved ADU, 2 bedroom",
+    "location": "Oakland, California, USA",
+    "category": "single-family",
+    "units": "imperial",
+    "pages": 9,
+    "keyed_pages": [
+     1,
+     2,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "url": "https://cao-94612.s3.amazonaws.com/documents/Pre-Approved-ADU-2-Bedroom-PLANS.pdf",
+    "sha256": "85c0618804ce78f0a8241abcacdfa1157cc17f9b92db80ea09ce8bd6d61d3b7a"
+   },
+   {
+    "file": "d1-051.pdf",
+    "project": "111-113 Cedar Street, Somerville MA",
+    "location": "Somerville, Massachusetts, USA",
+    "category": "basement development",
+    "units": "imperial",
+    "pages": 10,
+    "keyed_pages": [
+     1,
+     2,
+     4,
+     5,
+     6,
+     7,
+     8,
+     10
+    ],
+    "url": "https://s3.amazonaws.com/somervillema-live/s3fs-public/Plan%20Set%203-2-18.pdf",
+    "sha256": "5e601bb76a94c123a44e856a7f7b5af5946102eea45a9ead2c567ce5c67bf610"
+   },
+   {
+    "file": "d2-002.pdf",
+    "project": "1 Dunbar Road North, Waterloo",
+    "location": "Waterloo, Ontario, Canada",
+    "category": "apartment",
+    "units": "both",
+    "pages": 22,
+    "keyed_pages": [
+     2,
+     4,
+     5,
+     6,
+     10,
+     16,
+     18,
+     21
+    ],
+    "url": "https://hdp-ca-prod-app-wr-engage-files.s3.ca-central-1.amazonaws.com/5317/5528/7837/Architectural_Plans_-_August_2025.pdf",
+    "sha256": "9b58d678104b14ef7ba9ef0fe3fbb0e53f0c445837102d87711a123737a301f6"
+   },
+   {
+    "file": "d2-005.pdf",
+    "project": "104 Holland Street, Somerville MA",
+    "location": "Somerville, Massachusetts, USA",
+    "category": "apartment",
+    "units": "imperial",
+    "pages": 15,
+    "keyed_pages": [
+     2,
+     4,
+     6,
+     7,
+     8,
+     9,
+     11,
+     15
+    ],
+    "url": "https://s3.amazonaws.com/somervillema-live/s3fs-public/legacy/documents/HollandSt104_Plans.pdf",
+    "sha256": "9ee13fa33d1ca9c8adb56542d513fff7fe67835854f7263c3854a83fcf941e48"
+   },
+   {
+    "file": "d2-008.pdf",
+    "project": "42 Burd Street, Nyack NY (4-unit conversion)",
+    "location": "Nyack, New York, USA",
+    "category": "apartment",
+    "units": "imperial",
+    "pages": 1,
+    "keyed_pages": [
+     1
+    ],
+    "url": "https://evocloud-prod3-public.s3.us-east-2.amazonaws.com/meetings/21/attachments/10661.pdf",
+    "sha256": "aa026161bb0df18e3479a46f0744e933bb0fa04e0576f03c22249be5dedd97d6"
+   },
+   {
+    "file": "d2-015.pdf",
+    "project": "42 Burd Street, Nyack NY (4-unit conversion)",
+    "location": "Nyack, New York, USA",
+    "category": "apartment",
+    "units": "imperial",
+    "pages": 1,
+    "keyed_pages": [
+     1
+    ],
+    "url": "https://evocloud-prod3-public.s3.us-east-2.amazonaws.com/meetings/21/attachments/10664.pdf",
+    "sha256": "7e0a440e75fbf63cdada20639d826049e0e72285ca9cabc064b3ae224a14d5cb"
+   },
+   {
+    "file": "d2-016.pdf",
+    "project": "42 Burd Street, Nyack NY (4-unit conversion)",
+    "location": "Nyack, New York, USA",
+    "category": "apartment",
+    "units": "imperial",
+    "pages": 1,
+    "keyed_pages": [
+     1
+    ],
+    "url": "https://evocloud-prod3-public.s3.us-east-2.amazonaws.com/meetings/21/attachments/10662.pdf",
+    "sha256": "543b2b76acec7edaf7a46e88885c3b3ae25ca78c0d9b9f353698e6fcec812fd4"
+   },
+   {
+    "file": "d2-017.pdf",
+    "project": "42 Burd Street, Nyack NY (4-unit conversion)",
+    "location": "Nyack, New York, USA",
+    "category": "apartment",
+    "units": "imperial",
+    "pages": 1,
+    "keyed_pages": [
+     1
+    ],
+    "url": "https://evocloud-prod3-public.s3.us-east-2.amazonaws.com/meetings/21/attachments/10666.pdf",
+    "sha256": "9569d103c082433734d36562c730146bc1927aaaf51e3ea14cc304b2559dc74c"
+   },
+   {
+    "file": "d2-023.pdf",
+    "project": "King Street West Townhomes, 22 units (DP2021-22), Gananoque",
+    "location": "Gananoque, Ontario, Canada",
+    "category": "townhouse",
+    "units": "both",
+    "pages": 23,
+    "keyed_pages": [
+     3,
+     5,
+     9,
+     11,
+     15,
+     21,
+     22,
+     23
+    ],
+    "url": "https://s3.ca-central-1.amazonaws.com/gananoque.ca/s3fs-public/meetings/supporting-materials/1%20-%20Posting%20DP2021-22%20-%20Public%20Meeting%20Plans%20Applications.pdf",
+    "sha256": "a9c450b9bb5dc023007a73f41900f1fe941ff72da047a349999df23279af64b5"
+   },
+   {
+    "file": "d2-024.pdf",
+    "project": "185 Mill Street Brick Building, Gananoque",
+    "location": "Gananoque, Ontario, Canada",
+    "category": "apartment",
+    "units": "both",
+    "pages": 5,
+    "keyed_pages": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "url": "https://s3.ca-central-1.amazonaws.com/gananoque.ca/s3fs-public/meetings/supporting-materials/DP%20-%20Final%20-%20Brick%20Bldg.pdf",
+    "sha256": "073e7a6dc7328093ea1707ec5381326034eecb887bff0394c34af2e887bd7c1e"
+   },
+   {
+    "file": "d3-001.pdf",
+    "project": "El Segundo USD District Office modernization, 641 Sheldon St, El Segundo CA",
+    "location": "El Segundo, California, USA",
+    "category": "commercial office",
+    "units": "imperial",
+    "pages": 71,
+    "keyed_pages": [
+     7,
+     28,
+     31,
+     32,
+     46,
+     48,
+     53,
+     69
+    ],
+    "url": "https://core-docs.s3.us-east-1.amazonaws.com/documents/asset/uploaded_file/2823/ESUSD/3881983/24-005_District_Office_Mod_Drawings.pdf",
+    "sha256": "3cdea00e556cd4f39ae51e5a63594f879cf6add708d6a0d14bcdf0448970adff"
+   },
+   {
+    "file": "d3-002.pdf",
+    "project": "Metro Harvest Mercantile Building, 507-513 Church Street, New Bedford MA",
+    "location": "New Bedford, Massachusetts, USA",
+    "category": "retail/restaurant",
+    "units": "imperial",
+    "pages": 2,
+    "keyed_pages": [
+     1,
+     2
+    ],
+    "url": "https://newbedford-ma.s3.amazonaws.com/wp-content/uploads/sites/46/20230317160050/NB-325-029_Church-Street-Park-Avenue_Planning-Board-Review-Architectural-Plan-Set.pdf",
+    "sha256": "7e2c49a5d9e5a7768c16d5737063f9556cf9db4c4de6252b75d72ef8d103a8cd"
+   },
+   {
+    "file": "d3-090.pdf",
+    "project": "Chase Bank tenant improvement, 446 Dartmouth Street, New Bedford MA",
+    "location": "New Bedford, Massachusetts, USA",
+    "category": "retail/restaurant",
+    "units": "imperial",
+    "pages": 3,
+    "keyed_pages": [
+     1,
+     2,
+     3
+    ],
+    "url": "https://newbedford-ma.s3.amazonaws.com/wp-content/uploads/sites/46/20231025142402/Floorplan-and-Elevations.pdf",
+    "sha256": "16da20f83992943266d84800154bd4dc91440551dbcfdb5819dd2b007a04676e"
+   },
+   {
+    "file": "d3-050.pdf",
+    "project": "Paint Nite offices fit-out, 22 Kent Street, Somerville MA",
+    "location": "Somerville, Massachusetts, USA",
+    "category": "commercial office",
+    "units": "imperial",
+    "pages": 7,
+    "keyed_pages": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "url": "https://s3.amazonaws.com/somervillema-live/s3fs-public/PAINTNITE-03-22-16-BPERMIT%20redux%20for%20zoning.pdf",
+    "sha256": "007a842f1e058ddc93f7b8f230ede29e5699582970d60bff4e213ebd7e3d807c"
+   },
+   {
+    "file": "d3-013.pdf",
+    "project": "Waikiki restaurant, 27 Holland Street, Somerville MA",
+    "location": "Somerville, Massachusetts, USA",
+    "category": "retail/restaurant",
+    "units": "imperial",
+    "pages": 1,
+    "keyed_pages": [
+     1
+    ],
+    "url": "https://s3.amazonaws.com/somervillema-live/s3fs-public/Plans%206-14-18.pdf",
+    "sha256": "aab59b0c5e807bfd81f9281540dbadcfd7f40e0585d899496dbbfb47a4f9847c"
+   },
+   {
+    "file": "d3-042.pdf",
+    "project": "Outpatient Mental Health Building, Sioux Falls VAMC, Sioux Falls SD",
+    "location": "Sioux Falls, South Dakota, USA",
+    "category": "commercial office",
+    "units": "imperial",
+    "pages": 54,
+    "keyed_pages": [
+     4,
+     14,
+     24,
+     40,
+     46,
+     49,
+     52,
+     53
+    ],
+    "url": "https://imlive.s3.amazonaws.com/Federal%20Government/ID81835245380207038947375326045152109407/36E77619R0036-005.pdf",
+    "sha256": "a174c3d93b9fb438ee9e57f046c71f853894f9cfe1ea314788dc029feaa2a8b7"
+   },
+   {
+    "file": "d3-094.pdf",
+    "project": "14 South Broadway storefront renovation, Nyack NY",
+    "location": "Nyack, New York, USA",
+    "category": "retail/restaurant",
+    "units": "imperial",
+    "pages": 6,
+    "keyed_pages": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "url": "https://evocloud-prod3-public.s3.us-east-2.amazonaws.com/meetings/21/attachments/14704.pdf",
+    "sha256": "c8cc8d38e12a6e820ce0d781b62561d852b594ad7759f3a6ef25d0a49f9f88e5"
+   },
+   {
+    "file": "d4-030.pdf",
+    "project": "Mews Centre Replacement, St. John's NL",
+    "location": "St. John's, Newfoundland and Labrador, Canada",
+    "category": "school/institutional",
+    "units": "metric",
+    "pages": 1,
+    "keyed_pages": [
+     1
+    ],
+    "url": "https://hdp-ca-prod-app-csj-engage-files.s3.ca-central-1.amazonaws.com/1817/4357/6843/A-201_Level_1_Floor_Plan.pdf",
+    "sha256": "78315a548ad7bb14c94f5e61f269f9fe7435254fc155fa49b23b28050b2e97e4"
+   },
+   {
+    "file": "d4-012.pdf",
+    "project": "Jingle Pot Industrial Park, 4073 Old Slope Place, Nanaimo (DP001408)",
+    "location": "Nanaimo, British Columbia, Canada",
+    "category": "industrial",
+    "units": "both",
+    "pages": 3,
+    "keyed_pages": [
+     1,
+     2,
+     3
+    ],
+    "url": "https://www.nanaimo.ca/whatsbuilding/Files/DP001408/dp1408%20Plan_Site%20Plans.pdf",
+    "sha256": "7a23fd9861480de91b639ccd4ac03dfece7221f77ffb2b9d4a79826c48b80c63"
+   },
+   {
+    "file": "d4-029.pdf",
+    "project": "Jingle Pot Industrial Park, 4073 Old Slope Place, Nanaimo (DP001408)",
+    "location": "Nanaimo, British Columbia, Canada",
+    "category": "industrial",
+    "units": "both",
+    "pages": 6,
+    "keyed_pages": [
+     1,
+     2,
+     4,
+     5,
+     6
+    ],
+    "url": "https://www.nanaimo.ca/whatsbuilding/Files/DP001408/dp1408%20Plan_Elevations%20and%20Materials.pdf",
+    "sha256": "9a6173a8601784c34f75a9c0f95457d8e289eba2b5a7da965d2e9718c08b9daf"
+   },
+   {
+    "file": "d4-032.pdf",
+    "project": "Wake County Courthouse 6th Floor Upfit, 316 Fayetteville Street, Raleigh NC",
+    "location": "Raleigh, North Carolina, USA",
+    "category": "school/institutional",
+    "units": "imperial",
+    "pages": 25,
+    "keyed_pages": [
+     1,
+     5,
+     6,
+     8,
+     12,
+     16,
+     19,
+     24
+    ],
+    "url": "https://s3.us-west-1.amazonaws.com/wakegov.com.if-us-west-1/s3fs-public/documents/2025-04/25-039%20WCCH%206th%20Floor%20Upfit%20Bid-Permit%20Set.pdf",
+    "sha256": "c10b3c13d00e45f4a46c0715251771f943ecdd8e9fd46ed15bd5a42e2ce0d30b"
+   },
+   {
+    "file": "d4-034.pdf",
+    "project": "Madison County Schools Agricultural Facility, 175 Hope Thompson Lane, Danielsville GA",
+    "location": "Danielsville, Georgia, USA",
+    "category": "school/institutional",
+    "units": "imperial",
+    "pages": 4,
+    "keyed_pages": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "url": "https://core-docs.s3.us-east-1.amazonaws.com/documents/asset/uploaded_file/4875/MCS/4708498/Ag_Center_Additional_Drawings.pdf",
+    "sha256": "9c9c4722b8d9470153138a729904787ef543094adcbd9d1fab1bfe525afed3ca"
+   },
+   {
+    "file": "d4-041.pdf",
+    "project": "Suwannee County School Board Data and Transportation Building, Phase 1, Live Oak FL",
+    "location": "Live Oak, Florida, USA",
+    "category": "industrial",
+    "units": "imperial",
+    "pages": 19,
+    "keyed_pages": [
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     13,
+     15
+    ],
+    "url": "https://digitalbell-bucket.s3.amazonaws.com/269C5E05-5056-907D-8D52-770F1D348CBD.pdf",
+    "sha256": "c2fc3743ae25cc2db6c3b48239ac1753bd36ae6e09747370f819d505bc33940c"
+   },
+   {
+    "file": "d4-035.pdf",
+    "project": "Vehicle Maintenance Shop PN 64296, Fort Campbell KY (W912QR21R0015)",
+    "location": "Fort Campbell, Kentucky, USA",
+    "category": "industrial",
+    "units": "imperial",
+    "pages": 22,
+    "keyed_pages": [
+     1,
+     2,
+     3,
+     8,
+     14,
+     16,
+     17,
+     19
+    ],
+    "url": "https://imlive.s3.amazonaws.com/Federal%20Government/ID85248021000643775682361284150933314156/W912QR21R0015_Plans_Vol2-0003.pdf",
+    "sha256": "1df100b68fec72ee52efdf12fd9a0e5c7f3f4179a110de5adf05cf80377645a1"
+   },
+   {
+    "file": "d4-023.pdf",
+    "project": "NorthStar Child Care Center, Rivet Street, New Bedford MA",
+    "location": "New Bedford, Massachusetts, USA",
+    "category": "school/institutional",
+    "units": "imperial",
+    "pages": 8,
+    "keyed_pages": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "url": "https://newbedford-ma.s3.amazonaws.com/wp-content/uploads/sites/46/20220314144152/SP-Plan-Set-NS-Rivet-St-ES-Hyacinth-St.pdf",
+    "sha256": "1ae09f2c4bb3b6e760f5e0efabe3aa1a96b83e4f22c2c28bf243703b9586a0b0"
+   },
+   {
+    "file": "d4-028.pdf",
+    "project": "Stockham Community Church addition and remodel, 401 Scott Street, Stockham NE",
+    "location": "Stockham, Nebraska, USA",
+    "category": "school/institutional",
+    "units": "imperial",
+    "pages": 9,
+    "keyed_pages": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     8,
+     9
+    ],
+    "url": "https://account-media.s3.amazonaws.com/18844/uploaded/d/0e18799958_1733852404_dec-15-building-plans.pdf",
+    "sha256": "259f4036f15ad3e7ce515722efeacb7a0feae5f0934b0e53f31a8372539fe027"
+   },
+   {
+    "file": "e1-031.pdf",
+    "project": "Carveth Care Centre redevelopment, 375 James Street, Gananoque (DP2024-18)",
+    "location": "Gananoque, Ontario",
+    "category": "school/institutional",
+    "units": "metric",
+    "pages": 73,
+    "keyed_pages": [
+     4,
+     6,
+     19,
+     26,
+     44,
+     63,
+     64,
+     72
+    ],
+    "url": "https://s3.ca-central-1.amazonaws.com/gananoque.ca/s3fs-public/meetings/supporting-materials/DP2024-18%20-%20375%20James%20Street%20-%20Carveth%20Care%20Centre%20-%20Report.pdf",
+    "sha256": "a4ffbd277da026d9fb8d2ed3f70ff4853e8b4d82cab49d69f8c6627bb79ad86c"
+   },
+   {
+    "file": "e1-027.pdf",
+    "project": "90 King Street East restaurant and apartment fit-up, Gananoque (DP2025-08)",
+    "location": "Gananoque, Ontario",
+    "category": "mixed-use",
+    "units": "imperial",
+    "pages": 199,
+    "keyed_pages": [
+     55,
+     56
+    ],
+    "url": "https://s3.ca-central-1.amazonaws.com/gananoque.ca/s3fs-public/meetings/agendas/Agenda-Council-14-Without%20Paperclips-AMENDED-03Jun2025.pdf",
+    "sha256": "c3f8ba261f8718f05d4c3ccbf4cf3712517e8cb90bb39af3f1371217f190f9da"
+   },
+   {
+    "file": "e1-047.pdf",
+    "project": "83 Elizabeth Drive existing house, Gananoque (DP2024-08)",
+    "location": "Gananoque, Ontario",
+    "category": "single-family",
+    "units": "imperial",
+    "pages": 130,
+    "keyed_pages": [
+     115,
+     116
+    ],
+    "url": "https://s3.ca-central-1.amazonaws.com/gananoque.ca/s3fs-public/meetings/agendas/Agenda-Council-10-Without%20Paperclips-16Apr2024.pdf",
+    "sha256": "9c05fb7cc672e5b5e78db3db5da0287442aa970e5891dadd11517b9c3845132c"
+   },
+   {
+    "file": "e1-060.pdf",
+    "project": "UBC ANSO Building Renewal, 6303 NW Marine Drive (DP24027)",
+    "location": "Vancouver (UBC), British Columbia",
+    "category": "school/institutional",
+    "units": "metric",
+    "pages": 13,
+    "keyed_pages": [
+     2,
+     4,
+     5,
+     6,
+     7,
+     8,
+     10,
+     13
+    ],
+    "url": "https://planning.ubc.ca/sites/default/files/2024-09/UBC%20ANSO%20-%20Architectural%20-%20Issued%20for%20DP.pdf",
+    "sha256": "b4899f3b8230006a84411de593d2086fc1806b225f42600aad2bd859694f9994"
+   },
+   {
+    "file": "e1-RZ000134.pdf",
+    "project": "851 Old Esquimalt Road house (group daycare rezoning), Esquimalt (RZ000134)",
+    "location": "Esquimalt, British Columbia",
+    "category": "single-family",
+    "units": "imperial",
+    "pages": 3,
+    "keyed_pages": [
+     1,
+     2,
+     3
+    ],
+    "url": "https://www.esquimalt.ca/sites/default/files/docs/business-development/developments/RZ000134.pdf",
+    "sha256": "5d59b91adc1f9c41fe99ac138adb3a3af6c2a33fe8959a11943d2d1ff3d1fe8b"
+   },
+   {
+    "file": "e1-072.pdf",
+    "project": "The Barrel Yards Stages 3 and 4, Waterloo",
+    "location": "Waterloo, Ontario",
+    "category": "mixed-use",
+    "units": "metric",
+    "pages": 84,
+    "keyed_pages": [
+     2,
+     19,
+     24,
+     37,
+     41,
+     47,
+     54,
+     78
+    ],
+    "url": "https://hdp-ca-prod-app-wr-engage-files.s3.ca-central-1.amazonaws.com/1317/5009/5975/Urban_Design_Brief_-_FINAL_UDB_Stages_3_and_4_Mar_14_2025_1_1.pdf",
+    "sha256": "c788fccaf8b803c4fb921581130c784e70fe911667e9195980d08eb9e85ea12b"
+   },
+   {
+    "file": "e2-001.pdf",
+    "project": "City of Oakland pre-approved ADU, studio",
+    "location": "Oakland, California, USA",
+    "category": "single-family",
+    "units": "imperial",
+    "pages": 9,
+    "keyed_pages": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     9
+    ],
+    "url": "https://cao-94612.s3.amazonaws.com/documents/Pre-Approved-ADU-Studio-PLANS.pdf",
+    "sha256": "12d02a73bf3a09ed353dfbc93b9fc99b7a394c03ae83476a7f2a5cceca237d4e"
+   },
+   {
+    "file": "e2-014.pdf",
+    "project": "VA Montrose Campus, Building 13 AB first floor renovation (620-18-203)",
+    "location": "Montrose, New York, USA",
+    "category": "school/institutional",
+    "units": "imperial",
+    "pages": 100,
+    "keyed_pages": [
+     14,
+     26,
+     35,
+     40,
+     68,
+     91,
+     94,
+     95
+    ],
+    "url": "https://imlive.s3.amazonaws.com/Federal%20Government/ID94516230133763505163327287933005351702/2021-08-05%2013AB%20Dwgs%20Addendum%202%20-%20pages%201-100.pdf",
+    "sha256": "097deb8cd3f2b7ccb3a3cd5e473a364ea5c2074e2a01aeb37ffd9e1c9a0348c5"
+   },
+   {
+    "file": "e2-010.pdf",
+    "project": "Camp Zama Medical Clinic Addition/Alteration, Bldg 704 (PN87208)",
+    "location": "Camp Zama, Japan (US Army facility)",
+    "category": "school/institutional",
+    "units": "metric",
+    "pages": 118,
+    "keyed_pages": [
+     6,
+     11,
+     35,
+     37,
+     48,
+     55,
+     84,
+     98
+    ],
+    "url": "https://imlive.s3.amazonaws.com/Federal%20Government/ID121843291483182047748184099027329312254/W912HV-19-B-0001_Drawings.pdf",
+    "sha256": "dfc16b74880f663c7058ce38ee320dc98f7f81e995228586371380098865a418"
+   },
+   {
+    "file": "e2-071.pdf",
+    "project": "School Based Health Clinic at Enka Middle School (RFP 15-23)",
+    "location": "Candler, North Carolina, USA",
+    "category": "school/institutional",
+    "units": "imperial",
+    "pages": 119,
+    "keyed_pages": [
+     70,
+     71,
+     72,
+     74,
+     75,
+     78,
+     79,
+     80
+    ],
+    "url": "https://core-docs.s3.amazonaws.com/documents/asset/uploaded_file/3100/BCS/3327346/RFP__15.23_-_EkMS_School_Based_Hlth_Clinic_Memo_Docs.pdf",
+    "sha256": "3a5ec2d9cd00a35ba397df0729150d86a5493501848a9277b87565094c850ec3"
+   },
+   {
+    "file": "e2-070.pdf",
+    "project": "North Buncombe Middle School Security Addition (RFP 01-23)",
+    "location": "Weaverville, North Carolina, USA",
+    "category": "school/institutional",
+    "units": "imperial",
+    "pages": 2,
+    "keyed_pages": [
+     1,
+     2
+    ],
+    "url": "https://core-docs.s3.amazonaws.com/documents/asset/uploaded_file/3100/BCS/2763940/RFP_01.23-Addendum3-Drawings.pdf",
+    "sha256": "4c74c8dcf217bcc1f8cd662d05a82b7178125ebe1d208075ae55bb3f49404896"
    }
   ]
  }

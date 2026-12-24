@@ -1,28 +1,47 @@
 # Drywall Estimator Pro 0.2.3.8 — User Manual
 
-**Work in progress.** This is a development state of 0.2.3.8. The text below still describes 0.2.3.7 and will be replaced before the release.
-
 Development preview for Windows 11 x64. Unsigned. Back up your projects before installing. Every automatic result needs your review before you quote.
 
 The pictures in this manual are real: the window pictures were taken by the app's own Windows test on the build machine, and the PDF pages are exports from that run. They show the test project after the test's edits, not the worked example totals.
 
 ## 1. Install and check
 
-- **Installer:** double-click DrywallEstimatorPro-0.2.3.7-Setup.exe. Start the app from the Start menu.
+- **Installer:** double-click DrywallEstimatorPro-0.2.3.8-Setup.exe. Start the app from the Start menu.
 - **Portable:** right-click the Portable ZIP, choose Extract All, then double-click DrywallEstimatorPro.exe.
 - No other software is needed: no .NET, PDF reader, Python or account. Everything stays on your computer.
-- 60-second check: choose **Open worked example**. The total must read 451.00 sq ft installed, 16 preliminary sheets and $383.35 before tax at the Level 4 rate of $0.85 per sq ft. If it does not, stop and report it. The header must read 0.2.3.7.
+- 60-second check: choose **Open worked example**. The total must read 451.00 sq ft installed, 16 preliminary sheets and $383.35 before tax at the Level 4 rate of $0.85 per sq ft. If it does not, stop and report it. The header must read 0.2.3.8.
 
-![The worked example in 0.2.3.7: 451.00 sq ft and 16 sheets (window picture from the Windows test run).](manual-img/01-worked-example.png)
+![The worked example in 0.2.3.8: 451.00 sq ft and 16 sheets (window picture from the Windows test run).](manual-img/01-worked-example.png)
 
-## 2. What is new in 0.2.3.7
+## 2. What is new in 0.2.3.8
+
+- **Scan building uses Find room by itself.** Each room is also measured the way **Find room** does it. When Find room has nothing to warn about and two more clicks in the same room give the same area, its outline is used, and the room list says so: "Outline from Find room. Scan building has 434 sq ft here." Otherwise the outline of the scan stays. If the line also says "About 60 sq ft of that is in no outline now", that part is not measured any more: look whether it is a closet or a part of the room, and trace it after saving. Section 20 goes through a scan step by step.
+- **Scan building finds more rooms.** A room the scan missed can be added: "Added by Find room." Some of these are not rooms but balconies, parts of stairs, windows on an elevation or rooms cut through in a section. So an added room is never selected for you: tick it yourself after looking at the plan.
+- **Room names without an outline are listed** in brown at the top of the review and on the plan. The list is not complete. It knows common names such as BEDROOM, BATH, KITCHEN, LIVING, OFFICE, HALL, CLOSET and LAUNDRY, but not ENTRY, LOBBY, CORRIDOR, MUDROOM, GREAT ROOM, REC ROOM, LOFT, STAIR or BASEMENT. A room labelled only TOILET, SHOWER, LINEN or COATS is not in it either, nor one with walls on fewer than three sides. Look for missing rooms yourself.
+- **More doubtful outlines are marked.** An outline is doubtful when the names of a bathroom and of a bedroom, kitchen, hall or other living space are printed inside it, or those of two bedrooms. Other pairs, such as KITCHEN and GARAGE, are not marked. It is also doubtful when the scan has two or more outlines where Find room has one: "Scan building has 2 outlines here, of 316 and 57 sq ft, so it may be more than one room."
+- **Boxes of the title block are marked too.** On a sheet with a drawn frame, outlines in the strip beside or below the drawing say "it lies at the edge of the sheet, where the title block and the notes usually are", and the button no longer takes them. In 0.2.3.7 it did. Without a full frame line, or on a crooked scan, such a box can still be selected: untick it. If a marked outline is a room after all, tick its red line and the box beside its area.
+- **A doubtful room needs both ticks.** Until now a room with only its red line ticked was left out of the takeoff without a word. Now a message says so before you go on.
+- **The button** is now called **Select all rooms except red, gold, unticked doubtful and added ones**.
+- **Find room no longer stops at a dimension line** when the size printed on it is true at the page scale, or at a coloured line marked over a black or grey plan. This needs a PDF with drawn lines and text. On a scanned plan these lines can still be taken for walls. It also follows the passage from a bedroom to its door.
+- **GWB with a height on one line** (2750 mm GWB) is now offered as a drywall ceiling height on a sheet titled as a ceiling plan. On other sheets the row names it as not used, because it can also be about the board on a wall.
+- **The high or low point of a sloped ceiling is not offered.** CEILING HEIGHT = 9'-7" UNDER RIDGE BEAM is named in the row as what it is.
+- **More doubtful ceiling heights start unticked:** 7'-0" or less, because it may be only a bulkhead or a lowered strip over cabinets; a ceiling with both a height and a slope; a height with no finish where the same page also names acoustic tile, or other pages do in three places or more; and a drywall ceiling in a room where an acoustic or suspended ceiling is noted too (section 9). A ceiling plan tag whose line ends in a dot at another place is treated like one with an arrow.
+- **More wall heights are read:** lengths in two units (8'-1" [2.46M]), the top of a wall minus its floor (always unticked), KNEE WALL HEIGHT = 5'-2", and GWB BULKHEAD @ 2100mm TO U.S. Most printed wall heights are still missed (section 14).
+- **Heights of another storey.** LEVEL 2 CEILING 9'-0" on a sheet of the main floor is not used. If the app does not know which storey the sheet shows, the row starts unticked.
+- **Correcting a reading twice works now.** The newest correction counts. Until now the second one did nothing. Where you did this in an older version, the first one still counts: correct the reading again, or remove the old rule (section 7).
+- **Scanning a page takes about one and a half times as long, and needs about twice the memory.** On 98 development plans a page took about 2 seconds and the slowest 11. The largest plan needed 1.6 GB of memory (0.2.3.7: 0.7 GB). This was measured on a test computer, not on yours. The status line counts the places checked. **Esc** ends the scan, now without an error message. Nothing is saved until you choose Yes at the end, so Esc, Cancel or No also drops the pages you already reviewed.
+- Your saved jobs do not change: area, sheets and price stay the same, and so does the project database (version 3).
+
+![Scan review: the button that selects every room except the red, gold, unticked doubtful and added ones, how many are selected, which were left to you, and which rooms got the bathroom board (window picture from the Windows test run).](manual-img/14-scan-review-select.png)
+
+### What was new in 0.2.3.7 (still current)
 
 - **Type heights once per page.** **Floor heights**, beside **Auto heights** on the toolbar, sets the wall and ceiling height of everything on a page that still needs one. It shows the effect on area, sheets and price before you apply it (section 19).
 - **Find room** counts a tub, counter or shelves along a wall as part of the room, leaves built-in closets out of a bedroom and reminds you to measure them separately, and no longer takes floor tile, boards or stair treads for walls. An outline too small to be a room is refused. When it cannot settle which of two outlines is right, it warns and gives the size of the other one.
-- **No warning is not a guarantee.** On 91 rooms from new drawings, 2 were more than 25% off with no warning (0.2.3.6: 6), and 5 more were 10 to 25% off. Compare the area with the plan every time (section 14).
-- **Scan building** says in more detail why a room is doubtful, for example a strip beside a tub that is left out, with its size. **Select all rooms except red, gold and unticked doubtful ones** saves clicks. If you choose a bathroom board before the scan (it starts at **Same as other walls**), it goes to every room with a bathroom name printed in it as text (WASHROOM, ENSUITE, POWDER, WC and so on), and the window lists those rooms.
-- **Auto heights reads more notes** (section 10): low walls such as 42" HIGH PONY WALL, more names on elevations and sections, more lengths on dimension lines (section 17), lists of ceiling types, and ceiling heights in room schedules.
-- **Fewer uncertain heights start ticked.** A bare height on a ceiling plan (9'-0" AFF alone) was taken for drywall before. Now it is Low and unticked, and so are ceilings named as concrete, wood or metal, and heights worked out from two elevations (section 9). A note such as 9'-0" CLG names no finish either, but it is still taken for drywall and starts ticked: check that the ceiling is not tile.
+- **No warning is not a guarantee.** Compare the area with the plan every time (section 14).
+- **Scan building** says in more detail why a room is doubtful, for example a strip beside a tub that is left out, with its size. If you choose a bathroom board before the scan (it starts at **Same as other walls**), it goes to every room with a bathroom name printed in it as text (WASHROOM, ENSUITE, POWDER, WC and so on), and the window lists those rooms.
+- **Auto heights reads more notes** (section 10): low walls such as 42" HIGH PONY WALL, more names on elevations and sections, more lengths on dimension lines (section 17), lists of ceiling types, and ceiling heights in some room schedules.
+- **Fewer uncertain heights start ticked.** A bare height on a ceiling plan (9'-0" AFF alone) was taken for drywall before. Now it is Low and unticked, and so are ceilings named as concrete, wood or metal, and heights worked out from two elevations (section 9). A note such as 9'-0" CLG names no finish either. It is taken for drywall and starts ticked. Since 0.2.3.8 it starts unticked when the same page also names acoustic tile, when other pages do so in three places or more, or when it is 7'-0" (2150 mm) or less (section 9).
 - **Notes that name a room now reach scanned rooms.** Before, the number that Scan building puts in front of the name got in the way. You may see more proposals than before, and some start ticked.
 - **Quotation and readiness check.** The customer PDF names the supplies, expenses and other job items that are in the price, such as insulation and delivery. It does not name a high work allowance (section 6). The readiness check names each missing price, and says for each page how many rooms still use the wall height typed for the scan.
 - **3D model.** The building is now shown the right way round. Earlier versions drew it mirrored. Areas and prices were not affected.
@@ -30,20 +49,18 @@ The pictures in this manual are real: the window pictures were taken by the app'
 - **Fixed: "Surface types do not add up to the installed area".** In a job with bulkheads and rooms of several heights, a change could be refused with this message, more often with metric heights. The areas were right; the check on them was too strict.
 - The project database is the same as in 0.2.3.3 to 0.2.3.6. Project files from the test builds 0.2.1, 0.3.0 and 0.4.0 of 11 December can now be opened too (section 13).
 
-![Scan review: the button that selects every room except the red, gold and unticked doubtful ones, how many are selected, and which rooms got the bathroom board (window picture from the Windows test run).](manual-img/14-scan-review-select.png)
-
 ### What was new in 0.2.3.6 (still current)
 
-- **Scan building warns you.** Doubtful outlines are dashed and carry a red **check** label. Scroll down to the room list for the reason. Each doubtful room needs its own tick before it can be saved. Rooms you leave out need nothing.
+- **Scan building warns you.** Doubtful outlines are dashed and carry a red **check** label. Scroll down to the room list for the reason. To keep a doubtful room, tick its red line and the box beside its area. Rooms you leave out need nothing.
 - **Find room** cuts walled-off corners and closets out of a room, and gives fewer warnings on good outlines.
-- **Ceiling plans.** On sheets titled as a ceiling plan, Auto heights reads tags with the finish on one line and the height on the line below (GWB with 9'-0" under it), and heights marked AFF, @ or +/-. GWB 9'-0" written on a single line is not used as a height. Check that a height is not the sample in the legend.
+- **Ceiling plans.** On sheets titled as a ceiling plan, Auto heights reads tags with the finish on one line and the height on the line below (GWB with 9'-0" under it), and heights marked AFF, @ or +/-. GWB 9'-0" written on a single line is offered since 0.2.3.8, on a sheet titled as a ceiling plan. Check that a height is not the sample in the legend.
 - **Window and door heights.** A dimension lettered as a window, sill, door, guard or counter is no longer read as a wall height.
 - **Wall heights must still be entered by hand.** The app finds very few of the printed ones (section 14).
 - The project database is the same as in 0.2.3.3 to 0.2.3.5.
 
-![Scan building review: a sound room and a doubtful one with a wall inside. The page is a drawn test room layout (window picture from the Windows test run).](manual-img/12-scan-review.png)
+![Scan building review: a sound room, a doubtful one with a wall inside, and in brown a room name that is in no outline. The page is a drawn test room layout (window picture from the Windows test run).](manual-img/12-scan-review.png)
 
-![The room list further down the same window: the reason in red, and the tick the doubtful room needs (window picture from the Windows test run).](manual-img/13-scan-review-list.png)
+![The room list further down the same window: the reason in red with its tick. To keep the room it also needs the tick beside its area (window picture from the Windows test run).](manual-img/13-scan-review-list.png)
 
 ### What was new in 0.2.3.5 (still current)
 
@@ -60,8 +77,8 @@ The pictures in this manual are real: the window pictures were taken by the app'
 ### What was new in 0.2.3.4 (still current)
 
 - **Ceiling tags with a tolerance** (CH: 12'-0" +/-, 9'-0" ± CLG) are read. The drawing itself calls the value approximate, so the row is never rated above Medium and the reason tells you to measure on site before ordering.
-- **More ceiling and level notes**: a room or storey name in front (P2 LIVING CEILING 9'-0"), C.H : 9'-0" F.F, CEILING AT 2743mm AFF, and storey ceilings. LEVEL 2 CEILING 9'-0" inside a room is taken as that room's ceiling height and starts ticked: check it. An elevation such as LEVEL 2 CEILING 18'-0" is not used by itself, but its difference to a floor marker below it can be offered as a ceiling height (Low, unticked, section 9).
-- **Metric sets that print door sizes in feet** (3'0"x6'8") are no longer read as imperial. A bare level such as LEVEL 2 13.81 is read in the units of the set: metres on a metric set, feet on a set in feet and inches. If the set does not settle it, it is shown as metres, marked "m or ft unconfirmed". Check the unit.
+- **More ceiling and level notes**: a room or storey name in front (P2 LIVING CEILING 9'-0"), C.H : 9'-0" F.F, CEILING AT 2743mm AFF, and storey ceilings. LEVEL 2 CEILING 9'-0" inside a room is taken as that room's ceiling height when the sheet shows that storey. Since 0.2.3.8 it is not used on a sheet of another storey, and it starts unticked when the app does not know which storey the sheet shows. An elevation such as LEVEL 2 CEILING 18'-0" is not used by itself, but its difference to a floor marker below it can be offered as a ceiling height (Low, unticked, section 9).
+- **Metric sets that print door sizes in feet** (3'0"x6'8") are no longer read as imperial. A bare level such as LEVEL 2 13.81 is read in the units of the set: metres on a metric set, feet on a set in feet and inches. Since 0.2.3.8 the distances between the floors on the sheet come first: when they fit only metres or only feet, that unit is taken. If nothing settles it, it is shown as metres, marked "m or ft unconfirmed". Check the unit.
 - **Dimension lines**: when the levels printed at both ends do not agree with the dimension, those end words are not used, and the dimension is left out of the list.
 - **Scan building** keeps thin double-line walls, so fewer rooms run into their neighbours.
 - **Find room** looks past beds, furniture, dimension strings and labels, and measures to the inside face of most walls. It can return an outline far too large. Read the area in the review window every time (section 14).
@@ -77,7 +94,7 @@ The pictures in this manual are real: the window pictures were taken by the app'
 - **Pages with a bad text layer** (scrambled fonts, a scan with a scanner text layer, lettering drawn as lines) are now also sent to OCR. The text layer is kept.
 - **Run Performance Test** times your own computer on synthetic 10 to 250 page drawing sets and saves a CSV (section 18).
 - **Fixes**: high work on gable-end walls is measured from the eave you entered (5.1); an accepted problem lapses when the drawing, scale, wall or a later correction changes what it was accepted on, and the history says why (5.2); rooms with the same name in different suites are told apart by the suite in the note, and a note that does not say which suite sets neither (5.3).
-- Scans are faster on computers with several cores: pages are read in parallel, and a second scan of the same drawing reuses the text already read.
+- Auto heights is faster on computers with several cores: pages are read in parallel, and a second run on the same drawing reuses the text already read.
 - The first time 0.2.3.3 opens your project database it upgrades it to version 3 and keeps an untouched copy beside it (projects.db.before-v3-….depbackup). A real 0.2.0 database and a real 0.2.3.2 database are upgraded on every build and must keep their quantities.
 
 ### What was new in 0.2.3.2 (still current)
@@ -176,6 +193,7 @@ When Auto heights misreads something, correct it once for the whole project:
 4. Write why. The reason and date are kept with the rule.
 5. Run Auto heights again. Each rule is listed at the top with the number of readings it changed.
 
+- If you correct the same reading twice, the newest correction counts, and the older one shows 0 readings. Two corrections made before 0.2.3.8 stay the other way round: the first counts until you remove it in **Review corrections…** or correct the reading again. A corrected value and a finish tag meaning can both count for one tag.
 - **Review corrections…** lists the rules. Click the ones you want to remove and choose **Remove selected**.
 - Rules are saved inside the project. They never change another project. An OCR reading that you gave a corrected value is no longer held at Low, because you supplied the value. A finish tag meaning does not lift it: the digits are still OCR's.
 
@@ -197,13 +215,13 @@ Choose **3D model** on the toolbar. The window has two tabs: **3D model** and **
 
 ## 9. Canadian and metric drawings
 
-- A bare number is read as millimetres or metres only when the drawing set itself is clearly metric (scales like 1:100, values like 2400 MM or grouped digits like 10 000). Otherwise it is not used as a height, and the row or the Heights window says that the unit is not printed. Two exceptions. A bare number on a dimension line is read as millimetres on any set. On a set in feet and inches, a bare plate, top of wall or structure value with two decimals (T/O WALL 19.15) is read as feet: that row is Low and starts unticked, and the value may be in metres.
+- A bare number is read as millimetres or metres only when the drawing set itself is clearly metric (scales like 1:100, values like 2400 MM or grouped digits like 10 000). Otherwise it is not used as a height, and the row or the Heights window says that the unit is not printed. Three exceptions. A bare number on a dimension line is read as millimetres on any set. Elevations with two decimals (LEVEL 2 13.81) are read as metres or as feet when the distances between the floors on the sheet fit only one of them. On a set in feet and inches, a bare plate, top of wall or structure value with two decimals (T/O WALL 19.15) is read as feet, unless the distances between the floors on that sheet fit metres and not feet. The row then says so. Either way it is Low and starts unticked: check the unit.
 - Elevations such as T/O SLAB 100.000 and T/O WALL 103.050 are datums. An elevation is never used as a height by itself.
-  - **Auto heights works out the difference** when a plate, ceiling, bulkhead or underside of structure is printed above a floor marker in the same column: U/S CEILING 109'-0" over MAIN FLOOR 100'-0" gives 9 ft. The row is always Low, starts unticked and names both elevations. Check that both are measured from the same level. Not every pair is found: if no row appears, work it out yourself.
-  - **For a top of wall you do it yourself:** pick the top of wall note and the floor note together in **Heights** (103.050 and 100.000 give 3.050 m = 10.007 ft). Both must be on the same sheet and in the same unit system. The result is Low too.
+  - **Auto heights works out the difference** when a plate, ceiling, bulkhead, underside of structure or top of wall is printed above a floor marker in the same column: U/S CEILING 109'-0" over MAIN FLOOR 100'-0" gives 9 ft. The row is always Low, starts unticked and names both elevations. Check that both are measured from the same level. Not every pair is found: if no row appears, work it out yourself.
+  - **If no row appears for a top of wall, do it yourself:** pick the top of wall note and the floor note together in **Heights** (103.050 and 100.000 give 3.050 m = 10.007 ft). Both must be on the same sheet and in the same unit system. The result is Low too.
 - Ceiling tags (GWB-1 2700) take their meaning from the legend on that page, or from a code defined the same way everywhere in the set. A code is never assumed to mean the same thing in another package. A tag with no legend is listed as "tag not in legend"; use a Finish tag meaning correction if you know what it is.
 - **Acoustic ceilings.** A ceiling the app recognises as acoustic tile never gives a drywall ceiling height or a wall height. If you trace it anyway, it stays in the estimate until you delete it.
-- **Ceilings with no finish named** (9'-0" AFF alone on a ceiling plan) may be tile. The row is Low, starts unticked and says that the app does not know what the ceiling is made of. A ceiling named as concrete, wood or metal is also Low and unticked. A note with the word CLG, CEILING or C.H. and no finish (9'-0" CLG) is taken for drywall and starts ticked: check that it is not tile.
+- **Ceilings with no finish named** (9'-0" AFF alone on a ceiling plan) may be tile. The row is Low, starts unticked and says that the app does not know what the ceiling is made of. A ceiling named as concrete, wood or metal is also Low and unticked. A note with the word CLG, CEILING or C.H. and no finish (9'-0" CLG) is taken for drywall and starts ticked, unless the same page names acoustic tile, or other pages of the set do so in three places or more. Then the row starts unticked and says why. One or two places on other pages change nothing, so check that a ticked ceiling is not tile. Two more ceilings start unticked: one of 7'-0" (2150 mm) or less, because it may be only a bulkhead or a lowered strip, and a drywall ceiling in a room where an acoustic or suspended ceiling is noted too, at another height or with none.
 - **SUSPENDED CEILING with no tile named** can be either. Its height is not used, and the row tells you to check the drawing.
 - Fractions are kept at full precision (9'-1 1/8" = 9.09375 ft), including small raised or stacked fractions.
 
@@ -211,10 +229,10 @@ Choose **3D model** on the toolbar. The window has two tabs: **3D model** and **
 
 ### Step by step
 
-1. Import the full drawing package. Calibrate each plan page and trace walls and ceilings as before (Scan building, Guide room, Wall, Ceiling).
+1. Import the full drawing package. Calibrate each plan page and measure walls and ceilings (**Scan building**, section 20, or **Find room**, **Guide room**, **Wall** and **Ceiling**).
 2. Choose **Auto heights**. The app reads every page in the background. Choose Cancel to stop; nothing changes.
 3. Read the list. Each row shows the measurement, its status, the current height, the proposed height, the reason and each source note with its page number.
-4. High and Medium rows start ticked. Low rows, and measurements whose height you typed, picked in Heights or confirmed (including heights confirmed in 0.2.3), start unticked. From Scan building this covers a wall height you changed in the room list, not the typical wall height. On a page scanned before 0.2.3.7 the app does not know that you changed it, and the row can start ticked. Conflict and Missing rows cannot be ticked.
+4. High and Medium rows start ticked, except a ceiling that has both a height and a slope. Low rows, and measurements whose height you typed, picked in Heights or confirmed (including heights confirmed in 0.2.3), start unticked. From Scan building this covers a wall height you changed in the room list, not the typical wall height. On a page scanned before 0.2.3.7 the app does not know that you changed it, and the row can start ticked. Conflict and Missing rows cannot be ticked.
    Bulkhead sides, gable and other profiled faces, and vault planes are not listed. Change a bulkhead side's drop or the heights of a gable face in **Heights**. To change a vault, undo it, or delete its planes and gables, trace the ceiling again and repeat **Vault / soffit**.
 5. The bottom line shows installed area and sheets before and after the ticked changes.
 6. Choose **Apply ticked**. One Undo reverses the whole change.
@@ -227,31 +245,33 @@ Choose **3D model** on the toolbar. The window has two tabs: **3D model** and **
 | 9'-0" CLG, CLG HT 8'-0", CEILING: 2700 MM, BEDROOM 2 9'-0" CLG, BATH 7'10"x4'4" C.H.7'7", floor-to-ceiling height 8'-0", 8'-6" CLEAR | Ceiling height (room name kept; +/- marks it approximate) |
 | WALL HT 16'-0", PARTITION HEIGHT 14'-0", T.O. WALL 12'-0" A.F.F. | Wall height |
 | T.O. WALL 9'-1 1/8" (no A.F.F.), T.O. PLATE 9'-1 1/8", PLATE HT 8'-1" | Top of wall or plate (only a low-confidence wall height) |
-| PONY WALL @2'7", KNEE WALL 4'-0", 42" HIGH PONY WALL, 36" TALL GUARD RAIL WALL, INTERIOR PARTIAL WALL @ 1160MM AFF, FOUNDATION WALL @4'0" | Short wall (flagged; trace it separately) |
+| PONY WALL @2'7", KNEE WALL 4'-0", KNEE WALL HEIGHT = 5'-2", 42" HIGH PONY WALL, 36" TALL GUARD RAIL WALL, INTERIOR PARTIAL WALL @ 1160MM AFF, FOUNDATION WALL @4'0" | Short wall (flagged; trace it separately) |
 | U/S STRUCTURE 10'-0", U/S JOISTS 9'-0", U/S BEAMS 9'-0", UNDERSIDE OF ROOF FRAMING 10'-0" | Underside of structure |
-| BULKHEAD @ 6'9", B/H 7'-6" A.F.F., DROPPED CLG 8'-0", SOFFIT 7'-0" | Bulkhead (flagged; trace it separately) |
-| On a ceiling plan: GWB with 9'-0" under it | Drywall ceiling height |
+| BULKHEAD @ 6'9", B/H 7'-6" A.F.F., GWB BULKHEAD @ 2100mm TO U.S., DROPPED CLG 8'-0", SOFFIT 7'-0" | Bulkhead (flagged; trace it separately) |
+| On a ceiling plan: GWB with 9'-0" under it, or 2750 mm GWB on one line | Drywall ceiling height |
+| On any other sheet: 2750 mm GWB | Named as not used: it can be about the board on a wall |
+| CEILING HEIGHT = 9'-7" UNDER RIDGE BEAM, 13'-4" CEILING HEIGHT (LOW END), CEILING HEIGHT AT PEAK 14'-0" | The high or low point of a ceiling: named, never offered |
 | On a ceiling plan: 9'-0" AFF, +9'-0" (no finish) | Ceiling height, finish not known (Low, unticked) |
 | CONC. CEILING 9'-0", WOOD CEILING 9'-0", METAL CEILING 9'-0" | Ceiling height, not drywall (Low, unticked) |
 | ACT CLG, T-BAR, CLG (ACT) 9'-0", ACOUSTICAL CLG, ACT @ 96" | Acoustic ceiling (flagged; never drywall and never a wall height) |
 | SUSPENDED CEILING 9'-0", SUSP. CLG | Suspended ceiling (flagged; its height is not used, because it can be tile or drywall) |
 | 6:12 VAULTED CLG, SLOPED CLG 4 IN 12 | Ceiling slope |
 | 6/12 ROOF PITCH, 10° roof (any line naming the roof) | Roof slope (never applied to a ceiling) |
-| VAULTED / CATHEDRAL / SLOPE CEILING (also with a height, such as VAULTED CEILING 12'-0"), OPEN TO BELOW, STAIRCASE VOID, VOID TO LOBBY BELOW | Flags for you to measure (the height is not used as a flat ceiling) |
+| VAULTED / CATHEDRAL / SLOPE CEILING (also with a height, such as VAULTED CEILING 12'-0"), VAULTED alone, CEILING IS SLOPED, OPEN TO BELOW, STAIRCASE VOID, VOID TO LOBBY BELOW | Flags for you to measure (the height is not used as a flat ceiling) |
 | OPEN TO ABOVE | Double-height space flagged (walls and ceiling are taller here; a height printed in that room is Low, unticked) |
 | C.H. VARIES, CEILING HEIGHT VARIES | The ceiling has more than one height (flagged; one height printed in that room is Low for the ceiling, unticked) |
 | LEVEL 2 24.866, MAIN FLOOR 100'-0", FIN. FLR. 0'-0", RL 22.000, FL 13.75 | Level markers (floor-to-floor shown for context only) |
-| T.O. WALL EL. 112'-0", CLG EL. 109'-0", T/O PLATE 109'-1 1/8", U/S STEEL DECK 112'-0" | Elevations from the project datum: shown, never used as a height by themselves. A ceiling, plate, bulkhead or underside over a floor marker in the same column can also give the difference (Low, section 9), but not every pair is found |
+| T.O. WALL EL. 112'-0", CLG EL. 109'-0", T/O PLATE 109'-1 1/8", U/S STEEL DECK 112'-0" | Elevations from the project datum: shown, never used as a height by themselves. A ceiling, plate, bulkhead, underside or top of wall over a floor marker in the same column can also give the difference (Low, section 9), but not every pair is found |
 
 A label with no height beside it is not read, except acoustic and suspended ceilings, vaulted or sloped ceilings, ceilings whose height varies, and openings to below or above.
 
 Several notes printed on one line (BULKHEAD @6'9" BULKHEAD @6'10") are read one by one. Values that are limits rather than heights (MIN. 7'-0" CLG, MAX 12'-0" CLG, PROVIDE MIN. 7'-0" CLG, WALLS OVER 3'-0" HIGH) are ignored, and so are clearances such as 1'-6" TO WALL and STAIR HEADROOM 6'-8" CLEAR. A line that gives two different slopes is ignored as ambiguous.
 
-A marker printed above or beside its value is joined to the nearest value within about three letter heights, preferring a value below or beside it. If a value sits equally close to two markers, neither takes it. Bare elevations with three decimals such as 24.866 are taken as metres and labelled "m assumed". They are never proposed as a height by themselves, and their difference is used only when the drawing set is clearly metric. With two decimals the unit stays open until the drawing set is clearly metric or imperial; a plate, top of wall or structure value can then be proposed as a Low wall height. Ceiling, wall, plate and structure readings refused because of their unit, because they are elevations, or because they are outside 3 to 60 ft are listed in the explanation with the reason. Level markers, ceiling, wall, plate and top of wall values under 3 ft, and plate, top of wall and structure values over 40 and up to 60 ft are not used and not listed there.
+A marker printed above or beside its value is joined to the nearest value within about three letter heights, preferring a value below or beside it. If a value sits equally close to two markers, neither takes it. Bare elevations with three decimals such as 24.866 are taken as metres and labelled "m assumed". They are never proposed as a height by themselves, and their difference is used only when the drawing set is clearly metric. With two decimals the unit comes from the distances between the floors on the sheet when they fit only metres or only feet; a top of wall or plate on that sheet then counts as an elevation. Otherwise the unit stays open until the drawing set is clearly metric or imperial; a plate, top of wall or structure value can then be proposed as a Low wall height. Ceiling, wall, plate and structure readings refused because of their unit, because they are elevations, or because they are outside 3 to 60 ft are listed in the explanation with the reason. Level markers, ceiling, wall, plate and top of wall values under 3 ft, and plate, top of wall and structure values over 40 and up to 60 ft are not used and not listed there.
 
 ### How a note is matched to a measurement
 
-- A note printed **inside the room** on the same page applies to that room's ceiling and to walls that lie on the room outline or form a closed room. When outlines are nested, the note belongs to the smallest one around it.
+- A note printed **inside the room** on the same page applies to that room's ceiling and to walls that lie on the room outline or form a closed room. When outlines are nested, the note belongs to the smallest one around it. A note that names another storey than the sheet shows (LEVEL 2 CEILING 9'-0" on the main floor plan) is not used.
 - A closed wall run can enclose several rooms. If a note inside it disagrees with a typical note, the row is a Conflict: split the run by room or confirm the height.
 - A note that **names the room** (for example a room tag or schedule line) applies on its own page, and on another sheet only when both pages are titled with the same single storey (for example "UPPER FLOOR PLAN"). The name must be the same; the area number that Scan building puts in front of it is left out. Rooms you trace by hand, or outline with Find room or Guide room, have no name, so only notes printed inside them and typical notes on the page reach them. Cross-references such as "SEE BASEMENT PLAN" do not count.
 - A **typical note** (TYP, U.N.O.) applies to its own page only, with low confidence, and a room-specific note overrides it. A note that names another measured room on the page goes to that room, not to the one it is printed in. If no measured room on the page has the name, it goes to the room it is printed in. The name must be the same: BEDROOMS 9'-0" CLG TYP does not reach BEDROOM 1 or BEDROOM 2. If a typical wall height differs from a ceiling note for the room, the row is a Conflict.
@@ -262,9 +282,9 @@ A marker printed above or beside its value is joined to the nearest value within
 | Status | Meaning | Applied? |
 |---|---|---|
 | Confirmed | You locked it | Never changed |
-| High confidence | Two or more sheets agree (printed text only: OCR and +/- notes do not count as a second sheet) | Ticked |
-| Medium confidence | One clear note inside the room or naming it | Ticked |
-| Low confidence | Typical note; inferred from the ceiling, top of wall, plate or structure; a ceiling whose finish is not known or is not drywall; worked out from two elevations; a ceiling plan tag with an arrow to another place; one height in a room marked open to above, or for a ceiling marked vaulted (with no slope read) or VARIES; or read only by OCR | Unticked |
+| High confidence | Two or more sheets agree (printed text only: OCR and +/- notes do not count as a second sheet) | Ticked, except a ceiling with both a height and a slope |
+| Medium confidence | One clear note inside the room or naming it | Ticked, except a ceiling with both a height and a slope |
+| Low confidence | Typical note; inferred from the ceiling, top of wall, plate or structure; a ceiling of 7'-0" or less; a ceiling whose finish is not known or is not drywall; a height that names a storey when the app does not know which one the sheet shows; worked out from two elevations; a ceiling plan tag with a line that ends in an arrow or a dot at another place; a drywall ceiling in a room where an acoustic or suspended ceiling is noted too, at another height or with none; one height in a room marked open to above, or for a ceiling marked vaulted or VARIES, or with the height of its high or low point; or read only by OCR | Unticked |
 | Conflict | Applicable notes disagree (including two different slopes); all values and pages listed | Never |
 | Ambiguous | The note names a room, and more than one measured room on that storey has that name | Never |
 | Missing | No applicable note | Never |
@@ -300,13 +320,13 @@ These are the main limits. Known-Limitations.md lists them all.
 - **Heights.** On 32 projects (40 drawing sets) it had never seen, 0.2.3.3 found about 3 in 10 of the heights printed as text, including:
   - about 1 in 8 ceiling heights;
   - about 1 in 12 wall heights.
-  Most ceiling and wall heights must still be entered by hand. On 39 other projects it had never seen, 0.2.3.7 found 190 of 462 (about 4 in 10; 0.2.3.6 found 162). Most were floor and roof levels. It found 23 of 79 room ceiling heights, 20 of them in one project, and 2 of 35 wall heights. A ceiling height on one line with GWB, like "2750 mm GWB", is read but not offered. A ticked ceiling height can still be wrong: in a vaulted bedroom the peak was taken for a flat ceiling, and in two apartments the lowered strip over the kitchen cabinets can be taken for the whole ceiling. These figures come from an answer key prepared and checked by AI, not by an estimator.
+  Most ceiling and wall heights must still be entered by hand. On 39 other projects it had never seen, 0.2.3.8 found 268 of 677 (about 4 in 10), the same ones as 0.2.3.7. Most were floor and roof levels. It found 43 of 98 room ceiling heights and none of 36 wall heights. 34 of the rooms measured there have a ceiling height printed somewhere in the set, and only 3 got it from the app: most of the others are on a ceiling plan or in a finish schedule, so look there yourself. Some schedules are not read at all. A ticked ceiling height can still be wrong. 5 started ticked on 30 plans, and 2 were wrong: the height of a strip beside the door of a bedroom whose ceiling slopes, and the height of one bedroom on an outline that held a whole attic floor. These figures come from an answer key prepared and checked by AI, not by an estimator.
 - **Tolerance tags.** A height marked +/- is approximate on the drawing itself. Measure it on site before ordering.
-- **Section dimensions.** A dimension on a section is read only when the words at both ends say what it measures, with one exception (section 17). Most printed wall heights are missed.
+- **Section dimensions.** A dimension on a section is read only when the words at both ends say what it measures, with one exception (section 17). Most printed wall heights are missed: on 39 new projects none of 36 was found. Enter them by hand, or once per page with **Floor heights**.
 - **Dimension lines.** On busy sections a dimension can be paired with the wrong level words. Check each dimension-line reading against the section.
 - **Scanned sheets.** On 32 scanned pages, OCR in 0.2.3.7 found 9 of 72 heights. All nine were elevations of floors or structure; none was a ceiling or wall height. Correction suggestions are never applied until you confirm them.
-- **Scan building.** It can merge a room with its neighbours, or cut one short at a tub, toilet stall or counter. On 91 rooms from new drawings it found 72. 27 were within 5% of the measured area, and 25 were more than 25% off. It marked 24 of the 25 as doubtful, along with 13 rooms that were fine. The one it did not mark joined a bathroom with the kitchen and living room, so look at every outline before you use **Select all rooms except red, gold and unticked doubtful ones**. Check every scanned room against the plan.
-- **Find room.** On the same 91 rooms, 47 were within 5% of the measured area and 58 within 10%. Two were more than 25% off with no warning, and five more were 10 to 25% off. It took dimension or pipe lines drawn over the plan for walls, left out a shower, counted a closet with its bedroom, and left out the strip in front of a bedroom door. Six came out more than three times too large, all with a warning. Compare the area shown with the plan before you choose Continue. If it is wrong, cancel and use Guide room or trace by hand.
+- **Scan building.** It can merge a room with its neighbours, or cut one short at a tub, toilet stall or counter. On 100 rooms from 30 projects it had never seen, it gave an outline for 74. 43 were within 5% of the measured area, and 18 were more than 25% off. It marked 17 of the 18 as doubtful, and the other one said "Added by Find room". 26 rooms had no outline, and for about half of them nothing on the screen said so. On 12 of the plans the select button took 40 outlines: 29 were right, 4 were wrong and 7 were no room at all, such as a crawl space or an office shown a second time on the ceiling plan of the same sheet. An outline taken over from Find room can lose a mark the scan had given it. Look at every outline before you use **Select all rooms except red, gold, unticked doubtful and added ones**. Check every scanned room against the plan.
+- **Find room.** On the same 100 rooms, 52 were within 5% of the measured area and 60 within 10%. Three were more than 25% off with no warning: a small closet that came out as 349 sq ft, a bedroom with two closets counted in, and a bathroom without its shower. Four more were 10 to 25% off with no warning, and five gave no result. Seven came out more than three times too large, six of them with a warning. Where inside walls are drawn hatched or dashed, trace the rooms by hand. Compare the area shown with the plan before you choose Continue. If it is wrong, cancel and use Guide room or trace by hand.
 - **3D model.** It shows your measurements, not the drawing.
 - **Speed.** Speed was not measured on your own PC. Use Run Performance Test (section 18).
 - **Check before quoting.** Check every proposed height and room against the drawing, and run the readiness check before a customer export.
@@ -336,10 +356,10 @@ From the dashboard choose **Project hierarchy…**. The tree shows Project › B
 
 ## 17. Dimension lines on sections and elevations
 
-Auto heights now looks for vertical dimension lines: a vertical line with tick marks, arrows or filled round dots at both ends, and a length lettered beside it (8'-0", 9'-1 1/2", 2438, 2.46 m, 8.5'). A fraction lettered apart from its inches is joined to them. The words at each end say what it measures:
+Auto heights now looks for vertical dimension lines: a vertical line with tick marks, arrows or filled round dots at both ends, and a length lettered beside it (8'-0", 9'-1 1/2", 2438, 2.46 m, 8.5', or in two units: 8'-1" [2.46M]). A fraction lettered apart from its inches is joined to them. The words at each end say what it measures:
 
 - floor to ceiling (U/S CEILING, CLG, FIN CLG) gives a ceiling height;
-- floor to plate (T/O PLATE, TOP PLATE, BRG) gives a wall height;
+- floor to plate (T/O PLATE, TOP PLATE, BRG) gives a wall height, which starts unticked;
 - floor to underside of structure (U/S JOIST, U/S DECK) gives the height to the structure;
 - floor to floor (LEVEL 2, MAIN FLOOR, T/O SLAB) gives a storey height, used as evidence only.
 
@@ -374,6 +394,26 @@ Most floors have one wall height and one ceiling height. **Floor heights**, besi
 
 - A row is one drawing page, not one storey. Where two floors are drawn on one page, type the height most rooms share, then change the others in **Heights**.
 - A wall with an opening that does not fit the height you type stays as it was, and the window says so. The next time, that wall needs the first tick if the other walls of the page were filled in without it.
-- Below the boxes is a list of the heights Auto heights found on these drawings, once you have run it since opening the job. It is there to compare with. Nothing from it is filled in for you.
+- Below the boxes is a list of the heights Auto heights found on these drawings, once you have run it since opening the job. It says what to check about a height, for example that a ceiling is low or that the height was worked out from two elevations. It is there to compare with. Nothing from it is filled in for you.
 
 ![Floor heights: the heights typed for two pages, what will change, what stays and why, and the price before and after (window picture from the Windows test run).](manual-img/14-floor-heights.png)
+
+## 20. Scan building: step by step
+
+The pictures of the review window are in section 2.
+
+1. Calibrate every floor plan page first. Only calibrated pages can be scanned.
+2. Choose **Scan building** on the toolbar. The app first reads the schedules and notes in the drawings.
+3. In the window **Building takeoff**, tick the floor plans: each level once, and no roofs, ceiling plans or alternate layouts. Type the **Typical wall height** in feet (9 or 9' 6"). Choose the wall board, the ceiling board and, if you want one, a board for bathrooms. Leave the two options for fine lines and 45° walls off at first: they can also pick up hatching and symbols. Choose **Scan plans**.
+4. Each page opens in its own review window. Red text at the top says how many outlines are doubtful. Brown text names rooms that are in no outline. If neither is there, that does not mean that everything is right.
+5. Go down the room list. Click a row to see that room alone, and compare its outline and area with the plan.
+6. Tick the box beside the area of every room you want to keep. No room starts ticked. A doubtful room also needs a tick on its red line.
+7. **Select all rooms except red, gold, unticked doubtful and added ones** ticks the others in one step. It does not check anything: look at every room it ticked, and untick what is wrong or is no room.
+8. Check the name, the boards and the wall height in each row. **Gaps** lists the possible doors, windows and other openings of that room. Nothing is deducted until you open it, check width, height and sill against the schedule, and choose **Apply**.
+9. Choose **Continue** for the next page. After the last page a message gives the area, the sheets and the price. Choose **Yes** to save all pages together. Enter means No.
+10. Measure the rooms that are missing with **Find room**, **Guide room**, **Wall** or **Ceiling**.
+
+- **Nothing is saved before that last Yes.** Esc, Cancel or No drops the whole scan, also the pages you already reviewed. On a big job, scan a few pages at a time.
+- **Scan first, measure the rest later.** A page with a measurement made by hand, with Find room or with Guide room cannot be scanned again until you delete that measurement. A page with locked heights cannot be replaced until you unlock them.
+- Scanning a page again replaces its earlier scan and everything you changed in it.
+- **Undo edit** takes a saved scan back in one step.

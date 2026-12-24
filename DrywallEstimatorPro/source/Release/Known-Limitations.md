@@ -2,6 +2,69 @@
 
 Read this before using automatic heights on a real job. Newest version first; earlier limits still apply unless a later section says otherwise.
 
+## 0.2.3.8
+
+These figures come from 39 projects and 100 rooms the app had never seen (Blueprint-Validation-Report.pdf). The answer keys were made and checked by AI, not by an estimator. Most of these drawings are from the United States and in feet and inches.
+
+**Heights: what the test showed**
+- 0.2.3.8 found 268 of 677 heights printed as text (39.6%), exactly the same ones as 0.2.3.7. 178 of the 268 are floor and roof levels, not room heights. The forms it learned to read are hardly ever printed on these drawings.
+- **None of the 36 printed wall heights and none of the 25 bulkhead heights was found.** Of 98 room ceiling heights it found 43.
+- **Auto heights fills in little on a floor plan.** 34 of the measured rooms have a ceiling height printed somewhere in the set, and 3 of them got one from the app. The others are mostly on a ceiling plan or in a finish schedule. Look there, and use Floor heights.
+- **Some room finish schedules are not read.** One of them lists 15 drywall ceilings with their heights, and the app read none of those.
+- **A ticked height can be wrong.** 5 heights started ticked on 30 plans, and 2 were wrong: the height of a strip beside the door of a bedroom whose ceiling slopes, and the height of one bedroom on an outline that holds a whole attic floor.
+- Auto heights does not know that the scan had marked an outline as doubtful. Such a height can start ticked.
+- (E)VAULTED is not read as a vaulted ceiling. The app then only says that the notes in the room disagree, or nothing when one of them is outside the outline.
+
+**Heights: limits to know about**
+- GWB with a height on one line is offered only on a sheet titled as a ceiling plan. A sheet with a floor plan and a ceiling plan side by side counts as a ceiling plan, so a board note on its floor plan side can be offered too.
+- **A ceiling height with no finish can still start ticked although the ceiling is tile:** when the drawings name acoustic tile nowhere, or only in one or two places on other pages.
+- A ceiling of 7'-0" (2150 mm) or less starts unticked, also where it is right, as in a low basement. So does a drywall ceiling in a room where an acoustic or suspended ceiling is noted too.
+- A ceiling note lettered over three lines is not read. On one development drawing the height of drywall rings under such a ceiling started ticked for the whole room.
+- A tag whose line ends in a round dot is only noticed when the last piece of the line is level or upright.
+- In Heights you can pick a note that names another storey, and the window does not warn about the storey. Auto heights does.
+- A correction made in 0.2.3.7 for "every reading with this exact text" no longer reaches a height that has UNDER RIDGE BEAM or the like on the next line. The height is then not offered, and the row says why.
+- A note that only mentions a ridge beam or an eave beside a flat height (9'-0" CLG, RIDGE BEAM ABOVE) is taken for the height at that point and is not offered.
+- MEZZANINE CEILING 10'-0" on a sheet of the main floor starts unticked, because the app does not know whether the mezzanine is another storey.
+- A split-level house drawn in feet with no unit printed, with two floor steps of 2.1 to 4.6 ft, can be read as metres. These rows start unticked.
+- The unit rule, the storey rule for ceilings and the rule for the top of a wall printed as an elevation changed little on the drawings used in development. They are proved mostly by made-up sheets.
+- Reading the heights of the 43 test files took about 6% more processor time than with 0.2.3.7, and up to a quarter more on single files.
+
+**Rooms: what the test showed**
+- Scan building was within 5% of the area on 43 of 100 rooms (0.2.3.7: 23). 18 were more than 25% off: 17 were marked as doubtful, and one said "Added by Find room". 26 rooms got no outline, and for about half of them nothing on the screen says so.
+- Find room was within 5% on 52 of 100 rooms. 24 were more than 25% off, 3 of them with no warning, and 5 gave no result.
+- **The select button does not check anything.** On 12 plans it took 40 outlines: 29 were right, 4 were wrong and 7 were no room at all, such as a crawl space, or an office shown a second time on the ceiling plan of the same sheet.
+- **Bathrooms are often cut off** at the tub, the shower or a toilet stall. Bedrooms can take in a closet or lose the corner at the door. This can happen without a warning.
+- **Where inside walls are drawn hatched or dashed,** rooms run together or are refused. Trace them by hand.
+- Taking off dimension lines can also remove the face of a hatched wall. Find room refused 2 rooms for that reason that 0.2.3.7 had measured. On the same plan it gives no outline for 2 more rooms where 0.2.3.7 had one.
+- **An outline taken over from Find room can lose the mark the scan had given it,** and the select button then takes it. In the test this happened to a bathroom without part of its tub, a bedroom without the corner at its door, and a wash bay of which only about half was left.
+
+**Rooms: limits to know about**
+- **Boxes of a title block can still be selected** on a sheet without a full frame line, on a crooked scan, or where the title block is not at the right or lower edge. The other way round, on a plan with no sheet frame around it, a room at the right or lower edge can be marked as title block: tick it yourself. Balconies, stairs, small key plans and details can be selected too.
+- **A few outlines still join two rooms with no mark:** when the wall between them is short, and the names in it are not those of a bathroom and a living space or bedroom, or of two bedrooms. KITCHEN and GARAGE, or two offices, get no mark for their names.
+- One large wrong outline makes the good rooms inside it red. Leave the large one out and tick the others yourself.
+- The room name proposed for an outline can be that of its closet or of a note in it. You can type over it.
+- **An added room need not be a room.** On development plans the added outlines without a name were rooms, but also balconies, a porch, parts of stairs, windows and a title block cell. Three added rooms with a name stood in a building section and not on the floor plan.
+- The list of room names without an outline is not complete. It knows only common names: ENTRY, LOBBY, CORRIDOR, MUDROOM, GREAT ROOM, REC ROOM, LOFT, STAIR and BASEMENT are never listed. Rooms labelled only TOILET, SHOWER, LINEN or COATS, names with walls on fewer than three sides and names the app cannot read are missing from it too. On a page without text nothing is listed.
+- Dimension lines and marked-up lines on a scanned plan can still be taken for walls. So can mark-ups in navy or dark red, because these count as black.
+- Outlines from Find room have level and upright sides only. With the option for 45° walls on, a scanned room with a slanted wall keeps its outline when the two areas are within 15%. Otherwise it can lose the slant. This was not measured on real plans.
+- **Esc, Cancel or No drops the whole scan,** also the pages you already reviewed. Nothing is saved before the last Yes. On a big job, scan a few pages at a time.
+- A page with a measurement made by hand, with Find room or with Guide room cannot be scanned again until you delete that measurement.
+- Scanning a page takes about one and a half times as long as in 0.2.3.7 (98 development plans: half of them took more than 2.1 seconds, before 1.3; the slowest 11, before 10) and needs about twice the memory: half of the plans needed more than 0.8 GB, the largest 1.6 GB (0.2.3.7: 0.4 and 0.7 GB). Measured on a test computer, not on yours. On a PC with little free memory, close other programs before you scan a large plan.
+- All limits in the room code were chosen on 98 development plans, so they fit those plans better than yours.
+
+**No longer true from the 0.2.3.7 list below**
+- "2750 mm GWB" is offered on ceiling plans, the height under a ridge beam is no longer offered, and a low strip over cabinets starts unticked.
+- Metre elevations with no unit are read as metres when the distances between the floors say so.
+- A top of plate measured from a lower floor is no longer offered for the upper floor.
+- The top of a wall printed as an elevation gives a height beside a floor line, and a length in two units is read.
+- A ceiling with both a height and a slope no longer starts ticked.
+- A height of 9'-0" CLG no longer starts ticked where the drawings name acoustic tile on the same page or in three places or more on other pages.
+
+**Testing**
+- No estimator has checked the answer keys, and nobody has worked through 0.2.3.8 by hand on Windows.
+- Which heights start ticked was tested with a program that follows the steps of the app, not in its windows.
+- Scanned pages were not measured again for 0.2.3.8, and Windows text recognition was not used in the test.
+
 ## 0.2.3.7
 
 These figures come from 39 projects and 91 rooms the app had never seen (Blueprint-Validation-Report.pdf). The answer keys were made and checked by AI, not by an estimator.

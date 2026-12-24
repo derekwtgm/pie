@@ -1,3 +1,62 @@
+Drywall Estimator Pro 0.2.3.8 - regression test results
+=======================================================
+
+1. Automated checks
+   Linux build container:            2747 checks passed, 0 failed. 0.2.3.7 had 2441.
+   Windows CI (commit 7c4a10d):      2747 checks passed, 0 failed.
+   The release build runs them again: see Windows-Validation-Results.txt.
+
+2. Worked example: 451 sq ft, 16 sheets, $383.35, also after upgrading 0.2.0 and 0.2.3.2 databases.  PASS
+
+3. Saved jobs: the database is unchanged (version 3). The same upgrade checks pass.
+   213 test jobs (200 random ones written by 0.2.3.7, 13 in the sample databases of older versions) were opened and calculated by both versions.
+   Saved job, area, sheets, price, board list and quotation page are the same in all of them. The text of the PDFs is the same
+   for 164 of 165 jobs. In the other one, converted from a 0.4.0 file, only the random job number differs.
+
+4. Mutation testing (a rule is removed or changed on purpose; a check must fail)
+   Heights:               105 changes. 16 rules had no check: 9 got one. The others still have none. Most can only be
+                          tested with a real drawing page, or repeat another rule.
+   Heights, joined:       16 changes in the second review and 3 in the last one, all noticed.
+   Rooms, Scan building:  73 changes. 7 rules without a check got one, 7 smaller ones still have none
+                          (for example the width of a passage and the share of overlap).
+   Title block rule:      8 changes, 7 noticed. The last rule had no check and got one.
+   Reading corrections:   2 changes, both noticed.
+   Scan windows:          8 changes on Windows (Esc, Cancel, "No", saving, the select button), all noticed (commit c35b4ab).
+
+5. Earlier drawings (all development data), heights in the text with a value, found / not in the key
+                                   0.2.3.7          0.2.3.8
+   0.2.3.2 benchmark (960)         541 / 613        543 / 613
+   0.2.3.3 validation (812)        611 / 251        611 / 249
+   0.2.3.5 test drawings (286)     162 / 270        166 / 272
+   0.2.3.6 test drawings (383)     219 / 123        219 / 119
+   0.2.3.7 test drawings (462)     190 / 222        269 / 220
+   Other development files (224)   124 / 335        126 / 334
+   All (3,127)                     1847 / 1814      1934 / 1807
+   Of these: ceilings 495 / 525 of 884, walls 194 / 212 of 636, levels 1158 / 1197 of 1607 (0.2.3.7 / 0.2.3.8, found).
+   79 of the 87 new ones are on the drawings of the 0.2.3.7 test, which were used to improve this version.
+
+   Rooms, 316 development rooms on 98 plans
+                                          0.2.3.7          0.2.3.8
+   Find room gives a result               303              304
+   Find room within 5%                    188              199
+   Find room within 10%                   220              229
+   Find room more than 25% off            50               47
+     of these with no warning             2                2
+   Find room 10 to 25% off, no warning    14               8
+   Scan building gives a result           211              245
+   Scan building within 5%                96               170
+   Scan building within 10%               119              191
+   Scan building more than 25% off        66               37
+     of these with no warning             1                0
+   Scan building 10 to 25% off, no w.     9                7
+   Rooms within 10% that carry a warning: Find room 55 and 53, Scan building 33 and 20.
+   The limits in the room code were chosen on these plans, so other plans will do worse.
+
+6. New drawings, scored once with the code locked: see Blueprint-Validation-Report.pdf.
+
+----------------------------------------------------------------------------------------------------
+The 0.2.3.7 and earlier results follow for reference.
+
 Drywall Estimator Pro 0.2.3.7 - regression test results
 =======================================================
 

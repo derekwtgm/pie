@@ -187,7 +187,7 @@ public partial class Main
         TextBlock? alarm = null;
         if (doubtful > 0)
             dialog.Add(alarm = new TextBlock { Text = $"{doubtful} of {spaces.Count} outlines look doubtful. They are dashed and labelled check on the plan. " +
-                "Scroll down to the room list for the reasons. Each one needs its own tick before it can be saved.", TextWrapping = TextWrapping.Wrap,
+                "Scroll down to the room list for the reasons. To keep one, tick its red line and the box beside its area.", TextWrapping = TextWrapping.Wrap,
                 FontSize = 16, FontWeight = FontWeights.SemiBold, Foreground = Brushes.Firebrick, Margin = new(0, 0, 0, 8) });
         dialog.Note("Select verified outlines only. Click a row in the list to zoom in on that room; orange then marks its possible openings. Hover over a coloured height for its source notes: pink means the notes conflict. Review each deduction on both faces of a shared wall. Skip title blocks and duplicate views.");
         dialog.Note($"Whole page • {survey.Physical.Length} possible physical openings • {survey.Faces.Length} face matches • {survey.Unhosted.Length} partition or span checks. Open Inventory after saving to locate suggestions. Only confirmed deductions affect costs.");
@@ -350,6 +350,9 @@ public partial class Main
         {
             var open = items.Where(x => x.Include.IsChecked == true && x.Checked is { IsChecked: not true }).Select(x => x.Number).ToArray();
             Rules.Require(open.Length == 0, $"Check the doubtful outline of area {string.Join(", ", open)} against the plan and tick its red line, or leave it out.");
+            // A tick on the red line alone looks like a yes, but saves nothing.
+            var half = items.Where(x => x.Include.IsChecked != true && x.Checked is { IsChecked: true }).Select(x => x.Number).ToArray();
+            Rules.Require(half.Length == 0, $"The red line of area {string.Join(", ", half)} is ticked, but not the box beside its area. Tick that box to keep the room, or untick the red line to leave it out.");
             accepted=items.Where(x=>x.Include.IsChecked==true).Select(x=>new RoomSelection(number,
                 $"{x.Number} {x.Name.Text.Trim()}",x.Room,Feet.Parse(x.Height.Text),x.Wall.SelectedIndex-1,x.Ceiling.SelectedIndex-1,x.Openings.ToArray()){HeightTyped=Feet.Parse(x.Height.Text)!=settings.Height}).ToList();
             if (accepted.Count > 0)
