@@ -63,30 +63,8 @@ jobs:
           dotnet "$env:GITHUB_WORKSPACE/preview/Checks/bin/Release/net10.0/Checks.dll" --performance "$env:RUNNER_TEMP\perf.csv"
           if ($LASTEXITCODE -ne 0) { Write-Warning "Performance test failed ($LASTEXITCODE)." } else { Get-Content "$env:RUNNER_TEMP\perf.csv" | ForEach-Object { "PERF`t$_" } }
           $global:LASTEXITCODE = 0
-          # OCR measurement on two public held-back drawing sets (downloaded here, checked by SHA-256, never committed).
-          # Results are printed for scoring against the answer key; a download or OCR failure is reported, not hidden.
-          $jobs = @()
-          foreach ($d in @(
-              @{ n = 's1-024.pdf'; u = 'https://legacy.winnipeg.ca/PPD/Documents/CityPlanning/Reports/22-199382-VC.pdf'; h = '7b538c1f79e5994afb146f2e782e68b536ffaedd8f8eb014b6600d685b4fb520'; p = '12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28' },
-              @{ n = 's3-035.pdf'; u = 'https://s3.amazonaws.com/somervillema-live/s3fs-public/Plan%20Set%207-31-17.pdf'; h = '9814bdd17d3b7751560e2a17e2880b41f8b3927d203b78a4d1c41ba8d4d96660'; p = '1,2,3,4,5,6,7,8,9,10,11,12,13,14,15' })) {
-            $f = Join-Path $env:RUNNER_TEMP $d.n
-            try {
-              Invoke-WebRequest $d.u -OutFile $f -UseBasicParsing -TimeoutSec 180
-              if ((Get-FileHash $f -Algorithm SHA256).Hash.ToLower() -ne $d.h) { "OCRV`tDOWNLOAD`t$($d.n)`thash mismatch"; Remove-Item $f }
-              else { $jobs += "$f|$($d.p)" }
-            } catch { "OCRV`tDOWNLOAD`t$($d.n)`t$($_.Exception.Message)" }
-          }
-          if ($jobs.Count -gt 0) {
-            $env:DEP_OCR_JOBS = $jobs -join ';'
-            $exe = Get-ChildItem "$env:GITHUB_WORKSPACE/preview/out" -Recurse -Filter DrywallEstimatorPro.exe | Select-Object -First 1
-            $sw = [Diagnostics.Stopwatch]::StartNew()
-            $proc = Start-Process -FilePath $exe.FullName -ArgumentList '--ocr-measure' -PassThru
-            if (!$proc.WaitForExit(1500000)) { $proc.Kill(); "OCRV`tTIMEOUT" }
-            "OCRV`tEXIT`t$($proc.ExitCode)`t$($sw.ElapsedMilliseconds)"
-            Get-Content "$env:TEMP\DrywallEstimatorPro-ocr-validation.tsv" -ErrorAction SilentlyContinue | ForEach-Object { "OCRV`t$_" }
-            Remove-Item $env:DEP_OCR_JOBS.Split(';').ForEach({ $_.Split('|')[0] }) -ErrorAction SilentlyContinue
-            Remove-Item Env:DEP_OCR_JOBS
-          }
+          # No drawings are downloaded here since 0.2.3.8, and no text of drawings is printed: some plan sites do not allow it.
+          # Windows OCR is still tested by the installed app on its own practice pages (Build.ps1 -VerifyInstall).
           Set-Location $env:GITHUB_WORKSPACE
           $out = New-Item -ItemType Directory -Path distribution
           Copy-Item DrywallEstimatorPro-0.2.3.8-Source.zip "$out/DrywallEstimatorPro-0.2.3.8-Source.zip"
