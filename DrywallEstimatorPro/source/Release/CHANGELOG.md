@@ -6,10 +6,12 @@
 - Some of the room names that stand between walls but in no outline are listed in brown, at the top of the review and on the plan. The list is not complete.
 - The name of a bathroom printed in one outline with a bedroom, kitchen, hall or other living space marks it as doubtful in Scan building. So do two bedrooms. Other pairs, such as KITCHEN and GARAGE or two offices, do not. Find room warns about the bathroom pairs only.
 - An outline of Find room that takes in two or more outlines of the scan is marked as doubtful, with their sizes.
-- Boxes of the title block are marked as doubtful on a sheet with a drawn frame, so the select button no longer takes them. On 98 development plans the button of 0.2.3.7 took 25 such boxes, 13% of the floor area it selected.
+- Boxes of the title block at the right or lower edge of a sheet with a drawn frame are marked as doubtful, so the select button no longer takes them. On 98 development plans the button of 0.2.3.7 took 25 such boxes, 13% of the floor area it selected.
 - **Fixed:** a doubtful room needs two ticks in the review, its red line and the box beside its area. With the red line alone the room was left out of the takeoff without a word (since 0.2.3.6). Now a message says so before you go on.
+- **Fixed:** in the review, Enter after a typed wall height was the same as Continue. Every room not ticked yet was left out, and there is no way back to a page. Enter after a typed value no longer presses the main button in the three windows of Scan building.
+- A click anywhere in a row of the room list shows that room on the plan. Before, only a click on the empty part of the row did.
 - Esc during a scan ends it without an error message, and the status line says how the scan ended.
-- Find room and Scan building leave out dimension lines whose printed size is true at the page scale, and single coloured lines marked over a black or grey plan. This needs a PDF with drawn lines and text, not a scan.
+- Find room and Scan building leave out dimension lines whose printed size is true at the page scale, and most single coloured lines marked over a black or grey plan (navy and dark red still count as black). This needs a PDF with drawn lines and text, not a scan.
 - Find room follows the open passage from a bedroom to its door.
 - The button is now called "Select all rooms except red, gold, unticked doubtful and added ones".
 - Scanning a page takes about one and a half times as long (typically 2.1 seconds on 98 development plans, before 1.3), and the largest plan needs 1.6 GB of memory (before 0.7 GB).

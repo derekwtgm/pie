@@ -8,6 +8,7 @@ This roadmap lists work that is not finished or could not verify, in the order i
 - Find room and Scan building leave out dimension lines and coloured mark-ups on plans with drawn lines and text.
 - GWB heights are offered on ceiling plans. Heights named as a high or low point are not offered, and ceilings of 7'-0" or less start unticked. So do heights with no finish where the drawings name acoustic tile often enough.
 - A doubtful room whose red line is ticked, but not its box, is no longer left out without a word.
+- Enter after a typed value no longer ends a page of the scan review.
 - More wall heights are read: lengths in two units, tops of walls over a floor line, knee walls and bulkheads.
 - A fresh set of 39 projects was collected and scored once with the code locked. It is now development data, so the next release needs another.
 
@@ -22,7 +23,7 @@ What that test showed, in the order it matters:
 7. **Marks that get lost.** An outline taken over from Find room can lose a mark the scan had given it. Auto heights does not know that an outline was doubtful, so its height can start ticked.
 8. Taking off dimension lines must not remove the face of a hatched wall (2 rooms refused).
 9. **Names the app does not know as rooms,** such as ENTRY, LOBBY, CORRIDOR, GREAT ROOM and LOFT, are never listed as missing.
-10. Esc, Cancel or No throws away the pages already reviewed. To do: ask first.
+10. Esc, Cancel or No throws away the pages already reviewed, and there is no way back to a page. To do: ask first, and let the user go back.
 
 ## 1. Get real accuracy evidence from estimators (highest priority)
 

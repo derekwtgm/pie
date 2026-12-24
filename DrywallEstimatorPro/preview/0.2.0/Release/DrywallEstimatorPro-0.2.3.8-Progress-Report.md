@@ -7,9 +7,10 @@
 - **Scan building is clearly better.** On new drawings 43 of 100 rooms were within 5% of the area (0.2.3.7: 23). It uses the outline of Find room where that one has nothing to warn about, and it adds rooms it used to miss. You tick each added room yourself.
 - **Find room makes fewer silent mistakes.** 3 of 100 rooms were more than 25% off with no warning (0.2.3.7: 8). The number of good outlines is about the same: 52 within 5% (51).
 - **No gain in heights on new drawings.** 268 of 677 printed heights were found, exactly the same ones as before, and 178 of them are floor and roof levels. The new forms gave 87 more on the drawings used in development, but they are hardly ever printed on the new ones. None of 36 printed wall heights was found. Enter wall heights by hand; Floor heights makes that quicker.
-- **More doubtful heights start unticked:** low ceilings, ceilings that may be tile, and a height beside a slope. A height whose note says it is the high or low point of a ceiling is no longer offered. On 30 new plans this did not catch the wrong ones: 5 heights started ticked (0.2.3.7: 9), 3 right (6) and 2 wrong, the same 2 as before. The 3 right ones that are gone belong to rooms Find room gives no outline for any more.
+- **More doubtful heights start unticked:** ceilings of 7'-0" or less, a height beside a slope, and a height with no finish where the same page names acoustic tile, or other pages do in three places or more. A ticked ceiling can still be tile. A height whose note says it is the high or low point of a ceiling is no longer offered. On 30 new plans this did not catch the wrong ones: 5 heights started ticked (0.2.3.7: 9), 3 right (6) and 2 wrong, the same 2 as before. The 3 right ones that are gone belong to rooms Find room gives no outline for any more.
 - **The select button still takes wrong outlines.** On 12 plans it took 40: 29 were right, 4 were wrong and 7 were no room at all. Look at every one.
 - **Fixed: a doubtful room could get lost.** In the scan review it needs two ticks, its red line and the box beside its area. With the red line alone the room was left out of the takeoff without a word (since 0.2.3.6). Now a message says so before you go on.
+- **Fixed: Enter could end a page of the review.** After a typed wall height it was the same as Continue, and every room not ticked yet was left out. Now Enter after a typed value does nothing there.
 - **Scanning a page takes about one and a half times as long** and needs about twice the memory.
 - **The worked example still gives 451 sq ft, 16 sheets and $383.35.** The project database has not changed since 0.2.3.3, and saved jobs keep their area, sheets and price.
 
@@ -21,6 +22,8 @@
 |---|---|---|
 | Scan building within 5%, of 100 rooms | 23 | 43 |
 | Scan building gives an outline, of 100 rooms | 60 | 74 |
+| Scan building more than 25% off | 25 | 18 |
+| Of these, not marked as doubtful | 0 | 1 |
 | Find room within 5%, of 100 rooms | 51 | 52 |
 | Find room more than 25% off, no warning | 8 | 3 |
 | Find room warnings on outlines within 10% | 20 | 17 |

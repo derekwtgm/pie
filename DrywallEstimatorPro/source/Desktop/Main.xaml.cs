@@ -445,6 +445,15 @@ public partial class Main : Window
                 if (!d.Press().Contains("tick its red line") || !d.IsVisible) { failure = "A doubtful scanned room could be saved without its tick."; return; }
                 (tick!.IsChecked, rooms[1].Include.IsChecked) = (true, false);
                 if (!d.Press().Contains("not the box beside its area") || !d.IsVisible) { failure = "A doubtful scanned room with only its red line ticked is left out without a word."; return; }
+                // With nothing ticked, Continue would end the review at once. Enter in a box must not.
+                tick.IsChecked = false;
+                foreach (var room in rooms) room.Include.IsChecked = false;
+                if (!Enter(rooms[0].Height)) { failure = "The height box of the scan review did not get the keyboard."; return; }
+                if (!d.IsVisible) { failure = "Enter after a typed height ends the scan review."; return; }
+                // Whatever has the keyboard in a row, the plan shows that room.
+                var list = (ListBox)((FrameworkElement)tick.Parent).Parent;
+                if (list.SelectedIndex != 0 || !tick.Focus() || list.SelectedIndex != 1) { failure = "A click in a row of the scan review does not show that room."; return; }
+                tick.IsChecked = true;
                 good.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                 if (rooms.Take(2).Any(r => r.Include.IsChecked != true)) { failure = "A doubtful room that was ticked as checked is not selected with the others."; return; }
                 // This page holds other measurements, so the window may still refuse the room, but no longer for the tick.
@@ -456,6 +465,14 @@ public partial class Main : Window
         finally { reviewingFloor = null; }
         Rules.Require(failure == "", failure);
         Rules.Require(current.Traces.Length == traces, "The scan review saved a room by itself.");
+    }
+    // Enter the way Windows sends it to the box that has the keyboard, so that the main button of the window can take it.
+    static bool Enter(TextBox box)
+    {
+        if (!box.Focus()) return false;
+        System.Windows.Input.InputManager.Current.ProcessInput(new System.Windows.Input.KeyEventArgs(System.Windows.Input.Keyboard.PrimaryDevice, PresentationSource.FromVisual(box)!, 0, System.Windows.Input.Key.Enter)
+            { RoutedEvent = System.Windows.Input.Keyboard.PreviewKeyDownEvent });
+        return true;
     }
     // The whole of Scan building on the practice drawing, in its real windows: Esc and Cancel at every step, nothing selected, not saved, saved and undone.
     async Task SmokeScan()
@@ -484,6 +501,8 @@ public partial class Main : Window
                     if (pages.Length == 0) return;
                     height.Text = "8";
                     foreach (var (number, box) in boxes) box.IsChecked = pages.Contains(number);
+                    if (!Enter(height)) { failure = "the height box did not get the keyboard"; return; }
+                    if (!d.IsVisible) { failure = "Enter after the typical height starts the scan"; return; }
                     failure = d.Press();
                 }
                 finally { if (d.IsVisible) d.Close(); }
@@ -493,7 +512,7 @@ public partial class Main : Window
                 try
                 {
                     reviews++;
-                    if (message == "" && !select) return;
+                    if (failure != "" || message == "" && !select) return;
                     if (select)
                     {
                         // One line is no wall, so the practice room is doubtful and needs its own tick.

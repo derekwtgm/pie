@@ -11,7 +11,8 @@ sealed class Dialog : Window
     readonly TextBlock error = new() { Foreground = Brushes.Firebrick, TextWrapping = TextWrapping.Wrap, Margin = new(4) };
     readonly Button confirm;
     readonly ScrollViewer scroll;
-    public Dialog(Window owner, string title, string label = "Save", int width = 480, bool cancel = true)
+    // Without enter, the main button must be pressed itself: Enter after a typed value does not end the window.
+    public Dialog(Window owner, string title, string label = "Save", int width = 480, bool cancel = true, bool enter = true)
     {
         Title = title; Owner = owner; WindowStartupLocation = WindowStartupLocation.CenterOwner;
         Width = width; MaxHeight = Math.Min(SystemParameters.WorkArea.Height - 30, 850);
@@ -24,7 +25,7 @@ sealed class Dialog : Window
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new(0, 10, 0, 0) };
         DockPanel.SetDock(buttons, Dock.Bottom); pane.Children.Add(buttons);
         if (cancel) buttons.Children.Add(new Button { Content = "Cancel", IsCancel = true });
-        confirm = new() { Content = label, IsDefault = true, IsCancel = !cancel, Style = (Style)FindResource("Primary") };
+        confirm = new() { Content = label, IsDefault = enter, IsCancel = !cancel, Style = (Style)FindResource("Primary") };
         buttons.Children.Add(confirm);
         DockPanel.SetDock(error, Dock.Bottom); pane.Children.Add(error);
         scroll = new() { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = fields };

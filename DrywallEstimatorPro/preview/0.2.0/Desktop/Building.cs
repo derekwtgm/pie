@@ -23,7 +23,7 @@ public partial class Main
     Action<Dialog, TextBox, List<(int Number, CheckBox Box)>>? configuringScan;
     ScanSettings? ConfigureBuilding(PlanIndex index)
     {
-        var dialog = new Dialog(this, "Building takeoff", "Scan plans", 560);
+        var dialog = new Dialog(this, "Building takeoff", "Scan plans", 560, enter: false);
         dialog.Note("Drawing index • title and scale candidates only. Confirm each view and calibrate manually.");
         dialog.Add(new ListBox{Height=100,ItemsSource=index.Sheets});
         dialog.Note("Choose calibrated floor plans once per level. Exclude alternate views, roofs and reflected ceiling plans. Pages with hand traces are protected.");
@@ -181,7 +181,8 @@ public partial class Main
     Action<Dialog, List<Candidate>, TextBlock?, Button, TextBlock>? reviewingFloor;
     List<RoomSelection>? ReviewFloor(int number, Raster raster, List<Space> spaces, string[] labels, ScanSettings settings, ScheduleSize[] sizes, PlanMark[] marks, PlanEvidence[] evidence, OpeningSurvey survey, List<RoomConflict> overlaps, string?[] doubts, IReadOnlyList<TextPiece>? words = null, PageScan? scan = null)
     {
-        var dialog = new Dialog(this, $"Review page {number}", "Continue", 880);
+        // There is no way back to a page, so Enter in a box must not go on to the next one.
+        var dialog = new Dialog(this, $"Review page {number}", "Continue", 880, enter: false);
         // First on the page, so it is on screen without scrolling.
         int doubtful = doubts.Count(d => d != null);
         TextBlock? alarm = null;
@@ -244,15 +245,13 @@ public partial class Main
                 edit.Content = $"Gaps {item.Openings.Count}/{item.Room.Gaps.Length}";
             };
             foreach (UIElement control in new UIElement[]{include,name,item.Wall,item.Ceiling,item.Height,edit}) row.Children.Add(control);
-            if (item.Checked == null && scan?.Notes[i] == null) list.Items.Add(row);
-            else
-            {
-                var both = new StackPanel();
-                both.Children.Add(row);
-                if (scan?.Notes[i] is string note) both.Children.Add(new TextBlock { Text = note, Margin = new(18, 0, 0, 6), MaxWidth = 750, TextWrapping = TextWrapping.Wrap, HorizontalAlignment = HorizontalAlignment.Left });
-                if (item.Checked != null) both.Children.Add(item.Checked);
-                list.Items.Add(both);
-            }
+            var both = new StackPanel();
+            // Whatever is clicked in a row, the plan shows that room.
+            both.GotKeyboardFocus += (_, _) => list.SelectedIndex = item.Number - 1;
+            both.Children.Add(row);
+            if (scan?.Notes[i] is string note) both.Children.Add(new TextBlock { Text = note, Margin = new(18, 0, 0, 6), MaxWidth = 750, TextWrapping = TextWrapping.Wrap, HorizontalAlignment = HorizontalAlignment.Left });
+            if (item.Checked != null) both.Children.Add(item.Checked);
+            list.Items.Add(both);
         }
         void Show(int index)
         {
@@ -367,7 +366,7 @@ public partial class Main
 
     void EditGaps(Window owner, Candidate item, decimal height, Calibration scale, ScheduleSize[] sizes, int page, Raster raster, PlanMark[] marks)
     {
-        var d = new Dialog(owner,"Opening deductions","Apply",460);
+        var d = new Dialog(owner,"Opening deductions","Apply",460,enter:false);
         d.WindowStartupLocation = WindowStartupLocation.Manual;
         d.Left = SystemParameters.WorkArea.Right - d.Width;
         d.Top = SystemParameters.WorkArea.Top + 30;
