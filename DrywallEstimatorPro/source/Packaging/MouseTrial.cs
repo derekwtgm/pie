@@ -74,7 +74,7 @@ public partial class Main
 
         static void Press() => mouse_event(2, 0, 0, 0, UIntPtr.Zero);
         static void Lift() => mouse_event(4, 0, 0, 0, UIntPtr.Zero);
-        async Task Click(int hold = 90) { Press(); await Task.Delay(hold); Lift(); await Task.Delay(140); }
+        async Task Click() { Press(); await Task.Delay(90); Lift(); await Task.Delay(140); }
         async Task Key(byte key) { keybd_event(key, 0, 0, UIntPtr.Zero); await Task.Delay(40); keybd_event(key, 0, 2, UIntPtr.Zero); await Task.Delay(120); }
         // The part of a control that can be seen in the list.
         Rect Seen(FrameworkElement item) => !item.IsDescendantOf(view) ? Rect.Empty : Rect.Intersect(item.TransformToAncestor(view).TransformBounds(new(0, 0, item.ActualWidth, item.ActualHeight)), new(0, 0, view.ActualWidth, view.ActualHeight));
@@ -89,7 +89,8 @@ public partial class Main
         async Task Reset(int first)
         {
             foreach (var room in rooms) { room.Include.IsChecked = false; if (room.Checked != null) room.Checked.IsChecked = false; }
-            Keyboard.ClearFocus(); list.SelectedIndex = -1; bars.ScrollToVerticalOffset(first); d.UpdateLayout(); await Task.Delay(60);
+            // Every step starts with nothing in use. Windows remembers the box that was used last, and a click on that one is never lost.
+            FocusManager.SetFocusedElement(d, null); Keyboard.ClearFocus(); list.SelectedIndex = -1; bars.ScrollToVerticalOffset(first); d.UpdateLayout(); await Task.Delay(60);
         }
         string State() => string.Join(",", rooms.Where(r => r.Include.IsChecked == true).Select(r => r.Number.ToString()).Concat(rooms.Where(r => r.Checked?.IsChecked == true).Select(r => "red" + r.Number)));
         // Two clicks must set the tick once and take it back once. Nothing ticked at the end alone would also fit two lost clicks.
@@ -129,9 +130,9 @@ public partial class Main
                     Report(Place() == place, $"{name}: the list stays", $"{row}: {(Place() == place ? "stayed" : "MOVED")}");
                     Shown($"{name}: a click");
                     await Reset(first); await Point(box);
-                    await Twice(box, $"{name}: a double click sets it and takes it back", row, async () => { Press(); Lift(); Press(); Lift(); await Task.Delay(250); });
+                    await Twice(box, $"{name}: a double click sets it and takes it back", row, async () => { Press(); await Task.Delay(60); Lift(); await Task.Delay(60); Press(); await Task.Delay(60); Lift(); await Task.Delay(250); });
                     await Reset(first); await Point(box);
-                    await Twice(box, $"{name}: two clicks set it and take it back", row, async () => { await Click(30); await Click(30); });
+                    await Twice(box, $"{name}: two clicks set it and take it back", row, async () => { await Click(); await Click(); });
                 }
                 await Reset(first);
                 if (await Point(((Panel)room.Include.Parent).Children.OfType<Button>().Single(), 20))
