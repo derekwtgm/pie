@@ -202,7 +202,9 @@ public partial class Main
         if (scan is { Missed.Length: > 0 and var missing })
             dialog.Add(new TextBlock { Text = $"{missing} room {(missing == 1 ? "name" : "names")} on this page {(missing == 1 ? "is" : "are")} in no outline: {string.Join(", ", scan.Missed.Select(m => m.Text.Trim()).GroupBy(t => t).Select(g => g.Count() == 1 ? g.Key : $"{g.Key} ({g.Count()} times)"))}. " +
                 "The plan marks them in brown while all outlines are shown. Use Find room or trace these rooms after saving.", TextWrapping = TextWrapping.Wrap, FontWeight = FontWeights.SemiBold, Foreground = Brushes.SaddleBrown, Margin = new(0, 0, 0, 8) });
+        // Always two lines high: the list below must not move while it is clicked. The rest of a long text is in the room list too.
         var detail=dialog.Note("Click a row to check its perimeter and corners.");
+        (detail.Height, detail.TextTrimming) = (40, TextTrimming.CharacterEllipsis);
         var bitmap = ImageOf(raster);
         var canvas = new Canvas { Width = 780, Height = 320, Background = Brushes.White, ClipToBounds = true };
         dialog.Add(canvas);
@@ -214,7 +216,8 @@ public partial class Main
         {
             var space = spaces[i];
             var label = string.IsNullOrWhiteSpace(labels[i]) ? $"Area {i+1}" : labels[i];
-            var include = new CheckBox { Content = $"{i+1}   {space.Area:N1} sf", Width = 122, VerticalAlignment = VerticalAlignment.Center };
+            // Both ticks are set when the mouse goes down. A row cut off at the edge of the list moves at that moment, and the click would be lost.
+            var include = new CheckBox { Content = $"{i+1}   {space.Area:N1} sf", Width = 122, VerticalAlignment = VerticalAlignment.Center, ClickMode = ClickMode.Press };
             var name = new TextBox { Text = label, Width = 160, MaxLength = 48 };
             bool bath = settings.Wet > 0 && (RoomWords.Bathroom(label) || RoomWords.Bathroom(words, space.Corners));
             if (bath) baths.Add($"{i+1} {label}");
@@ -222,7 +225,7 @@ public partial class Main
             ComboBox Board(int id) => new() { ItemsSource = products, SelectedIndex = id + 1, Width = 145 };
             var item = new Candidate(i+1, space, include, name, Board(wall), Board(settings.Ceiling), new TextBox { Width=64, Text=settings.Height.ToString(System.Globalization.CultureInfo.InvariantCulture), ToolTip="Wall height in feet" }, [])
             {
-                Checked = doubts[i] is not string doubt ? null : new CheckBox { Margin = new(18, 0, 0, 6), Content = new TextBlock { MaxWidth = 750,
+                Checked = doubts[i] is not string doubt ? null : new CheckBox { Margin = new(18, 0, 0, 6), ClickMode = ClickMode.Press, Content = new TextBlock { MaxWidth = 750,
                     TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Firebrick, FontWeight = FontWeights.SemiBold,
                     // A bathroom run together with another room: the board goes on the walls of both.
                     Text = $"I checked this outline against the plan. Doubtful because {doubt}." + (bath && RoomWords.Apart(words, space.Corners, 1 / (double)current.Scales[number].Factor) != null
@@ -327,6 +330,8 @@ public partial class Main
             picked.Text = $"{items.Count(x => x.Include.IsChecked == true)} of {items.Count} rooms are selected."
                 + (skipped.Count == 0 ? "" : $" Left out as doubtful: {string.Join(", ", skipped)}.")
                 + (kept.Count == 0 ? "" : $" Not changed, decide yourself (red or gold outline, or added by Find room): {string.Join(", ", kept)}.");
+            // The next tick takes this text away, but not its space, so the list stays where it is.
+            picked.MinHeight = 0; picked.UpdateLayout(); picked.MinHeight = picked.ActualHeight;
         };
         // The numbers above are only true until the next tick.
         foreach (var item in items)

@@ -450,10 +450,20 @@ public partial class Main : Window
                 foreach (var room in rooms) room.Include.IsChecked = false;
                 if (!Enter(rooms[0].Height)) { failure = "The height box of the scan review did not get the keyboard."; return; }
                 if (!d.IsVisible) { failure = "Enter after a typed height ends the scan review."; return; }
-                // Whatever has the keyboard in a row, the plan shows that room.
+                // The mouse goes down on the tick box of another row: that room is shown and ticked. The texts above the list change, but the list stays where it is.
                 var list = (ListBox)((FrameworkElement)tick.Parent).Parent;
-                if (list.SelectedIndex != 0 || !tick.Focus() || list.SelectedIndex != 1) { failure = "A click in a row of the scan review does not show that room."; return; }
-                tick.IsChecked = true;
+                bool first = list.SelectedIndex == 0;
+                good.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                double Top() { d.UpdateLayout(); return list.TranslatePoint(new Point(), (UIElement)list.Parent).Y; }
+                double top = Top();
+                void Down(CheckBox box) => box.RaiseEvent(new System.Windows.Input.MouseButtonEventArgs(System.Windows.Input.Mouse.PrimaryDevice, 0, System.Windows.Input.MouseButton.Left) { RoutedEvent = MouseLeftButtonDownEvent });
+                Down(rooms[1].Include);
+                if (!first || list.SelectedIndex != 1) { failure = "A click in a row of the scan review does not show that room."; return; }
+                if (rooms[1].Include.IsChecked != true || picked.Text != "") { failure = "A click on the tick box of a scanned room does not set it."; return; }
+                if (Math.Abs(Top() - top) > .5) { failure = $"Choosing a room moves the list under the mouse by {Top() - top:N1}."; return; }
+                Down(tick);
+                if (tick.IsChecked != true) { failure = "A click on the red line of a scanned room does not set its tick."; return; }
+                rooms[1].Include.IsChecked = false;
                 good.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                 if (rooms.Take(2).Any(r => r.Include.IsChecked != true)) { failure = "A doubtful room that was ticked as checked is not selected with the others."; return; }
                 // This page holds other measurements, so the window may still refuse the room, but no longer for the tick.

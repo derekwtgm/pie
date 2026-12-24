@@ -2,7 +2,7 @@
 
 Development preview for Windows 11 x64. Unsigned. Back up your projects before installing. Every automatic result needs your review before you quote.
 
-The pictures in this manual are real: the window pictures were taken by the app's own Windows test on the build machine, and the PDF pages are exports from that run. The first one shows the worked example. The others show the test project after the test's edits, not the worked example totals.
+The pictures in this manual are real: the window pictures were taken by the app's own Windows test on the build machine, and the PDF pages are exports from that run. The first one shows the worked example. The others show the test project after the test's edits, or rooms drawn for the test, not the worked example totals. The picture of the two area methods in section 6 is a diagram.
 
 ## 1. Install and check
 
@@ -21,8 +21,8 @@ The pictures in this manual are real: the window pictures were taken by the app'
 - **More doubtful outlines are marked.** An outline is doubtful when the names of a bathroom and of a bedroom, kitchen, hall or other living space are printed inside it, or those of two bedrooms. Other pairs, such as KITCHEN and GARAGE, are not marked. It is also doubtful when the scan has two or more outlines where Find room has one: "Scan building has 2 outlines here, of 316 and 57 sq ft, so it may be more than one room."
 - **Boxes of the title block are marked too.** On a sheet with a drawn frame, outlines in the strip beside or below the drawing say "it lies at the edge of the sheet, where the title block and the notes usually are", and the button no longer takes them. In 0.2.3.7 it did. Without a full frame line, on a crooked scan, or where the title block is not at the right or lower edge, such a box can still be selected: untick it. If a marked outline is a room after all, tick its red line and the box beside its area.
 - **A doubtful room needs both ticks.** Until now a room with only its red line ticked was left out of the takeoff without a word. Now a message says so before you go on.
-- **Enter no longer ends a page of the review.** Before, Enter after a typed wall height was the same as **Continue**: every room not ticked yet was left out, and there is no way back to a page. In the three windows of Scan building, Enter after a typed value does nothing now. Use Tab to go to the next box, and press **Scan plans**, **Continue** or **Apply** yourself.
-- **A click anywhere in a row shows that room.** Before, only a click on the empty part of the row did.
+- **Enter no longer ends a page of the review.** Before, Enter after a typed wall height was the same as **Continue**: every room not ticked yet was left out, and there is no way back to a page. In the three windows of Scan building, Enter after a typed value does nothing now. Use Tab to go to the next box. In the room list Tab stays in one row: click the next row to go on. Press **Scan plans**, **Continue** or **Apply** yourself.
+- **A click anywhere in a row shows that room.** Before, only a click on the empty part of the row or on **Gaps** did.
 - **The button** is now called **Select all rooms except red, gold, unticked doubtful and added ones**.
 - **Find room no longer stops at a dimension line** when the size printed on it is true at the page scale, or at most coloured lines marked over a black or grey plan (navy and dark red still count as black). This needs a PDF with drawn lines and text. On a scanned plan these lines can still be taken for walls. It also follows the passage from a bedroom to its door.
 - **GWB with a height on one line** (2750 mm GWB) is now offered as a drywall ceiling height on a sheet titled as a ceiling plan. On other sheets the row names it as not used, because it can also be about the board on a wall.
@@ -418,6 +418,6 @@ The pictures of the review window are in section 2.
 - **Red outlines overlap.** Keep only one of them, or set the wall board or ceiling board that repeats to **Exclude**. **Gold** outlines have an entry the app filled in: check the doorway and the closet.
 - **A door between two rooms counts on both sides.** Enter it in both rooms. Or enter it once and tick **Mirror confirmed through-openings onto matched opposite faces (within 15 in)** below the room list, then check the other room after saving.
 - **Nothing is saved before that last Yes.** Esc, Cancel or No drops the whole scan, also the pages you already reviewed. On a big job, scan a few pages at a time.
-- **Scan first, measure the rest later.** A page with a measurement made by hand, with Find room or with Guide room cannot be scanned again until you delete that measurement. A page with locked heights cannot be replaced until you unlock them, so do that before the scan. If the app refuses such a page during the review, untick all its rooms and choose **Continue**. The other pages are then not lost.
+- **Scan first, measure the rest later.** A page with a measurement made by hand, with Find room or with Guide room cannot be scanned again until you delete that measurement. A page with locked heights cannot be replaced until you unlock them, so do that before the scan. If the app refuses such a page during the review, untick all its rooms and any red lines you ticked, and choose **Continue**. The other pages are then not lost.
 - Scanning a page again replaces its earlier scan and everything you changed in it.
 - **Undo edit** takes a saved scan back in one step.

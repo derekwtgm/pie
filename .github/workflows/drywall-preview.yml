@@ -104,9 +104,10 @@ jobs:
           $building = 'Desktop/Building.cs'; $main = 'Desktop/Main.xaml.cs'
           $cases = @(
             @('unchanged', $building, '', '', ''),
-            @('Enter ends the review', $building, '"Continue", 880, enter: false)', '"Continue", 880)', 'Enter after a typed height ends the scan review'),
-            @('Enter starts the scan', $building, '"Scan plans", 560, enter: false)', '"Scan plans", 560)', 'Enter after the typical height starts the scan'),
-            @('a row does not show its room', $building, 'both.GotKeyboardFocus += (_, _) => list.SelectedIndex = item.Number - 1;', '', 'A click in a row of the scan review does not show that room')
+            @('a row does not show its room', $building, 'both.GotKeyboardFocus += (_, _) => list.SelectedIndex = item.Number - 1;', '', 'A click in a row of the scan review does not show that room'),
+            @('the line above the list grows', $building, '(detail.Height, detail.TextTrimming) = (40, TextTrimming.CharacterEllipsis);', '', 'Choosing a room moves the list under the mouse'),
+            @('the space of the count goes', $building, 'picked.MinHeight = 0; picked.UpdateLayout(); picked.MinHeight = picked.ActualHeight;', '', 'Choosing a room moves the list under the mouse'),
+            @('a tick needs the mouse to come up in place', $building, 'VerticalAlignment = VerticalAlignment.Center, ClickMode = ClickMode.Press };', 'VerticalAlignment = VerticalAlignment.Center };', 'A click on the tick box of a scanned room does not set it')
           )
           $wrong = 0
           foreach ($c in $cases) {
