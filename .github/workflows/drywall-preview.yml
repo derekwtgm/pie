@@ -93,6 +93,74 @@ jobs:
             (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower() + '  ' + $_.Name
           }
           $hashes | Set-Content "$out/SHA256SUMS.txt" -Encoding ascii
+      # One time only, removed again in the next push: do the new window tests fail when the app is broken on purpose?
+      - name: Break the app on purpose in a throwaway copy
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Copy-Item preview mut -Recurse
+          Remove-Item mut/out -Recurse -Force
+          Get-ChildItem mut -Directory | ForEach-Object { Remove-Item "$($_.FullName)/bin", "$($_.FullName)/obj" -Recurse -Force -ErrorAction SilentlyContinue }
+          Set-Location mut
+          $b = 'Desktop/Building.cs'; $p = 'Desktop/PickHeight.cs'; $a = 'Desktop/AutoHeights.cs'; $f = 'Desktop/ScanFrame.cs'; $d = 'Desktop/Dialog.cs'
+          # Each copy is broken in several places that do not touch one another. For every fault: the file, the code, what replaces it, and what the window test has to say.
+          $cases = @(
+            @(@($p, 'pickTicks = SelectedTrace is { } t ? [t.Id] : [];', 'pickTicks = [];', 'not only the selected wall starts ticked'),
+              @($d, 'if (main > 0)', 'if (main > 9)', 'the wrong button is green in "Save the scan?"'),
+              @($f, 'return go ? pages.ToDictionary(p => p, p => framed.Of(source, p)) : null;', 'return go ? pages.ToDictionary(p => p, p => new ScanFrame[0]) : null;', 'Scan building, a frame around the plan: '),
+              @($a, 'p=>heightLevels.GetValueOrDefault(p),elsewhere);', 'p=>heightLevels.GetValueOrDefault(p),null);', 'A height from another sheet must start unticked and be free to tick')),
+            @(@($p, 'floor.Click += (_, _) => { next = true; d.Close(); };', 'floor.Click += (_, _) => d.Close();', 'The second mark is not asked for.'),
+              @($b, '{ at = Array.IndexOf(settings.Pages, before); continue; }', '{ continue; }', 'Scan building, back to the page before: '),
+              @($a, 'Content="Cancel",IsCancel=true,', 'Content="Cancel",', 'Esc does not stop Auto heights')),
+            @(@($p, 'PreviewKeyDown += Stop;', '', 'Esc does not end the reading of a clicked place'),
+              @($b, 'turn.Way = turn.Review.Leaving(number) is { } question ? Choose(dialog, question) : ScanWay.Drop;', 'turn.Way = ScanWay.Drop;', 'Scan building, Esc in a changed review: '),
+              @($a, 'progress.Closed+=(_,_)=>cancel.Cancel();', '', 'The X does not stop Auto heights')),
+            @(@($p, 'Commit(plan.Save(), SelectedTrace?.Id);', 'plan.Save();', 'The picked height was not saved'),
+              @($b, 'way = review.Stopping(number) is { } stopped ? Choose(this, stopped) : ScanWay.Drop;', 'way = ScanWay.Drop;', 'Scan building, Esc on the second page, thrown away: '),
+              @($a, 'IsChecked=PickedNotes.StartsTicked(p,t)', 'IsChecked=PickedNotes.CanTick(p,t)', 'A height from another sheet must start unticked and be free to tick')),
+            @(@($p, 'else if (l.Tick.IsEnabled && ((Grid)l.Tick.Tag).Visibility == Visibility.Visible) l.Tick.IsChecked = true;', 'else if (l.Tick.IsEnabled) l.Tick.IsChecked = true;', '"Tick all shown" does not keep to the walls shown'),
+              @($b, 'Status.Text = review.LeftOut is { Length: > 0 } open ? $"Scan saved without {ScanReview.Name(open)}." : "Scan saved.";', 'Status.Text = "Scan saved.";', 'then on again and saved: status "Scan saved."'),
+              @($f, 'whole.Click += (_, _) => Keep([]);', '', 'Whole page did not take the frame away')),
+            @(@($p, 'upperMark is { } upper ? [upper, place] : [place]', '[place]', 'the marks are not subtracted'),
+              @($b, 'if (settings == null) { Status.Text = "Scan cancelled."; return; }', 'if (settings == null) return;', 'Scan building, Cancel in the settings: status'),
+              @($b, 'if (frames == null) { Status.Text = "Scan cancelled."; return; }', 'if (frames == null) return;', 'Scan building, Cancel in the frames: status'),
+              @($b, 'try { Commit(Reviewed(review, found)); }', 'try { current = Reviewed(review, found); }', 'then on again and saved: 2 measurements.')),
+            @(@($b, 'if (end == ScanWay.Drop) { Status.Text = "Scan not saved."; return; }', 'if (end == ScanWay.Drop) { Keep(review, found); return; }', 'Scan building, not saved: status "Scan saved."'),
+              @($b, 'if (key.Key == System.Windows.Input.Key.Escape && busy) cancel.Cancel();', '', 'Scan building, Esc while the schedules are read: '))
+          )
+          $wrong = 0; $n = 0; $faults = 0
+          foreach ($case in $cases) {
+            $n++; $kept = @{}
+            foreach ($e in $case) {
+              $file, $old, $new, $want = $e
+              $text = [IO.File]::ReadAllText("$PWD/$file")
+              if (!$kept.ContainsKey($file)) { $kept[$file] = $text }
+              if ($text.Length - $text.Replace($old, '').Length -ne $old.Length) { throw "copy $n does not fit the code: $old" }
+              [IO.File]::WriteAllText("$PWD/$file", $text.Replace($old, $new)); $faults++
+            }
+            dotnet build Desktop -c Release -m:1 -p:RestoreLockedMode=true -p:EnableWindowsTargeting=true -v:q -nologo | Out-Host
+            if ($LASTEXITCODE -ne 0) { throw "copy $n does not build" }
+            if ($IsWindows) {
+              $log = "$env:TEMP\DrywallEstimatorPro-smoke.log"; Remove-Item $log -ErrorAction SilentlyContinue
+              $exe = Get-ChildItem Desktop/bin/Release -Recurse -Filter DrywallEstimatorPro.exe | Select-Object -First 1
+              $clock = [Diagnostics.Stopwatch]::StartNew()
+              $run = Start-Process -FilePath $exe.FullName -ArgumentList '--smoke' -PassThru
+              if ($run.WaitForExit(300000)) { $code = $run.ExitCode } else { $run.Kill(); $code = 'timeout' }
+              $said = if (Test-Path $log) { Get-Content $log -Raw } else { '' }
+              $missed = 0
+              foreach ($e in $case) {
+                $seen = ($code -eq 1) -and $said.Contains($e[3])
+                if (!$seen) { $wrong++; $missed++ }
+                "MUT`t$seen`tcopy $n`t$($e[3])"
+              }
+              "MUT`tcopy $n`texit $code`t$([int]$clock.Elapsed.TotalSeconds) s"
+              if ($missed -gt 0) { $said.Substring(0, [Math]::Min(2500, $said.Length)) }
+            }
+            foreach ($file in $kept.Keys) { [IO.File]::WriteAllText("$PWD/$file", $kept[$file]) }
+          }
+          "MUT`t$faults faults in $n copies, $wrong not noticed"
+          if ($wrong -gt 0) { throw "$wrong faults were not noticed" }
+          $global:LASTEXITCODE = 0
       # The scan review used with a real mouse pointer and real keys, in a copy of the app that is thrown away.
       # The second run uses a copy where clicks get lost: it proves that the steps can fail.
       - name: Try the scan review with a real mouse pointer

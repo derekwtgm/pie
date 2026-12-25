@@ -63,6 +63,8 @@ public partial class Main
             line.Text="Comparing your rooms with the other sheets…";
             var (job,readings,levels)=(current,notes,heightLevels);
             elsewhere=await Task.Run(()=>pdf.HeightsElsewhere(job,readings,levels,cancel.Token));
+            // Stopped at the last moment: the list does not open any more.
+            cancel.Token.ThrowIfCancellationRequested();
         }
         catch(OperationCanceledException){Status.Text="Height reading cancelled. Nothing changed.";return;}
         catch(Exception ex){Error(ex);return;}

@@ -14,6 +14,24 @@ public partial class Main
         Trace Lid(double x) => new(Guid.NewGuid(), 1, true, [new(x, 150), new(x + 100, 150), new(x + 100, 270), new(x, 270)], 0, 1, []);
         var women = Lid(260); var office = Lid(150);
         await LoadProject(Documents.Sample(true) with { Id = Guid.NewGuid(), Drawing = "links.pdf", Pages = 2, Traces = [women, office], Scales = new() { [1] = new(new(0, 0), new(100, 0), 10) } }, s => s.Write(LinkDrawing()));
+        // Esc and the X stop the reading as Cancel does: no list opens, nothing changes and the app can be used again.
+        foreach (bool key in new[] { true, false })
+        {
+            bool opened = false, pressed = true;
+            checkingHeights = (d, _) => { opened = true; d.Close(); };
+            try
+            {
+                AutoHeights(this, new RoutedEventArgs());
+                var progress = OwnedWindows.OfType<Window>().SingleOrDefault(w => w.Title == "Reading heights");
+                Rules.Require(progress != null && busy && !IsEnabled, "Auto heights does not show that it is reading.");
+                if (key) pressed = Send(((StackPanel)progress!.Content).Children.OfType<Button>().Single(), System.Windows.Input.Key.Escape); else progress!.Close();
+                for (int i = 0; i < 300 && (busy || !IsEnabled); i++) await Task.Delay(100);
+                await Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+                Rules.Require(pressed && !opened && !busy && IsEnabled && !progress.IsVisible && Status.Text == "Height reading cancelled. Nothing changed.",
+                    $"{(key ? "Esc" : "The X")} does not stop Auto heights: {(pressed ? opened ? "the list opened" : Status.Text : "the small window did not get the keyboard")}");
+            }
+            finally { checkingHeights = null; }
+        }
         string failure = "The Auto heights window did not open.";
         var done = new TaskCompletionSource();
         checkingHeights = (d, rows) =>
