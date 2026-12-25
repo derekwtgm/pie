@@ -3,7 +3,7 @@ Drywall Estimator Pro 0.2.3.9 - regression test results
 
 1. Automated checks
    Linux build container:            3146 checks passed, 0 failed. 0.2.3.8 had 2747.
-   Windows CI (commit 8d790f7):      3146 checks passed, 0 failed.
+   Windows CI (commit eb1dd42):      3146 checks passed, 0 failed.
    The release build runs these checks again: see Windows-Validation-Results.txt.
    Windows of the app:               The installed app opens its own windows and works through Pick height, the frames, the review
                                      with going back, every question before a scan ends, and a height from a finish schedule.
