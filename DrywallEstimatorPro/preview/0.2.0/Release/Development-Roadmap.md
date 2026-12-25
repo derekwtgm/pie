@@ -22,7 +22,7 @@ What that test showed, in the order it matters:
 4. **Bathrooms are still cut off** (8 of 33, 2 with no warning). To do: look for the sign of a tub or a shower inside and beside the outline before saying nothing, and do the same for stairs.
 5. **The same floor more than once on a page.** To do: notice it, and ask for a frame.
 6. **Rooms Find room refuses or cuts:** furniture, floor hatch and grey walls (4 of 25), slanted walls (2), tile lines and counters (2), closets with their own walls (2).
-7. **Heights printed as text that are missed:** dimension lines with a number and no word (27 of 101), bare heights on ceiling plans (10), raised inches (9), HEIGHT (TYP), TO BE, and fractions that the PDF stores in pieces.
+7. **Heights printed as text that are missed:** dimension lines with a number and no word (27 of 101), bare heights on ceiling plans (10), raised inches (9), HEIGHT (TYP), TO BE, and fractions that the PDF stores in pieces. Auto heights can also drop such a fraction: on 322 drawings at 4 of 5,812 heights that could be compared.
 8. **Lettering drawn as lines** (21 rooms). To do: say that a sheet cannot be read, or use text recognition there.
 9. **Plans and schedules in separate PDFs** (9 rooms). To do: look in the other PDFs of the job.
 10. **Still open from before:** inside walls drawn hatched or dashed, room names the app does not know (ENTRY, LOBBY, CORRIDOR, GREAT ROOM, LOFT), and Auto heights does not know that an outline was doubtful. The search for words, the door and window tables, and the lists in the window Building takeoff do not repair torn lettering yet.

@@ -27,7 +27,7 @@ These figures come from 35 projects the app had never seen: 87 measured rooms, 2
 - 9 ft written with other accents, inches printed as a small raised number, sizes that run together without inch marks (10'6X5'0) and 274cm are not read. Type them.
 - Many PDFs store a fraction in pieces, and some put every letter on the sheet by itself. The app puts these together again: 7'-1 1 2" is read as 7'-1 1/2", and 8'-03 4" as 8'-0 3/4". Where Pick height sees that a part is missing, or that two readings are possible, it fills in nothing. **It does not always see it.** In slanted lettering, in text that stands upside down, and where the PDF holds the inches before the feet, the inches or a fraction can still be lost without a word. Compare every figure in the box with the picture, and with the metres if they are printed there. Inches that run into something else (10'6X5'0) or have a foot mark (7'6') are not read, and nothing is filled in.
 - **Pick height also reads numbers that are covered on the drawing,** for example by a coloured area. If the picture shows no number there, do not use the value.
-- Auto heights puts fewer of these fractions together. An 8'-0 3/4" whose 4" is a text of its own can still be read as 8'-3" there, and such a row can start ticked.
+- Auto heights puts fewer of these fractions together. An 8'-0 3/4" whose 4" is a text of its own can still be read as 8'-3" there, and such a row can start ticked. On 322 drawings it dropped the fraction at 4 of 5,812 heights that could be compared with a click on the same place, each time less than an inch (7'-10 for 7'-10 1/2").
 - Still torn apart are letters on a round seal, text that was put on the sheet upside down letter by letter, and some numbers printed twice on top of each other. The search for words, the door and window tables, and the lists in the window **Building takeoff** (sheets with their scales, notes about board and heights, specifications) do not repair torn lettering yet. So a scale in that list can be wrong or missing: check it on the sheet.
 - **A range gives the number you clicked.** 8'-0"-9'-0" gives 8'-0" on the left and 9'-0" on the right. The other number is there as a button, but nothing says that it is a range.
 - Millimetres under 1000 without a unit give nothing. Always click the number itself. A click on words farther along the line of a number gives nothing. But a click on a line of words that has no number can fill in a number from the line right above or below it, and the app does not say so. In slanted lettering a click on the words can take the number of the line. The frame in the picture shows what was read.
@@ -385,7 +385,7 @@ These figures come from 39 projects and 91 rooms the app had never seen (Bluepri
 - Unsigned development preview. Back up your projects before opening them.
 
 **Earlier limitations that 0.2.3.2 changes**
-- Metric ceiling tags with a legend (ACT-1, GWB-1, SWC-1) are now read. Raised and stacked fractions are kept at full precision.
+- Metric ceiling tags with a legend (ACT-1, GWB-1, SWC-1) are now read. Some raised and stacked fractions are read too. Where the PDF stores a fraction in pieces, the height can be missing or wrong (see 0.2.3.9 above).
 - Scanned pages are read by OCR when they have no text layer.
 - Differences between compatible elevations (100.000 m to 103.050 m = 10.007 ft) and dimensions printed between two level markers are now calculated. An absolute elevation is never used as a wall height.
 - High work is no longer whole-face only.
