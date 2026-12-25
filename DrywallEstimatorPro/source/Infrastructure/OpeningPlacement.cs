@@ -20,20 +20,14 @@ public sealed partial class Blueprint
                 text=FPDFText_LoadPage(page);
                 int n=text==0?0:FPDFText_CountChars(text);
                 if (n<=0 || n>250000) return [];
-                var chars=new char[n];
-                for(int i=0;i<n;i++)
-                {
-                    if(i%512==0) token.ThrowIfCancellationRequested();
-                    uint code=FPDFText_GetUnicode(text,i);
-                    chars[i]=code<=65535?(char)code:' ';
-                }
+                var letters=Letters(page,text,n);
                 var result=new HashSet<PlanMark>();
-                foreach(Match m in Regex.Matches(new string(chars),"""(?<![\w.'"/-])[A-Za-z0-9][-A-Za-z0-9]{0,4}(?![\w.'"/-])"""))
+                foreach(Match m in Regex.Matches(string.Concat(letters.Select(g=>g.C)),"""(?<![\w.'"/-])[A-Za-z0-9][-A-Za-z0-9]{0,4}(?![\w.'"/-])"""))
                 {
                     token.ThrowIfCancellationRequested();
                     if(!tags.Contains(m.Value)) continue;
-                    int i=m.Index+m.Length/2;
-                    if(FPDFText_GetCharBox(text,i,out var l,out var r,out var b,out var t)==0) continue;
+                    var (_,boxed,l,r,b,t)=letters[m.Index+m.Length/2];
+                    if(!boxed) continue;
                     if(FPDF_PageToDevice(page,0,0,100000,(int)Math.Round(100000*ratio),0,(l+r)/2,(b+t)/2,out int x,out int y)!=0)
                         result.Add(new(m.Value.ToUpperInvariant(),new(x/100d,y/100d)));
                 }

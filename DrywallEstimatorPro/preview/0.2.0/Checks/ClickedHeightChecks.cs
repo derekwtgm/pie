@@ -46,6 +46,54 @@ public static class ClickedHeightChecks
             && Is(Read(Flat("9'-83 4\"")), 9 + 8.75m / 12, "9'-8 3/4\"") && Is(Read(Flat("5'-1015 16\"")), 5 + 10.9375m / 12, "5'-10 15/16\"") && Is(Read(Flat("5'-113 4\" [1.82m]")), 5 + 11.75m / 12, "5'-11 3/4\"") && Is(Read(Flat("8'-03 4 [2.46m]")), 8 + .75m / 12, "8'-0 3/4\"") && Is(Read(Flat("7'-1 1 2")), 7 + 1.5m / 12, "7'-1 1/2\""));
         bool Part(string text) => Read(Flat(text)) is { Kind: ClickKind.Nothing, Choices.Count: 0 } none && none.Said.StartsWith("Only a part of the number could be read: ");
         Check("... with two possible readings, or with its top number missing, nothing is filled in", new[] { "8'-115 16\"", "8'-13 16\"", "8'-11 2\"", "4'-10 2", "9'-8 4", "8'-1 2\" [2.48m]", "7'-1 2 4\"", "CLG HT 9'-8 4\"" }.All(Part));
+        Check("... and in one text also with words behind it, and with both figures of the fraction run together", Is(Read(Flat("8'-03 4 A.F.F.")), 8 + .75m / 12, "8'-0 3/4\"") && Is(Read(Flat("(8'-0 3 4)")), 8 + .75m / 12, "8'-0 3/4\"")
+            && Is(Read(Flat("9'-6 34\"")), 9 + 6.75m / 12, "9'-6 3/4\"") && Is(Read(Flat("HIGHEST POINT 22'-10 34\" [6.96]")), 22 + 10.75m / 12, "22'-10 3/4\"") && Is(Read(Flat("7'-2 1516\"")), 7 + 2.9375m / 12, "7'-2 15/16\""));
+        TextPiece rowOf = Flat("7'-6\"7'-1112\" 3'-412\""), broken = Flat("8'-6\" 8'-11516\" 9'-0\"");
+        ClickedPrint At(TextPiece p, double part) => ClickedHeight.Read([p], new(p.At.X + part * p.W, p.At.Y));
+        Check("... in a row each number is read on its own", Is(At(rowOf, -.4), 7.5m, "7'-6\"") && Is(At(rowOf, 0), 7 + 11.5m / 12, "7'-11 1/2\"") && Is(At(rowOf, .4), 3 + 4.5m / 12, "3'-4 1/2\"") && Is(Read(Flat("5'-412\" CLR")), 5 + 4.5m / 12, "5'-4 1/2\""));
+        Check("... fine fractions are read, and a number with a fraction that cannot be read is not given without it", Is(Read(Flat("(17'-4 105/128\")")), 17 + (4 + 105m / 128) / 12, "17'-4 105/128\"") && Is(At(Flat("11' - 5 191/256\""), -.4), 11 + (5 + 191m / 256) / 12, "11'-5 191/256\"")
+            && new[] { -.45, -.2, 0, .3 }.All(x => At(Flat("9'-4 7/100\""), x) is { Kind: ClickKind.Nothing, Choices.Count: 0 }) && Is(At(Flat("7'-6 1/2\"6 1/2\""), -.3), 7 + 6.5m / 12, "7'-6 1/2\""));
+        Check("... also with a space at the stroke", Is(Read(Flat("9'-0 3 /4\"")), 9 + .75m / 12, "9'-0 3/4\"") && Is(Read(Flat("8' - 1 1 / 2\" A.F.F.")), 8 + 1.5m / 12, "8'-1 1/2\"") && Is(Read(Flat("12'-7 7 /8 (3.86)")), 12 + 7.875m / 12, "12'-7 7/8\""));
+        Check("... and a click on one that cannot be read does not give the number beside it", Is(At(broken, -.4), 8.5m, "8'-6\"") && Is(At(broken, .42), 9, "9'-0\"")
+            && new[] { -.1, 0, .1 }.All(x => At(broken, x) is { Kind: ClickKind.Nothing, Choices.Count: 0 } no && no.Said.StartsWith("\"8'-11516\"\" was read there")));
+        Check("... also where they run into the inches, if only one reading is possible, and where the stroke comes last", Is(Read(Flat("11'-214\"")), 11 + 2.25m / 12, "11'-2 1/4\"") && Is(Read(Flat("4'-1118\"")), 4 + 11.125m / 12, "4'-11 1/8\"")
+            && Is(Read(Flat("24'-1114\" [7.60m]")), 24 + 11.25m / 12, "24'-11 1/4\"") && Is(Read(Flat("9'-034\"")), 9 + .75m / 12, "9'-0 3/4\"") && Is(Read(Flat("9' - 9 1 2/ \"")), 9 + 9.5m / 12, "9'-9 1/2\"")
+            && new[] { "8'-11516\"", "8'-100\"", "8'-124\"" }.All(t => Read(Flat(t)) is { Kind: ClickKind.Nothing, Choices.Count: 0 }));
+        Check("... inches lettered 03 without an inch mark, or a figure left over at the end, are only a part of a number", new[] { "8'-03", "14'05", "8'-03 WIDE", "9'-0 3", "9'-6 35\"", "8'-3 3 [2.53m] 9'-0 1", "37'-3 1 4/", "9'-6 1/" }.All(Part)
+            && Is(Read(Flat("14'-03\"")), 14.25m, "14'-03\"") && Is(Read(Flat("8'-03 1/2\"")), 8 + 3.5m / 12, "8'-03 1/2\"") && Is(Read(Flat("9'-0")), 9, "9'-0\"") && Is(Read(Flat("10'-00")), 10, "10'-00\""));
+
+        // Places and sizes as they stand in real drawings.
+        static TextPiece Box(string text, double x, double y, double size, double w, double h) => new(text, new(x, y), size) { W = w, H = h };
+        TextPiece[] over = [Box("11'-9", 380.8, 230.8, 2.4, 8.1, 2.4), Box("1", 385.6, 229.4, 2.4, 1, 2.4), Box("2", 385.9, 232.4, 2.4, 1.8, 2.4), Box("\"", 387.6, 230, .8, .8, .7)],
+            risingUp = [Box("10'-6", 414.5, 109, 2.6, 2.6, 7.2), Box("7", 413.6, 104.7, 1.9, 1.9, 1.3), Box("8\"", 414.9, 102.1, 1.9, 3.3, 2.8)], both = [Box("9'-10", 437.1, 430.5, 2.8, 2.8, 8.1), Box("34\"", 437.3, 424.6, 2.8, 6.6, 3.4)],
+            lower = [Box("7'-7", 476.5, 207.4, 2.6, 6.2, 2.7), Box("1", 479.6, 206.6, 1.3, .5, 1.3), Box("2\"", 480.2, 207.4, 1.3, 1.9, 2.9)], narrow = [Box("9'-2", 193.5, 383.8, 1.9, 5.5, 1.9), Box("34\"", 197.7, 383.5, 1.3, 1.3, 3.9)], stroke = [Box("10'-6", 749, 123.6, 2.4, 2.4, 6.6), Box("3/4\"", 749, 116.4, 2.4, 2.5, 5.4)],
+            bracketed = [Box("9'-4", 719.6, 323.4, 3.3, 5.8, 3.4), Box("1", 723.1, 321.9, 2.9, .9, 2.9), Box("4\" [2.85m]", 732.6, 323.9, 3.3, 16.3, 4.6)],
+            down = [Box("9'-03", 165.5, 554.9, 2.2, 4.8, 6.8), Box("4\"", 166.1, 560, 2.2, 3.8, 2.1)], downOver = [Box("35'-5", 604, 448, 2.3, 4.6, 6), Box("3", 607.5, 450.7, 1.7, 1.7, 1.5), Box("4", 605.3, 452, 1.6, 1.6, 1.5), Box("\"", 607, 451.7, .8, .8, .7)];
+        Check("a fraction whose figures are texts of their own belongs to the inches", Is(Read(over), 11 + 9.5m / 12, "11'-9 1/2\"") && Is(Read(risingUp), 10 + 6.875m / 12, "10'-6 7/8\"")
+            && Is(Read(both), 9 + 10.75m / 12, "9'-10 3/4\"") && Is(Read(lower), 7 + 7.5m / 12, "7'-7 1/2\"") && Is(Read(Flat("4'-3"), Flat("1 \"", 505, 499, 1.6), Flat("4", 504.8, 501.2, 1.6)), 4 + 3.25m / 12, "4'-3 1/4\"") && Is(Read(narrow), 9 + 2.75m / 12, "9'-2 3/4\"") && Is(Read(stroke), 10 + 6.75m / 12, "10'-6 3/4\"") && Is(Read(bracketed), 9 + 4.25m / 12, "9'-4 1/4\"")
+            && Is(Read(Flat("9'-0 3"), Flat("4\"", 506.5, 500.8, 2)), 9 + .75m / 12, "9'-0 3/4\"") && Is(Read(Flat("9'-4"), Flat("1", 505, 499, 1.7), Flat("/2\"", 507, 501, 2)), 9 + 4.5m / 12, "9'-4 1/2\"") && Is(Read(Flat("9'-4"), Flat("\"", 504.5, 499, 1)), 9 + 4m / 12, "9'-4\""));
+        Check("... also where the text runs down the sheet", Is(Read(down), 9 + .75m / 12, "9'-0 3/4\"") && Is(Read(downOver), 35 + 5.75m / 12, "35'-5 3/4\""));
+        Check("... also where every piece has the same size", Is(Read(Box("6'-0", 201.9, 381.2, 2.1, 2.1, 4.5), Box("1", 200.4, 378.1, 2.1, 2.1, .8), Box("2", 203.1, 378.1, 2.1, 2.1, 1.4), Box("\"", 201.2, 376.8, .8, .8, .8)), 6 + .5m / 12, "6'-0 1/2\""));
+        Check("... and a click on the fraction gives the whole number", new[] { over, risingUp, both, lower, narrow, stroke, down, downOver }.All(p => ClickedHeight.Read(p, p[1].At) is { Kind: ClickKind.Height } f && f.Height == Read(p).Height));
+        Check("... a lower figure that belongs to this number is taken where the text goes on with the next one", ClickedHeight.Read([Flat("9'-8"), Flat("5", 505, 499, 2), Flat("8\" 1", 508.3, 500.6, 2.2)], new(500, 500)) is var chain && Is(chain, 9 + 8.625m / 12, "9'-8 5/8\"") && Is(Read(Flat("3'-1"), Flat("1", 504.4, 498.8, 2.2), Flat("4\" 2\"", 508.1, 500.3, 2.2)), 3 + 1.25m / 12, "3'-1 1/4\"")
+            && new[] { Flat("3'-3 1"), Flat("2\" 5'-6\"", 511.5) } is var two && Is(ClickedHeight.Read(two, new(500, 500)), 3 + 3.5m / 12, "3'-3 1/2\"") && Is(ClickedHeight.Read(two, new(513, 500)), 5.5m, "5'-6\""));
+        bool Lacks(params TextPiece[] pieces) => Read(pieces) is { Kind: ClickKind.Nothing, Choices.Count: 0 } none && none.Said.StartsWith("Only a part of the number could be read: ");
+        Check("... and where one of its figures is not found nothing is filled in", Lacks(Box("8'-11", 676.4, 325.2, .8, 1.6, 2.6), Box("4\"", 677.3, 323.6, .9, 1.1, 1.3)) && Lacks(Box("48'-11", 449.7, 30.2, 2.4, 8, 2.5), Box("1", 455.2, 28.6, 2.3, .6, 2.3))
+            && Lacks(Flat("9'-6"), Flat("4\" STUDS", 511, 500)) && Lacks(Flat("5'-9"), Flat("1", 505, 499, 1.5), Flat("\"", 506.5, 498.5, 1)));
+        Check("... a figure further away, on another line, or that is no part of a fraction does not count", new[] { Flat("4\"", 509.5), Flat("5/8\"", 505, 496), Flat("101", 506.5), Flat("12", 506), Flat("2", 505.5), Flat("35\"", 506.5) }.All(p => Is(Read(Flat("9'-0"), p), 9, "9'-0\"")));
+        Check("... and a fraction between two numbers belongs to the one before it", Is(Read(Up("9'-0", 500, 500), Up("3/4\"", 500, 507.5), Up("8'-2", 500, 514.5)), 9, "9'-0\""));
+        TextPiece[] upsideDown = [Box("9'-7", 487.6, 516.2, 4.8, 13.4, 5.2), Box("1/2\"", 470.9, 516.2, 5, 15.2, 5.2)], atAngle = [Box("20' - 10", 503.8, 209.6, 2.5, 4.4, 10), Box("5/8\" (6367MM)", 507.7, 194.2, 2.5, 7.2, 19.6)],
+            bracket = [Box("(20'-6", 345.8, 373.8, 3.1, 6.3, 9.4), Box("1/2\")", 350.4, 365.1, 2.9, 6.2, 7.5)], nextLine = [Box("45'-10", 848.3, 333.1, 2.6, 2.7, 9.7), Box("3/4\"", 852.6, 333.1, 2.7, 2.7, 6)];
+        Check("a whole fraction beside its number is added where the text is upside down or at an angle, or where it stands on the next line", Is(Read(upsideDown), 9 + 7.5m / 12, "9'-7 1/2\"") && Is(Read(atAngle), 20 + 10.625m / 12, "20'-10 5/8\"")
+            && Is(Read(bracket), 20 + 6.5m / 12, "20'-6 1/2\"") && Is(Read(nextLine), 45 + 10.75m / 12, "45'-10 3/4\"") && Is(Read(Flat("8'-6"), Flat("1/2\"", 500, 504)), 8 + 6.5m / 12, "8'-6 1/2\"") && Is(ClickedHeight.Read(nextLine, nextLine[1].At), 45 + 10.75m / 12, "45'-10 3/4\""));
+        Check("... not one above it, further away or with words behind it", new[] { Flat("1/2\"", 500, 496), Flat("1/2\"", 504.5, 504), Flat("1/2\"", 500, 506.5), Flat("1/2\"", 490), Flat("5/8\" GWB", 500, 504), Flat("3/5\"", 500, 504) }.All(p => Is(Read(Flat("8'-6"), p), 8.5m, "8'-6\"")));
+        // Boxes that lie over each other, as they stand in real drawings; the second is a tag printed over a dimension.
+        TextPiece[] crowded = [Box("NG 26.50'", 259.6, 538.7, 3.1, 13.4, 9.9), Box("FG 39.10'", 256.3, 543.2, 3.1, 13, 9.7), Box("FG 38.10'", 253.9, 546.8, 3.1, 13, 9.7)],
+            covered = [Box("2'-71", 562.9, 338.2, 2, 6.2, 3.3), Box("2\"", 567.8, 338.9, 2, 2.3, 3.3), Box("C.H. 9'-0\"", 566.1, 336.8, .9, 14.8, 2.7)], beside = [Up("8'-0\"", 500, 500), Up("9'-6\"", 502, 500)],
+            slanted = [Box("4-2X4", 504.3, 507.1, 2.9, 8, 8), Box("6'-5", 506.9, 503.5, 2.6, 2.6, 5.5), Box("1", 505.9, 500.3, 1.9, 1.9, .9), Box("2\"", 507.2, 497.9, 1.9, 3.2, 2.8)];
+        static bool Gives(TextPiece[] lines, int i, decimal feet) => new[] { lines, [.. lines.Reverse()] }.All(l => ClickedHeight.Read(l, lines[i].At) is { Choices: [var c, ..] } && Math.Abs(c.Feet - feet) < .0005m);
+        Check("where the boxes of prints lie over each other the print in the middle of the click is read, whichever was drawn first", Gives(crowded, 0, 26.5m) && Gives(crowded, 1, 39.1m) && Gives(crowded, 2, 38.1m)
+            && Gives(covered, 2, 9) && Gives(beside, 0, 8) && Gives(beside, 1, 9.5m) && Gives(slanted, 1, 6 + 5.5m / 12));
         Check("... and a number behind a complete height does not count", Is(Read(Flat("8'-0\" 4")), 8, "8'-0\"") && Is(Read(Flat("9'-6 2 LAYERS")), 9.5m, "9'-6\"") && Read(Flat("24'4 8'0")).Choices.Count == 2);
         Check("turned text with an inline fraction is one print", Is(ClickedHeight.Read([Up("8'-1", 500, 500), Up("1/8\"", 500, 493.5)], new(500, 500)), 8 + 1.125m / 12, "8'-1 1/8\""));
         TextPiece[] letters = [.. "2.74".Select((c, i) => new TextPiece(c.ToString(), new(c == '.' ? 501 : 500, 503 - 1.4 * i), c == '.' ? .4 : 2) { W = c == '.' ? .4 : 2, H = c == '.' ? .4 : 1.2 })];
@@ -224,6 +272,89 @@ public static class ClickedHeightChecks
         var printed = await Sheet(0); var hidden = await Sheet(3);
         Check("the text a scanner put on the page is said to be recognized text, and printed text is not", Is(printed, 9, "9'-0\"") && printed.Method == null && Is(hidden, 9, "9'-0\"") && hidden.Method == OcrText.Method && hidden.Said.Contains("check every digit", StringComparison.Ordinal));
 
+        // Every character is put on the sheet by itself, as some drawing programs do. PDFium then breaks lines in the middle and, when the line is slanted, leaves out the second of two equal characters.
+        static (string Text, double X, double Y, double Turn, double Em) Put(string text, double turn, double along = 0, double across = 0, double em = 10, double left = 300)
+        {
+            double c = Math.Cos(turn * Math.PI / 180), s = Math.Sin(turn * Math.PI / 180);
+            return (text, left + along * c - across * s, 300 + along * s + across * c, turn, em);
+        }
+        static double Width(char letter) => 10 * (letter switch { '\'' => .191, '"' => .355, '-' => .333, ' ' or '/' or '.' => .278, 'H' or 'D' => .722, 'A' or 'P' or 'Y' => .667, 'G' or 'O' => .778, 'T' => .611, _ => .556 });
+        // The size in the font operator may be any number, because the matrix brings the letters to 10 points. PDFium measures with it all the same.
+        static async Task<List<TextPiece>> Lettered(int font, bool form, params (string Text, double X, double Y, double Turn, double Em)[] prints)
+        {
+            var content = new System.Text.StringBuilder($"BT /F {font} Tf\n");
+            foreach (var (text, left, bottom, turn, em) in prints)
+            {
+                double x = left, y = bottom, c = Math.Cos(turn * Math.PI / 180) * em / font, s = Math.Sin(turn * Math.PI / 180) * em / font;
+                // Letters in braces are put on the sheet together.
+                foreach (System.Text.RegularExpressions.Match part in System.Text.RegularExpressions.Regex.Matches(text, "{.+?}|."))
+                {
+                    string letters = part.Value.Trim('{', '}');
+                    if (letters != " ") content.Append(FormattableString.Invariant($"{c:0.#######} {s:0.#######} {-s:0.#######} {c:0.#######} {x:0.###} {y:0.###} Tm ({letters}) Tj\n"));
+                    x += letters.Sum(Width) / 10 * font * c; y += letters.Sum(Width) / 10 * font * s;
+                }
+            }
+            content.Append("ET"); string page = form ? "/X Do" : content.ToString();
+            string raw = "%PDF-1.4\n1 0 obj <</Type/Catalog/Pages 2 0 R>> endobj\n2 0 obj <</Type/Pages/Kids[3 0 R]/Count 1>> endobj\n"
+                + "3 0 obj <</Type/Page/Parent 2 0 R/MediaBox[0 0 1000 700]/Contents 4 0 R/Resources<</Font<</F 5 0 R>>/XObject<</X 6 0 R>>>>>> endobj\n"
+                + $"4 0 obj <</Length {page.Length}>> stream\n{page}\nendstream endobj\n5 0 obj <</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>> endobj\n"
+                + $"6 0 obj <</Type/XObject/Subtype/Form/BBox[0 0 1000 700]/Resources<</Font<</F 5 0 R>>>>/Length {content.Length}>> stream\n{content}\nendstream endobj\ntrailer <</Size 7/Root 1 0 R>>\n%%EOF\n";
+            using var sheet = await Blueprint.Open(s => s.Write(System.Text.Encoding.ASCII.GetBytes(raw)));
+            return sheet.Pieces(1).Lines;
+        }
+        var turns = new List<string>(); int[] angles = [0, 8, 20, 45, -35, 60, 70, 90, -65, -90];
+        async Task Reads(int font, string wanted, params (string Text, double X, double Y, double Turn, double Em)[] prints)
+        {
+            string got = string.Join(" | ", (await Lettered(font, false, prints)).Select(l => l.Text)); if (got != wanted) turns.Add($"{prints[0].Turn}/{font}: {got} instead of {wanted}");
+        }
+        void AllRead(string name) { Check(name + string.Concat(turns.Select(t => " " + t)), turns.Count == 0); turns.Clear(); }
+        string[] doubled = ["22'-11 5/8\"", "11'-0\"", "100", "HALL", "8'-8\"", "1111", "9'-11", "8'8\"", "5 5/8\"", "3.33", "300"];
+        foreach (int font in new[] { 1, 40, 1000 }) foreach (int turn in angles) await Reads(font, string.Join(" | ", doubled), [.. doubled.Select((t, i) => Put(t, turn, left: 100 + 80 * i))]);
+        // The marks of the inches are put on the sheet in another order, the second one last.
+        foreach (int turn in new[] { 45, 60, -65 }) await Reads(40, "8''W", Put("8", turn), Put("'", turn, 5.56), Put("W", turn, 9.38), Put("'", turn, 7.47));
+        AllRead("lettering that was put on the sheet character by character is read whole at every angle, also two equal characters beside each other");
+        var once = await Lettered(40, false, Put("9'-11\"", 45)); var inside = await Lettered(40, true, Put("9'-11\"", 60));
+        Check("... at their places, so that a click finds them, and in a drawing that was placed on the sheet as a whole", once is [{ } only] && Is(ClickedHeight.Read(once, only.At), 9 + 11m / 12, "9'-11\"") && only.W is > 17 and < 21 && only.H is > 20 and < 25 && only.At.Distance(new(304.8, 388.6)) < 1 && inside is [{ Text: "9'-11\"" }]);
+        foreach (int font in new[] { 1, 40, 1000 }) foreach (int turn in angles)
+        {
+            foreach (string text in new[] { "69", "103", "2743", "20'-3", "9'-11", "8'-8", "HALL" }) foreach (double by in new[] { 0, font == 1 ? .1 : .3 }) await Reads(font, text, Put(text, turn), Put(text, turn, by, by));
+            // A shadow, printed before each letter.
+            double gone = 0; var shaded = new List<(string Text, double X, double Y, double Turn, double Em)>(); foreach (char c in "GOOD69") { shaded.Add(Put($"{c}", turn, gone + .4, -.4)); shaded.Add(Put($"{c}", turn, gone)); gone += Width(c); }
+            await Reads(font, "GOOD69", [.. shaded]);
+        }
+        foreach (int turn in new[] { 45, 60, 70 }) await Reads(40, "6'-9", Put("6'-9", turn), Put("6'-9", turn, 1.5));
+        // PDFium also leaves out a whole text that follows an equal one. That stays lost, but no single letter of it is put in.
+        foreach (int turn in new[] { 60, -60 }) await Reads(1000, "8'", Put("{8'}{8'}", turn));
+        // PDFium keeps both prints of a longer text. Neither of them loses a figure.
+        foreach (int turn in new[] { 45, 60, -65 }) await Reads(40, "22'-11 5/8\" | 22'-11 5/8\"", Put("22'-11 5/8\"", turn), Put("22'-11 5/8\"", turn));
+        AllRead("... and a text that is printed twice in one place, or with a shadow, is not doubled");
+        double tail = "9'-0".Sum(Width); foreach (int turn in new[] { 70, -65 }) await Reads(40, "9'-0 | TYP", Put("9'-0", turn), Put("TYP", turn, tail + 2.5, em: 6));
+        foreach (int turn in new[] { 45, 60, -65 })
+        {
+            await Reads(40, "9'-0 | 3", Put("9'-0", turn), Put("3", turn, tail + 2.5, 3)); await Reads(40, "9'-0 | 8'-0", Put("9'-0", turn), Put("8'-0", turn, tail + 7)); await Reads(40, "9'-0 | 10", Put("9'-0", turn), Put("10", turn, -11.12)); await Reads(40, "9 | 10", Put("9", turn), Put("10", turn, -14));
+        }
+        await Reads(40, "1", Put("1", 0), Put("1", 0, 0, -4));
+        foreach (int turn in new[] { 85, 95, 60 }) await Reads(40, "9'-0 | TYP", Put("9'-0", 90), Put("TYP", 90, tail + .5) with { Turn = turn });
+        AllRead("... while a smaller note, a raised figure, a word in another direction and a number before or farther behind it stay by themselves, and a figure below it is not put into the line");
+        // Rules that no check above needs.
+        Check("a row of figures lettered one by one is read where one of them stands a little lower, and where another number stands above it", 
+            Read(Flat("2", 500, 500), Flat(".", 501.7, 500.9, 1), Flat("9", 502.8), Flat("0", 504.6), Flat("7", 503, 495.5)) is var dropped && Is(dropped, 2.9m / .3048m, "2.90 m")
+            && Read(Flat("2", 500, 500), Flat(".", 501.7, 500.5, 1), Flat("9", 502.8), Flat("0", 504.6), Flat("3", 500, 496.7), Flat("1", 502.8, 496.7), Flat("0", 504.6, 496.7)) is var stacked && Is(stacked, 2.9m / .3048m, "2.90 m"));
+        Check("a whole fraction printed over a number, straight beside one that runs at an angle, or behind one that has a top number already is not added to it", Is(Read(Flat("9'-0"), Flat("1/2\" [2.75]", 504)), 9, "9'-0\"")
+            && Is(Read(Box("9'-0", 500, 500, 2.5, 7, 7), Box("1/2\"", 500, 506, 2.5, 6, 5)), 9, "9'-0\"") && Lacks(Flat("9'-0 3"), Flat("1/2\"", 500, 504)));
+        Check("a note over the end of a number that runs up the sheet is not its fraction, and 3 over 4 in one square text is", Is(Read(Up("9'-0"), Flat("3/4\" PLYWOOD", 500, 494.5)), 9, "9'-0\"")
+            && Is(Read(Up("9'-0"), Box("3 4\"", 500, 494.5, 1.6, 3, 3)), 9 + .75m / 12, "9'-0 3/4\""));
+        Check("a figure to the right of a short number that runs up the sheet is not its fraction", Is(Read(Up("9'6"), Flat("34\"", 504.5)), 9.5m, "9'-6\""));
+        Check("a figure that starts inside the box of a number with raised figures is its fraction", Is(Read(Box("9'-2", 500, 500, .8, 8, 2.4), Box("34\"", 504.3, 500, .8, 3, 1.5)), 9 + 2.75m / 12, "9'-2 3/4\""));
+        Check("... and what stands behind or beside a complete fraction or its inch mark is no part of it", Is(Read(Flat("9'-2"), Flat("1", 504.2, 498.8, 1.6), Flat("2", 504.4, 501.2, 1.6), Flat("16", 506, 500, 1.6)), 9 + 2.5m / 12, "9'-2 1/2\"")
+            && new[] { Flat("5\"", 508, 500, 2), Flat("2", 507.6, 501.2, 2), Flat("2", 505.6, 500.2, 2) }.All(p => Is(Read(Flat("9'-2"), Flat("34\"", 505, 500, 2), p), 9 + 2.75m / 12, "9'-2 3/4\"")) && Lacks(Flat("9'-2"), Flat("4\"", 505, 500.8, 2), Flat("2\"", 505.6, 498, 2)));
+        Check("... and two figures of which the left one stands lower are no fraction", Is(Read(Flat("9'-2"), Flat("1", 504.2, 501.2, 1.6), Flat("2", 505.5, 498.8, 1.6)), 9 + 2m / 12, "9'-2\""));
+        Check("... and a lower figure that starts under the inches is found, but an odd figure behind a number that has its top number already is not taken for more of it", Is(Read(Flat("10'-6"), Flat("3", 504, 498.9, 1.6), Flat("4\"", 501.9, 500.9, 1.6)), 10 + 6.75m / 12, "10'-6 3/4\"")
+            && Lacks(Flat("9'-0 3"), Flat("5\" [2.75M]", 511, 500, 2)));
+        Check("21316\" behind the feet is 2 13/16 inches, because there are no 21", Is(Read(Flat("8'-21316\"")), 8 + 2.8125m / 12, "8'-2 13/16\""));
+        TextPiece sentence = Flat("9'-4 7/100\" AT THE TOP OF THE LOW STONE WALL AND 8'-0\" AT");
+        Check("a number that cannot be read is said only when the click is on it or right beside it", Is(At(broken, -.28), 8.5m, "8'-6\"") && At(sentence, -.42).Said.StartsWith("\"7/100\"\" was read there", StringComparison.Ordinal)
+            && At(sentence, -.05) is { Kind: ClickKind.Nothing, Choices.Count: 0, Said: "The click is on words. Click the number itself, or type the height yourself." });
         // ---- The height in the box
         Check("a typed height is read as in Heights", HeightPick.Read(" 9' 6\" ") == 9.5m && HeightPick.Read("2700 mm") == 2700 / 304.8m);
         Check("a wrong entry is refused in plain words", Message(() => HeightPick.Read("")) == "Type the height first." && Message(() => HeightPick.Read("abc")).StartsWith("\"abc\" is not a height.", StringComparison.Ordinal)

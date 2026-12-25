@@ -57,7 +57,8 @@ public static class ClickedHeight
         // Only what stands around the click matters, and a sheet can have ten thousand texts.
         var near = lines.Where(l => l.Size > 0 && l.Text.Length <= 400 && Away(l, at) <= 12 * Letter(l)).ToList();
         var all = Joined(near);
-        foreach (var line in all.Where(l => Away(l, at) <= Reach * Letter(l)).OrderBy(l => Away(l, at)))
+        // Boxes of prints can lie over each other. Then the print whose middle line is nearer to the click is the clicked one.
+        foreach (var line in all.Where(l => Away(l, at) <= Reach * Letter(l)).OrderBy(l => Away(l, at)).ThenBy(l => Aside(l, at)))
         {
             var text = Clean(line.Text);
             var found = Lengths(text);
@@ -89,6 +90,7 @@ public static class ClickedHeight
             ? read with { Said = $"{read.Said} Text recognition read \"{change.Raw}\"." } : read;
     }
 
+    static readonly Regex WithMark = new(@"[^\s\[\]()]*\d['""][^\s\[\]()]*", RegexOptions.CultureInvariant);
     static ClickedPrint Unread(TextPiece line, string text, string? method) => new(ClickKind.Nothing, "", line.Text.Trim(), [],
         (Half.IsMatch(text) ? $"Only a part of the number could be read: {text}. " : $"\"{Short(text)}\" was read there, but not as a length. ") + "Look at the picture and type the height yourself.") { Piece = line, Method = method };
     static string Short(string text) => text.Length > 60 ? text[..60].TrimEnd() + "…" : text;
@@ -98,12 +100,17 @@ public static class ClickedHeight
     static ClickedPrint? Answer(TextPiece line, string text, List<Length> found, Pt at, List<TextPiece> all, string? method)
     {
         double letter = Letter(line);
-        List<(Length Print, double Away)> Ranked(bool down) => found.Select(f => (f, Along(line, text, f, at, down))).OrderBy(x => x.Item2).ToList();
+        bool runsDown = false;
+        List<(Length Print, double Away)> Ranked(bool down) { runsDown = down; return found.Select(f => (f, Along(line, text, f, at, down))).OrderBy(x => x.Item2).ToList(); }
         var ranked = Ranked(false);
         // The place of a number inside a line is worked out from the widths of ordinary letters: a long line is off by some of them.
         double doubt = letter + .03 * Long(line);
         // A click on the words of a note, away from its number, is no click on the number.
         if (ranked[0].Away > Reach * letter + doubt && Turned(line) && text.Length <= 12) ranked = Ranked(true);
+        // A number that could not be read stands nearer to the click: the number beside it is not what was clicked.
+        var unread = WithMark.Matches(text).Where(m => !found.Any(f => f.Start < m.Index + m.Length && m.Index < f.End)).Select(m => new Length(m.Index, m.Index + m.Length, m.Value, []))
+            .Select(m => (Print: m, Away: Along(line, text, m, at, runsDown))).Where(m => m.Away < ranked[0].Away && m.Away <= Reach * letter).OrderBy(m => m.Away).Select(m => m.Print.Print).FirstOrDefault();
+        if (unread != null) return Unread(line, unread, method);
         if (ranked[0].Away > Reach * letter + doubt) return null;
         var first = ranked[0].Print;
         // The rules read capitals. The user is shown the letters as they are printed: 12 ft, not 12 FT.
@@ -186,6 +193,8 @@ public static class ClickedHeight
         double x = Math.Max(0, Math.Abs(at.X - p.At.X) - p.W / 2), y = Math.Max(0, Math.Abs(at.Y - p.At.Y) - p.H / 2);
         return Math.Sqrt(x * x + y * y);
     }
+    // From the click to the middle line of the print.
+    static double Aside(TextPiece p, Pt at) => Turned(p) ? Math.Abs(at.X - p.At.X) : Math.Abs(at.Y - p.At.Y);
     // The same line with the page turned a quarter to the right, so that text read from the bottom up runs from left to right.
     static TextPiece Quarter(TextPiece p) => p with { At = new(-p.At.Y, p.At.X), W = p.H, H = p.W };
     static TextPiece Back(TextPiece p) => p with { At = new(p.At.Y, -p.At.X), W = p.H, H = p.W };
@@ -195,11 +204,110 @@ public static class ClickedHeight
     {
         var upright = Dimensions.JoinTurned(near.Select(p => new PlacedText(p.Text, p.At, p.Size, p.W, p.H)).ToList())
             .Select(p => new TextPiece(p.Text, p.At, p.Size) { W = p.W, H = p.H }).ToList();
-        static List<TextPiece> Parts(IEnumerable<TextPiece> pieces) => Vertical.JoinFractions(Vertical.JoinFeet(Letters(pieces.ToList())));
-        // One figure does not show which way it is turned, so such pieces are tried both ways. Only what became longer counts as turned.
-        var turned = Parts(upright.Where(p => Turned(p) || p.Text.Trim().Length <= 3).Select(Quarter)).Where(p => p.W > 1.2 * p.H && p.Text.Trim().Length > 1).Select(Back).ToList();
-        return [.. Parts(upright.Where(p => !Turned(p))).Where(p => p.Text.Trim().Length > 3 || !turned.Any(t => Away(t, p.At) <= 0)), .. turned];
+        // A figure that a turned number has taken is no longer there for a level one, and the other way round.
+        List<TextPiece> taken = [];
+        List<TextPiece> Parts(IEnumerable<TextPiece> pieces, bool either) => Fractions(Vertical.JoinFractions(Fractions(Vertical.JoinFeet(Letters(pieces.ToList())), false, true, taken)), either, false, taken);
+        // One figure, or 3 over 4 in one text, does not show which way it is turned, so such pieces are tried both ways. Only what became longer counts as turned.
+        static bool Small(TextPiece p) => p.Text.Trim().Length <= 3 || Loose.IsMatch(Vertical.Normal(p.Text)) && Long(p) <= 3.2 * Math.Min(p.W, p.H);
+        var turned = Parts(upright.Where(p => Turned(p) || Small(p)).Select(Quarter), true).Where(p => p.W > 1.2 * p.H && p.Text.Trim().Length > 1).Select(Back).ToList();
+        var gone = taken.Select(Back).ToHashSet();
+        var level = Parts(upright.Where(p => (!Turned(p) || Small(p)) && !gone.Contains(p)), false);
+        return Further([.. level.Where(p => !Turned(p) && (p.Text.Trim().Length > 3 || !turned.Any(t => Away(t, p.At) <= 0))), .. turned.Where(p => !taken.Contains(p))]);
     }
+    // What the rules above do not reach: a whole fraction with its inch mark beside a number that ends in inches, where the text runs at an angle or upside
+    // down, or where the fraction has gone to the next line.
+    static readonly Regex Whole = new(@"^(?<n>\d{1,2}) ?/ ?(?<d>\d{1,2}) ?""(?: ?[\[()].*)?$", RegexOptions.CultureInvariant);
+    static List<TextPiece> Further(List<TextPiece> pieces)
+    {
+        foreach (var part in pieces.Where(p => p.W > 0 && p.H > 0 && Whole.Match(Vertical.Normal(p.Text)) is { Success: true } m && Fits(m.Groups["n"].Value, m.Groups["d"].Value)).ToList())
+        {
+            if (pieces.Where(a => a.W > 0 && a.H > 0 && Open.Match(Vertical.Normal(a.Text)) is { Success: true } open && !open.Groups["top"].Success && Continues(a, part)).MinBy(a => a.At.Distance(part.At)) is not { } number) continue;
+            double left = Math.Min(number.At.X - number.W / 2, part.At.X - part.W / 2), right = Math.Max(number.At.X + number.W / 2, part.At.X + part.W / 2),
+                top = Math.Min(number.At.Y - number.H / 2, part.At.Y - part.H / 2), bottom = Math.Max(number.At.Y + number.H / 2, part.At.Y + part.H / 2);
+            var whole = number with { Text = $"{number.Text.Trim()} {part.Text.Trim()}", At = new((left + right) / 2, (top + bottom) / 2), W = right - left, H = bottom - top };
+            pieces = [.. pieces.Where(p => p != part).Select(p => p == number ? whole : p)];
+        }
+        return pieces;
+    }
+    static bool Continues(TextPiece number, TextPiece part)
+    {
+        double x = part.At.X - number.At.X, y = part.At.Y - number.At.Y, apart = Math.Max(Math.Abs(x) - (number.W + part.W) / 2, Math.Abs(y) - (number.H + part.H) / 2);
+        if (apart > .8 * number.Size) return false;
+        // At an angle: the box of the number is higher and wider than its letters.
+        if (Math.Min(number.W, number.H) > 1.6 * number.Size) return Math.Abs(x) > .3 * number.Size && Math.Abs(y) > .3 * number.Size;
+        var (along, down) = Turned(number) ? (-y, x) : (x, y);
+        return Math.Abs(down) <= .3 * number.Size ? along < 0 : down > 0 && Math.Abs(along) <= .3 * Long(number);
+    }
+    // The figures of a fraction are often texts of their own, and not always small ones (Vertical.JoinFractions): 1 over 2, 34" or /2" right behind 6'-10,
+    // or only the 4" of 9'-03, where the top number has run into the inches. They are put behind the number in the order they are read, the top number
+    // first. Clean reads the whole, and Half refuses it when a part is missing. either: turned text can also run from the top down. whole: a top number alone
+    // is left as it is.
+    static readonly Regex Open = new(@"\d' ?-? ?\d{1,4}(?<top> \d{1,2})?$", RegexOptions.CultureInvariant),
+        Loose = new(@"^(?:(?<mark>"")|(?<f>(?:\d{1,2} ?/ ?|\d{1,2} |/ ?)?\d{1,4}) ?(?:(?<mark>"")(?:(?<rest>(?: ?[\[(]| [A-Z]).*)|(?<next> ?\d.*))?)?)$", RegexOptions.CultureInvariant),
+        Figures = new(@"^(?:(?<n>\d{1,2})[ /])?(?<d>\d{1,2})$", RegexOptions.CultureInvariant);
+    static List<TextPiece> Fractions(List<TextPiece> pieces, bool either, bool whole, List<TextPiece> taken)
+    {
+        var loose = pieces.Where(p => p.W > 0 && p.H > 0).Select(p => (Piece: p, Part: Loose.Match(Vertical.Normal(p.Text)))).Where(x => x.Part.Success).ToList();
+        if (loose.Count == 0) return pieces;
+        var used = new HashSet<TextPiece>(ReferenceEqualityComparer.Instance);
+        var result = pieces.ToList();
+        // First all numbers the usual way: a fraction that stands between two of them belongs to the one before it.
+        foreach (int way in either ? new[] { 1, -1 } : [1])
+            for (int i = 0; i < result.Count; i++)
+                if (result[i] is var a && a.H <= 1.2 * a.W && Open.Match(Vertical.Normal(a.Text)) is { Success: true } open
+                    && Behind(a, way, open.Groups["top"].Success, whole, loose.Where(x => x.Piece != a && !used.Contains(x.Piece))) is var (number, parts)) { result[i] = number; used.UnionWith(parts); }
+        taken.AddRange(used);
+        return [.. result.Where(p => !used.Contains(p))];
+    }
+    static (TextPiece Number, List<TextPiece> Used)? Behind(TextPiece a, int way, bool top, bool whole, IEnumerable<(TextPiece Piece, Match Part)> loose)
+    {
+        // Raised and lowered figures make the box of a number higher than its letters.
+        double letter = Letter(a), start = way * a.At.X - a.W / 2, end = start + a.W, right = end;
+        List<(TextPiece Piece, Match Part)> row = [];
+        TextPiece? last = null;
+        string rest = "";
+        bool full = false;
+        foreach (var x in loose.Where(x => Left(x.Piece) >= end - Math.Max(a.Size, .6 * letter) && Math.Abs(x.Piece.At.Y - a.At.Y) <= .85 * letter).OrderBy(x => Left(x.Piece)))
+        {
+            string f = x.Part.Groups["f"].Value;
+            if (Left(x.Piece) - right > a.Size || full && f != "") break;
+            // The inch mark ends the number. Only the other figure of the fraction, over or under it, can start a little further on.
+            if (last != null && (x.Part.Groups["mark"].Success || Left(x.Piece) >= right || Math.Abs(Down(x.Piece) - Down(last)) < .2 * letter)) continue;
+            row.Add(x);
+            // 8" 1'-6": what follows the inch mark is the number after this one, and a click there is not for this one.
+            right = Math.Max(right, Left(x.Piece) + x.Piece.W * (x.Part.Groups["next"].Success ? Wide(x.Part.Value, 0, x.Part.Groups["next"].Index) / Wide(x.Part.Value, 0, x.Part.Length) : 1));
+            if (x.Part.Groups["mark"].Success) (last, rest) = (x.Piece, x.Part.Groups["rest"].Value);
+            full = top || row.Count == 2 || f.Contains(' ') || f.Contains('/');
+        }
+        if (row.Count == 0) return null;
+        double Left(TextPiece p) => way * p.At.X - p.W / 2;
+        double Down(TextPiece p) => way * p.At.Y;
+        var figures = row.Where(x => x.Part.Groups["f"].Success).ToList();
+        bool mark = last != null;
+        string text = "";
+        if (figures.Count > 0)
+        {
+            // One over the other: the upper one is the top number. Side by side the top number comes first, and it never stands lower.
+            if (figures.Count == 2 && Left(figures[1].Piece) < way * figures[0].Piece.At.X && Down(figures[1].Piece) < Down(figures[0].Piece)) figures.Reverse();
+            text = string.Join(" ", figures.Select(x => x.Part.Groups["f"].Value.Replace(" /", "/").Replace("/ ", "/"))).Replace(" /", "/");
+            if (figures.Count == 2 && !text.Contains('/') && Down(figures[0].Piece) - Down(figures[1].Piece) > .15 * letter) return null;
+            if (!top && figures.Count == 1) text = Apart(text);
+            // A number of the same size on the same line, without a stroke, is a fraction only with an inch mark, and no top number alone.
+            bool small = text.Contains('/') || figures.Any(x => x.Piece.Size <= .85 * a.Size || Math.Abs(x.Piece.At.Y - a.At.Y) >= .2 * letter);
+            if (Figures.Match(text) is not { Success: true } fraction || !(fraction.Groups["n"].Success ? Fits(fraction.Groups["n"].Value, fraction.Groups["d"].Value) && (small || mark)
+                : Halving(text) ? small || mark : Odd(text) && small && !whole && !top)) return null;
+            text = " " + text;
+        }
+        return (a with { Text = a.Text.Trim() + text + (mark ? "\"" : "") + rest, At = new(way * (start + right) / 2, a.At.Y), W = right - start },
+            [.. row.Where(x => !x.Part.Groups["next"].Success).Select(x => x.Piece)]);
+    }
+    // What a fraction of an inch can be: the lower number is a halving of the inch, the top number is odd and smaller.
+    static bool Halving(string figures) => figures is "2" or "4" or "8" or "16" or "32" or "64";
+    static bool Odd(string figures) => figures.Length is 1 or 2 && figures[0] != '0' && (figures[^1] - '0') % 2 == 1;
+    static bool Fits(string n, string d) => Halving(d) && Odd(n) && int.Parse(n, CultureInfo.InvariantCulture) < int.Parse(d, CultureInfo.InvariantCulture);
+    // 34 is 3 over 4, and 116 is 1 over 16. There is never more than one way.
+    static string Apart(string figures) => Halving(figures) || figures.Length is < 2 or > 4 || !figures.All(char.IsAsciiDigit) ? figures
+        : Enumerable.Range(1, figures.Length - 1).Where(i => Fits(figures[..i], figures[i..])).Select(i => $"{figures[..i]} {figures[i..]}").FirstOrDefault() ?? figures;
     // Some drawings letter every figure as a text of its own: 2 . 9 0. A row of such pieces is joined when together they are exactly
     // one length. The step from one to the next is small; where it is wider only a foot mark, an inch mark or a point proves the row.
     static readonly Regex Figure = new(@"^[-+\d'""./]{1,4}$", RegexOptions.CultureInvariant);
@@ -215,18 +323,20 @@ public static class ClickedHeight
             List<TextPiece> row = [first];
             double letter = first.Size, right = first.At.X + first.W / 2, middle = first.At.Y;
             string text = Vertical.Normal(first.Text);
-            bool wide = false;
+            bool wide = false, above = false, lower = false;
             foreach (var p in parts.Where(p => p != first && !used.Contains(p) && p.At.X > first.At.X))
             {
-                double size = Math.Max(letter, p.Size), gap = p.At.X - p.W / 2 - right;
+                double size = Math.Max(letter, p.Size), gap = p.At.X - p.W / 2 - right, off = Math.Abs(p.At.Y - middle);
                 if (gap > .9 * size) break;
-                if (Math.Abs(p.At.Y - middle) > .6 * size || gap < -.3 * size) continue;
+                if (off > .6 * size || gap < -.3 * size) { above |= off <= 1.2 * size && char.IsAsciiDigit(p.Text.Trim()[0]); continue; }
+                lower |= off > .2 * size;
                 wide |= gap > .35 * size;
                 row.Add(p); text += Vertical.Normal(p.Text);
                 right = p.At.X + p.W / 2;
                 if (p.Size > letter) (letter, middle) = (p.Size, p.At.Y);
             }
-            if (row.Count < 3 || wide && !text.Contains('\'') && !text.Contains('"') && !text.Contains('.')) continue;
+            // 1 over 2 behind the inches is a fraction (Fractions), not one more figure of the inches.
+            if (row.Count < 3 || above && lower || wide && !text.Contains('\'') && !text.Contains('"') && !text.Contains('.')) continue;
             text = Vertical.Normal(text);
             if (Lengths(text) is not [{ Start: 0 } only] || only.End != text.Length) continue;
             used.UnionWith(row);
@@ -257,19 +367,27 @@ public static class ClickedHeight
     // The stroke of a stacked fraction is often drawn and not in the text: 7'-1 1 2" is 7'-1 1/2" and not 7'-1. A fraction of an inch has an odd number on top.
     // The top number can also run into the inches: 8'-03 4" is 8'-0 3/4" and not 8'-3". Read only where one reading is possible: 8'-115 16" is
     // 11 5/16 or 1 15/16 inches, and in 8'-11 2" the 11 can be whole and the top number lettered apart. What is left is a part of a number (Half).
-    const string Under = @" (?<d>2|4|8|16|32|64)(?= ?(?:""|[\[(]|$))";
-    static readonly Regex Stacked = new(@"(?<=\d' ?-? ?)(?<in>\d{1,4})(?: (?<n>\d{1,2}))?" + Under, RegexOptions.CultureInvariant);
-    static string Clean(string raw) => Stacked.Replace(MarkerNames.Spelled(raw), m =>
+    // 34" behind the inches is 3/4", also right against them where only one reading is possible: 2'-1114" is 11 1/4. In 9 1 2/" the stroke comes last, and in 9 1 /2" there is a space at it.
+    // Numbers of a row can be lettered without a space: 1'-6"1'-11".
+    const string Lower = " (?<d>2|4|8|16|32|64)", Under = Lower + @"(?= ?(?:""|[\[(]|$))";
+    static readonly Regex Stacked = new(@"(?<=\d' ?-? ?)(?<in>\d{1,4})(?: (?<n>\d{1,2}))?" + Lower + @"(?= ?(?:""|[\[()]|$)| [A-Z])", RegexOptions.CultureInvariant),
+        Together = new(@"(?<=\d' ?-? ?)(?:(?<in>\d{1,2}) (?<f>\d{2,4})(?= ?"" ?(?:[\[(]|$))|\d{3,6}(?= ?""))", RegexOptions.CultureInvariant),
+        Next = new(@"(?<=\d"")(?=\d)", RegexOptions.CultureInvariant), Late = new(@"(?<=\d' ?-? ?\d{1,2} \d{1,2} \d{1,2}) ?/ ?(?="")", RegexOptions.CultureInvariant),
+        Stroke = new(@"(?<=\d' ?-? ?\d{1,2} \d{1,3}) ?/ ?(?=(?:2|4|8|16|32|64|128|256) ?(?:""|[\[(]|$))", RegexOptions.CultureInvariant);
+    static string Clean(string raw) => Together.Replace(Stacked.Replace(Late.Replace(Next.Replace(Stroke.Replace(MarkerNames.Spelled(raw), "/"), " "), ""), m =>
     {
-        static int Whole(string figures) => int.Parse(figures, CultureInfo.InvariantCulture);
         string inches = m.Groups["in"].Value, under = m.Groups["d"].Value;
-        bool Top(string figures) => figures.Length < 3 && figures[0] != '0' && Whole(figures) % 2 == 1 && Whole(figures) < Whole(under);
-        if (m.Groups["n"].Success) return inches.Length < 3 && Top(m.Groups["n"].Value) ? $"{inches} {m.Groups["n"].Value}/{under}" : m.Value;
+        if (m.Groups["n"].Success) return inches.Length < 3 && Fits(m.Groups["n"].Value, under) ? $"{inches} {m.Groups["n"].Value}/{under}" : m.Value;
         if (inches.Length == 1 || inches is "10" or "11") return m.Value;
-        var ways = Enumerable.Range(0, inches.Length).Where(i => (i < 2 || inches[..i] is "10" or "11") && Top(inches[i..])).ToList();
+        var ways = Enumerable.Range(0, inches.Length).Where(i => (i < 2 || inches[..i] is "10" or "11") && Fits(inches[i..], under)).ToList();
         return ways is [var at and > 0] ? $"{inches[..at]} {inches[at..]}/{under}" : m.Value;
+    }), m =>
+    {
+        if (m.Groups["f"].Success) return $"{m.Groups["in"].Value} {Apart(m.Groups["f"].Value).Replace(' ', '/')}";
+        var ways = new[] { 1, 2 }.Where(i => (i == 1 || m.Value[..2] is "10" or "11") && Apart(m.Value[i..]).Contains(' ')).ToList();
+        return ways is [var at] ? $"{m.Value[..at]} {Apart(m.Value[at..]).Replace(' ', '/')}" : m.Value;
     });
-    const string Fraction = @"(?<n>\d{1,2})/(?<d>\d{1,2})", Inch = @"(?<in>\d{1,2}(?:\.\d{1,3})?)(?:[ -]*" + Fraction + ")?|" + Fraction;
+    const string Fraction = @"(?:(?<n>\d{1,3})/(?<d>128|256)|(?<n>\d{1,2})/(?<d>\d{1,2}))", Inch = @"(?<in>\d{1,2}(?:\.\d{1,3})?)(?:[ -]*" + Fraction + ")?|" + Fraction;
     static readonly Regex Number = new(
         @"(?<![\w.,'""$#]|\d[-/]|\d' ?- ?|\d ?: ?)(?<sign>\+ ?|-)?(?:" +
         // 8' 6 with nothing behind it is 8'-6" and not 8 ft.
@@ -285,10 +403,12 @@ public static class ClickedHeight
         @"|(?<mm>\d{1,3}[ ,]\d{3}|\d{2,6}(?:\.\d+)?) ?MM\b|(?<m>\d{1,4}\.\d{1,3}|\d{1,3},\d{1,2}|\d{1,3}) ?M\b" +
         @"|(?<bare>\d{1,4}\.\d{1,3})(?![\w'""/]|[.,-]\d)|(?<whole>\d{1,3}[ ,]\d{3}|\d{4,6})(?![\w'""/]|[.,-]\d))", RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(Vertical.Runaway));
     // 1200 SF, 12.5 m² and 8.5% are no lengths, and 260.5 CM has a unit that is not read. SQ behind a number that has a unit (10" SQ) says something else.
-    static readonly Regex Squared = new(@"^[²³]", RegexOptions.CultureInvariant),
+    // A fraction behind the inches that is not read: without it the number would be wrong.
+    static readonly Regex Cut = new(@"^ ?\d{1,3} ?/ ?\d", RegexOptions.CultureInvariant), Squared = new(@"^[²³]", RegexOptions.CultureInvariant),
         Quantity = new(@"^ ?(?:[%°]|M[²³]|(?:M[23]|CM|SQ|SF|KG|LBS?|PSF|PSI|PLF|KPA|MPA|KN)\b)", RegexOptions.CultureInvariant);
-    // The foot mark and a dash with nothing after it: the inches are lettered apart and were not found. The same for the top number of a fraction: 9'-8 4".
-    static readonly Regex Half = new(@"\d' ?-$|\d' ?-? ?\d{1,4}(?: \d{1,2})?" + Under, RegexOptions.CultureInvariant);
+    // The foot mark and a dash with nothing after it: the inches are lettered apart and were not found. The same for a figure of a fraction: 9'-8 4", 9'-0 3.
+    // Nobody letters 3 inches as 03 without an inch mark: that is 0 and a top number.
+    static readonly Regex Half = new(@"\d' ?-$|\d' ?-? ?\d{1,4}(?: \d{1,2})?" + Under + @"|\d' ?-? ?\d{1,4}(?: \d{1,2})+ ?/? ?""?$|\d' ?-? ?0[1-9](?![\d.""]| ""|[ -]*\d{1,2}/\d)", RegexOptions.CultureInvariant);
     // 1/4" = 1'-0" is a scale.
     static readonly Regex Scale = new(@""" ?= ?\d+'", RegexOptions.CultureInvariant);
 
@@ -299,7 +419,7 @@ public static class ClickedHeight
         if (text is "0" or "±0") return [new(text.Length - 1, text.Length, text, [new(0, "0", false), new(0, "0 mm", true)])];
         if (Scale.IsMatch(text) || Half.IsMatch(text)) return found;
         foreach (Match m in Number.Matches(text))
-            if (Values(m) is { Length: > 0 } values && !Squared.IsMatch(text[(m.Index + m.Length)..]) && (values[0].Assumed == null || !Quantity.IsMatch(text[(m.Index + m.Length)..]))) found.Add(new(m.Index, m.Index + m.Length, m.Value.Trim(), values));
+            if (Values(m) is { Length: > 0 } values && (m.Value.TrimEnd().EndsWith('"') || !Cut.IsMatch(text[(m.Index + m.Length)..])) && !Squared.IsMatch(text[(m.Index + m.Length)..]) && (values[0].Assumed == null || !Quantity.IsMatch(text[(m.Index + m.Length)..]))) found.Add(new(m.Index, m.Index + m.Length, m.Value.Trim(), values));
         return Pairs(text, found);
     }
 

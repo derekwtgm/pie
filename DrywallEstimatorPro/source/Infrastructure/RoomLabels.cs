@@ -23,18 +23,14 @@ public sealed partial class Blueprint
                 text = FPDFText_LoadPage(page);
                 var names = rooms.Select(_ => new List<string>()).ToArray();
                 int count = text == 0 ? 0 : Math.Min(250000, FPDFText_CountChars(text));
-                var contents = new StringBuilder();
-                for (int i = 0; i < count; i++)
-                {
-                    uint code = FPDFText_GetUnicode(text,i);
-                    contents.Append(code <= 65535 ? (char)code : ' ');
-                }
-                var matches = Regex.Matches(contents.ToString(),
+                var letters = count == 0 ? [] : Letters(page,text,count);
+                var matches = Regex.Matches(string.Concat(letters.Select(g => g.C)),
                     @"\b(?:BEDROOM|BATHROOM|BATH|KITCHEN|LIVING|DINING|GARAGE|LAUNDRY|OFFICE|CLOSET|HALL|FOYER|FAMILY|ENSUITE|PANTRY|WASH ?ROOM|POWDER(?: ROOM)?|PDWR|PWDR|REST ?ROOM|LAVATORY|SHOWER|TOILET|WC|W/C|W\.C)\b(?: *[0-9]{1,2}\b)?",
                     RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
                 foreach (Match match in matches)
                 {
-                    if (FPDFText_GetCharBox(text,match.Index+match.Length/2,out var left,out var right,out var bottom,out var top)==0) continue;
+                    var (_,boxed,left,right,bottom,top) = letters[match.Index+match.Length/2];
+                    if (!boxed) continue;
                     if (FPDF_PageToDevice(page,0,0,100000,(int)Math.Round(100000*ratio),0,
                         (left+right)/2,(bottom+top)/2,out var u,out var v)==0) continue;
                     for (int i=0;i<rooms.Count;i++)

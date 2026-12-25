@@ -425,7 +425,7 @@ public static class RoomLinks
             // The number stands for two rooms: on this sheet, on the other, or in the two buildings of one set.
             else if (same.Count > 0 && (plan.Marks.Any(o => o.Number == m.Number && !Same(o.Name, m.Name) && m.Name != "") || same.Any(n => n.Mark!.Name == "" || m.Name == "") && Names(m.Number!, notes, sheet).Count > 1))
                 unsure.Add($"Room number {m.Number} is given to more than one room on these drawings.");
-            else links.AddRange(same.Select(n => new Linked(n, ByNumber, n.Mark!.Name == "" && m.Name != "" ? $"room {m} (only the number is printed there)" : $"room {n.Mark}")));
+            else links.AddRange(same.Select(n => new Linked(n, ByNumber, n.Mark!.Name == "" && m.Name != "" ? $"room {m} (the app read only the number there, no name)" : $"room {n.Mark}")));
         }
         // OS nCP 10 beside rooms E101 and E102 is the mark of a sensor or a light: one or two figures are no room where the rooms have three.
         int figures = links.Count == 0 ? 0 : links.Min(l => l.Note.Mark!.Number!.Count(char.IsDigit));

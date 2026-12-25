@@ -51,13 +51,11 @@ public sealed partial class Blueprint
                     }
                     run.Clear();sizes.Clear();
                 }
-                for(int i=0;i<n;i++)
+                foreach(var (c,boxed,l,r,b,t) in Letters(page,text,n))
                 {
-                    uint code=FPDFText_GetUnicode(text,i);
-                    char c=code<=65535?(char)code:' ';
                     all.Append(c);
                     if(c is '\r' or '\n'){Flush();continue;}
-                    if(FPDFText_GetCharBox(text,i,out var l,out var r,out var b,out var t)==0 || char.IsWhiteSpace(c))
+                    if(!boxed || char.IsWhiteSpace(c))
                     {
                         if(run.Length>0) run.Append(' ');
                         continue;
