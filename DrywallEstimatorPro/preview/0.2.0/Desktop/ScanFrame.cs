@@ -24,7 +24,7 @@ public partial class Main
         var picture = new Image { Stretch = Stretch.Fill };
         RenderOptions.SetBitmapScalingMode(picture, BitmapScalingMode.HighQuality);
         var waiting = new TextBlock { FontSize = 26, TextWrapping = TextWrapping.Wrap, Width = 900, Margin = new(40) };
-        var list = new ListBox { Height = 150, Margin = new(0, 4, 0, 8) };
+        var list = new ListBox { MaxHeight = 150, Margin = new(0, 4, 0, 8) };
         var rows = new StackPanel();
         var whole = new Button { Content = "Whole page", ToolTip = "Takes away all frames of this page" };
         double ratio = 0; int shown = 0, asked = 0;
@@ -118,9 +118,9 @@ public partial class Main
 
         var side = new StackPanel { Margin = new(0, 0, 12, 0) };
         void Say(string text, bool strong = false) => side.Children.Add(new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap, Margin = new(0, 0, 0, 8), FontWeight = strong ? FontWeights.SemiBold : FontWeights.Normal });
-        Say("Hold the left mouse button and drag a frame around the floor plan. Only what is inside is scanned, so notes, title blocks and other drawings beside it are left out.");
+        Say("Hold the left mouse button and drag a frame around the floor plan. Only what is inside is scanned.");
         Say("The frame has to include the outer walls. A room it cuts through may be missing or wrong.", true);
-        Say("Two different floors on one page: draw a frame around each. The same floor shown more than once: frame only one of the plans, or its rooms count more than once. A page has one scale, so leave out a plan drawn at another scale.");
+        Say("Two different floors: a frame around each. The same floor more than once: frame only one plan, or its rooms count more than once. Leave out a plan at another scale.");
         side.Children.Add(list);
         side.Children.Add(rows);
         side.Children.Add(whole);
