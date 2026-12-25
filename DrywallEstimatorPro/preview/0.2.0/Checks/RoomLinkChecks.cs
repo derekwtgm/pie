@@ -108,6 +108,10 @@ static class RoomLinkChecks
         Test("tile is said and not offered", tile is { Status: HeightStatus.Missing, Feet: null }
             && tile.Explanation == Missing + " Not used: acoustic or suspended ceiling 8'-8\" from the room finish schedule on page 2, room 201 OFFICE. That is no drywall ceiling and no wall height.");
         Test("... for a wall neither", Rows([Wall(Office)], rows, plan, schedule)[0].Feet == null);
+        TextPiece[] unnamed = [.. Schedule().Where(l => l.Text != "WOMEN")];
+        Test("a line of the schedule with the number and no name gives the height, and the row says that only the number is printed there",
+            Row(Women, Read(unnamed), plan, Page(2, unnamed)) is { Feet: 9, Status: HeightStatus.Low } bareNumber && bareNumber.Explanation.StartsWith("Ceiling height 9'-0\" from the room finish schedule on page 2, room 203 WOMEN (only the number is printed there). Check that it is this room.")
+            && !women.Explanation.Contains("only the number"));
         var other = Read(Schedule(name: "ELECTRICAL"));
         var disagrees = Row(Women, other, plan, Page(2, Schedule(name: "ELECTRICAL")));
         Test("the same number with another name gives nothing, and the row says so", disagrees is { Status: HeightStatus.Missing, Feet: null }

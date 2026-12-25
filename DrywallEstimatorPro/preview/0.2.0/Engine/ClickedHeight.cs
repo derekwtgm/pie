@@ -64,7 +64,7 @@ public static class ClickedHeight
             if (found.Count == 0)
             {
                 // A number under the click that is no length (a room number) is the answer: the next one is not what was clicked.
-                if (Away(line, at) <= 0 && text.Count(char.IsAsciiDigit) > 0 && text.Count(char.IsAsciiLetter) < 3) return Unread(line, text, method);
+                if (Away(line, at) <= 0 && text.Count(char.IsAsciiDigit) > 0 && (text.Count(char.IsAsciiLetter) < 3 || Half.IsMatch(text))) return Unread(line, text, method);
                 continue;
             }
             if (Answer(line, text, found, at, all, method) is { } answer) return Marked(answer, line, lines) ?? Numbered(answer, line, text, lines) ?? answer;
@@ -255,8 +255,20 @@ public static class ClickedHeight
     // ---- Numbers ----------------------------------------------------------------------------------------------
 
     // The stroke of a stacked fraction is often drawn and not in the text: 7'-1 1 2" is 7'-1 1/2" and not 7'-1. A fraction of an inch has an odd number on top.
-    static readonly Regex Stacked = new(@"(?<=\d' ?-? ?\d{1,2}) (?<n>\d{1,2}) (?<d>2|4|8|16|32|64)(?= ?"")", RegexOptions.CultureInvariant);
-    static string Clean(string raw) => Stacked.Replace(MarkerNames.Spelled(raw), m => int.Parse(m.Groups["n"].Value, CultureInfo.InvariantCulture) is var n && n % 2 == 1 && n < int.Parse(m.Groups["d"].Value, CultureInfo.InvariantCulture) ? $" {n}/{m.Groups["d"].Value}" : m.Value);
+    // The top number can also run into the inches: 8'-03 4" is 8'-0 3/4" and not 8'-3". Read only where one reading is possible: 8'-115 16" is
+    // 11 5/16 or 1 15/16 inches, and in 8'-11 2" the 11 can be whole and the top number lettered apart. What is left is a part of a number (Half).
+    const string Under = @" (?<d>2|4|8|16|32|64)(?= ?(?:""|[\[(]|$))";
+    static readonly Regex Stacked = new(@"(?<=\d' ?-? ?)(?<in>\d{1,4})(?: (?<n>\d{1,2}))?" + Under, RegexOptions.CultureInvariant);
+    static string Clean(string raw) => Stacked.Replace(MarkerNames.Spelled(raw), m =>
+    {
+        static int Whole(string figures) => int.Parse(figures, CultureInfo.InvariantCulture);
+        string inches = m.Groups["in"].Value, under = m.Groups["d"].Value;
+        bool Top(string figures) => figures.Length < 3 && figures[0] != '0' && Whole(figures) % 2 == 1 && Whole(figures) < Whole(under);
+        if (m.Groups["n"].Success) return inches.Length < 3 && Top(m.Groups["n"].Value) ? $"{inches} {m.Groups["n"].Value}/{under}" : m.Value;
+        if (inches.Length == 1 || inches is "10" or "11") return m.Value;
+        var ways = Enumerable.Range(0, inches.Length).Where(i => (i < 2 || inches[..i] is "10" or "11") && Top(inches[i..])).ToList();
+        return ways is [var at and > 0] ? $"{inches[..at]} {inches[at..]}/{under}" : m.Value;
+    });
     const string Fraction = @"(?<n>\d{1,2})/(?<d>\d{1,2})", Inch = @"(?<in>\d{1,2}(?:\.\d{1,3})?)(?:[ -]*" + Fraction + ")?|" + Fraction;
     static readonly Regex Number = new(
         @"(?<![\w.,'""$#]|\d[-/]|\d' ?- ?|\d ?: ?)(?<sign>\+ ?|-)?(?:" +
@@ -275,8 +287,8 @@ public static class ClickedHeight
     // 1200 SF, 12.5 m² and 8.5% are no lengths, and 260.5 CM has a unit that is not read. SQ behind a number that has a unit (10" SQ) says something else.
     static readonly Regex Squared = new(@"^[²³]", RegexOptions.CultureInvariant),
         Quantity = new(@"^ ?(?:[%°]|M[²³]|(?:M[23]|CM|SQ|SF|KG|LBS?|PSF|PSI|PLF|KPA|MPA|KN)\b)", RegexOptions.CultureInvariant);
-    // The foot mark and a dash with nothing after it: the inches are lettered apart and were not found.
-    static readonly Regex Half = new(@"\d' ?-$", RegexOptions.CultureInvariant);
+    // The foot mark and a dash with nothing after it: the inches are lettered apart and were not found. The same for the top number of a fraction: 9'-8 4".
+    static readonly Regex Half = new(@"\d' ?-$|\d' ?-? ?\d{1,4}(?: \d{1,2})?" + Under, RegexOptions.CultureInvariant);
     // 1/4" = 1'-0" is a scale.
     static readonly Regex Scale = new(@""" ?= ?\d+'", RegexOptions.CultureInvariant);
 

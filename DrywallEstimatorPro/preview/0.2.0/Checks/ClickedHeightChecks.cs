@@ -42,6 +42,11 @@ public static class ClickedHeightChecks
         Check("a stacked fraction whose stroke is not in the text is not dropped", Is(Read(Flat("7'-1 1 2\"")), 7 + 1.5m / 12, "7'-1 1/2\"") && Is(Read(Flat("56'-0 15 16\"")), 56 + .9375m / 12, "56'-0 15/16\"")
             && new[] { -1, 0, 1 }.All(end => Is(ClickedHeight.Read([drawn], new(500, 500 + end * (drawn.H / 2 - .5))), 6.5m + .5m / 12, "6'-6 1/2\"")));
         Check("... and two figures that are no fraction of an inch make none", new[] { "7'-1 2 4\"", "7'-1 3 2\"", "7'-1 1 3\"", "7' 1 2\"" }.All(t => Read(Flat(t)).Choices.All(c => !c.Entry.Contains('/'))));
+        Check("the top number of a fraction that runs into the inches is not read as inches", Is(Read(Flat("8'-03 4\"")), 8 + .75m / 12, "8'-0 3/4\"") && Is(Read(Flat("9'-03 4")), 9 + .75m / 12, "9'-0 3/4\"")
+            && Is(Read(Flat("9'-83 4\"")), 9 + 8.75m / 12, "9'-8 3/4\"") && Is(Read(Flat("5'-1015 16\"")), 5 + 10.9375m / 12, "5'-10 15/16\"") && Is(Read(Flat("5'-113 4\" [1.82m]")), 5 + 11.75m / 12, "5'-11 3/4\"") && Is(Read(Flat("8'-03 4 [2.46m]")), 8 + .75m / 12, "8'-0 3/4\"") && Is(Read(Flat("7'-1 1 2")), 7 + 1.5m / 12, "7'-1 1/2\""));
+        bool Part(string text) => Read(Flat(text)) is { Kind: ClickKind.Nothing, Choices.Count: 0 } none && none.Said.StartsWith("Only a part of the number could be read: ");
+        Check("... with two possible readings, or with its top number missing, nothing is filled in", new[] { "8'-115 16\"", "8'-13 16\"", "8'-11 2\"", "4'-10 2", "9'-8 4", "8'-1 2\" [2.48m]", "7'-1 2 4\"", "CLG HT 9'-8 4\"" }.All(Part));
+        Check("... and a number behind a complete height does not count", Is(Read(Flat("8'-0\" 4")), 8, "8'-0\"") && Is(Read(Flat("9'-6 2 LAYERS")), 9.5m, "9'-6\"") && Read(Flat("24'4 8'0")).Choices.Count == 2);
         Check("turned text with an inline fraction is one print", Is(ClickedHeight.Read([Up("8'-1", 500, 500), Up("1/8\"", 500, 493.5)], new(500, 500)), 8 + 1.125m / 12, "8'-1 1/8\""));
         TextPiece[] letters = [.. "2.74".Select((c, i) => new TextPiece(c.ToString(), new(c == '.' ? 501 : 500, 503 - 1.4 * i), c == '.' ? .4 : 2) { W = c == '.' ? .4 : 2, H = c == '.' ? .4 : 1.2 })];
         Check("figures lettered one by one up the sheet are one number", Is(ClickedHeight.Read(letters, letters[2].At), 2.74m / .3048m, "2.74 m"));
