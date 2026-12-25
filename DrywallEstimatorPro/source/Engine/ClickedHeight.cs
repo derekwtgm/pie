@@ -109,10 +109,11 @@ public static class ClickedHeight
         var ranked = Ranked();
         // The place of a number inside a line is worked out from the widths of ordinary letters: a long line is off by some of them.
         double doubt = letter + .03 * Long(line);
-        // A click on the words of a note, away from its number, is no click on the number.
-        if (ranked[0].Away > Reach * letter + doubt && Turned(line) && text.Length <= 12) { back = !back; ranked = Ranked(); }
-        // A number that could not be read stands nearer to the click: the number beside it is not what was clicked.
-        var unread = WithMark.Matches(text).Where(m => !found.Any(f => f.Start < m.Index + m.Length && m.Index < f.End)).Select(m => new Length(m.Index, m.Index + m.Length, m.Value, []))
+        // A click on the words of a note, away from its number, is no click on the number. Short text on end can also run from the top down.
+        if (ranked[0].Away > Reach * letter + doubt && line.Run is { X: 0, Y: 0 } && Turned(line) && text.Length <= 12) { back = !back; ranked = Ranked(); }
+        // A number that could not be read stands nearer to the click: the number beside it is not what was clicked. In 7'6'/8'-0" that is 7'6'.
+        string rest = found.Aggregate(text, (t, f) => t[..f.Start] + new string(' ', f.End - f.Start) + t[f.End..]);
+        var unread = WithMark.Matches(rest).Select(m => new Length(m.Index, m.Index + m.Length, m.Value, []))
             .Select(m => (Print: m, Away: Along(line, text, m, at, back))).Where(m => m.Away < ranked[0].Away && m.Away <= Reach * letter).OrderBy(m => m.Away).Select(m => m.Print.Print).FirstOrDefault();
         if (unread != null) return Unread(line, unread, method);
         if (ranked[0].Away > Reach * letter + doubt) return null;
@@ -395,7 +396,8 @@ public static class ClickedHeight
     });
     const string Fraction = @"(?:(?<n>\d{1,3})/(?<d>128|256)|(?<n>\d{1,2})/(?<d>\d{1,2}))", Inch = @"(?<in>\d{1,2}(?:\.\d{1,3})?)(?:[ -]*" + Fraction + ")?|" + Fraction;
     static readonly Regex Number = new(
-        @"(?<![\w.,'""$#]|\d[-/]|\d' ?- ?|\d ?: ?)(?<sign>\+ ?|-)?(?:" +
+        // The second number of a size stands right behind the X: 3'-0"x6'-8".
+        @"(?:(?<=\d['""] ?[X×])|(?<![\w.,'""$#]|\d[-/]|\d' ?- ?|\d ?: ?))(?<sign>\+ ?|-)?(?:" +
         // 8' 6 with nothing behind it is 8'-6" and not 8 ft.
         @"(?<ft>\d{1,4})' (?:" + Inch + @")$|" +
         // 8'-1 1/8", 8' 1", 8'1 and 8'- 1 without the inch mark. 14' 2 STUDS has no inches in it. In 9'-O" the inches were misread, so it is not 9'.
