@@ -210,6 +210,23 @@ public partial class Main
         }
         double Place() => outer.VerticalOffset * 10000 + bars.VerticalOffset + list.TranslatePoint(new(), outer).Y / 1000;
 
+        void Shown(Candidate room, string after, string row) => Report(list.SelectedIndex == room.Number - 1 && detail.Text.StartsWith($"Area {room.Number} "), after + " shows the room", $"{row}: shown {list.SelectedIndex + 1}");
+        // One click, a double click and two clicks on the tick or the red line of a room, with the row numbered first at the top of the list.
+        async Task Ticks(Candidate room, CheckBox box, string name, string want, string row, int first)
+        {
+            await Reset(first);
+            if (!await Point(box)) return;
+            double place = Place();
+            await Click();
+            Report(State() == want, $"{name}: a click sets it", $"{row}: ticked [{State()}]");
+            Report(Place() == place, $"{name}: the list stays", $"{row}: {(Place() == place ? "stayed" : "MOVED")}");
+            Shown(room, $"{name}: a click", row);
+            await Reset(first); await Point(box);
+            await Twice(box, $"{name}: a double click sets it and takes it back", row, async () => { Press(); await Task.Delay(60); Lift(); await Task.Delay(60); Press(); await Task.Delay(60); Lift(); await Task.Delay(250); });
+            await Reset(first); await Point(box);
+            await Twice(box, $"{name}: two clicks set it and take it back", row, async () => { await Click(); await Click(); });
+        }
+
         for (int first = 0; first < rooms.Count; first++)
         {
             await Reset(first);
@@ -222,29 +239,15 @@ public partial class Main
                 bool cut = seen.Height < whole.ActualHeight - 1;
                 if (seen.IsEmpty || seen.Height < 5 || first > 0 && !cut) continue;
                 string row = $"top row {first + 1}, row {room.Number} {(cut ? $"cut off, {seen.Height:N0} of {whole.ActualHeight:N0}" : "whole")}";
-                void Shown(string after) => Report(list.SelectedIndex == room.Number - 1 && detail.Text.StartsWith($"Area {room.Number} "), after + " shows the room", $"{row}: shown {list.SelectedIndex + 1}");
-                foreach (var (box, name, want) in new[] { (room.Include, "tick", $"{room.Number}"), (room.Checked, "red line", $"red{room.Number}") })
-                {
-                    if (box == null) continue;
-                    await Reset(first);
-                    if (!await Point(box)) continue;
-                    double place = Place();
-                    await Click();
-                    Report(State() == want, $"{name}: a click sets it", $"{row}: ticked [{State()}]");
-                    Report(Place() == place, $"{name}: the list stays", $"{row}: {(Place() == place ? "stayed" : "MOVED")}");
-                    Shown($"{name}: a click");
-                    await Reset(first); await Point(box);
-                    await Twice(box, $"{name}: a double click sets it and takes it back", row, async () => { Press(); await Task.Delay(60); Lift(); await Task.Delay(60); Press(); await Task.Delay(60); Lift(); await Task.Delay(250); });
-                    await Reset(first); await Point(box);
-                    await Twice(box, $"{name}: two clicks set it and take it back", row, async () => { await Click(); await Click(); });
-                }
+                await Ticks(room, room.Include, "tick", $"{room.Number}", row, first);
+                if (room.Checked != null) await Ticks(room, room.Checked, "red line", $"red{room.Number}", row, first);
                 await Reset(first);
                 if (await Point(((Panel)room.Include.Parent).Children.OfType<Button>().Single(), 20))
                 {
                     await Click(); await Task.Delay(150);
                     var opened = d.OwnedWindows.OfType<Window>().ToArray();
                     Report(opened.Length == 1, "Gaps: a click opens the window", $"{row}: {opened.Length} opened");
-                    Shown("Gaps: a click");
+                    Shown(room, "Gaps: a click", row);
                     foreach (var window in opened) window.Close();
                     await Task.Delay(120); d.Activate();
                 }
@@ -255,7 +258,7 @@ public partial class Main
                     await Click(); bool open = room.Wall.IsDropDownOpen; if (open) await Key(0x1B);
                     Report(open && !room.Wall.IsDropDownOpen && d.IsVisible, "board: a click opens the list, Esc closes only the list", $"{row}: {(open ? "opened" : "did NOT open")}, window {(d.IsVisible ? "still open" : "CLOSED")}");
                     if (!d.IsVisible) return;
-                    Shown("board: a click");
+                    Shown(room, "board: a click", row);
                     room.Wall.IsDropDownOpen = false; await Point(room.Wall, 40);
                     // Windows changes the choice only while the box has the keyboard, so without it this step proves nothing.
                     double offset = bars.VerticalOffset; bool used = room.Wall.IsKeyboardFocusWithin;
@@ -270,7 +273,7 @@ public partial class Main
                     string before = room.Height.Text;
                     await Click(); await Key(0x38);
                     Report(room.Height.Text.Length == before.Length + 1 && room.Height.Text.Contains('8'), "height: click and type 8", $"{row}: \"{before}\" became \"{room.Height.Text}\"");
-                    Shown("height: a click");
+                    Shown(room, "height: a click", row);
                     await Key(0x0D);
                     Report(d.IsVisible, "height: Enter does not end the page", $"{row}: window {(d.IsVisible ? "still open" : "CLOSED")}");
                     if (!d.IsVisible) return;
@@ -278,6 +281,19 @@ public partial class Main
                 }
             }
         }
+        // The red line in a row that is cut off just below it. How high a row is depends on its texts, so the list is made as high as that needs.
+        double high = list.Height;
+        foreach (var room in rooms.Where(r => r.Checked != null))
+        {
+            int first = room.Number - 2;
+            list.Height = high; await Reset(first);
+            list.Height = Math.Round(room.Checked!.TranslatePoint(new(0, 16), view).Y + list.ActualHeight - view.ActualHeight);
+            list.BringIntoView(); await Reset(first);
+            var whole = Row(room); var seen = Seen(whole);
+            if (seen.IsEmpty || seen.Height >= whole.ActualHeight - 1) { Report(false, "red line: its row is cut off below it", $"row {room.Number}, list {list.ActualHeight:N0} high"); continue; }
+            await Ticks(room, room.Checked, "red line", $"red{room.Number}", $"list {list.ActualHeight:N0} high, row {room.Number} cut off, {seen.Height:N0} of {whole.ActualHeight:N0}", first);
+        }
+        list.Height = high; list.BringIntoView();
         // The count under the select button goes with the next tick, also with the keys, and the list stays.
         await Reset(0); good.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent)); d.UpdateLayout();
         string count = picked.Text; double top = Place();

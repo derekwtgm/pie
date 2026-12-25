@@ -34,11 +34,14 @@ $lines | ForEach-Object { "$name`t$_" }
 $failed = @($lines | Where-Object { $_ -notlike "OK`t*" })
 if (!$ended) { throw 'The mouse trial did not end within 7 minutes.' }
 # No steps, or too few, must never count as a pass.
+$kinds = 'tick: a click sets it','tick: a double click sets it and takes it back','tick: two clicks set it and take it back','red line: a click sets it','red line: a double click sets it and takes it back','red line: two clicks set it and take it back','Gaps: a click opens the window'
 if ($lines.Count -lt 112 -or $lines -like "BAD`tthe *") { throw "The mouse trial is not complete: $($lines.Count) steps. $(if (Test-Path $log) { Get-Content $log -TotalCount 1 })" }
 if ($frames.Count -ne 5 -or $frames -like "BAD`t*") { throw "The frame window failed with a real mouse: $($frames -join ' / ')" }
 if ($picks.Count -ne 7 -or $picks -like "BAD`t*") { throw "Pick height failed with a real mouse: $($picks -join ' / ')" }
+# Only in a row that is cut off at the edge of the list can a click get lost, so every kind of click must have been tried in one.
+foreach ($what in $kinds) { if (!($lines -like "*`t$what`t*cut off*")) { throw "No row that is cut off was tried: $what" } }
 if ($Broken) {
-    foreach ($what in 'tick: a click sets it','tick: a double click sets it and takes it back','tick: two clicks set it and take it back','red line: a click sets it','Gaps: a click opens the window') {
+    foreach ($what in $kinds) {
         if (!($failed -like "BAD`t$what`t*")) { throw "The mouse trial did not notice the lost clicks: $what" }
     }
     "$name`tPASS`tclicks are lost in this copy, and $($failed.Count) of $($lines.Count) steps noticed it"
