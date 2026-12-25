@@ -496,7 +496,7 @@ public partial class Main : Window
         // One board of its own, so that a room can be given another board than the usual one.
         await LoadProject(Documents.Sample(true) with { Traces = [], Catalogue = [new Board("Type X", 4, 12, 20)] }, s => { using var f = App.SampleStream(); f.CopyTo(s); });
         var id = current.Id;
-        string esc = "", failure = "", asked = "";
+        string esc = "", failure = "", asked = "", shown = "";
         int settings = 0, framings = 0, reviews = 0;
         var scans = new List<string>();
         var questions = new Queue<(string Text, string Press)>();
@@ -507,7 +507,10 @@ public partial class Main : Window
             { RoutedEvent = System.Windows.Input.Keyboard.PreviewKeyDownEvent });
         void Follow(object? sender, EventArgs e)
         {
-            if (Status.Text.StartsWith("Scanning", StringComparison.Ordinal) && Status.Text.EndsWith("• Esc stops", StringComparison.Ordinal) && !Status.Text.Contains("places checked", StringComparison.Ordinal)) scans.Add(Status.Text);
+            // A page is scanned when the app says so, and also when it counts places although it said that it only draws the page.
+            if (Status.Text.StartsWith("Scanning", StringComparison.Ordinal) && Status.Text.EndsWith("• Esc stops", StringComparison.Ordinal)
+                && (!Status.Text.Contains("places checked", StringComparison.Ordinal) || shown.StartsWith("Drawing", StringComparison.Ordinal))) scans.Add(Status.Text);
+            shown = Status.Text;
             if (esc == "" || !Status.Text.Contains(esc, StringComparison.Ordinal)) return;
             esc = "";
             // The count of places comes from the work itself. The other lines are shown before it starts, so the key waits until it runs.
@@ -783,6 +786,7 @@ public partial class Main : Window
             if (w.Lines.Any(l => l.Tick.IsChecked == true != (l == line))) return "\"Tick all shown\" does not keep to the walls shown.";
             w.Kind.SelectedIndex = 0;
             w.Box.Text = "tall";
+            if (!w.Total.Text.StartsWith("Type the height", StringComparison.Ordinal)) return "the estimate does not follow what is typed: " + w.Total.Text;
             if (!d.Press().Contains("is not a height", StringComparison.Ordinal)) return "a wrong height is not refused: " + d.Message;
             w.Box.Text = "12'-0\"";
             if (!w.Total.Text.StartsWith("Ticked: 1 wall.", StringComparison.Ordinal) || !w.Total.Text.Contains("With this height: ", StringComparison.Ordinal)) return "the estimate is wrong: " + w.Total.Text;

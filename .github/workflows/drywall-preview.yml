@@ -102,31 +102,29 @@ jobs:
           Remove-Item mut/out -Recurse -Force
           Get-ChildItem mut -Directory | ForEach-Object { Remove-Item "$($_.FullName)/bin", "$($_.FullName)/obj" -Recurse -Force -ErrorAction SilentlyContinue }
           Set-Location mut
-          $b = 'Desktop/Building.cs'; $p = 'Desktop/PickHeight.cs'; $a = 'Desktop/AutoHeights.cs'; $f = 'Desktop/ScanFrame.cs'; $d = 'Desktop/Dialog.cs'
-          # Each copy is broken in several places that do not touch one another. For every fault: the file, the code, what replaces it, and what the window test has to say.
+          $b = 'Desktop/Building.cs'; $p = 'Desktop/PickHeight.cs'; $a = 'Desktop/AutoHeights.cs'; $f = 'Desktop/ScanFrame.cs'; $d = 'Desktop/Dialog.cs'; $t = 'Desktop/Takeoff.cs'
+          # Each copy has at most one fault in the scan, one in Pick height and one in Auto heights, so that no fault can hide another. For every fault: the file, the code, what replaces it, and what the window test has to say.
           $cases = @(
-            @(@($p, 'pickTicks = SelectedTrace is { } t ? [t.Id] : [];', 'pickTicks = [];', 'not only the selected wall starts ticked'),
-              @($d, 'if (main > 0)', 'if (main > 9)', 'the wrong button is green in "Save the scan?"'),
-              @($f, 'return go ? pages.ToDictionary(p => p, p => framed.Of(source, p)) : null;', 'return go ? pages.ToDictionary(p => p, p => new ScanFrame[0]) : null;', 'Scan building, a frame around the plan: '),
-              @($a, 'p=>heightLevels.GetValueOrDefault(p),elsewhere);', 'p=>heightLevels.GetValueOrDefault(p),null);', 'A height from another sheet must start unticked and be free to tick')),
-            @(@($p, 'floor.Click += (_, _) => { next = true; d.Close(); };', 'floor.Click += (_, _) => d.Close();', 'The second mark is not asked for.'),
-              @($b, '{ at = Array.IndexOf(settings.Pages, before); continue; }', '{ continue; }', 'Scan building, back to the page before: '),
-              @($a, 'Content="Cancel",IsCancel=true,', 'Content="Cancel",', 'Esc does not stop Auto heights')),
-            @(@($p, 'PreviewKeyDown += Stop;', '', 'Esc does not end the reading of a clicked place'),
-              @($b, 'turn.Way = turn.Review.Leaving(number) is { } question ? Choose(dialog, question) : ScanWay.Drop;', 'turn.Way = ScanWay.Drop;', 'Scan building, Esc in a changed review: '),
-              @($a, 'progress.Closed+=(_,_)=>cancel.Cancel();', '', 'The X does not stop Auto heights')),
-            @(@($p, 'Commit(plan.Save(), SelectedTrace?.Id);', 'plan.Save();', 'The picked height was not saved'),
-              @($b, 'way = review.Stopping(number) is { } stopped ? Choose(this, stopped) : ScanWay.Drop;', 'way = ScanWay.Drop;', 'Scan building, Esc on the second page, thrown away: '),
-              @($a, 'IsChecked=PickedNotes.StartsTicked(p,t)', 'IsChecked=PickedNotes.CanTick(p,t)', 'A height from another sheet must start unticked and be free to tick')),
-            @(@($p, 'else if (l.Tick.IsEnabled && ((Grid)l.Tick.Tag).Visibility == Visibility.Visible) l.Tick.IsChecked = true;', 'else if (l.Tick.IsEnabled) l.Tick.IsChecked = true;', '"Tick all shown" does not keep to the walls shown'),
-              @($b, 'Status.Text = review.LeftOut is { Length: > 0 } open ? $"Scan saved without {ScanReview.Name(open)}." : "Scan saved.";', 'Status.Text = "Scan saved.";', 'then on again and saved: status "Scan saved."'),
-              @($f, 'whole.Click += (_, _) => Keep([]);', '', 'Whole page did not take the frame away')),
-            @(@($p, 'upperMark is { } upper ? [upper, place] : [place]', '[place]', 'the marks are not subtracted'),
-              @($b, 'if (settings == null) { Status.Text = "Scan cancelled."; return; }', 'if (settings == null) return;', 'Scan building, Cancel in the settings: status'),
-              @($b, 'if (frames == null) { Status.Text = "Scan cancelled."; return; }', 'if (frames == null) return;', 'Scan building, Cancel in the frames: status'),
-              @($b, 'try { Commit(Reviewed(review, found)); }', 'try { current = Reviewed(review, found); }', 'then on again and saved: 2 measurements.')),
+            @(@($f, 'return go ? pages.ToDictionary(p => p, p => framed.Of(source, p)) : null;', 'return go ? pages.ToDictionary(p => p, p => new ScanFrame[0]) : null;', 'Scan building, a frame around the plan: '),
+              @($t, 'if (picking && page == target) { upperMark = null; Begin(Mode.Height); }', '', 'Turning the page ends Pick height.'),
+              @($a, 'IsEnabled=PickedNotes.CanTick(p,t)', 'IsEnabled=true', 'The tile ceiling is not refused')),
             @(@($b, 'if (end == ScanWay.Drop) { Status.Text = "Scan not saved."; return; }', 'if (end == ScanWay.Drop) { Keep(review, found); return; }', 'Scan building, not saved: status "Scan saved."'),
-              @($b, 'if (key.Key == System.Windows.Input.Key.Escape && busy) cancel.Cancel();', '', 'Scan building, Esc while the schedules are read: '))
+              @($p, 'box.TextChanged += (_, _) => Update();', '', 'the estimate does not follow what is typed'),
+              @($a, 'Commit(job);', '_ = job;', 'The height from the other sheet was not saved')),
+            @(@($f, 'dialog.Loaded += async (_, _) => await Show();', 'dialog.Loaded += async (_, _) => { framed.Set(source, pages[0], []); await Show(); };', 'the frame of page 1 was forgotten'),
+              @($t, 'case Key.Escape: ClearDraft(); break;', 'case Key.Escape: break;', 'Esc does not end Pick height.'),
+              @($a, '\n{p.Explanation}', '', 'The row does not say where the height is from')),
+            @(@($b, 'way = Choose(this, review.Failed(number, trouble)!);', 'way = ScanWay.Drop;', 'Scan building, a page that cannot be read: '),
+              @($p, 'Status.Text = plan.Done();', '', 'The picked height was not saved'),
+              @($a, 'finally{busy=false;IsEnabled=true;progress.Close();}', 'finally{busy=false;progress.Close();}', 'Esc does not stop Auto heights')),
+            @(@($b, 'if (sheet == null) sheet = await ScanPage(', 'sheet = await ScanPage(', 'Going back scans again'),
+              @($p, 'read.Height == null ? "" : read.Choices[0].Entry', 'read.Choices.Count == 0 ? "" : read.Choices[0].Entry', 'a level mark is filled in as a height')),
+            @(,@($b, 'if (turn.Review.Edits(number) is { } left)', 'if (turn.Review.Edits(number) is { } left && number < 0)', 'the first page is not as it was left')),
+            @(,@($d, 'int answer = 0;', 'int answer = answers.Length - 1;', 'the review did not stay as it was after answer 1')),
+            @(,@($b, 'dialog.DialogResult = null;', '', 'the review did not stay as it was after answer 4')),
+            @(,@($b, 'if (turn.Review.Before(number) is { } before) dialog.Extra($"Back to page {before}", () => { turn.Back = true; dialog.Close(); });', '', 'there is no way back to page 1')),
+            @(,@($f, 'Keep(framed.Of(source, Page()).Append(f))', 'Keep([f])', 'two frames were not kept')),
+            @(,@($f, '.Where((_, k) => k != index)', '.Where((_, k) => k == index)', 'taking the second frame away did not leave the first'))
           )
           $wrong = 0; $n = 0; $faults = 0
           foreach ($case in $cases) {
