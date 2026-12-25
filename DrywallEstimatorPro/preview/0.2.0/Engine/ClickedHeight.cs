@@ -254,7 +254,9 @@ public static class ClickedHeight
 
     // ---- Numbers ----------------------------------------------------------------------------------------------
 
-    static string Clean(string raw) => MarkerNames.Spelled(raw);
+    // The stroke of a stacked fraction is often drawn and not in the text: 7'-1 1 2" is 7'-1 1/2" and not 7'-1. A fraction of an inch has an odd number on top.
+    static readonly Regex Stacked = new(@"(?<=\d' ?-? ?\d{1,2}) (?<n>\d{1,2}) (?<d>2|4|8|16|32|64)(?= ?"")", RegexOptions.CultureInvariant);
+    static string Clean(string raw) => Stacked.Replace(MarkerNames.Spelled(raw), m => int.Parse(m.Groups["n"].Value, CultureInfo.InvariantCulture) is var n && n % 2 == 1 && n < int.Parse(m.Groups["d"].Value, CultureInfo.InvariantCulture) ? $" {n}/{m.Groups["d"].Value}" : m.Value);
     const string Fraction = @"(?<n>\d{1,2})/(?<d>\d{1,2})", Inch = @"(?<in>\d{1,2}(?:\.\d{1,3})?)(?:[ -]*" + Fraction + ")?|" + Fraction;
     static readonly Regex Number = new(
         @"(?<![\w.,'""$#]|\d[-/]|\d' ?- ?|\d ?: ?)(?<sign>\+ ?|-)?(?:" +

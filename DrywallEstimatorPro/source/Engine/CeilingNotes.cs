@@ -26,6 +26,8 @@ public static class CeilingNotes
     static readonly Regex Bulkhead = Words(BulkheadNames), Named = Words(@"CEILINGS?|CLGS?|" + BulkheadNames);
     static readonly Regex Tile = Words(@"(?:ACT|ATC|ACP|ACS|APC|AT)-?\d{1,2}[A-Z]?|ACT|ATC|ACP|ACS|APC|T-? ?BAR|LAY-IN|ACOUSTIC(?:AL)?(?: (?:CEILING )?(?:TILES?|PANELS?))?|SUSP(?:ENDED)? (?:CEILINGS?|CLGS?)");
     static readonly Regex Board = Words(@"(?:GB|GWB)-?\d{1,2}[A-Z]?|GBP?|GWB|GYP(?:SUM)?(?: ?(?:BD|BOARD|WALLBOARD))?|DRYWALL|GYPROC|PLASTER|DW");
+    // ALL GYP BD CEILINGS 9'-0" U.N.O. on a ceiling plan: it says nothing about a room there that has tiles or no ceiling.
+    public static bool AboutBoard(HeightNote n) => n.General && n.Surface == "Ceiling" && Board.IsMatch(Vertical.Normal(n.Line));
     // Ceilings a drywall contractor does not board: named as such, never proposed as if they were drywall.
     static readonly (Regex Pattern, string Name)[] Others =
         [(Words(@"CONC(?:RETE)?|SLAB"), "concrete, not drywall"), (Words(@"WOOD|WD|CEDAR|PLY(?:WOOD)?"), "wood, not drywall"), (Words(@"METAL|MTL|STEEL|ALUM(?:INUM)?"), "metal, not drywall")];

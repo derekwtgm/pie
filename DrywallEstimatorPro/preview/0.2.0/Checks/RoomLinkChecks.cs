@@ -252,6 +252,8 @@ static class RoomLinkChecks
         var general = Tag("ALL CEILINGS 9'-0\" U.N.O.", 9, 900, 300) with { General = true };
         Test("a note for the whole ceiling plan counts in a room without a tag", Row(Women, [general], drawnPlan, Ceilings()) is { Feet: 9 } whole
             && whole.Explanation == "Ceiling height 9'-0\" from the ceiling plan on page 2, in a note for the whole sheet. Check that it is this room.");
+        Test("... and says so when it is about gypsum board ceilings", Row(Women, [Tag("ALL GYP BD CEILINGS ARE AT 9'-0\" A.F.F. UNO", 9, 900, 300) with { General = true }], drawnPlan, Ceilings()) is { Feet: 9, Status: HeightStatus.Low } boards
+            && boards.Explanation == "Ceiling height 9'-0\" from the ceiling plan on page 2, in a note for the whole sheet. Check that it is this room. That note is about gypsum board ceilings: check on the ceiling plan that this room has one.");
         Test("... and gives way to a tag", Row(Women, [general, In(300, 250, "GWB 8'-0\"", 8)], drawnPlan, Ceilings()).Feet == 8);
 
         Test("... and to the schedule", Rows([Lid(Lounge)], [general with { Page = 3 }, rows[2]], drawnPlan, schedule, Page(3, [.. Storey(1, 60, -20), title], Lines(1, 60, -20)))[0] is { Feet: 10 });

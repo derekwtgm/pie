@@ -462,8 +462,6 @@ public partial class Main
                 turn.Way = turn.Review.Leaving(number) is { } question ? Choose(dialog, question) : ScanWay.Drop;
                 if (turn.Way != ScanWay.Stay) return;
                 e.Cancel = true;
-                // Otherwise Cancel would work only once.
-                dialog.DialogResult = null;
             };
         }
         if (reviewingFloor != null) dialog.ContentRendered += (_, _) => reviewingFloor(dialog, items, alarm, good, picked);

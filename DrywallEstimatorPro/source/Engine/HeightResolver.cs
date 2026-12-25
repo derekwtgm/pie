@@ -358,6 +358,7 @@ public static class HeightResolver
         string method=away?used.All(x=>x.Note.Page==t.Page)?"Elsewhere on this sheet":"Another sheet":direct.Count==0?"Inferred":used.All(x=>x.Note.General)?"Typical note":subtracted?"Two elevations":"Direct note";
         if(scanned) method+=" (OCR)";
         return new(t.Id,status,values[0],rise,method,[..sources,..slopes.Select(x=>x.Note).Distinct()],(away?char.ToUpperInvariant(used[0].Why[0])+used[0].Why[1..]+". Check that it is this room."+(t.Ceiling?"":" The wall is assumed to stop at this ceiling.")
+                    +(sources.All(CeilingNotes.AboutBoard)?" That note is about gypsum board ceilings: check on the ceiling plan that this room has one.":"")
                 :string.Join("; ",used.Select(x=>x.Why).Distinct())+".")+
             (scanned?" Read by OCR from a scanned page: check every digit against the drawing.":"")+
             (unknown?" "+string.Join(" ",sources.Select(x=>x.Finish).Distinct().Select(f=>f==CeilingNotes.TileElsewhere
