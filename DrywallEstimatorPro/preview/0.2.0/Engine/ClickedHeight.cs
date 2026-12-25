@@ -375,10 +375,10 @@ public static class ClickedHeight
     // The top number can also run into the inches: 8'-03 4" is 8'-0 3/4" and not 8'-3". Read only where one reading is possible: 8'-115 16" is
     // 11 5/16 or 1 15/16 inches, and in 8'-11 2" the 11 can be whole and the top number lettered apart. What is left is a part of a number (Half).
     // 34" behind the inches is 3/4", also right against them where only one reading is possible: 2'-1114" is 11 1/4. In 9 1 2/" the stroke comes last, and in 9 1 /2" there is a space at it.
-    // Numbers of a row can be lettered without a space: 1'-6"1'-11".
+    // Numbers of a row can be lettered without a space: 1'-6"1'-11". Words can follow the fraction: 7'-8 12" R.O. In 8'-0 12" X 12" the 12" is a size.
     const string Lower = " (?<d>2|4|8|16|32|64)", Under = Lower + @"(?= ?(?:""|[\[(]|$))";
     static readonly Regex Stacked = new(@"(?<=\d' ?-? ?)(?<in>\d{1,4})(?: (?<n>\d{1,2}))?" + Lower + @"(?= ?(?:""|[\[()]|$)| [A-Z])", RegexOptions.CultureInvariant),
-        Together = new(@"(?<=\d' ?-? ?)(?:(?<in>\d{1,2}) (?<f>\d{2,4})(?= ?"" ?(?:[\[(]|$))|\d{3,6}(?= ?""))", RegexOptions.CultureInvariant),
+        Together = new(@"(?<=\d' ?-? ?)(?:(?<in>\d{1,2}) (?<f>\d{2,4})(?= ?"" ?(?:[\[(]|$|(?!X ?\d)[A-Z]))|\d{3,6}(?= ?""))", RegexOptions.CultureInvariant),
         Next = new(@"(?<=\d"")(?=\d)", RegexOptions.CultureInvariant), Late = new(@"(?<=\d' ?-? ?\d{1,2} \d{1,2} \d{1,2}) ?/ ?(?="")", RegexOptions.CultureInvariant),
         Stroke = new(@"(?<=\d' ?-? ?\d{1,2} \d{1,3}) ?/ ?(?=(?:2|4|8|16|32|64|128|256) ?(?:""|[\[(]|$))", RegexOptions.CultureInvariant);
     static string Clean(string raw) => Together.Replace(Stacked.Replace(Late.Replace(Next.Replace(Stroke.Replace(MarkerNames.Spelled(raw), "/"), " "), ""), m =>
