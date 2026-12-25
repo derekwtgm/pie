@@ -335,15 +335,25 @@ public static class RoomLinks
 
     // A height on another sheet that is for this room. How says what brought them together.
     public const string ByNumber = "number", ByName = "name", ByPlace = "place", ForAll = "whole sheet";
+    /// <summary>Said of a height that stands beside the room, with a line that ends in it. Such a line often points at a strip or a soffit, not at the whole ceiling.</summary>
+    public const string Outside = "printed outside this room with a line into it";
     public sealed record Linked(HeightNote Note, string How, string Words)
     {
         public bool CeilingPlan { get; init; }
     }
     // Unsure says, in words for the contractor, why a height that looked right was not taken.
-    public sealed record Found(IReadOnlyList<Linked> Links, IReadOnlyList<string> Unsure);
+    public sealed record Found(IReadOnlyList<Linked> Links, IReadOnlyList<string> Unsure)
+    {
+        // Bulkheads another sheet prints at the room's place. They give no height, but they are drywall to be measured.
+        public IReadOnlyList<Linked> Bulkheads { get; init; } = [];
+        /// <summary>The storey was found on this page or on the ceiling plan, not on both, so nothing shows that they are the same one.</summary>
+        public bool OneStorey { get; init; }
+        // The page and the size of a grid of tiles drawn at the room's place, in words, or null.
+        public string? Tiles { get; init; }
+    }
 
     // A height with a wood finish, or with a code the drawings do not explain, is never offered. It says that the room has another ceiling as well.
-    static bool Counts(HeightNote n) => n.At != null && (n.Surface is "Ceiling" or "Acoustic" or "Other finish" or "Finish tag" && n.HasValue || n.Surface is "Vault" or "Ceiling varies" or "Open to above" or "Open to below");
+    static bool Counts(HeightNote n) => n.At != null && (n.Surface is "Ceiling" or "Acoustic" or "Bulkhead" or "Other finish" or "Finish tag" && n.HasValue || n.Surface is "Vault" or "Ceiling varies" or "Open to above" or "Open to below");
     static bool Table(HeightNote n) => n.Mark != null && n.Line.Contains(": ", StringComparison.Ordinal);
     static bool Free(Pt p, IReadOnlyList<Pt> outline)
     {
@@ -354,7 +364,7 @@ public static class RoomLinks
 
     // The heights of other sheets for every measurement. Sheet gives the words of a page, or null when it has none,
     // and lay the places where two sheets lie over one another (Lay, or its results kept).
-    public static Dictionary<Guid, Found> Link(IReadOnlyList<Trace> traces, IReadOnlyList<HeightNote> notes, Func<int, Sheet?> sheet, Func<Sheet, Sheet, List<Overlay>>? lay = null)
+    public static Dictionary<Guid, Found> Link(IReadOnlyList<Trace> traces, IReadOnlyList<HeightNote> notes, Func<int, Sheet?> sheet, Func<Sheet, Sheet, List<Overlay>>? lay = null, Func<int, double?>? feet = null)
     {
         var result = new Dictionary<Guid, Found>();
         var usable = notes.Where(n => Counts(n) && n.Method != OcrText.Suggested).ToList();
@@ -370,30 +380,32 @@ public static class RoomLinks
             // A wall and the ceiling of a room have one outline: it is worked out once.
             var rooms = own.ToDictionary(t => t.Id, t => HeightResolver.Rooms(t, own));
             var outlines = rooms.Values.SelectMany(r => r).DistinctBy(Key).ToList();
-            var found = outlines.ToDictionary(Key, o => Room(o, outlines, plan, others, p => { if (!laid.TryGetValue(p, out var l)) laid[p] = l = (lay ?? Lay)(plan, Of(p)!); return l; }, Of));
+            var found = outlines.ToDictionary(Key, o => Room(o, outlines, plan, others, p => { if (!laid.TryGetValue(p, out var l)) laid[p] = l = (lay ?? Lay)(plan, Of(p)!); return l; }, Of, feet?.Invoke(page.Key)));
             foreach (var t in own)
             {
                 var all = rooms[t.Id].Select(o => found[Key(o)]).ToList();
                 // A wall between two rooms needs the height of both.
-                if (all.Count == 0 || all.All(f => f.Links.Count + f.Unsure.Count == 0)) continue;
+                if (all.Count == 0 || all.All(f => f.Links.Count + f.Unsure.Count + f.Bulkheads.Count == 0)) continue;
                 var unsure = all.SelectMany(f => f.Unsure).ToList();
                 if (all.Any(f => f.Links.Count > 0) && all.Any(f => f.Links.Count + f.Unsure.Count == 0)) unsure.Add("This wall also belongs to a room for which no height was found.");
-                result[t.Id] = new(all.SelectMany(f => f.Links).DistinctBy(l => l.Note).ToList(), unsure.Distinct().ToList());
+                result[t.Id] = new(all.SelectMany(f => f.Links).DistinctBy(l => l.Note).ToList(), unsure.Distinct().ToList())
+                    { Bulkheads = all.SelectMany(f => f.Bulkheads).DistinctBy(l => l.Note).ToList(), Tiles = all.Select(f => f.Tiles).FirstOrDefault(g => g != null), OneStorey = all.Any(f => f.OneStorey) };
             }
         }
         return result;
     }
     static string Key(IReadOnlyList<Pt> outline) => string.Join(" ", outline.Skip(outline.Count > 1 && outline[0].Distance(outline[^1]) <= 6 ? 1 : 0).Select(p => $"{p.X:0.0},{p.Y:0.0}"));
 
-    static Found Room(IReadOnlyList<Pt> outline, List<Pt[]> outlines, Sheet plan, List<HeightNote> notes, Func<int, List<Overlay>> lay, Func<int, Sheet?> sheet)
+    static Found Room(IReadOnlyList<Pt> outline, List<Pt[]> outlines, Sheet plan, List<HeightNote> notes, Func<int, List<Overlay>> lay, Func<int, Sheet?> sheet, double? feet)
     {
         var links = new List<Linked>(); var unsure = new List<string>();
+        var bulkheads = new List<Linked>(); string? tiles = null;
         double size = HeightResolver.Area(outline);
         // What stands in a smaller measured room inside this one is that room's.
         bool Here(Pt p) => Free(p, outline) && !outlines.Any(o => HeightResolver.Area(o) < size * .999 && HeightResolver.Inside(p, o));
         var marks = plan.Marks.Where(m => Here(m.At)).ToList();
         var numbered = marks.Where(m => m.Number != null).DistinctBy(m => (m.Number, m.Name)).ToList();
-        var marked = notes.Where(n => n.Mark != null && (n.Page != plan.Page || !HeightResolver.Inside(n.At!.Value, outline))).ToList();
+        var marked = notes.Where(n => n.Mark != null && n.Surface != "Bulkhead" && (n.Page != plan.Page || !HeightResolver.Inside(n.At!.Value, outline))).ToList();
         if (numbered.Count == 0 && marked.Any(n => n.Mark!.Number != null))
         {
             // A number without a name can be a door's or a detail's. In a box of its own it is the room's, unless the plan shows a room of that
@@ -415,7 +427,9 @@ public static class RoomLinks
                 unsure.Add($"Room number {m.Number} is given to more than one room on these drawings.");
             else links.AddRange(same.Select(n => new Linked(n, ByNumber, $"room {(n.Mark!.Name == "" && m.Name != "" ? m : n.Mark)}")));
         }
-        if (links.Count > 0 && numbered.Where(m => !links.Any(l => l.Note.Mark!.Number == m.Number)).ToList() is { Count: > 0 } without)
+        // OS nCP 10 beside rooms E101 and E102 is the mark of a sensor or a light: one or two figures are no room where the rooms have three.
+        int figures = links.Count == 0 ? 0 : links.Min(l => l.Note.Mark!.Number!.Count(char.IsDigit));
+        if (links.Count > 0 && numbered.Where(m => !links.Any(l => l.Note.Mark!.Number == m.Number) && (figures < 3 || m.Number!.Count(char.IsDigit) >= 3)).ToList() is { Count: > 0 } without)
             unsure.Add($"This outline also holds room {without[0]}, for which no height was found.");
         // Names alone, as house plans give them: one room of that name on the plan and one line of that name in the schedule.
         if (numbered.Count == 0 && marks.Select(m => m.Name).Distinct().ToList() is [var name] && plan.Marks.Count(m => m.Name == name) == 1)
@@ -431,15 +445,72 @@ public static class RoomLinks
             // Another room's number at this place: the sheets do not fit here after all.
             var there = sheet(page.Key)!.Marks.Where(m => m.Number != null && Here(over.Back(m.At))).ToList();
             if (numbered.Count > 0 && there.Count > 0 && !there.Any(m => numbered.Any(n => n.Number == m.Number))) continue;
+            if (tiles == null && feet is double foot && Tiles(outline, over, sheet(page.Key)!.Strokes, foot / over.Scale) is string grid)
+                tiles = $"The ceiling plan on page {page.Key} shows a grid of about {grid} there, as for ceiling tiles.";
             // A tag with a line to another place is the height of that place.
             var tags = page.Where(n => !n.General && (n.Pointed ? n.PointsAt : n.PointsAt ?? n.At) is Pt at && Here(over.Back(at))).ToList();
-            if (tags.Count > 0) links.AddRange(tags.Where(n => !links.Any(l => l.Note == n)).Select(n => new Linked(n, ByPlace, "at the same place as this room")));
+            bulkheads.AddRange(tags.Where(n => n.Surface == "Bulkhead").Select(n => new Linked(n, ByPlace, "at the same place as this room")));
+            tags.RemoveAll(n => n.Surface == "Bulkhead");
+            if (tags.Count > 0) links.AddRange(tags.Where(n => !links.Any(l => l.Note == n)).Select(n => new Linked(n, ByPlace, Here(over.Back(n.At!.Value)) ? "at the same place as this room" : Outside)));
             else if (page.Key != plan.Page) links.AddRange(page.Where(n => n.General && n.Room == null && n.Surface == "Ceiling").Select(n => new Linked(n, ForAll, "in a note for the whole sheet")));
         }
         // A note for a whole sheet gives way to one in the room.
         if (links.Any(l => l.How != ForAll)) links.RemoveAll(l => l.How == ForAll);
         return new(links.OrderBy(l => l.Note.Page).ThenBy(l => l.Note.At!.Value.Y).ThenBy(l => l.Note.At!.Value.X).ThenBy(l => l.Note.Feet)
-            .Select(l => l with { CeilingPlan = sheet(l.Note.Page)!.CeilingPlan }).ToList(), unsure);
+            .Select(l => l with { CeilingPlan = sheet(l.Note.Page)!.CeilingPlan }).ToList(), unsure)
+            { Bulkheads = bulkheads.OrderBy(l => l.Note.Page).ThenBy(l => l.Note.At!.Value.Y).ThenBy(l => l.Note.At!.Value.X).ThenBy(l => l.Note.Feet).ToList(), Tiles = tiles,
+              OneStorey = links.Any(l => l.How is ByPlace or ForAll && (sheet(l.Note.Page)!.Storeys.Length == 0) != (plan.Storeys.Length == 0)) };
+    }
+
+    // Ceiling tiles are drawn as lines right across the room, both ways, 2 ft or 4 ft apart (600 or 1200 mm). Joists run one way only,
+    // and a light or a duct is no line from wall to wall. feet: how many feet one unit of the other sheet is.
+    internal static string? Tiles(IReadOnlyList<Pt> outline, Overlay over, IReadOnlyList<Seg> strokes, double feet)
+    {
+        var room = outline.Select(p => new Pt(p.X * over.Scale + over.X, p.Y * over.Scale + over.Y)).ToArray();
+        double left = room.Min(p => p.X), right = room.Max(p => p.X), top = room.Min(p => p.Y), bottom = room.Max(p => p.Y);
+        // The lines one way: where they stand, counted from the first, and how much of the room each runs through.
+        double? Step(bool upright)
+        {
+            double from = upright ? left : top, to = upright ? right : bottom, low = upright ? top : left, high = upright ? bottom : right;
+            var lines = strokes.Where(s => (upright ? Math.Abs(s.Dx) : Math.Abs(s.Dy)) <= .05 && s.Length * feet >= .25)
+                .Select(s => upright ? (At: s.Mid.X, A: Math.Min(s.A.Y, s.B.Y), B: Math.Max(s.A.Y, s.B.Y)) : (At: s.Mid.Y, A: Math.Min(s.A.X, s.B.X), B: Math.Max(s.A.X, s.B.X)))
+                .Where(l => l.At > from + .5 / feet && l.At < to - .5 / feet && l.B > low && l.A < high).OrderBy(l => l.At).ToList();
+            var found = new List<double>();
+            for (int i = 0; i < lines.Count;)
+            {
+                int j = i; while (j < lines.Count && lines[j].At - lines[i].At <= .12 / feet) j++;
+                double end = low, on = 0;
+                foreach (var l in lines[i..j].OrderBy(l => l.A)) { double a = Math.Max(end, l.A), b = Math.Min(high, l.B); if (b > a) { on += b - a; end = b; } }
+                // The room's own width at this place: an L is not as wide everywhere.
+                if (on >= .6 * Width(room, lines[i].At, upright)) found.Add(lines[i..j].Average(l => l.At));
+                i = j;
+            }
+            foreach (double step in new[] { 2, 4, .6 / .3048, 1.2 / .3048 })
+            {
+                double unit = step / feet;
+                // Lines at whole steps from one of them. Nearly all lines have to stand so: hatching and floor boards have others between.
+                int most = found.Count == 0 ? 0 : found.Max(a => found.Count(b => Math.Abs((b - a) / unit - Math.Round((b - a) / unit)) <= .06));
+                int fits = (int)((to - from) / unit);
+                if (most >= 2 && most >= .8 * found.Count && most >= .6 * fits && fits >= 1) return step;
+            }
+            return null;
+        }
+        return Step(true) is double x && Step(false) is double y && (right - left) * feet >= 5 && (bottom - top) * feet >= 5
+            ? Math.Round(Math.Min(x, y)) == 4 && Math.Round(Math.Max(x, y)) == 4 ? "4 ft by 4 ft" : $"2 ft by {Math.Round(Math.Max(x, y)):0} ft" : null;
+    }
+    static double Width(Pt[] room, double at, bool upright)
+    {
+        var cuts = new List<double>();
+        for (int i = 0; i < room.Length; i++)
+        {
+            var a = room[i]; var b = room[(i + 1) % room.Length];
+            double p = upright ? a.X : a.Y, q = upright ? b.X : b.Y;
+            if (p > at != q > at) cuts.Add((upright ? a.Y : a.X) + (at - p) / (q - p) * ((upright ? b.Y : b.X) - (upright ? a.Y : a.X)));
+        }
+        cuts.Sort();
+        double sum = 0;
+        for (int i = 0; i + 1 < cuts.Count; i += 2) sum += cuts[i + 1] - cuts[i];
+        return sum;
     }
     static List<string> Names(string number, List<HeightNote> notes, Func<int, Sheet?> sheet)
     {
@@ -465,7 +536,7 @@ public static class RoomLinks
     public static string Printed(HeightNote n)
     {
         foreach (Match m in Print.Matches(Vertical.Normal(n.Line)))
-            try { if (Math.Abs(Vertical.Dimension(m.Value.Contains('\'') || m.Value.Contains('m', StringComparison.OrdinalIgnoreCase) ? m.Value.Replace(" ", "") : m.Value + "mm") - n.Feet) <= .01m) return Regex.Replace(m.Value, @"\s*-\s*", "-") + (m.Value.All(char.IsDigit) ? " mm" : ""); }
+            try { if (Math.Abs(Vertical.Dimension(m.Value.Contains('\'') || m.Value.Contains('m', StringComparison.OrdinalIgnoreCase) ? m.Value.Replace(" ", "") : m.Value + "mm") - n.Feet) <= .01m) return m.Value.Contains('M', StringComparison.OrdinalIgnoreCase) ? Regex.Replace(m.Value.ToLowerInvariant(), @"(?<=\d)(?=m)", " ") : Regex.Replace(m.Value, @"\s*-\s*", "-") + (m.Value.All(char.IsDigit) ? " mm" : ""); }
             catch (ArgumentException) { }
         return $"{n.Feet:0.##} ft";
     }

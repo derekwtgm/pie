@@ -151,8 +151,8 @@ public partial class Main
     }
 
     // One part of a page for Pick height (ClickReader). The lines are in pixels of the picture given.
-    static async Task<List<OcrLine>> RecognizePart(PagePart part) =>
-        OcrText.Parse(await RunOcr(ReadLinesScript, BitmapSource.Create(part.Width, part.Height, 96, 96, PixelFormats.Bgra32, null, part.Pixels, 4 * part.Width), TimeSpan.FromSeconds(40)));
+    static async Task<List<OcrLine>> RecognizePart(PagePart part, CancellationToken token = default) =>
+        OcrText.Parse(await RunOcr(ReadLinesScript, BitmapSource.Create(part.Width, part.Height, 96, 96, PixelFormats.Bgra32, null, part.Pixels, 4 * part.Width), TimeSpan.FromSeconds(40), token));
 
     // OCR for Auto heights: scanned pages only. After the first failure (no OCR language,
     // PowerShell blocked) the remaining scanned pages are left unread and reported.

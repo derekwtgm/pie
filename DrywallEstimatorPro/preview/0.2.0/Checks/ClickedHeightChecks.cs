@@ -47,13 +47,28 @@ public static class ClickedHeightChecks
         Check("a fraction that could start at either figure is not guessed", Read(Flat("8'-111/16\"")).Choices.Count == 0);
         Check("a missing foot mark is said", Read(Flat("9-6\"")) is var lost && Is(lost, 9.5m, "9'-6\"") && lost.Said.Contains("foot mark is missing", StringComparison.Ordinal));
 
-        Check("feet and inches written as words are one height and not the feet alone", Is(Read(Flat("8 FT. 6 IN.")), 8.5m, "8'-6\"") && Is(Read(Flat("8 FT 6 1/2 IN")), 8 + 6.5m / 12, "8'-6 1/2\"") && Is(On("8 FT X 4 FT", "8 FT"), 8, "8'-0\""));
+        Check("feet and inches written as words are one height and not the feet alone", Is(Read(Flat("8 FT. 6 IN.")), 8.5m, "8'-6\"") && Is(Read(Flat("8 FT 6 1/2 IN")), 8 + 6.5m / 12, "8'-6 1/2\"") && On("8 FT X 4 FT", "8 FT").Choices[0] is { Feet: 8, Entry: "8'-0\"" });
         Check("inches behind the feet without a dash or an inch mark are not dropped, and a word behind them makes them a count", Is(Read(Flat("8' 6")), 8.5m, "8'-6\"") && Is(On("14' 2 STUDS", "14'"), 14, "14'-0\""));
         Check("10-6 1/2\" is not shown as half an inch", Read(Flat("10-6 1/2\"")).Choices.Count == 0);
 
         Check("twelve inches or an improper fraction is no reading of feet and inches", new[] { "8'-12\"", "8'-1 9/8\"", "8'-1.5 1/2\"" }.All(t => Read(Flat(t)).Choices.Count == 0));
         var falling = Up("9'-0\" CLG HT");
         Check("text lettered down the sheet gives its number at the other end", Is(ClickedHeight.Read([falling], new(500, 500 - falling.H / 2 + 1)), 9, "9'-0\"") && Is(ClickedHeight.Read([falling], new(500, 500 + falling.H / 2 - 1)), 9, "9'-0\""));
+
+        // ---- Numbers that are no height
+        Check("a size is asked about wherever it is clicked, and never filled in", new[] { ("9'-0\" X 7'-0\"", "9'-0\""), ("3'-0\" x 6'-8\"", "6'-8\""), ("10'x12'", "10'"), ("3600 x 2400", "2400"), ("2'-0\"W x 7'-0\"H", "7'-0\"") }
+            .All(t => On(t.Item1, t.Item2) is { Kind: ClickKind.Choose, Height: null, Buttons.Count: > 0, Said: "A size is printed there. Choose a number only if it is the height." }));
+        Check("a spacing, a width or a length is said and not filled in, and can still be chosen", new[] { ("4'-0\" O.C.", "spacing"), ("48\" OC", "spacing"), ("1200 O/C", "spacing"), ("1200 C/C", "spacing"), ("7'-0\" WIDE", "width"), ("10'-0\" LG", "length"), ("1500 LONG", "length"), ("3'-6\" DEEP", "depth"), ("4'-0\" DIA.", "diameter") }
+            .All(t => Read(Flat(t.Item1)) is { Kind: ClickKind.Other, Height: null, Buttons.Count: 1 } no && no.Said.EndsWith($" is printed as a {t.Item2}, so it was not filled in as a height.", StringComparison.Ordinal)));
+        Check("... while the same number with a word for a height is filled in", new[] { "4'-0\" HIGH", "9'-0\" CLG", "9'-0\" CLEAR", "9'-0\" OCCUPIED" }.All(t => Read(Flat(t)).Height != null));
+        Check("the inches of R4'-0\" are not taken alone", Read(Flat("R4'-0\"")).Choices.Count == 0);
+        Check("a thickness in inches is no level", Read(Flat("5 1/2\" SLAB")) is { Kind: ClickKind.Other } thick && thick.Said.Contains("is less than 3 ft", StringComparison.Ordinal) && Level(Read(Flat("9'-0\" SLAB"))));
+        const string Numbered = "No unit is printed at 2104, and it may be the number of a room, a door or a detail. Choose it only if it is a height in millimetres.";
+        bool Asked(params TextPiece[] sheet) => Read(sheet) is { Kind: ClickKind.Choose, Height: null, Buttons: [{ Entry: "2104 mm" }] } ask && ask.Said == Numbered;
+        TextPiece[] inFeet = [Flat("12'-4\"", 100, 100), Flat("8'-0 1/2\"", 200, 100), Flat("6'-8\"", 300, 100)];
+        Check("four digits under a room's name are asked about", Asked(Flat("2104"), Flat("OFFICE", 500, 495)) && Read(Flat("2104"), Flat("CEILING HEIGHT", 500, 495)).Height != null);
+        Check("... and behind RM or DOOR", Asked(Flat("RM 2104")) && Asked(Flat("DOOR 2104")) && Read(Flat("CLG 2104")).Height != null);
+        Check("... and on a sheet that writes its lengths in feet, but not where it writes millimetres too", Asked([Flat("2104"), .. inFeet]) && Read([Flat("2104"), .. inFeet[..2]]).Height != null && Read([Flat("2104"), .. inFeet, Flat("ALL DIMENSIONS IN MILLIMETRES", 100, 200)]).Height != null);
 
         // ---- No unit
         Check("2440 is millimetres and that is said", Read(Flat("2440")) is var mm && Is(mm, 2440 / 304.8m, "2440 mm") && mm.Said == "No unit is printed at 2440. It was taken as millimetres.");
@@ -161,7 +176,7 @@ public static class ClickedHeightChecks
             var (lines, _) = drawing.Pieces(1);
             var blank = Enumerable.Range(0, 400).Select(i => new Pt(50 + 45 * (i % 20), 50 + 25 * (i / 20))).First(p => lines.All(l => Math.Abs(l.At.X - p.X) > l.W + 15 || Math.Abs(l.At.Y - p.Y) > l.H + 15));
             List<(int W, int H)> asked = [];
-            Func<PagePart, Task<List<OcrLine>>> Fake(int answer) => p =>
+            Func<PagePart, CancellationToken, Task<List<OcrLine>>> Fake(int answer) => (p, _) =>
             {
                 asked.Add((p.Width, p.Height));
                 return Task.FromResult<List<OcrLine>>(asked.Count == answer ? [new("8'-0\"", answer == 1 ? (blank.X - p.Left) * p.Scale - 20 : p.Width - (blank.Y - p.Top) * p.Scale - 20, answer == 1 ? (blank.Y - p.Top) * p.Scale - 6 : (blank.X - p.Left) * p.Scale - 6, 40, 12)] : []);
@@ -170,7 +185,15 @@ public static class ClickedHeightChecks
             Check("lettering without text is recognized, also when it runs up the sheet", Is(turned, 8, "8'-0\"") && turned.Method == OcrText.Method && asked.Count == 2 && turned.Piece is { H: > 0 } piece && piece.H > piece.W && piece.At.Distance(blank) < 1);
             asked.Clear();
             Check("nothing recognized leaves the box empty and says so", await ClickReader.At(drawing, 1, blank, Fake(9)) is { Kind: ClickKind.Nothing, Height: null } none && none.Said.Contains("text recognition found no height", StringComparison.Ordinal) && asked.Count == 3);
-            Check("text recognition that fails leaves the box empty and says so", await ClickReader.At(drawing, 1, blank, _ => throw new InvalidOperationException("no language")) is { Kind: ClickKind.Nothing, Height: null } failed && failed.Said.Contains("could not read it", StringComparison.Ordinal));
+            Check("text recognition that fails leaves the box empty and says so", await ClickReader.At(drawing, 1, blank, (_, _) => throw new InvalidOperationException("no language")) is { Kind: ClickKind.Nothing, Height: null } failed && failed.Said.Contains("could not read it", StringComparison.Ordinal));
+            // Text recognition that hangs. The limit is for the three readings together, and Esc ends the wait at once.
+            int begun = 0;
+            Func<PagePart, CancellationToken, Task<List<OcrLine>>> hangs = async (_, token) => { begun++; await Task.Delay(TimeSpan.FromSeconds(20), token); return []; };
+            Check("text recognition that takes too long is given up once and not three times", await ClickReader.At(drawing, 1, blank, hangs, default, TimeSpan.FromMilliseconds(50)) is { Kind: ClickKind.Nothing, Height: null } late && late.Said.Contains("could not read it", StringComparison.Ordinal) && begun == 1);
+            using var esc = new CancellationTokenSource(50);
+            bool ended = false;
+            try { await ClickReader.At(drawing, 1, blank, hangs, esc.Token); } catch (OperationCanceledException) { ended = true; }
+            Check("Esc ends the reading of a clicked place without an answer", ended && begun == 2);
             asked.Clear();
             var text = lines.First(l => l.Text.Length > 4);
             await ClickReader.At(drawing, 1, text.At, Fake(1));
@@ -194,7 +217,7 @@ public static class ClickedHeightChecks
 
         // ---- The height in the box
         Check("a typed height is read as in Heights", HeightPick.Read(" 9' 6\" ") == 9.5m && HeightPick.Read("2700 mm") == 2700 / 304.8m);
-        Check("a wrong entry is refused in plain words", Message(() => HeightPick.Read("")) == "Type the height first, or choose one that was read." && Message(() => HeightPick.Read("abc")).StartsWith("\"abc\" is not a height.", StringComparison.Ordinal)
+        Check("a wrong entry is refused in plain words", Message(() => HeightPick.Read("")) == "Type the height first." && Message(() => HeightPick.Read("abc")).StartsWith("\"abc\" is not a height.", StringComparison.Ordinal)
             && Message(() => HeightPick.Read("0")) == "A height must be more than 0." && Message(() => HeightPick.Read("2700")).Contains("too high", StringComparison.Ordinal));
 
         Saving(Check, folder);

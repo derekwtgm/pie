@@ -67,7 +67,7 @@ public static class ClickedHeight
                 if (Away(line, at) <= 0 && text.Count(char.IsAsciiDigit) > 0 && text.Count(char.IsAsciiLetter) < 3) return Unread(line, text, method);
                 continue;
             }
-            if (Answer(line, text, found, at, all, method) is { } answer) return Marked(answer, line, lines) ?? answer;
+            if (Answer(line, text, found, at, all, method) is { } answer) return Marked(answer, line, lines) ?? Numbered(answer, line, text, lines) ?? answer;
             // The click is on the words of this line: a number in the line beside it is not what was clicked.
             if (Away(line, at) <= 0 && Math.Min(line.W, line.H) <= 1.6 * Letter(line))
                 return new(ClickKind.Nothing, "", line.Text.Trim(), [], "The click is on words. Click the number itself, or type the height yourself.") { Piece = line, Method = method };
@@ -128,6 +128,12 @@ public static class ClickedHeight
 
         if (LevelMark(line, text, first, all) is string mark) return Say(ClickKind.Level, NoHeight(first.Print, mark));
         if (first.Values[0].Entry == "0") return Unread(line, text, method);
+        // 9'-0" X 7'-0" is a size and 4'-0" O.C. a spacing. They can be chosen, and are never filled in.
+        if (first.Values.Any(v => v.Possible))
+        {
+            if (Beside(text, first)) return Say(ClickKind.Choose, "A size is printed there. Choose a number only if it is the height.");
+            if (NotUp.Match(text[first.End..]) is { Success: true } word) return Say(ClickKind.Other, $"{first.Print} is printed as {Measures.First(m => word.Groups[m.Name].Success).Words}, so it was not filled in as a height.");
+        }
         var possible = first.Values.Where(v => v.Possible).ToArray();
         if (!sure && values.Count(v => v.Possible) > 1) return Say(ClickKind.Choose, "Several numbers are printed there. Choose the one that is the height.");
         if (possible.Length == 0) return Say(ClickKind.Other, Outside(first.Print, first.Values[0].Feet));
@@ -138,6 +144,12 @@ public static class ClickedHeight
         return Say(ClickKind.Height, possible[0].Assumed ?? $"{first.Print} is printed there.");
     }
 
+    // What says behind a number that it does not run up a wall: a spacing, a width, a length.
+    static readonly Regex NotUp = new(@"^ ?(?:(?<spacing>O[/ ]?C\b|C[/-]C\b)|(?<width>WIDE\b|WIDTH\b)|(?<length>LONG\b|LENGTH\b|LG\b|SPAN\b)|(?<depth>DEEP\b)|(?<thickness>THICK\b|THK\b)|(?<diameter>DIA\b|Ø))", RegexOptions.CultureInvariant),
+        SizeAfter = new(@"^ ?[WH]? ?[X×] ?\d", RegexOptions.CultureInvariant), SizeBefore = new(@"\d ?(?:['""]|MM|M)? ?[WH]? ?[X×] ?$", RegexOptions.CultureInvariant);
+    static readonly (string Name, string Words)[] Measures = [.. new[] { "spacing", "width", "length", "depth", "thickness", "diameter" }.Select(m => (m, "a " + m))];
+    static bool Beside(string text, Length f) => SizeAfter.IsMatch(text[f.End..]) || SizeBefore.IsMatch(text[..f.Start]);
+
     static string NoHeight(string print, string mark) => $"{print} is printed as {mark}, so it was not filled in as a height. To get a height from it, press \"Click the mark of the floor below\".";
     // Auto heights knows more level marks than the names beside them: a column of them whose values fit one another (Datums.Markers).
     // It needs the whole page, and is asked only when the number would be offered as a height.
@@ -147,6 +159,17 @@ public static class ClickedHeight
         var (marks, _) = Datums.Markers(1, Vertical.JoinFractions(Vertical.JoinFeet(lines.Where(l => l.Text.Length <= 300).ToList())), "");
         var mark = marks.FirstOrDefault(n => n.HasValue && n.At is Pt p && Away(line, p) <= 6 * Letter(line) && read.Choices.Take(read.Own).Any(v => Math.Abs(v.Feet - n.Feet) < .01m));
         return mark == null ? null : read with { Kind = ClickKind.Level, Said = NoHeight(read.Print, "an elevation") + (read.Method == null ? "" : ByRecognition) };
+    }
+    // Four digits alone are a height in millimetres on one drawing and the number of a room, a door or a detail on another. They are asked
+    // about where a room's name stands with them, where RM or DOOR stands before them, and where the sheet writes its lengths in feet.
+    static readonly Regex Bare = new(@"^(?<of>(?:RM|ROOM|DOOR|DR|SUITE|UNIT|APT|NO|R) ?)?\d{4}$", RegexOptions.CultureInvariant), InFeet = new(@"\d' ?-? ?\d", RegexOptions.CultureInvariant), InMillimetres = new(@"\d ?MM\b|\bMILLIMET", RegexOptions.CultureInvariant);
+    static ClickedPrint? Numbered(ClickedPrint read, TextPiece line, string text, IEnumerable<TextPiece> lines)
+    {
+        if (read.Kind != ClickKind.Height || Bare.Match(text) is not { Success: true } bare) return null;
+        var page = lines as IReadOnlyList<TextPiece> ?? lines.ToList();
+        bool Feet() => page.Where(l => InFeet.IsMatch(l.Text)).Take(3).Count() == 3 && !page.Any(l => InMillimetres.IsMatch(l.Text.ToUpperInvariant()));
+        if (!bare.Groups["of"].Success && !Feet() && !RoomLinks.Marks(page.Where(l => l.At.Distance(line.At) <= 12 * Letter(line)).ToList()).Any(m => m.Number == text && Away(line, m.At) <= 0)) return null;
+        return read with { Kind = ClickKind.Choose, Said = $"No unit is printed at {read.Print}, and it may be the number of a room, a door or a detail. Choose it only if it is a height in millimetres." + (read.Method == null ? "" : ByRecognition) };
     }
     const string ByRecognition = " It was read by text recognition: check every digit against the picture.";
     static string Outside(string print, decimal feet, bool mark = true) => (Math.Abs(feet) < Lowest ? $"{print} is less than {Lowest} ft" : $"{print} is more than {Highest} ft")
@@ -234,7 +257,7 @@ public static class ClickedHeight
     static string Clean(string raw) => MarkerNames.Spelled(raw);
     const string Fraction = @"(?<n>\d{1,2})/(?<d>\d{1,2})", Inch = @"(?<in>\d{1,2}(?:\.\d{1,3})?)(?:[ -]*" + Fraction + ")?|" + Fraction;
     static readonly Regex Number = new(
-        @"(?<![\w.,'""$#]|\d[-/]|\d ?: ?)(?<sign>\+ ?|-)?(?:" +
+        @"(?<![\w.,'""$#]|\d[-/]|\d' ?- ?|\d ?: ?)(?<sign>\+ ?|-)?(?:" +
         // 8' 6 with nothing behind it is 8'-6" and not 8 ft.
         @"(?<ft>\d{1,4})' (?:" + Inch + @")$|" +
         // 8'-1 1/8", 8' 1", 8'1 and 8'- 1 without the inch mark. 14' 2 STUDS has no inches in it. In 9'-O" the inches were misread, so it is not 9'.
@@ -365,7 +388,8 @@ public static class ClickedHeight
         // U/S CEILING 974'-2": no ceiling is that high above its floor.
         bool tall = f.Values.All(v => v.Feet > Highest);
         if (HeightWords.IsMatch(words)) return tall ? Elevation : null;
-        if (Names(words)) return Level;
+        // 5 1/2" SLAB is how thick it is: a level is never lettered in inches alone.
+        if (Names(words)) return f.Print[0] != '+' && f.Values.All(v => v.Entry.EndsWith('"') && !v.Entry.Contains('\'')) ? null : Level;
         bool signed = f.Print[0] is '+' or '-';
         // The name of a level stands over, under or beside its value as a text of its own. Turned numbers are dimensions.
         if (words.Any(char.IsAsciiLetter) || Turned(line)) return signed ? Elevation : null;
@@ -489,7 +513,7 @@ public static class HeightPick
     // The height in the box, read the way Floor heights and Heights read theirs.
     public static decimal Read(string text)
     {
-        Rules.Require(!string.IsNullOrWhiteSpace(text), "Type the height first, or choose one that was read.");
+        Rules.Require(!string.IsNullOrWhiteSpace(text), "Type the height first.");
         decimal feet;
         try { feet = Vertical.Dimension(text); }
         catch (Exception e) when (e is ArgumentException or FormatException or OverflowException)

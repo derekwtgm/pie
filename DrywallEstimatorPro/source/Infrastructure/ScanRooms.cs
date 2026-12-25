@@ -128,8 +128,9 @@ public static class ScanRooms
             if (before != null && before.Area - rooms.Sum(r => Common(before, r)) is var rest && rest > Unclaimed * before.Area)
             {
                 note += $" About {rest:N0} sq ft of that is in no outline now.";
-                // With no other room in the scanned outline, nothing says that what is left belongs to another one.
-                if (!rooms.Any(r => r != room && Clash(before, r))) split ??= $"about {rest:N0} sq ft of the outline of Scan building is in no outline now, so a part of this room may be missing";
+                // With no other room in the scanned outline, nothing says that what is left belongs to another one. Another doubt comes after it.
+                if (!rooms.Any(r => r != room && Clash(before, r)))
+                    split = $"about {rest:N0} sq ft of the outline of Scan building is in no outline now, so a part of this room may be missing" + (split == null ? "" : $". {split}");
             }
             // Rooms cut through in a section have names and walls on four sides too.
             if (loose) note += RoomWords.Named(words, room.Corners) ? " Check that it is on the floor plan and not in a section."

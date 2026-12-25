@@ -33,14 +33,16 @@ public partial class Main
     {
         if(drawing is not {} pdf || !Discard()) return;
         if(current.Traces.Length==0){Status.Text="Trace walls and ceilings first.";return;}
+        if(busy) return;
         using var cancel=new CancellationTokenSource();
         var progress=new Window{Owner=this,Title="Reading heights",Width=380,SizeToContent=SizeToContent.Height,WindowStartupLocation=WindowStartupLocation.CenterOwner,ResizeMode=ResizeMode.NoResize};
         var panel=new StackPanel{Margin=new(18)};
         var line=new TextBlock{Text="Starting…",Margin=new(0,0,0,10)};
-        var stop=new Button{Content="Cancel",HorizontalAlignment=HorizontalAlignment.Right};
+        var stop=new Button{Content="Cancel",IsCancel=true,HorizontalAlignment=HorizontalAlignment.Right};
         stop.Click+=(_,_)=>cancel.Cancel();
         panel.Children.Add(line);panel.Children.Add(stop);progress.Content=panel;
-        if(busy) return;
+        // Closing the little window is Cancel too. Otherwise the app would go on reading with nothing left to stop it.
+        progress.Closed+=(_,_)=>cancel.Cancel();
         busy=true;progress.Show();IsEnabled=false;
         List<HeightNote> notes;List<string> corrected;Dictionary<Guid,RoomLinks.Found> elsewhere;
         try

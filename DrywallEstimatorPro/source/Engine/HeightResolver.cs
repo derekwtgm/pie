@@ -205,7 +205,8 @@ public static class HeightResolver
             :far.Unsure.Count>0?string.Join(" ",far.Unsure):null;
         if(why!=null) return ([],$" Not used: {List(heights.Concat(others.Where(l=>Kind(l.Note))))}. {why}");
         string all=List(heights);
-        return (heights.Select(l=>(l.Note,all)).ToList(),"");
+        return (heights.Select(l=>(l.Note,all)).ToList(),(heights.All(l=>l.Words==RoomLinks.Outside)?" It may be the height of only one part of this ceiling.":"")
+            +(far.OneStorey?" The app found the storey on only one of these two pages. Check that both show the same storey.":""));
     }
 
     public static HeightProposal Propose(Trace t,IEnumerable<Trace> traces,IReadOnlyList<HeightNote> notes,Func<int,string?> level,RoomLinks.Found? far=null)
@@ -299,8 +300,15 @@ public static class HeightResolver
         if(used.Count==0 && far!=null)
         {
             var (offered,said)=Away(far,t,found,level,notes);
-            away=offered.Count>0;used=offered;notesText=said+notesText;
+            away=offered.Count>0;used=offered;notesText=said+(away && far.Tiles is string grid?" "+grid:"")+notesText;
         }
+        // The schedule or a tag with this room's number says something else than this page. Nothing is taken from there, but nothing starts ticked either.
+        var against=used.Count>0 && !away && far!=null && (t.Ceiling || direct.Count==0)?far.Links.Where(l=>l.How==RoomLinks.ByNumber && l.Note.HasValue && l.Note.Point==null
+            && (l.Note.Surface=="Acoustic" || l.Note.Surface=="Ceiling" && Unusable(l.Note)==null && used.All(x=>Math.Abs(x.Note.Feet-l.Note.Feet)>Same)) && Elsewhere(l.Note,level(t.Page),notes)!=true)
+            .DistinctBy(l=>(l.Note.Surface,l.Note.Feet,l.Note.Page)).Take(4).ToList():[];
+        if(against.Count>0) notesText+=$" The drawings also give this room another ceiling: {string.Join("; ",against.Select(RoomLinks.Sentence))}. Check which one is right.";
+        if(far!=null) foreach(var b in far.Bulkheads.Where(b=>Elsewhere(b.Note,level(t.Page),notes)!=true && !found.Any(x=>x.Note.Surface=="Bulkhead" && Math.Abs(x.Note.Feet-b.Note.Feet)<=Same)).DistinctBy(b=>(b.Note.Feet,b.Note.Page)).Take(4))
+            notesText+=$" {(Unusable(b.Note)==null?$"Bulkhead at {b.Note.Feet:0.###} ft":"Bulkhead noted")} ({b.Note.Line}) on the ceiling plan on page {b.Note.Page}, {b.Words}. Trace it separately.";
         if(used.Count==0)
             return new(t.Id,HeightStatus.Missing,null,rise,"No applicable height",[],"No drawing note applies to this measurement. Enter the height from the drawings."+notesText);
         // Local notes outrank typical notes when both exist.
@@ -342,7 +350,7 @@ public static class HeightResolver
         var unplaced=sources.Where(x=>Elsewhere(x,level(t.Page),notes)==null).ToList();
         // A line of a schedule on another sheet found by the room's name alone is no more certain than one found by its number (Away).
         bool table=sources.All(x=>x.Mark!=null && x.Page!=t.Page);
-        string status=direct.Count==0 || uneven || shared || table || unplaced.Count==sources.Length || sources.All(Vertical.Uncertain)?HeightStatus.Low:
+        string status=direct.Count==0 || uneven || shared || table || against.Count>0 || unplaced.Count==sources.Length || sources.All(Vertical.Uncertain)?HeightStatus.Low:
             used.All(x=>x.Note.General)?HeightStatus.Low:
             Independent(sources.Where(Vertical.Confirms))>1?HeightStatus.High:HeightStatus.Medium;
         // A value printed with a tolerance (+/-) is approximate on the drawing itself: it confirms nothing, so it never makes High.

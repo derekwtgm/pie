@@ -24,6 +24,6 @@ public sealed partial class Blueprint
             // The lines of a page that cannot be read give no place to compare.
             catch(Exception e) when(Unreadable(e)){return overlays[(plan.Page,other.Page)]=[];}
         }
-        return RoomLinks.Link(job.Traces,notes,Sheet,Lay);
+        return RoomLinks.Link(job.Traces,notes,Sheet,Lay,page=>job.Scales.TryGetValue(page,out var scale)?(double)scale.Factor:null);
     }
 }

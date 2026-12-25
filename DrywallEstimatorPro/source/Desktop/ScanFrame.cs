@@ -120,7 +120,7 @@ public partial class Main
         void Say(string text, bool strong = false) => side.Children.Add(new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap, Margin = new(0, 0, 0, 8), FontWeight = strong ? FontWeights.SemiBold : FontWeights.Normal });
         Say("Hold the left mouse button and drag a frame around the floor plan. Only what is inside is scanned, so notes, title blocks and other drawings beside it are left out.");
         Say("The frame has to include the outer walls. A room it cuts through may be missing or wrong.", true);
-        Say("Two floor plans on one page: draw a frame around each.");
+        Say("Two floor plans on one page: draw a frame around each. A page has one scale, so leave out a plan drawn at another scale.");
         side.Children.Add(list);
         side.Children.Add(rows);
         side.Children.Add(whole);

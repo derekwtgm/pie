@@ -28,7 +28,7 @@ static class RoomLinkChecks
     static List<HeightProposal> Rows(Trace[] traces, HeightNote[] notes, params RoomLinks.Sheet[] sheets)
     {
         var job = new Project { Name = "Links", Drawing = "a.pdf", Pages = 9, Scales = new() { [1] = Scale }, Traces = traces };
-        return HeightResolver.ProposeAll(job, notes, _ => null, RoomLinks.Link(traces, notes, p => sheets.FirstOrDefault(s => s.Page == p)));
+        return HeightResolver.ProposeAll(job, notes, _ => null, RoomLinks.Link(traces, notes, p => sheets.FirstOrDefault(s => s.Page == p), feet: p => p == 1 ? .1 : null));
     }
     static HeightProposal Row(Pt[] room, HeightNote[] notes, params RoomLinks.Sheet[] sheets) => Rows([Lid(room)], notes, sheets)[0];
 
@@ -119,6 +119,7 @@ static class RoomLinkChecks
         Test("two rooms with different ceilings in one outline give nothing", both.Feet == null && both.Explanation.Contains("Not used: ") && both.Explanation.EndsWith("The drawings give more than one height or more than one kind of ceiling here."));
         var half = Row(Box(260, 150, 470, 420), rows, plan, schedule);
         Test("a second room in the outline without a height stops the offer", half.Feet == null && half.Explanation.EndsWith("room 203 WOMEN. This outline also holds room 206 STORAGE, for which no height was found."));
+        Test("... but the mark of a sensor or a light with one or two figures is no second room", Row(Women, rows, Page(1, [.. Storey(), .. Room("OS NCP", "10", 300, 250)]), schedule) is { Feet: 9 } sensor && !sensor.Explanation.Contains("OS NCP"));
         Test("... unless that room is measured by itself", Rows([Lid(Box(260, 150, 470, 420)), Lid(Store)], rows, plan, schedule)[0].Feet == 9);
         var shared = Rows([Lid(Women), Lid(Lounge), Wall(Women), new Trace(Guid.NewGuid(), 1, false, [new(265, 270), new(340, 270)], 8, 1, [])], rows, plan, schedule);
         Test("a wall between two rooms with different ceilings gets none", shared[0].Feet == 9 && shared[1].Feet == 10 && shared[3].Feet == null);
@@ -189,6 +190,13 @@ static class RoomLinkChecks
         Test("... a tag whose line ends in the next room belongs there", Row(Women, [In(300, 250) with { Pointed = true, PointsAt = new(260, 230) }], drawnPlan, Ceilings()).Feet == null
             && Row(Office, [In(300, 250) with { Pointed = true, PointsAt = new(260, 230) }], drawnPlan, Ceilings()).Feet == 9);
         Test("... a tile tag beside the room with its line into it: said, not offered", Row(Women, [Tag("ACT-1 9'-4\"", 9 + 1 / 3m, 430, 220, surface: "Acoustic") with { PointsAt = new(360, 210) }], drawnPlan, Ceilings()) is { Feet: null } led && led.Explanation.Contains("9'-4\" from the ceiling plan"));
+        var strip = Row(Women, [In(300, 250) with { At = new(430, 220), PointsAt = new(360, 210) }], drawnPlan, Ceilings());
+        Test("... a height beside the room with its line into it may be for a strip of the ceiling only: said", strip.Feet == 9 && strip.Explanation == "Ceiling height 9'-0\" from the ceiling plan on page 2, printed outside this room with a line into it. Check that it is this room. It may be the height of only one part of this ceiling."
+            && !Row(Women, [In(300, 250) with { At = new(430, 220), PointsAt = new(360, 210) }, In(300, 250)], drawnPlan, Ceilings()).Explanation.Contains("only one part"));
+        const string OneStorey = " The app found the storey on only one of these two pages. Check that both show the same storey.";
+        HeightProposal Floors(string? here, string? there) => Row(Women, [In(300, 250)], Page(1, Storey(), Lines(), here), Page(2, [.. Storey(1, 60, -20), title], Lines(1, 60, -20), there));
+        Test("... the storey found on one of the two pages only: said", Floors(null, "SECOND FLOOR") is { Feet: 9 } lone && lone.Explanation == place.Explanation + OneStorey && Floors("FIRST FLOOR", null).Explanation == place.Explanation + OneStorey
+            && Floors("SECOND FLOOR", "SECOND FLOOR").Explanation == place.Explanation && Floors(null, null).Explanation == place.Explanation);
         Test("... on another storey: nothing", Row(Women, [In(300, 250)], Page(1, Storey(), Lines(), "FIRST FLOOR"), Page(2, [.. Storey(1, 60, -20), title], Lines(1, 60, -20), "SECOND FLOOR")).Feet == null);
         Test("... another building in the title: nothing", Row(Women, [In(300, 250)], Page(1, [.. Storey(), P("BUILDING A FLOOR PLAN", 300, 480, 5)], Lines()), Ceilings(words: [.. Storey(1, 60, -20), P("BUILDING B", 300, 500, 5)])).Feet == null
             && Row(Women, [In(300, 250)], Page(1, [.. Storey(), P("BUILDING A FLOOR PLAN", 300, 480, 5)], Lines()), Ceilings(words: [.. Storey(1, 60, -20), P("BUILDING A", 300, 500, 5)])).Feet == 9);
@@ -216,6 +224,25 @@ static class RoomLinkChecks
             && r.Explanation.Contains("9'-0\" from the ceiling plan") && r.Explanation.Contains("10'-0\" from the ceiling plan") && r.Explanation.EndsWith("more than one kind of ceiling here.")) && Beside("C1 9'-0\"", 9, "Finish tag").Feet == 9);
         Test("a slope beside a height: none is offered", Row(Women, [In(300, 250), Tag("SLOPE CLG", 0, 350, 150, surface: "Vault")], drawnPlan, Ceilings()) is { Feet: null, Rise: null });
         Test("an approximate or unsettled number keeps its warning", Row(Women, [In(300, 250) with { Approximate = true }], drawnPlan, Ceilings()).Explanation.Contains("approximate"));
+        // A bulkhead on the ceiling plan is told, with a height for the room and without.
+        HeightNote Drop(double x, double y) => Tag("BULKHEAD 8'-0\"", 8, x + 60, y - 20, surface: "Bulkhead");
+        const string Dropped = " Bulkhead at 8 ft (BULKHEAD 8'-0\") on the ceiling plan on page 2, at the same place as this room. Trace it separately.";
+        Test("a bulkhead on the ceiling plan in the room is told and is no second height", Row(Women, [In(300, 250), Drop(290, 170)], drawnPlan, Ceilings()) is { Feet: 9, Status: HeightStatus.Low } dropped && dropped.Explanation.EndsWith("Check that it is this room." + Dropped)
+            && Row(Women, [Drop(290, 170)], drawnPlan, Ceilings()) is { Feet: null } only && only.Explanation == Missing + Dropped);
+        Test("... not one in the next room, nor one the page itself shows", Row(Women, [In(300, 250), Drop(200, 170)], drawnPlan, Ceilings()).Explanation == place.Explanation
+            && Row(Women, [Tag("BULKHEAD 8'-0\"", 8, 300, 240, 1, "Bulkhead"), Drop(290, 170)], drawnPlan, Ceilings()).Explanation.Split("Bulkhead at 8 ft").Length == 2);
+        var both2 = Rows([Lid(Women), Lid(Lounge), new Trace(Guid.NewGuid(), 1, false, [new(265, 270), new(340, 270)], 8, 1, [])], [In(300, 250), Drop(240, 300)], drawnPlan, Ceilings())[2];
+        Test("... and for a wall between two rooms it is not the height of the second room", both2.Feet == null && both2.Explanation.Contains("This wall also belongs to a room for which no height was found."));
+        // Tiles: lines across the room 2 ft apart one way and 4 ft the other. One unit of the plan is a tenth of a foot.
+        // The practice lines run through every room: here they stop at the walls of this one.
+        Seg Clear(Seg l, double s, double dx, double dy) => l.Dx == 0 && (l.A.X - dx) / s is > 265 and < 343 ? S(l.A.X, 271 * s + dy, l.B.X, l.B.Y) : l.Dy == 0 && (l.A.Y - dy) / s is > 155 and < 268 ? S(l.A.X, l.A.Y, 259 * s + dx, l.B.Y) : l;
+        List<Seg> Grid(double across, double down, double s = 1, double dx = 60, double dy = -20) => [.. Lines(s, dx, dy).Select(l => Clear(l, s, dx, dy)), .. Enumerable.Range(0, 40).Where(i => 270 + i * across < 344).Select(i => S((270 + i * across) * s + dx, 151 * s + dy, (270 + i * across) * s + dx, 269 * s + dy)),
+            .. Enumerable.Range(0, 40).Where(i => 165 + i * down < 269).Select(i => S(261 * s + dx, (165 + i * down) * s + dy, 344 * s + dx, (165 + i * down) * s + dy))];
+        string Tiled(double across, double down, double s = 1) => Row(Women, [In(300, 250, s: s, dx: 60, dy: -20)], drawnPlan, Ceilings(s, strokes: Grid(across, down, s))) is { Feet: 9 } t ? t.Explanation[place.Explanation.Length..] : "none";
+        string Shown(string size) => $" The ceiling plan on page 2 shows a grid of about {size} there, as for ceiling tiles.";
+        Test("a grid of tiles at the room's place on the ceiling plan is told", Tiled(20, 40) == Shown("2 ft by 4 ft") && Tiled(20, 20) == Shown("2 ft by 2 ft") && Tiled(39.37, 19.685) == Shown("2 ft by 4 ft"));
+        Test("... also where the ceiling plan is drawn at half the scale", Row(Women, [In(300, 250, s: .5, dx: 100, dy: 40)], drawnPlan, Ceilings(.5, 100, 40, strokes: Grid(20, 40, .5, 100, 40))).Explanation.EndsWith(Shown("2 ft by 4 ft")));
+        Test("... joists one way, planks and a finer pattern are no tiles", Tiled(20, 400) == "" && Tiled(5, 40) == "" && Tiled(10, 10) == "" && Tiled(28, 28) == "");
         // The floor plan at the left and the ceiling plan at the right of one sheet.
         HeightProposal OneSheet(Pt[] room, params string[] titles) => Row(room, [In(300, 250, dx: 420, dy: 10) with { Page = 1 }],
             Page(1, [.. Storey(), .. Storey(1, 420, 10), title, .. titles.Select((t, i) => P(t, 700, 480 + 20 * i, 5))], [.. Lines(), .. Lines(1, 420, 10)]));
@@ -231,12 +258,17 @@ static class RoomLinkChecks
 
         // The page of the measurement comes first.
         Test("a height on the page itself keeps its rules", Row(Women, [Tag("CLG 8'-0\"", 8, 300, 240, 1), In(300, 250)], drawnPlan, Ceilings()) is { Feet: 8, Status: HeightStatus.Medium });
+        var against = Row(Women, [Tag("CLG 8'-0\"", 8, 300, 240, 1), .. rows], drawnPlan, schedule);
+        Test("... and starts unticked where the schedule gives this room's number another ceiling", against is { Feet: 8, Status: HeightStatus.Low } && !PickedNotes.StartsTicked(against, Lid(Women))
+            && against.Explanation.EndsWith(" The drawings also give this room another ceiling: ceiling height 9'-0\" from the room finish schedule on page 2, room 203 WOMEN. Check which one is right."));
+        Test("... but not where the schedule says the same, and tile there is told too", Row(Women, [Tag("CLG 9'-0\"", 9, 300, 240, 1), .. rows], drawnPlan, schedule) is { Feet: 9, Status: HeightStatus.Medium } agrees && !agrees.Explanation.Contains("another ceiling")
+            && Row(Office, [Tag("CLG 9'-0\"", 9, 205, 240, 1), .. rows], drawnPlan, schedule) is { Feet: 9, Status: HeightStatus.Low } tiled && tiled.Explanation.Contains("another ceiling: acoustic or suspended ceiling 8'-8\""));
         Test("a vault on the page itself stops the offer", Row(Women, [Tag("VAULTED CEILING", 0, 300, 240, 1, "Vault"), In(300, 250)], drawnPlan, Ceilings()) is { Feet: null } own && own.Explanation.Contains("This page says that the ceiling here is sloped, open or not of one height."));
         Test("tile on the page itself stops the offer", Row(Women, [Tag("ACT", 0, 300, 240, 1, "Acoustic"), In(300, 250)], drawnPlan, Ceilings()).Feet == null);
 
         // Corrections work on the readings, so an ignored one is gone and a corrected one is said in feet.
         Test("a corrected reading is said as corrected", Row(Women, [In(300, 250) with { Feet = 9.5m, Corrected = "9 to 9.5" }], drawnPlan, Ceilings()).Explanation.StartsWith("Ceiling height 9.5 ft from"));
-        Test("heights are said as printed", RoomLinks.Printed(Tag("GWB 2743", 2743 / 304.8m, 0, 0)) == "2743 mm" && RoomLinks.Printed(Tag("8' - 6\" A.F.F.", 8.5m, 0, 0)) == "8'-6\"" && RoomLinks.Printed(Tag("C1", 8.5m, 0, 0)) == "8.5 ft");
+        Test("heights are said as printed", RoomLinks.Printed(Tag("GWB 2743", 2743 / 304.8m, 0, 0)) == "2743 mm" && RoomLinks.Printed(Tag("tag 2743mm", 2743 / 304.8m, 0, 0)) == "2743 mm" && RoomLinks.Printed(Tag("CLG 2.70 M", 2.7m / .3048m, 0, 0)) == "2.70 m" && RoomLinks.Printed(Tag("8' - 6\" A.F.F.", 8.5m, 0, 0)) == "8'-6\"" && RoomLinks.Printed(Tag("C1", 8.5m, 0, 0)) == "8.5 ft");
 
         // The whole way from a drawing file, twice.
         var bytes = Drawing(Storey().Append(P("FLOOR PLAN", 300, 480, 5)), Schedule());

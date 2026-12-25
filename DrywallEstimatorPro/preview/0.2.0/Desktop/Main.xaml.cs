@@ -532,6 +532,9 @@ public partial class Main : Window
                 if (failure != "") { Click(buttons[^1]); return; }
                 if (!questions.TryDequeue(out var next) || !text.Contains(next.Text, StringComparison.Ordinal)) { failure = $"unexpected question: {text}"; Click(buttons[^1]); return; }
                 if (questions.Count == 0) Shot("17-scan-question", (FrameworkElement)d.Content);
+                // Green means go on: at the end that is saving, everywhere else it is the safe answer.
+                var green = (Style)FindResource("Primary");
+                if (buttons.Where(b => b.Style == green).ToArray() is not [var main] || (main == buttons[0]) == (d.Title == "Save the scan?")) { failure = $"the wrong button is green in \"{d.Title}\""; return; }
                 if (next.Press == "X") d.Close();
                 else if (next.Press is "Enter" or "Esc") { if (!Send(buttons[0], next.Press == "Esc" ? System.Windows.Input.Key.Escape : System.Windows.Input.Key.Enter)) failure = "the question did not get the keyboard"; }
                 else if (buttons.SingleOrDefault(b => (string)b.Content == next.Press) is { } button) Click(button);
@@ -631,7 +634,7 @@ public partial class Main : Window
             {
                 if (n == 1) Take(rooms, good);
                 else if (rooms[0].Include.IsChecked != true || rooms[0].Checked?.IsChecked != true) failure = "the review after the last question is not as it was left";
-            }, [("Page 1 • 1 of 1 areas", "Esc"), ("Page 1 • 1 of 1 areas", drop)], "Scan not saved.", 1, 2, 0);
+            }, [("Page 1 • 1 of 1 areas", "Esc"), ("Page 1 • 1 of 1 areas", "Enter"), ("Page 1 • 1 of 1 areas", drop)], "Scan not saved.", 1, 3, 0);
             // Page 3 is not in the drawing, so it cannot be read.
             var whole = current;
             current = current.Calibrate(3, current.Scales[1]) with { Pages = 3 };
@@ -695,7 +698,7 @@ public partial class Main : Window
             var area = saved.Calculate().Area;
             // 44 ft of wall at 8 ft and 120 sq ft of ceiling. No opening was entered, so none is deducted.
             Rules.Require(saved.Traces.All(t => t.ScannedRoom != null) && Math.Abs(area.Ceiling - 120) < 2 && Math.Abs(area.Installed - 472) < 6, $"Scan building saved {area.Installed:N1} sq ft, {area.Ceiling:N1} of it ceiling.");
-            await Flow("a page that was scanned before", "", [1], take, [("Saving replaces every prior scan and its edits on the accepted pages.", drop)], "Scan not saved.", 1, 1, 2);
+            await Flow("a page that was scanned before", "", [1], take, [("Saving replaces every earlier scan of the reviewed pages, with everything you changed in it.", drop)], "Scan not saved.", 1, 1, 2);
             MoveHistory(false);
             Rules.Require(store.Load(id).Traces.Length == 0, "Undo did not take the scan back.");
             Rules.Require(wrong.Count == 0, string.Join(Environment.NewLine, wrong));
@@ -815,6 +818,19 @@ public partial class Main : Window
         PickHeight(this, new RoutedEventArgs());
         RaiseEvent(new System.Windows.Input.KeyEventArgs(System.Windows.Input.Keyboard.PrimaryDevice, PresentationSource.FromVisual(this)!, 0, System.Windows.Input.Key.Escape) { RoutedEvent = System.Windows.Input.Keyboard.PreviewKeyDownEvent });
         Rules.Require(mode == Mode.Pan, "Esc does not end Pick height.");
+        // Esc while the place is read: no window opens. The key is pressed before the reading can have ended.
+        PickHeight(this, new RoutedEventArgs());
+        bool opened = false;
+        pickingHeight = (d, _) => { opened = true; d.Close(); };
+        try
+        {
+            var reading = PickHeightAt(new(860, 520));
+            Rules.Require(busy && Status.Text == "Reading the clicked place • Esc cancels", "The clicked place is not read in the background: " + Status.Text);
+            RaiseEvent(new System.Windows.Input.KeyEventArgs(System.Windows.Input.Keyboard.PrimaryDevice, PresentationSource.FromVisual(this)!, 0, System.Windows.Input.Key.Escape) { RoutedEvent = System.Windows.Input.Keyboard.PreviewKeyDownEvent });
+            await reading;
+        }
+        finally { pickingHeight = null; }
+        Rules.Require(!opened && !busy && Root.IsEnabled && mode == Mode.Pan && Stored() == before && Status.Text == "No height was changed.", "Esc does not end the reading of a clicked place: " + Status.Text);
 
         // Reported and not required, as the other results of Windows text recognition: "12 ft" read from its picture alone.
         string recognized;

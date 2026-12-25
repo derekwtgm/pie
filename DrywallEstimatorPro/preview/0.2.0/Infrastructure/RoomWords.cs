@@ -68,11 +68,14 @@ public static class RoomWords
     // Hooks and shelves, wrought iron (W.I.) and powder coated metal, not a closet or a powder room.
     static readonly Regex Fitting = new(@"\b(HOOKS?|RACKS?|SHELF|SHELVES|SHELVING|CABINETS?|RAIL|RAILS|RAILINGS?|GUARDS?|GATES?|COATED|COATING|POWDER ?COAT)\b", Options);
 
+    // Rooms for coats, linen or cold storage and a clinic. They hold one of these words but may be of any size, and are not a closet of the room beside them.
+    static readonly Regex Roomy = new(@"\bWALK-?IN +(COOLERS?|FREEZERS?|FRIDGES?|REFRIGERATORS?|CLINICS?)\b|\b(CLEAN|SOILED|DIRTY) +LINEN\b|\b(LINEN|COATS?) +(STORAGE|STOR|ROOMS?|RM|CHECK)\b", Options);
+
     // The names of a closet and of a living space or bedroom printed inside one outline, or null.
     public static (string Closet, string Living)? WithCloset(IReadOnlyList<TextPiece>? words, Pt[] corners)
     {
         var names = Inside(words, corners).Where(n => Title(n) && !Fitting.IsMatch(n)).ToArray();
-        return names.FirstOrDefault(n => Closet.IsMatch(n) && !Living.IsMatch(n) && !Wet.IsMatch(n)) is { } closet
+        return names.FirstOrDefault(n => Closet.IsMatch(n) && !Roomy.IsMatch(n) && !Living.IsMatch(n) && !Wet.IsMatch(n)) is { } closet
             && names.FirstOrDefault(Living.IsMatch) is { } living ? (closet.Trim(), living.Trim()) : null;
     }
 
@@ -122,7 +125,7 @@ public static class RoomWords
         foreach (var name in Inside(words, corners).Where(n => Title(n) && !Fitting.IsMatch(n) || Limits[0].Name.IsMatch(n)))
         {
             var fits = Limits.FirstOrDefault(l => l.Name.IsMatch(name));
-            if (fits.Name == null || Living.IsMatch(name)) return null;
+            if (fits.Name == null || Living.IsMatch(name) || Roomy.IsMatch(name)) return null;
             if (fits.Largest > limit) (small, limit) = (name.Trim(), fits.Largest);
         }
         return small != null && area > limit ? small : null;

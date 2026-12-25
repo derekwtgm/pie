@@ -86,7 +86,7 @@ public partial class Main
     ScanWay Choose(Window owner, ScanQuestion question)
     {
         Rules.Require(!Testing || choosing != null, $"Unexpected question: {question.Text}");
-        return question.Answers[Dialog.Choose(owner, question.Title, question.Text, [.. question.Answers.Select(a => a.Label)], choosing)].Way;
+        return question.Answers[Dialog.Choose(owner, question.Title, question.Text, [.. question.Answers.Select(a => a.Label)], question.Main, choosing)].Way;
     }
 
     async void ScanBuilding(object sender, RoutedEventArgs e) => await ScanPlans();
@@ -250,7 +250,7 @@ public partial class Main
     {
         try { Commit(Reviewed(review, found)); }
         catch (Exception ex) { Status.Text = "Action could not be completed."; Error(ex); return false; }
-        Status.Text = review.Unfinished is { Length: > 0 } open ? $"Scan saved without {ScanReview.Name(open)}." : "Scan saved.";
+        Status.Text = review.LeftOut is { Length: > 0 } open ? $"Scan saved without {ScanReview.Name(open)}." : "Scan saved.";
         return true;
     }
 

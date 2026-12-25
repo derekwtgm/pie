@@ -77,23 +77,29 @@ public static class ClickReader
 {
     // Page units around the click that are read by text recognition: wide enough for one turned or upright note.
     const double Read = 160;
+    // All three readings of one place together may take this long. The user waits for them.
+    static readonly TimeSpan Patience = TimeSpan.FromSeconds(60);
 
     // What stands at the clicked place. Pages without text there (a scan, a picture, lettering drawn as lines) are read by text
     // recognition, upright and turned both ways: ocr gets the picture and gives back its lines. Without it, or when it fails or finds
-    // nothing, there is no value and the user types the height.
-    public static async Task<ClickedPrint> At(Blueprint pdf, int page, Pt at, Func<PagePart, Task<List<OcrLine>>>? ocr = null)
+    // nothing, there is no value and the user types the height. stop: the user does not want to wait any longer, which ends in an
+    // OperationCanceledException. limit: for all readings together.
+    public static async Task<ClickedPrint> At(Blueprint pdf, int page, Pt at, Func<PagePart, CancellationToken, Task<List<OcrLine>>>? ocr = null, CancellationToken stop = default, TimeSpan? limit = null)
     {
         var (lines, _) = await Task.Run(() => pdf.Pieces(page));
         var read = ClickedHeight.Read(lines, at, pdf.ScannerText(page) ? OcrText.Method : null);
+        stop.ThrowIfCancellationRequested();
         if (!read.NoText || ocr == null) return read;
+        using var time = CancellationTokenSource.CreateLinkedTokenSource(stop);
+        time.CancelAfter(limit ?? Patience);
         try
         {
             var part = await pdf.Part(page, at, Read, Read);
             foreach (var way in new[] { PagePart.Way.Upright, PagePart.Way.Up, PagePart.Way.Down })
-                if (ClickedHeight.Recognized(part.Pieces(await ocr(part.Turn(way)), way), at) is { } found) return found;
+                if (ClickedHeight.Recognized(part.Pieces(await ocr(part.Turn(way), time.Token), way), at) is { } found) return found;
             return read with { Said = "The PDF has no text at this place, and text recognition found no height there. Look at the picture and type the height yourself." };
         }
-        catch (Exception e) when (e is not OutOfMemoryException)
+        catch (Exception e) when (e is not OutOfMemoryException && !stop.IsCancellationRequested)
         {
             return read with { Said = "The PDF has no text at this place, and Windows text recognition could not read it. Look at the picture and type the height yourself." };
         }

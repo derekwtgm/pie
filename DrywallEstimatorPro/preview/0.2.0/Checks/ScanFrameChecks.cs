@@ -164,7 +164,7 @@ public static class ScanFrameChecks
         var failed = Reviewed().Failed(4, "Unable to load this page.");
         test("Leaving a scan: a page that cannot be scanned does not lose the others", Labels(failed) == "Go on without page 4 | Save the 2 reviewed pages | Throw everything away" && failed!.Text.StartsWith("Page 4 could not be scanned: Unable to load this page.\n\nPages 1 and 2 are reviewed"));
         test("Leaving a scan: a reviewed page that cannot be shown again stays", Labels(Reviewed().Failed(2, "x")).StartsWith("Try page 2 again | ") && Reviewed().Failed(2, "x")!.Text.StartsWith("Page 2 could not be shown: x\n\n"));
-        const string replaces = "Saving replaces every prior scan and its edits on the accepted pages.";
+        const string replaces = "Saving replaces every earlier scan of the reviewed pages, with everything you changed in it.";
         test("Leaving a scan: every question that can save says that earlier scans of those pages go", new[] { Reviewed(2).Leaving(2), Reviewed(2).Stopping(4), Reviewed(2).Failed(4, "x"), Reviewed(2).Finish("s", "t") }.All(q => q!.Text.Contains(replaces))
             && !Reviewed(4, 7).Leaving(2)!.Text.Contains(replaces) && !Reviewed(4, 7).Finish("s", "t")!.Text.Contains(replaces));
 
@@ -192,12 +192,18 @@ public static class ScanFrameChecks
 
         var late = Reviewed(); late.Skip(4);
         late.Accept(2, Page(Fresh("B"), Fresh("C")), []);
-        bool silent = !late.Leaving(2)!.Text.Contains("leaves out");
+        bool silent = !late.Leaving(2)!.Text.Contains("leaves out") && late.LeftOut.Length == 0;
         late.Leave(2, Page(Fresh("B") with { Take = true }, Fresh("C")));
         test("Going back: rooms ticked on a page that Continue left without any are not lost unsaid", silent && late.Leaving(2)!.Text.EndsWith("Saving now leaves out page 2: no room was selected there when you pressed Continue.") && late.Ready.SequenceEqual([1]));
+        test("Going back: the status line after saving names such a page and an unfinished one", late.LeftOut.SequenceEqual([2]) && back.LeftOut.SequenceEqual([4]));
+
+        test("Going back: a page where no room was found is named before an early save, and is not said to be left out", late.Leaving(2)!.Text.Contains("\n\nPage 4 has no room to save: none was found there, or the page could not be scanned.\nSaving now leaves out page 2:")
+            && !back.Leaving(4)!.Text.Contains("no room to save"));
 
         var end = Reviewed(); end.Skip(4);
         test("Last question: going back is the safe answer, and nothing is left out", Labels(end.Finish("lines", "totals")) == "Back to the review | Save the 2 reviewed pages | Throw everything away" && end.Finish("lines", "totals")!.Text == "lines\n\ntotals" && end.Unfinished.Length == 0 && end.Last == 2);
+        test("Last question: only there is saving the green button, in all others it is the safe answer", end.Finish("lines", "totals") is { Main: 1 } green && green.Answers[1].Way == ScanWay.Save
+            && new[] { late.Leaving(2), back.Leaving(4), back.Stopping(4), back.Failed(4, "why") }.All(q => q is { Main: 0 } && q.Answers[0].Way == ScanWay.Stay));
         var empty = new ScanReview([1], []);
         empty.Open(1, Page(Fresh("A"))); empty.Accept(1, Page(Fresh("A") with { Height = "10" }), []);
         test("Last question: changes without a selected room are not lost without a question", Labels(empty.Finish("lines", "")) == "Back to the review | End without saving" && empty.Finish("lines", "")!.Text.StartsWith("lines\n\nNo room is selected"));

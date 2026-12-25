@@ -74,12 +74,19 @@ sealed class Dialog : Window
     public double Place { get => scroll.VerticalOffset; set => scroll.ScrollToVerticalOffset(value); }
     // A question with up to three answers, each on its own button. Enter, Esc and the X give the first one, which must be the safe one.
     // Opened is for the smoke test: it gets the window and its buttons in the order of the answers.
-    public static int Choose(Window owner, string title, string message, string[] answers, Action<Dialog, string, Button[]>? opened = null)
+    public static int Choose(Window owner, string title, string message, string[] answers, int main = 0, Action<Dialog, string, Button[]>? opened = null)
     {
         int answer = 0;
         var d = new Dialog(owner, title, answers[0], 700, cancel: false);
         d.Add(new TextBlock { Text = message, TextWrapping = TextWrapping.Wrap, Margin = new(0, 4, 0, 4) });
         var others = answers.Skip(1).Select((label, i) => d.Extra(label, () => { answer = i + 1; d.Close(); })).ToArray();
+        // The answer most people want is green and stands at the right, where the main button of every window is.
+        if (main > 0)
+        {
+            var go = others[main - 1];
+            go.Style = d.confirm.Style; d.confirm.ClearValue(StyleProperty);
+            d.buttons.Children.Remove(go); d.buttons.Children.Add(go);
+        }
         // The keyboard starts on the safe answer, so that the space bar gives it too.
         d.Loaded += (_, _) => d.confirm.Focus();
         if (opened != null) d.ContentRendered += (_, _) => opened(d, message, [d.confirm, .. others]);

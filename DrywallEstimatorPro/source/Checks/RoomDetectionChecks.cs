@@ -1483,6 +1483,9 @@ static class RoomDetectionChecks
         test("Room names: a floor level, coat hooks or powder coated metal is no small room", new[] { "ELEV. 100'-0\"", "ELEV 9'", "ELEV 101.5", "COAT HOOKS", "W.I. RAILING", "POWDER COATED" }
             .All(n => RoomWords.TooLarge(Words((n, 24, 23)), space.Corners, 900) == null) && RoomWords.TooLarge(Words(("ELEV. NO. 2", 24, 23)), space.Corners, 121) != null
             && RoomWords.WithCloset(Words(("CLASSROOM", 24, 23), ("COAT HOOKS", 33, 23)), space.Corners) == null && RoomWords.WithCloset(Words(("HALL", 24, 23), ("COAT CLOSET", 33, 23)), space.Corners) != null);
+        test("Room names: a walk-in cooler, a walk-in clinic, a linen store and a coat check may be larger than a closet", new[] { "WALK-IN COOLER", "WALK-IN FREEZER", "WALK-IN CLINIC", "CLEAN LINEN", "SOILED LINEN 114", "LINEN STORAGE", "COAT ROOM", "COAT CHECK" }
+            .All(n => RoomWords.TooLarge(Words((n, 24, 23)), space.Corners, 900) == null && RoomWords.WithCloset(Words(("KITCHEN", 24, 23), (n, 33, 23)), space.Corners) == null)
+            && RoomWords.TooLarge(Words(("WALK-IN CLOSET", 24, 23)), space.Corners, 900) != null && RoomWords.WithCloset(Words(("BEDROOM", 24, 23), ("LINEN CLOSET", 33, 23)), space.Corners) != null);
         test("Room names: a size from a centre line is no room name", !RoomWords.Title("CL 1'-11\"") && RoomWords.Title("CL 2"));
         test("Room names: of two small rooms the larger limit counts", RoomWords.TooLarge(Words(("CLOSET", 24, 23), ("BATH", 33, 23)), space.Corners, 240) == null
             && RoomWords.TooLarge(Words(("BATH", 24, 23), ("CLOSET", 33, 23)), space.Corners, 240) == null);
@@ -1516,6 +1519,8 @@ static class RoomDetectionChecks
         int at = Array.FindIndex(one.Notes, n => n?.Contains("in no outline now") == true);
         test("Scan building: an outline that leaves out a part of the scanned one is marked", at >= 0
             && one.Doubts[at] == "about 42 sq ft of the outline of Scan building is in no outline now, so a part of this room may be missing");
+        test("Scan building: a missing part comes first, also where the names speak against the outline too", Scanned(Two(false), ("BEDROOM", 28, 25), ("W.I.C.", 28, 30)).Doubts.OfType<string>().Any(d =>
+            d.StartsWith("about 42 sq ft of the outline of Scan building is in no outline now, so a part of this room may be missing. Find room is not sure of it: \"W.I.C.\" and \"BEDROOM\" are both")));
         test("Scan building: two rooms that fill the scanned outline are not marked", Scanned(Two(true)) is { Rooms.Count: 2 } two && two.Doubts.All(d => d == null));
         // Names or an open corner are a reason to look, not to go back to the outline of the scan that runs two rooms together.
         var hinted = Scanned(Two(true), ("BEDROOM", 28, 25), ("W.I.C.", 28, 30)); Tell("a closet named in a bedroom", hinted);

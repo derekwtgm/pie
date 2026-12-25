@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
@@ -29,14 +30,28 @@ public partial class Main
     {
         if (drawing is not { } pdf) return;
         PickedPlace? place = null; PagePart? picture = null;
-        await Run("Reading the clicked place…", async () =>
+        // Text recognition of a page without text can take a while.
+        using var stop = new CancellationTokenSource();
+        void Stop(object s, KeyEventArgs key) { if (key.Key == Key.Escape) stop.Cancel(); }
+        PreviewKeyDown += Stop;
+        try
         {
-            var read = await ClickReader.At(pdf, page, at, RecognizePart);
-            var (width, height) = read.View(PictureWidth / PictureHeight);
-            picture = await pdf.Part(page, at, width, height, (int)(2 * PictureWidth));
-            place = new(page, at, read);
-            Status.Text = "";
-        });
+            await Run("Reading the clicked place • Esc cancels", async () =>
+            {
+                try
+                {
+                    var read = await ClickReader.At(pdf, page, at, RecognizePart, stop.Token);
+                    var (width, height) = read.View(PictureWidth / PictureHeight);
+                    picture = await pdf.Part(page, at, width, height, (int)(2 * PictureWidth));
+                    place = new(page, at, read);
+                    Status.Text = "";
+                }
+                catch (OperationCanceledException) { /* Esc is no mistake, so no message box. */ }
+            });
+        }
+        finally { PreviewKeyDown -= Stop; }
+        // Esc ends Pick height here as it does before the click.
+        if (stop.IsCancellationRequested) { ClearDraft(); Status.Text = "No height was changed."; return; }
         if (place == null || picture == null) return;
         // A mark on another page is not the floor below: that click starts again.
         if (upperMark?.Page != place.Page) upperMark = null;
@@ -120,7 +135,7 @@ public partial class Main
                     l.Present.Text = row.Present + (row.Why == null ? "" : $" • cannot take this height: {row.Why}");
                     l.Present.Foreground = row.Why == null ? d.Foreground : (Brush)FindResource("Grey");
                 }
-                total.Text = feet is not decimal height ? "Type the height, or choose one that was read."
+                total.Text = feet is not decimal height ? read.Buttons.Count == 0 ? "Type the height." : "Type the height, or choose one that was read."
                     : Outcome(height) is var plan && plan.Changed.Length == 0 ? "No measurement is ticked that can take this height.\n" + plan.Totals()
                     : $"Ticked: {plan.Count}.\n" + plan.Totals();
             }
