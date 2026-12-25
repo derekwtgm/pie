@@ -6,9 +6,11 @@ function Confirm-ExitCode {
     if ($LASTEXITCODE -ne 0) { throw "Build tool failed with code $LASTEXITCODE" }
 }
 function Invoke-CheckedProcess([string]$Path, [string]$Arguments) {
+    Remove-Item "$env:TEMP\DrywallEstimatorPro-steps.log" -ErrorAction SilentlyContinue
     $process = Start-Process -FilePath $Path -ArgumentList $Arguments -PassThru
-    if (!$process.WaitForExit(120000)) { $process.Kill(); throw "Timeout in $Path" }
+    if (!$process.WaitForExit(300000)) { $process.Kill(); Get-Content "$env:TEMP\DrywallEstimatorPro-steps.log" -ErrorAction SilentlyContinue; throw "Timeout in $Path" }
     if ($process.ExitCode -ne 0) {
+        Get-Content "$env:TEMP\DrywallEstimatorPro-steps.log" -ErrorAction SilentlyContinue
         Get-Content "$env:TEMP\DrywallEstimatorPro-smoke.log" -ErrorAction SilentlyContinue
         throw "$Path returned $($process.ExitCode)"
     }

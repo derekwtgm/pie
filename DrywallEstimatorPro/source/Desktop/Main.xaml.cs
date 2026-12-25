@@ -500,6 +500,9 @@ public partial class Main : Window
         int settings = 0, framings = 0, reviews = 0;
         var scans = new List<string>();
         var questions = new Queue<(string Text, string Press)>();
+        // Everything that goes wrong is told together: a run on Windows takes minutes.
+        var wrong = new List<string>();
+        void Want(bool right, string message) { if (!right) wrong.Add(message); }
         void Escape() => RaiseEvent(new System.Windows.Input.KeyEventArgs(System.Windows.Input.Keyboard.PrimaryDevice, PresentationSource.FromVisual(this)!, 0, System.Windows.Input.Key.Escape)
             { RoutedEvent = System.Windows.Input.Keyboard.PreviewKeyDownEvent });
         void Follow(object? sender, EventArgs e)
@@ -540,6 +543,7 @@ public partial class Main : Window
         // Review is what is done in each review, the count of reviews first. Without it the page is left as it is with Continue. It ends with Continue unless the window is closed already.
         async Task Flow(string name, string key, int[] pages, Action<int, Dialog, List<Candidate>, Button>? review, (string Text, string Press)[] answers, string status, int windows, int looked, int traces, string message = "", Func<FrameWindow, Task>? framing = null)
         {
+            Step("Scan building, " + name);
             esc = key; failure = asked = ""; settings = framings = reviews = 0; scans.Clear(); questions.Clear();
             foreach (var answer in answers) questions.Enqueue(answer);
             configuringScan = (d, height, boxes) =>
@@ -581,10 +585,10 @@ public partial class Main : Window
             answering = m => { asked = m; return false; };
             await ScanPlans();
             await Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
-            Rules.Require(failure == "" && esc == "" && questions.Count == 0, $"Scan building, {name}: {(failure != "" ? failure : esc != "" ? "Esc was never pressed" : $"no question with \"{questions.Peek().Text}\"")}");
-            Rules.Require(Status.Text == status && settings == windows && framings == (pages.Length == 0 ? 0 : windows) && reviews == looked && (message == "" ? asked == "" : asked.Contains(message, StringComparison.Ordinal)) && !busy && Root.IsEnabled,
+            Want(failure == "" && esc == "" && questions.Count == 0, $"Scan building, {name}: {(failure != "" ? failure : esc != "" ? "Esc was never pressed" : $"no question with \"{questions.FirstOrDefault().Text}\"")}");
+            Want(Status.Text == status && settings == windows && framings == (pages.Length == 0 ? 0 : windows) && reviews == looked && (message == "" ? asked == "" : asked.Contains(message, StringComparison.Ordinal)) && !busy && Root.IsEnabled,
                 $"Scan building, {name}: status \"{Status.Text}\", {settings} settings, {framings} frame windows and {reviews} reviews opened, message \"{asked}\".");
-            Rules.Require(current.Traces.Length == traces && store.Load(id).Traces.Length == traces, $"Scan building, {name}: {current.Traces.Length} measurements.");
+            Want(current.Traces.Length == traces && store.Load(id).Traces.Length == traces, $"Scan building, {name}: {current.Traces.Length} measurements.");
         }
         async Task Drawn(FrameWindow w, int number)
         {
@@ -694,7 +698,9 @@ public partial class Main : Window
             await Flow("a page that was scanned before", "", [1], take, [("Saving replaces every prior scan and its edits on the accepted pages.", drop)], "Scan not saved.", 1, 1, 2);
             MoveHistory(false);
             Rules.Require(store.Load(id).Traces.Length == 0, "Undo did not take the scan back.");
+            Rules.Require(wrong.Count == 0, string.Join(Environment.NewLine, wrong));
         }
+        catch (Exception ex) when (wrong.Count > 0) { throw new InvalidOperationException(string.Join(Environment.NewLine, wrong), ex); }
         finally { status.RemoveValueChanged(Status, Follow); configuringScan = null; framingScan = null; reviewingFloor = null; choosing = null; answering = null; }
     }
     // Floor heights in the real window. The practice wall has a typed height, so 9 ft typed for its page changes
@@ -1096,8 +1102,17 @@ public partial class Main : Window
         SmokeRoomWarning();
         SmokeScanReview();
         SmokeFloorHeights();
-        await SmokePickHeight();
-        await SmokeScan();
-        await SmokeRoomLinks();
+        // These load a drawing of their own, so one that fails does not keep the others from running.
+        var failed = new List<Exception>();
+        foreach (var (name, step) in new (string, Func<Task>)[] { ("Pick height", SmokePickHeight), ("Scan building", SmokeScan), ("Heights from another sheet", SmokeRoomLinks) })
+        {
+            Step(name);
+            try { await step(); }
+            catch (Exception ex) { failed.Add(ex); }
+        }
+        Step("Done");
+        if (failed.Count > 0) throw new AggregateException(failed);
     }
+    // The time each step of the smoke test starts, to find the one that hangs.
+    static void Step(string name) => File.AppendAllLines(Path.Combine(Path.GetTempPath(), "DrywallEstimatorPro-steps.log"), [$"{DateTime.UtcNow:HH:mm:ss.f} {name}"]);
 }
