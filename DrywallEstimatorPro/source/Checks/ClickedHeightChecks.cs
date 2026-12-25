@@ -373,6 +373,29 @@ public static class ClickedHeightChecks
         bool Scanned(PagePart.Way way, double x, double y, Pt first, Pt second) => big.Pieces([new("9'-0\" OH 12'-6\"", x, y, 144, 20)], way) is var pieces
             && ClickedHeight.Recognized(pieces, first) is { Height: 9 } && ClickedHeight.Recognized(pieces, second) is { Height: 12.5m };
         Check("... also on a scanned page", Scanned(PagePart.Way.Upright, 100, 90, new(160, 250), new(203, 250)) && Scanned(PagePart.Way.Up, 28, 190, new(200, 276), new(200, 233)) && Scanned(PagePart.Way.Down, 28, 190, new(200, 224), new(200, 267)));
+        // Two short numbers on end, side by side, come from the PDF library as one line when most of the sheet is lettered level. Its box is as wide as that of a level line, or as high as that of one number on end.
+        foreach (int turn in new[] { 90, -90 })
+            foreach (var (first, second, apart) in new (string, string, double)[] { ("8'", "9'", 17.7), ("8'", "9'", -17.7), ("8'-0\"", "9'-0\"", 10.5), ("8'-0\"", "9'-0\"", -10.5), ("10'-6\"", "9'-6\"", turn > 0 ? 10.5 : -10.5) })
+            {
+                var pair = await Lettered(40, false, Put("{HAPPY DAY HAPPY DAY HAPPY DAY HAPPY DAY HAPPY DAY HAPPY DAY HAPPY DAY HAPPY DAY HAPPY DAY}", 0, across: 90, left: 30), Put("{" + first + "}", turn), Put("{" + second + "}", turn, across: apart));
+                double s = Math.Sin(turn * Math.PI / 180); bool single = pair.Any(l => l.Text.Contains(first, StringComparison.Ordinal) && l.Text.Contains(second, StringComparison.Ordinal));
+                foreach (var (print, across) in new[] { (first, 0), (second, apart) })
+                {
+                    var read = ClickedHeight.Read(pair, new(300 - (across + 3.5) * s, 400 - print.Sum(Width) / 2 * s));
+                    if (!single || read.Choices.FirstOrDefault()?.Print != print || print.Length == 2 && read.Height == null) turns.Add($"{turn}/{apart} {print}: {(single ? read.Said : "not one line")}");
+                }
+            }
+        AllRead("of two short numbers on end, side by side, the clicked one comes first");
+        TextPiece[] unknown = [new("8'-0\" 9'-6\"", new(300, 300), 7) { W = 7, H = 60 }];
+        Check("a line on end whose direction is not known is read from the bottom up", Is(ClickedHeight.Read(unknown, new(300, 316)), 8, "8'-0\"") && Is(ClickedHeight.Read(unknown, new(300, 284)), 9.5m, "9'-6\""));
+        TextPiece[] sideBySide = [new("10'-6\" 11'-6\"", new(300, 300), 7) { W = 18, H = 24, Run = new(20, -12) }];
+        Check("two numbers on end side by side are told apart by their place across, also when their box is higher than wide", ClickedHeight.Read(sideBySide, new(293, 300)).Choices[0].Print == "10'-6\"" && ClickedHeight.Read(sideBySide, new(307, 300)).Choices[0].Print == "11'-6\"");
+        Check("... and by the width of the box, not by its height", ClickedHeight.Read([new("8' 10'-6\"", new(300, 300), 7) { W = 18, H = 24, Run = new(20, -12) }], new(294.2, 300)).Choices[0].Print == "8'");
+        Check("the degrees, minutes and seconds of an angle are no feet and inches", new[] { "24\u00b0 21' 09\"", "N38\u00b050'10\"E", "131\u02da42'", "6\u00ba 52'", "45\u00b0 30.5'", "71 \u00b0 10 ' 05.5 \"" }.All(t => Read(Flat(t)) is { Kind: ClickKind.Nothing, Choices.Count: 0 } angle && angle.Said.EndsWith("but not as a length. Look at the picture and type the height yourself.", StringComparison.Ordinal))
+            && Is(On("24\u00b0 21' 09\" 8'-6\"", "8'-6\""), 8.5m, "8'-6\"") && Is(On("45\u00b0 9'-0\" HIGH", "9'-0\""), 9, "9'-0\"") && Is(On("9'-0\" 45\u00b0 30'", "9'-0\""), 9, "9'-0\""));
+        Check("a digit right behind the foot mark that cannot be read as inches leaves no whole feet", new[] { "10'6X5'0", "19'6x19'0", "7'6'", "12'11'", "8'115", "8'9'-0\"" }.All(t => Read(Flat(t)) is { Height: null, Choices.Count: 0 }));
+        ClickedPrint Under(string words, double x) => ClickedHeight.Read([new(words, new(300, 300), 7) { W = 76, H = 7 }, new("9'-0\"", new(300, 310), 7) { W = 24, H = 7 }], new(x, 300));
+        Check("a line of words with a number in feet or inches that is not read gives no number of the next line", new[] { "6'0' ABOVE GRADE", "24° 21' SLOPE", "SCALE 1/4\" = 1'-0\"" }.All(t => Under(t, 268) is { Height: null, Choices.Count: 0 } && Under(t, 300) is { Height: null, Choices.Count: 0 }) && Under("DETAIL 'A1'", 300).Height == 9 && Under("BEDROOM", 300).Height == 9);
         // ---- The height in the box
         Check("a typed height is read as in Heights", HeightPick.Read(" 9' 6\" ") == 9.5m && HeightPick.Read("2700 mm") == 2700 / 304.8m);
         Check("a wrong entry is refused in plain words", Message(() => HeightPick.Read("")) == "Type the height first." && Message(() => HeightPick.Read("abc")).StartsWith("\"abc\" is not a height.", StringComparison.Ordinal)

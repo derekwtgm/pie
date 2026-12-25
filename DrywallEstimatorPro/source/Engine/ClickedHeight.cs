@@ -65,7 +65,8 @@ public static class ClickedHeight
             if (found.Count == 0)
             {
                 // A number under the click that is no length (a room number) is the answer: the next one is not what was clicked.
-                if (Away(line, at) <= 0 && text.Count(char.IsAsciiDigit) > 0 && (text.Count(char.IsAsciiLetter) < 3 || Half.IsMatch(text))) return Unread(line, text, method);
+                // The same goes for a line of words with a number in feet or inches that is not read: 6'0' ABOVE GRADE.
+                if (Away(line, at) <= 0 && text.Count(char.IsAsciiDigit) > 0 && (text.Count(char.IsAsciiLetter) < 3 || Half.IsMatch(text) || InMarks.IsMatch(text))) return Unread(line, text, method);
                 continue;
             }
             if (Answer(line, text, found, at, all, method) is { } answer) return Marked(answer, line, lines) ?? Numbered(answer, line, text, lines) ?? answer;
@@ -91,6 +92,8 @@ public static class ClickedHeight
     }
 
     static readonly Regex WithMark = new(@"[^\s\[\]()]*\d['""][^\s\[\]()]*", RegexOptions.CultureInvariant);
+    // The quotes of a name (DETAIL 'A1') are no foot and inch marks.
+    static readonly Regex InMarks = new(@"(?<![\w'""])\d[^\s\[\]()]*['""]", RegexOptions.CultureInvariant);
     static ClickedPrint Unread(TextPiece line, string text, string? method) => new(ClickKind.Nothing, "", line.Text.Trim(), [],
         (Half.IsMatch(text) ? $"Only a part of the number could be read: {text}. " : $"\"{Short(text)}\" was read there, but not as a length. ") + "Look at the picture and type the height yourself.") { Piece = line, Method = method };
     static string Short(string text) => text.Length > 60 ? text[..60].TrimEnd() + "…" : text;
@@ -101,7 +104,7 @@ public static class ClickedHeight
     {
         double letter = Letter(line);
         // Turned text is nearly always read from the bottom up, and that is taken where the letters do not show the way.
-        bool back = Turned(line) ? line.Run.Y > 0 : line.Run.X < 0;
+        bool back = Climbs(line) ? line.Run.Y > 0 : line.Run.X < 0;
         List<(Length Print, double Away)> Ranked() => found.Select(f => (f, Along(line, text, f, at, back))).OrderBy(x => x.Item2).ToList();
         var ranked = Ranked();
         // The place of a number inside a line is worked out from the widths of ordinary letters: a long line is off by some of them.
@@ -186,6 +189,8 @@ public static class ClickedHeight
     // ---- Lines and places -------------------------------------------------------------------------------------
 
     static bool Turned(TextPiece p) => p.H > 1.2 * p.W && p.Text.Trim().Length > 1;
+    // Whether the text goes on up or down the sheet. Two short numbers on end, side by side, can come as one line: then it goes on to the side.
+    static bool Climbs(TextPiece p) => p.Run is { X: 0, Y: 0 } ? Turned(p) : Math.Abs(p.Run.Y) > Math.Abs(p.Run.X);
     static double Letter(TextPiece p) => p.W > 0 && p.H > 0 ? Math.Max(p.Size, Math.Min(p.W, p.H)) : p.Size;
     static double Long(TextPiece p) => Math.Max(p.W, p.H);
     // From the click to the edge of the line; 0 inside it.
@@ -351,8 +356,8 @@ public static class ClickedHeight
     // back: the line is read from the top down, or from right to left where it stands upside down.
     static double Along(TextPiece line, string text, Length f, Pt at, bool back)
     {
-        double whole = Wide(text, 0, text.Length), size = Long(line);
-        double click = Turned(line) ? line.H / 2 + (back ? at.Y - line.At.Y : line.At.Y - at.Y) : line.W / 2 + (back ? line.At.X - at.X : at.X - line.At.X);
+        double whole = Wide(text, 0, text.Length), size = Climbs(line) ? line.H : line.W;
+        double click = size / 2 + (Climbs(line) ? (back ? at.Y - line.At.Y : line.At.Y - at.Y) : (back ? line.At.X - at.X : at.X - line.At.X));
         double from = Wide(text, 0, f.Start) / whole * size, to = Wide(text, 0, f.End) / whole * size;
         return Math.Max(0, Math.Max(from - click, click - to));
     }
@@ -394,7 +399,8 @@ public static class ClickedHeight
         // 8' 6 with nothing behind it is 8'-6" and not 8 ft.
         @"(?<ft>\d{1,4})' (?:" + Inch + @")$|" +
         // 8'-1 1/8", 8' 1", 8'1 and 8'- 1 without the inch mark. 14' 2 STUDS has no inches in it. In 9'-O" the inches were misread, so it is not 9'.
-        @"(?<ft>\d{1,4})'(?:(?: ?- ?| ?)(?:" + Inch + @") ?""|(?: ?- ?|)(?:" + Inch + @")(?![\d'./""X])|(?! ?- ?[\dOIl]))" +
+        // 10'6X5'0 and 7'6' are no 10' and 7': a digit right behind the foot mark is a part of the number.
+        @"(?<ft>\d{1,4})'(?:(?: ?- ?| ?)(?:" + Inch + @") ?""|(?: ?- ?|)(?:" + Inch + @")(?![\d'./""X])|(?! ?- ?[\dOIl]|\d))" +
         // 8 FT 6 IN is one height and not 8 ft.
         @"|(?<ft>\d{1,4}) ?(?:FT|FEET|FOOT)[ ,-]*(?:" + Inch + @") ?(?:""|IN(?:CH(?:ES)?)?\b)" +
         @"|(?<dft>\d{1,4}\.\d{1,3}) ?(?:'|FT\b|FEET\b)|(?<wft>\d{1,4}) ?(?:FT|FEET|FOOT)\b" +
@@ -412,6 +418,8 @@ public static class ClickedHeight
     static readonly Regex Half = new(@"\d' ?-$|\d' ?-? ?\d{1,4}(?: \d{1,2})?" + Under + @"|\d' ?-? ?\d{1,4}(?: \d{1,2})+ ?/? ?""?$|\d' ?-? ?0[1-9](?![\d.""]| ""|[ -]*\d{1,2}/\d)", RegexOptions.CultureInvariant);
     // 1/4" = 1'-0" is a scale.
     static readonly Regex Scale = new(@""" ?= ?\d+'", RegexOptions.CultureInvariant);
+    // 24° 21' 09" is an angle and not 21'-9". In 45° 9'-0" the dash shows that a length follows.
+    static readonly Regex Angle = new(@"\d ?[°º˚] ?\d{1,2}(?:\.\d+)? ?'(?! ?-)(?: ?\d{1,2}(?:\.\d+)? ?"")?", RegexOptions.CultureInvariant);
 
     static List<Length> Lengths(string text)
     {
@@ -419,8 +427,9 @@ public static class ClickedHeight
         // The mark of the lowest floor is often a bare 0. It is a number only beside the name of a level (Answer).
         if (text is "0" or "±0") return [new(text.Length - 1, text.Length, text, [new(0, "0", false), new(0, "0 mm", true)])];
         if (Scale.IsMatch(text) || Half.IsMatch(text)) return found;
+        var angles = Angle.Matches(text);
         foreach (Match m in Number.Matches(text))
-            if (Values(m) is { Length: > 0 } values && (m.Value.TrimEnd().EndsWith('"') || !Cut.IsMatch(text[(m.Index + m.Length)..])) && !Squared.IsMatch(text[(m.Index + m.Length)..]) && (values[0].Assumed == null || !Quantity.IsMatch(text[(m.Index + m.Length)..]))) found.Add(new(m.Index, m.Index + m.Length, m.Value.Trim(), values));
+            if (!angles.Any(a => m.Index < a.Index + a.Length && a.Index < m.Index + m.Length) && Values(m) is { Length: > 0 } values && (m.Value.TrimEnd().EndsWith('"') || !Cut.IsMatch(text[(m.Index + m.Length)..])) && !Squared.IsMatch(text[(m.Index + m.Length)..]) && (values[0].Assumed == null || !Quantity.IsMatch(text[(m.Index + m.Length)..]))) found.Add(new(m.Index, m.Index + m.Length, m.Value.Trim(), values));
         return Pairs(text, found);
     }
 

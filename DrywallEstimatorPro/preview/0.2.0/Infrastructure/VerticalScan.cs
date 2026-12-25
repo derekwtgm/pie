@@ -17,6 +17,14 @@ public sealed partial class Blueprint
         if(UseCache) textCache[number]=(read.Lines.ToArray(),read.Text);
         return read;
     }
+    // Every letter counts with its distance from the middle of the text. A single step can mislead: a foot mark stands beside and above its figure.
+    static Pt Way(List<Pt> places)
+    {
+        double x=0,y=0,middle=(places.Count-1)/2d;
+        for(int i=0;i<places.Count;i++){x+=(i-middle)*places[i].X;y+=(i-middle)*places[i].Y;}
+        return new(x,y);
+    }
+
     (List<TextPiece> Lines,string Text) ReadPieces(int number)
     {
         lock(Gate)
@@ -40,16 +48,17 @@ public sealed partial class Blueprint
                 var run=new StringBuilder();
                 double minX=0,minY=0,maxX=0,maxY=0;
                 var sizes=new List<double>();
-                Pt last=default,way=default;
+                var places=new List<Pt>();
+                Pt last=default;
                 void Flush()
                 {
                     var s=run.ToString().Trim();
                     if(s.Length>0 && sizes.Count>0)
                     {
                         sizes.Sort();
-                        lines.Add(new(s,new((minX+maxX)/2,(minY+maxY)/2),sizes[sizes.Count/2]){W=maxX-minX,H=maxY-minY,Run=way});
+                        lines.Add(new(s,new((minX+maxX)/2,(minY+maxY)/2),sizes[sizes.Count/2]){W=maxX-minX,H=maxY-minY,Run=Way(places)});
                     }
-                    run.Clear();sizes.Clear();way=default;
+                    run.Clear();sizes.Clear();places.Clear();
                 }
                 foreach(var (c,boxed,l,r,b,t) in Letters(page,text,n))
                 {
@@ -71,13 +80,10 @@ public sealed partial class Blueprint
                         if(centre.Distance(last)>3*typical) Flush();
                     }
                     if(sizes.Count==0){minX=ax;maxX=bx;minY=ay;maxY=by;}
-                    else
-                    {
-                        minX=Math.Min(minX,ax);maxX=Math.Max(maxX,bx);minY=Math.Min(minY,ay);maxY=Math.Max(maxY,by);
-                        if(centre.Distance(last) is >0 and var step) way=new(way.X+(centre.X-last.X)/step,way.Y+(centre.Y-last.Y)/step);
-                    }
+                    else{minX=Math.Min(minX,ax);maxX=Math.Max(maxX,bx);minY=Math.Min(minY,ay);maxY=Math.Max(maxY,by);}
                     run.Append(c);
                     sizes.Add(size);
+                    places.Add(centre);
                     last=centre;
                 }
                 Flush();

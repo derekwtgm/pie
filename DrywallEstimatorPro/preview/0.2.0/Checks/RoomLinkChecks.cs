@@ -148,7 +148,7 @@ static class RoomLinkChecks
         List<Seg> frame = [S(200, 197, 210, 197), S(200, 203, 210, 203), S(200, 197, 200, 203), S(210, 197, 210, 203)];
         TextPiece[] boxed = [P("M101", 205, 200, 2)], elsewhere = [P("8'-6\"", 700, 100)];
         Test("a boxed number without a name finds the height under that number", Row(Office, numbers, Page(1, boxed, frame), Page(2, elsewhere)) is { Feet: 8.5m, Status: HeightStatus.Low } single
-            && single.Explanation == "Ceiling height 8'-6\" from the drawing on page 2, room M101. Check that it is this room." + Unknown);
+            && single.Explanation == "Ceiling height 8'-6\" from the drawing on page 2, room M101 (the app read only the number there, no name). Check that it is this room." + Unknown);
         Test("... a number without the box can be a door: nothing", Row(Office, numbers, Page(1, boxed), Page(2, elsewhere)).Feet == null);
         Test("... two boxed numbers in one outline: nothing", Row(Office, numbers, Page(1, [.. boxed, P("M102", 235, 200, 2)], [.. frame, .. frame.Select(s => S(s.A.X + 30, s.A.Y, s.B.X + 30, s.B.Y))]), Page(2, elsewhere)).Feet == null);
         Test("... a number that has two names elsewhere: nothing", Row(Office, numbers, Page(1, boxed, frame), Page(2, [.. Room("NURSE", "M101", 300, 300), .. Room("JANITOR", "M101", 500, 300)])).Feet == null);
