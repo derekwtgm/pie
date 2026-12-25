@@ -40,16 +40,16 @@ public sealed partial class Blueprint
                 var run=new StringBuilder();
                 double minX=0,minY=0,maxX=0,maxY=0;
                 var sizes=new List<double>();
-                Pt last=default;
+                Pt last=default,way=default;
                 void Flush()
                 {
                     var s=run.ToString().Trim();
                     if(s.Length>0 && sizes.Count>0)
                     {
                         sizes.Sort();
-                        lines.Add(new(s,new((minX+maxX)/2,(minY+maxY)/2),sizes[sizes.Count/2]){W=maxX-minX,H=maxY-minY});
+                        lines.Add(new(s,new((minX+maxX)/2,(minY+maxY)/2),sizes[sizes.Count/2]){W=maxX-minX,H=maxY-minY,Run=way});
                     }
-                    run.Clear();sizes.Clear();
+                    run.Clear();sizes.Clear();way=default;
                 }
                 foreach(var (c,boxed,l,r,b,t) in Letters(page,text,n))
                 {
@@ -71,7 +71,11 @@ public sealed partial class Blueprint
                         if(centre.Distance(last)>3*typical) Flush();
                     }
                     if(sizes.Count==0){minX=ax;maxX=bx;minY=ay;maxY=by;}
-                    else{minX=Math.Min(minX,ax);maxX=Math.Max(maxX,bx);minY=Math.Min(minY,ay);maxY=Math.Max(maxY,by);}
+                    else
+                    {
+                        minX=Math.Min(minX,ax);maxX=Math.Max(maxX,bx);minY=Math.Min(minY,ay);maxY=Math.Max(maxY,by);
+                        if(centre.Distance(last) is >0 and var step) way=new(way.X+(centre.X-last.X)/step,way.Y+(centre.Y-last.Y)/step);
+                    }
                     run.Append(c);
                     sizes.Add(size);
                     last=centre;

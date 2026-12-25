@@ -52,6 +52,8 @@ public record TextPiece(string Text,Pt At,double Size)
     // Box width and height in page units, when the reader knows them (0 otherwise).
     public double W { get; init; }
     public double H { get; init; }
+    // Which way the line is read: the steps from letter to letter, added up. Zero when the reader does not know it. The box does not show it.
+    public Pt Run { get; init; }
 }
 
 public static class Vertical

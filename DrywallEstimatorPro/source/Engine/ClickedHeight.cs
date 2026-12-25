@@ -100,16 +100,17 @@ public static class ClickedHeight
     static ClickedPrint? Answer(TextPiece line, string text, List<Length> found, Pt at, List<TextPiece> all, string? method)
     {
         double letter = Letter(line);
-        bool runsDown = false;
-        List<(Length Print, double Away)> Ranked(bool down) { runsDown = down; return found.Select(f => (f, Along(line, text, f, at, down))).OrderBy(x => x.Item2).ToList(); }
-        var ranked = Ranked(false);
+        // Turned text is nearly always read from the bottom up, and that is taken where the letters do not show the way.
+        bool back = Turned(line) ? line.Run.Y > 0 : line.Run.X < 0;
+        List<(Length Print, double Away)> Ranked() => found.Select(f => (f, Along(line, text, f, at, back))).OrderBy(x => x.Item2).ToList();
+        var ranked = Ranked();
         // The place of a number inside a line is worked out from the widths of ordinary letters: a long line is off by some of them.
         double doubt = letter + .03 * Long(line);
         // A click on the words of a note, away from its number, is no click on the number.
-        if (ranked[0].Away > Reach * letter + doubt && Turned(line) && text.Length <= 12) ranked = Ranked(true);
+        if (ranked[0].Away > Reach * letter + doubt && Turned(line) && text.Length <= 12) { back = !back; ranked = Ranked(); }
         // A number that could not be read stands nearer to the click: the number beside it is not what was clicked.
         var unread = WithMark.Matches(text).Where(m => !found.Any(f => f.Start < m.Index + m.Length && m.Index < f.End)).Select(m => new Length(m.Index, m.Index + m.Length, m.Value, []))
-            .Select(m => (Print: m, Away: Along(line, text, m, at, runsDown))).Where(m => m.Away < ranked[0].Away && m.Away <= Reach * letter).OrderBy(m => m.Away).Select(m => m.Print.Print).FirstOrDefault();
+            .Select(m => (Print: m, Away: Along(line, text, m, at, back))).Where(m => m.Away < ranked[0].Away && m.Away <= Reach * letter).OrderBy(m => m.Away).Select(m => m.Print.Print).FirstOrDefault();
         if (unread != null) return Unread(line, unread, method);
         if (ranked[0].Away > Reach * letter + doubt) return null;
         var first = ranked[0].Print;
@@ -203,7 +204,7 @@ public static class ClickedHeight
     static List<TextPiece> Joined(List<TextPiece> near)
     {
         var upright = Dimensions.JoinTurned(near.Select(p => new PlacedText(p.Text, p.At, p.Size, p.W, p.H)).ToList())
-            .Select(p => new TextPiece(p.Text, p.At, p.Size) { W = p.W, H = p.H }).ToList();
+            .Select(p => new TextPiece(p.Text, p.At, p.Size) { W = p.W, H = p.H, Run = near.Find(n => n.At == p.At && n.Text == p.Text)?.Run ?? default }).ToList();
         // A figure that a turned number has taken is no longer there for a level one, and the other way round.
         List<TextPiece> taken = [];
         List<TextPiece> Parts(IEnumerable<TextPiece> pieces, bool either) => Fractions(Vertical.JoinFractions(Fractions(Vertical.JoinFeet(Letters(pieces.ToList())), false, true, taken)), either, false, taken);
@@ -347,11 +348,11 @@ public static class ClickedHeight
     }
 
     // How far the click is from a number inside its line, along the line.
-    static double Along(TextPiece line, string text, Length f, Pt at, bool down = false)
+    // back: the line is read from the top down, or from right to left where it stands upside down.
+    static double Along(TextPiece line, string text, Length f, Pt at, bool back)
     {
         double whole = Wide(text, 0, text.Length), size = Long(line);
-        // Turned text is nearly always read from the bottom up. down: the other way, for a click that hits nothing like that.
-        double click = !Turned(line) ? at.X - line.At.X + line.W / 2 : down ? at.Y - line.At.Y + line.H / 2 : line.At.Y + line.H / 2 - at.Y;
+        double click = Turned(line) ? line.H / 2 + (back ? at.Y - line.At.Y : line.At.Y - at.Y) : line.W / 2 + (back ? line.At.X - at.X : at.X - line.At.X);
         double from = Wide(text, 0, f.Start) / whole * size, to = Wide(text, 0, f.End) / whole * size;
         return Math.Max(0, Math.Max(from - click, click - to));
     }

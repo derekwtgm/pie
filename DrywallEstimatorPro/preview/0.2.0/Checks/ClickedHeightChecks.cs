@@ -355,6 +355,24 @@ public static class ClickedHeightChecks
         TextPiece sentence = Flat("9'-4 7/100\" AT THE TOP OF THE LOW STONE WALL AND 8'-0\" AT");
         Check("a number that cannot be read is said only when the click is on it or right beside it", Is(At(broken, -.28), 8.5m, "8'-6\"") && At(sentence, -.42).Said.StartsWith("\"7/100\"\" was read there", StringComparison.Ordinal)
             && At(sentence, -.05) is { Kind: ClickKind.Nothing, Choices.Count: 0, Said: "The click is on words. Click the number itself, or type the height yourself." });
+        // The box of a line does not show which way it is read. The letters do.
+        async Task<ClickedPrint[]> Clicked(string text, int turn, params double[] along)
+        {
+            // Another line, read the other way, comes first.
+            var sheet = await Lettered(40, false, Put("{HAPPY DAY HAPPY DAY}", turn + 180, across: 60, left: 700), Put("{" + text + "}", turn)); double c = Math.Cos(turn * Math.PI / 180), s = Math.Sin(turn * Math.PI / 180);
+            return [.. along.Select(a => ClickedHeight.Read(sheet, new(300 + a * c - 3.5 * s, 400 - a * s - 3.5 * c)))];
+        }
+        foreach (int turn in new[] { 0, 90, 180, -90, 45, 135, -45, -135 })
+        {
+            var ends = await Clicked("9'-0\" OH 12'-6\"", turn, 10, 53);
+            if (ends is not [{ Choices: [{ Feet: 9 }, ..] }, { Choices: [{ Feet: 12.5m }, ..] }] || turn % 90 == 0 && ends.Any(r => r.Kind != ClickKind.Height)) turns.Add($"{turn}: {ends[0].Said} {ends[1].Said}");
+            if (turn % 90 == 0 && await Clicked("HAPPY DAY 9'-0\"", turn, 72, 15) is var note && note is not [{ Height: 9 }, { Kind: ClickKind.Nothing }]) turns.Add($"{turn}: {note[0].Said} {note[1].Said}");
+            if (turn % 90 == 0 && await Clicked("9'-4 7/100\" OH 8'-0\"", turn, 22, 78) is var cut && !(cut[0].Said.StartsWith("\"7/100\"\" was read there", StringComparison.Ordinal) && cut[1].Height == 8)) turns.Add($"{turn}: {cut[0].Said} {cut[1].Said}");
+        }
+        AllRead("of two numbers in one line the clicked one is taken, and a click on the words of a note is no click on its number, whichever way the line is read");
+        bool Scanned(PagePart.Way way, double x, double y, Pt first, Pt second) => big.Pieces([new("9'-0\" OH 12'-6\"", x, y, 144, 20)], way) is var pieces
+            && ClickedHeight.Recognized(pieces, first) is { Height: 9 } && ClickedHeight.Recognized(pieces, second) is { Height: 12.5m };
+        Check("... also on a scanned page", Scanned(PagePart.Way.Upright, 100, 90, new(160, 250), new(203, 250)) && Scanned(PagePart.Way.Up, 28, 190, new(200, 276), new(200, 233)) && Scanned(PagePart.Way.Down, 28, 190, new(200, 224), new(200, 267)));
         // ---- The height in the box
         Check("a typed height is read as in Heights", HeightPick.Read(" 9' 6\" ") == 9.5m && HeightPick.Read("2700 mm") == 2700 / 304.8m);
         Check("a wrong entry is refused in plain words", Message(() => HeightPick.Read("")) == "Type the height first." && Message(() => HeightPick.Read("abc")).StartsWith("\"abc\" is not a height.", StringComparison.Ordinal)

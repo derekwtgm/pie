@@ -27,7 +27,7 @@ public sealed record PagePart(byte[] Pixels, int Width, int Height, double Left,
         double x = l.X + l.Width / 2, y = l.Y + l.Height / 2, w = l.Width / Scale, h = l.Height / Scale;
         (x, y) = way switch { Way.Up => (y, Height - x), Way.Down => (Width - y, x), _ => (x, y) };
         var at = new Pt(Left + x / Scale, Top + y / Scale);
-        return way == Way.Upright ? new TextPiece(l.Text.Trim(), at, h) { W = w, H = h } : new TextPiece(l.Text.Trim(), at, h) { W = h, H = w };
+        return way == Way.Upright ? new TextPiece(l.Text.Trim(), at, h) { W = w, H = h, Run = new(1, 0) } : new TextPiece(l.Text.Trim(), at, h) { W = h, H = w, Run = new(0, way == Way.Up ? -1 : 1) };
     })];
 }
 
