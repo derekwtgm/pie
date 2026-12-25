@@ -1263,14 +1263,14 @@
   },
   {
    "file": "a4-007.pdf",
-   "url": "https://canadabuys.canada.ca/documents/pub/att/2020/09/16/b62624649c88ca45a167ab4ad71c799f/e916-210117_drawings.pdf",
+   "url": "not published: drawings of a defence office",
    "sha256": "581a8843d0b56dc1f981232728106afb8de148d9ef4e333698f8bb5c47815011",
    "bytes": 13145229,
    "pages": 17,
    "text_pages": 11,
    "scanned_pages": 6,
-   "title": "DND MCE (S Carto) move to 101 Goldenrod Driveway, Tunney's Pasture, Ottawa - bilingual tender drawings (schoeler & heaton architects, PSPC R.101392.001, solicitation E916-210117)",
-   "project": "DND MCE (S Carto) office fit-up, 101 Goldenrod Driveway, Tunney's Pasture, Ottawa ON (PSPC R.101392.001)",
+   "title": "office of a defence department (name withheld)",
+   "project": "office of a defence department (name withheld)",
    "location": "Ottawa, Ontario, Canada",
    "category": "commercial office",
    "units": "metric",
@@ -9517,22 +9517,13 @@
    },
    {
     "file": "d4-035.pdf",
-    "project": "Vehicle Maintenance Shop PN 64296, Fort Campbell KY (W912QR21R0015)",
-    "location": "Fort Campbell, Kentucky, USA",
+    "project": "military building (name withheld)",
+    "location": "USA",
     "category": "industrial",
     "units": "imperial",
     "pages": 22,
-    "keyed_pages": [
-     1,
-     2,
-     3,
-     8,
-     14,
-     16,
-     17,
-     19
-    ],
-    "url": "https://imlive.s3.amazonaws.com/Federal%20Government/ID85248021000643775682361284150933314156/W912QR21R0015_Plans_Vol2-0003.pdf",
+    "keyed_pages": [],
+    "url": "not published: drawings of a military building",
     "sha256": "1df100b68fec72ee52efdf12fd9a0e5c7f3f4179a110de5adf05cf80377645a1"
    },
    {
@@ -9720,22 +9711,13 @@
    },
    {
     "file": "e2-010.pdf",
-    "project": "Camp Zama Medical Clinic Addition/Alteration, Bldg 704 (PN87208)",
-    "location": "Camp Zama, Japan (US Army facility)",
+    "project": "military building (name withheld)",
+    "location": "Japan",
     "category": "school/institutional",
     "units": "metric",
     "pages": 118,
-    "keyed_pages": [
-     6,
-     11,
-     35,
-     37,
-     48,
-     55,
-     84,
-     98
-    ],
-    "url": "https://imlive.s3.amazonaws.com/Federal%20Government/ID121843291483182047748184099027329312254/W912HV-19-B-0001_Drawings.pdf",
+    "keyed_pages": [],
+    "url": "not published: drawings of a military building",
     "sha256": "dfc16b74880f663c7058ce38ee320dc98f7f81e995228586371380098865a418"
    },
    {

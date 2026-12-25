@@ -2,15 +2,15 @@
 
 **Pick height (new, on the toolbar)**
 - Click a height that is printed on the drawing and use it for walls and ceilings on any page. The window shows the place enlarged, what is printed there and what was read, and the area, sheets and price before and after. Nothing is ticked but the measurement you had selected.
-- It reads feet and inches, inches, feet with decimals, millimetres and metres, upright or turned, also when a number is split over several pieces of text. Where no unit is printed it says what it took for granted, or lets you choose. Where several numbers stand together, at a size such as 10'x12', and at four digits that may be a room or door number, it lets you choose. A spacing, a width or a length is named and not filled in.
+- It reads feet and inches, inches, feet with decimals, millimetres and metres, upright or turned, also when a number is split over several pieces of text. Where no unit is printed it says what it took for granted, or lets you choose. Where several numbers stand together, at a size such as 10'x12', and at four digits that may be a room or door number, it lets you choose. A spacing, a width or a length is named and not filled in when the drawing says so right behind the number (4'-0" O.C., 3'-0" WIDE). Without that it is filled in like a height.
 - What is printed as a level (T.O. PLATE 109'-1 1/8", LEVEL 2, EL.) is not filled in as a height. "Click the mark of the floor below" takes a second mark on the same page and works out the difference.
 - The saved height counts as set by hand and keeps the page, the place and the words of the drawing. Undo edit takes it back.
 - On a page without text, Windows text recognition reads the clicked place. Esc stops it, and after a minute it gives up. How often it is right on real scans was not measured.
 
 **Ceiling heights from other sheets**
-- Auto heights brings a ceiling height from a room finish schedule or a ceiling plan to the room with the same number and name, or to the room at the same place on the ceiling plan. The row names the sheet and the room, always starts unticked and asks you to check that it is this room.
-- Nothing is offered when the number belongs to more than one room, the names differ, the sheet shows another storey, a demolition or the existing building, or the sheets do not agree. Acoustic tile is named and never offered.
-- The row also says when a tile grid is clearly drawn there, when a bulkhead is printed there, when the height may be for only one part of the ceiling, and when only one of the two sheets names its storey.
+- Auto heights brings a ceiling height from a room finish schedule or a ceiling plan to the room with the same number and name, or to the room at the same place on the ceiling plan. The row names the sheet, and the room when it was found by number or name. It starts unticked and asks you to check that it is this room. As before, a note on another sheet that names the room together with its height can start ticked.
+- Nothing is offered when the number belongs to more than one room, the names differ, the sheet shows another storey, a demolition or the existing building, or the sheets do not agree. Acoustic tile is named and not offered where the app recognises it. Often it does not: in the test most of the new heights were for tile ceilings.
+- The row also says when a tile grid is clearly drawn there, when a bulkhead is printed there, when the height may be for only one part of the ceiling, and when only one of the two sheets names its storey (not for a height found by room number: check the storey yourself).
 - A height printed in the room starts unticked when the schedule gives this room number another height or a tile ceiling.
 - Read now: finish schedules with two rows of headings or without a column for the material, heights in a box, under a room number or beside the round quartered level mark on a ceiling plan, and ALL CEILINGS 9'-0" UON.
 - Only within one PDF. A plan and a schedule in separate files are not brought together.
@@ -39,14 +39,14 @@
 
 **Test on new drawings** (35 projects, scored once with the code locked)
 - Ceiling heights: 29 of 165 rooms with a printed one got it (0.2.3.8: 16), 3 got a wrong one, and 2 got one although none is printed for them. All the new ones start unticked. 11 of the 18 are for tile ceilings, 4 for drywall.
-- Pick height: 61 of 71 clicks on ceiling heights, 8 of 11 on bulkheads and 6 of 8 on wall heights filled in the right one. No misread number was filled in. 16 of the 103 values it filled in are elevations or storey heights.
+- Pick height: 61 of 71 clicks on ceiling heights, 8 of 11 on bulkheads and 6 of 8 on wall heights filled in the right one. The 6 are low walls of 3.6 to 6.6 ft: no full wall height was in the test. No misread number was filled in. Of the 103 values it filled in 16 are elevations or storey heights and 2 are plain lengths.
 - Find room: 48 of 87 rooms within 5% of the area and 62 within 10%, the same as 0.2.3.8. More than 25% off with no warning: 3 (3).
 - Scan building: 43 within 5% (43) and 52 within 10% (51), and an outline for 63 (61).
 - Bathrooms: 8 of 33 were cut off in Find room, 2 of them with no warning, the same as 0.2.3.8.
 - Frames: on 8 plans they took away 115 of 263 outlines. None of the 115 was a room of the framed plan.
-- Heights printed as text: 160 of 379 found (155). None of the 8 printed wall heights.
-- Changed after the test: Pick height reads a fraction stored without its stroke (7'-1 1 2" for 7'-1 1/2"), and a row says when its height comes from a note about gypsum board ceilings.
-- Checks: 3,097, up from 2,747.
+- Heights printed as text: 160 of 379 found (155). None of the 8 printed wall heights (low walls and a detail).
+- Changed after the test: Pick height puts most fractions together that the PDF stores in pieces (7'-1 1 2" for 7'-1 1/2" and 8'-03 4" for 8'-0 3/4"). Most numbers that the PDF library tears apart (25'-8" came out as 5'-8") are repaired for Pick height, Auto heights, dimension lines, room names and the tags of doors and windows. Not every case is: see Known-Limitations.md. Of two numbers in a line that is read from the top down or upside down Pick height takes the one you click. The angles of a survey (24° 21' 09") are no longer taken for feet and inches. Of a size without spaces (10'6X5'0) the app no longer fills in the feet alone: it fills in nothing. When the size has its inch marks (3'-0"x6'-8") both numbers can be chosen. A row with a height from another sheet says when it comes from a note about gypsum board ceilings, and when the app read only the number of the room there. The window for the frames says to frame only one plan when a page shows the same floor more than once.
+- Checks: 3,146, up from 2,747.
 - Scanned pages were not measured again.
 
 ## 0.2.3.8 development preview • 24 December 2026

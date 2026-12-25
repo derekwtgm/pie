@@ -2,8 +2,8 @@ Drywall Estimator Pro 0.2.3.9 - regression test results
 =======================================================
 
 1. Automated checks
-   Linux build container:            3097 checks passed, 0 failed. 0.2.3.8 had 2747.
-   Windows CI (commit 3fc35d9):      3097 checks passed, 0 failed.
+   Linux build container:            3146 checks passed, 0 failed. 0.2.3.8 had 2747.
+   Windows CI (commit 8d790f7):      3146 checks passed, 0 failed.
    The release build runs these checks again: see Windows-Validation-Results.txt.
    Windows of the app:               The installed app opens its own windows and works through Pick height, the frames, the review
                                      with going back, every question before a scan ends, and a height from a finish schedule.
@@ -40,16 +40,17 @@ Drywall Estimator Pro 0.2.3.9 - regression test results
    so they differ from the tables further down.
    Heights in the text with a value, found / not in the key
                                    0.2.3.8          0.2.3.9
-   0.2.3.2 benchmark (927)         534 / 597        535 / 597
-   0.2.3.3 validation (519)        377 / 195        377 / 195
+   0.2.3.2 benchmark (927)         534 / 597        545 / 600
+   0.2.3.3 validation (519)        377 / 195        377 / 201
    0.2.3.5 test drawings (142)      81 / 142         81 / 142
    0.2.3.6 test drawings (66)       15 / 5           15 / 5
    0.2.3.7 test drawings (104)      57 / 16          57 / 16
    0.2.3.8 test drawings (438)     126 / 40         126 / 40
    Other development files (70)     46 / 215         46 / 215
-   All (2,266)                    1236 / 1210      1237 / 1210
-   Of these: ceilings 400 / 401 of 686, walls 118 / 118 of 464, levels 718 / 718 of 1116 (0.2.3.8 / 0.2.3.9, found).
-   The reading of a page did not change in 0.2.3.9. New are the click on a height and the way to a room on another sheet.
+   All (2,266)                    1236 / 1210      1247 / 1219
+   Of these: ceilings 400 / 409 of 686, walls 118 / 118 of 464, levels 718 / 720 of 1116 (0.2.3.8 / 0.2.3.9, found).
+   What changed here is the repair of torn lettering, made after the test of section 6. The code of that test had 535 / 597 in the 0.2.3.2
+   benchmark, 377 / 195 in the 0.2.3.3 validation and 1237 / 1210 in all. New in 0.2.3.9 are also the click on a height and the way to a room on another sheet.
 
    Ceiling heights that reach a room, 209 rooms on 64 plans, 87 with a printed ceiling height
                                           0.2.3.8          0.2.3.9
@@ -61,8 +62,9 @@ Drywall Estimator Pro 0.2.3.9 - regression test results
    Pick height, 2,334 clicks (new in 0.2.3.9)
    Wall heights: 67 of 83 right, 2 wrong.   Ceiling heights: 239 of 291 right, 3 more as a choice, 49 taken for a level.
    Bulkheads: 37 of 42 right.   Vaults: 17 of 17.   Acoustic ceilings: 19 of 19.
-   Level marks: 1,123. 836 are refused as a level, 169 are offered as a plain height, and the window then says that the app
-   does not know what the number measures. 5 are read wrongly.   Words that are no height: nothing offered in 236 of 236.
+   Level marks: 1,123. 841 are refused as a level, 169 are offered as a plain height, and the window then says that the app
+   does not know what the number measures. 5 are read wrongly.   Words that are no height: nothing filled in at 236 of 236. At 1 of them
+   the app reads a number of the next line and refuses it as less than 3 ft.
 
    Rooms, 209 development rooms on 64 plans
                                           0.2.3.8          0.2.3.9
@@ -82,11 +84,73 @@ Drywall Estimator Pro 0.2.3.9 - regression test results
    The rules and limits were made on these drawings, so other drawings will do worse.
 
 6. New drawings, scored once with the code locked: see Blueprint-Validation-Report.pdf.
-   After that test two small things were changed: Pick height reads 7'-1 1 2" as 7'-1 1/2", and a row says when its height comes from a
-   note about gypsum board ceilings. 3 checks are new, and each of 4 removals makes one of the checks fail. Compared with the tested code:
-   ceiling heights of 240 rooms    every height, tick and status the same, 11 rows with the new sentence
-   291 clicks of the test          2 other answers, both now the whole number that is printed there
-   2,334 development clicks        no other answer
+   After that test eight things were changed:
+   (a) Pick height puts most fractions together that the PDF stores in pieces: 7'-1 1 2" is 7'-1 1/2", and 8'-03 4" is 8'-0 3/4". Where it sees that a
+       part is missing, it fills in nothing. Of 26,208 made-up fractions whose stroke is a drawn line it reads
+       24,313 right, fills in nothing at 1,873 and loses the fraction at 22, all in slanted lettering (tested code: 1,161 right, 6,888 wrong).
+       Fractions can still be lost in slanted lettering and in text that stands upside down.
+   (b) Some PDFs hold every letter by itself. The PDF library of the app then breaks some numbers in two or leaves a figure out (25'-8" came out as
+       5'-8"). Most of this is repaired before the app reads them. The search for words, the tables of doors and windows, and the list of sheets and
+       scales in Building takeoff do not have the repair yet.
+   (c) A row with a height from another sheet says when it comes from a note about gypsum board ceilings.
+   (d) It also says when the app read only the number of the room there, and no name.
+   (e) The window for the frames says to frame only one plan when a page shows the same floor more than once.
+   (f) In a line that is read from the top down or upside down, Pick height now takes the clicked one of two numbers. It could take the one at the
+       other end before. The blind check described below found this. The same goes for two short numbers on end, side by side, that the PDF library
+       hands over as one line. The PDF stores an angle for each letter: at 16,563 of the 16,806 lines on end or upside down that hold a number in
+       feet, it agrees with the direction that the app sees. Of the other 243, 190 are in two drawings that store the angle the wrong way round.
+       The other 53 are mostly slanted text, and for the rest letters on a seal, scraps of scanned text or short texts side by side.
+   (g) The degrees, minutes and seconds of an angle on a survey (24 deg 21' 09") are no longer taken for feet and inches. The tested code did that too.
+   (h) Where a digit stands right behind the foot mark and cannot be read as inches, Pick height fills in nothing. Before, a size without spaces
+       (10'6X5'0) gave 10 ft, and 7'6' gave 7 ft. The tested code filled in a number at 17 of 35 such places in the drawings.
+       Of a size without spaces that has its inch marks (3'-0"x6'-8") both numbers can be chosen now. Before, only the first one was offered.
+   52 checks are new. 128 rules of (a), (b), (d), (f), (g) and (h) were taken out or changed, one at a time. 38 of them had no check that failed,
+   and got one.
+   Now a check fails without each of the 128. The rule of (c) was tried the same way before.
+   Compared with the tested code:
+   Ceiling heights of 240 rooms    every height, tick and status the same
+   291 clicks of the test          3 numbers more are filled in (106, not 103): 7'-1 1/2" and 6'-6 1/2", plain dimensions on a floor plan, and 36" out of
+                                   33"-36", the mounting height of a grab bar. All are read right. None is the height of a room.
+   Auto heights, test drawings     all 1,113 lines the same
+   Auto heights, all 322 drawings  7,888 heights before, 7,955 now: 82 new and 15 gone, in 9 drawings
+                                   Each of the 97 was looked at on the drawing. Of the 82 new ones 80 have the number that is printed. The other 2 are wrong: a slab
+                                   level of 75.22 metres, on two pages, is listed as 75.22 ft. Of the 80, 69 are also called what they are. The other 11 are the height
+                                   of a wall light taken for a ceiling, the top of a wall called a basement level, and 9 steps, wall heights and roof heights called floor
+                                   to floor. Of the 15 gone 4 were right (storey heights). The other 11 were 10 ground levels and a dimension that is no level.
+   Find room, 87 rooms             the same
+   Scan building, 24 plans         604 outlines and not 600 (357 and not 356 with the frames), all on one plan (f1-010). One is a bathroom of the test,
+                                   19% too small and marked as doubtful.
+   Numbers in feet with more figures in them or beside them: 30,535 places in 166 of the 322 drawings
+      the same answer                          26,016
+      up to an inch more                       1,482
+      a height where none was filled in        1,531
+      another height, by an inch or more       161
+      up to an inch less                       103
+      nothing filled in any more               188
+      nothing before or after                  1,054
+   Of the 1,482 with up to an inch more a lost fraction or last figure is there now at 1,262. At the other 220 the app now reads the feet
+   and not the metres printed beside them. Every kind of change was looked at, but not every place.
+   Blind check: 150 places with another answer were drawn at random, 20 to 40 of each kind, and two AI readers read them off the drawings without
+   knowing what the app had answered. At 132 of them a number in feet stands at the click:
+                                   right   wrong   nothing filled in
+      tested code                      7      89      36
+      with (a) and (b)               113       1      18
+      this version                   114       0      18
+   Of the 89 wrong values of the tested code 11 are the metres printed beside the same number, less than an inch away from the feet.
+   Of the 7 that the tested code had right 5 are not filled in any more: 3 are offered as a choice, and 2 are taken for a level.
+   At the other 18 places the click is beside a number or on other text. This version fills in the number of the same line at 8, a number under a
+   coloured area that the drawing does not show, or only in part, at 7, and nothing at 2. At the last one it takes the words FRONT YARD, in a font
+   that it cannot read, for 5217 mm, as the tested code did.
+   Numbers in feet with the metres printed beside them
+                                   numbers   agree with the metres   do not agree   not read in feet
+      tested code                  3,699     2,864                   539            296
+      this version                 3,738     3,182                   427            129
+   At all 427 that do not agree this version reads the feet that the drawing prints, except 2 where the drawing shows no number. At 131 the
+   difference is more than 0.6 inch: two AI readers who did not know the app's answers read the same feet at 129 and saw no number at 2. The
+   other 296 are 184 different prints, and each was looked at. So the metres differ for other reasons: the drawing prints a rounded or another
+   length (69 of the larger ones are in one drawing), or the metres that the test took belong to the number beside it.
+   Of the 129 not read in feet the click of the test stands on words of the line at 85. At 27 the app cannot read the number and fills in
+   nothing, at 9 it offers a choice, and at 8 it reads the metres or another number of the line.
 
 ----------------------------------------------------------------------------------------------------
 The 0.2.3.8 and earlier results follow for reference.

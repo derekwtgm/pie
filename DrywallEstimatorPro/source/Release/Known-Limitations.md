@@ -12,7 +12,8 @@ These figures come from 35 projects the app had never seen: 87 measured rooms, 2
 - **A right height does not mean a drywall ceiling.** 11 of the 18 were for tile ceilings and only 4 for drywall. In 5 of the 11 the row did not mention tile.
 - **The app does not notice mistakes on the drawing.** One finish schedule gives 10'-11" in a storey that is 8'-7" high, and one kitchen prints 4800 where the drawing shows about 2400. The app offered both.
 - **A ticked height can be only a part of the ceiling.** All 16 heights that started ticked were as printed. But one is the middle of a ceiling that slopes down to 5'-0" walls on both sides, and the row does not say so.
-- **Pick height fills in elevations and storey heights too.** 16 of the 103 values it filled in were not the height of a room. 8 were elevations on one metric house: CL 5542 gave 18.2 ft where the ceiling is 7.9 ft high. 8 were storey heights, which include the floor. The window says only that it does not know what the number measures.
+- **Pick height fills in elevations, storey heights and plain lengths too.** Of the 103 values it filled in 8 were elevations on one metric house: CL 5542 gave 18.2 ft where the ceiling is 7.9 ft high. 8 were storey heights, which include the floor. 2 were plain lengths: 7'-6" on a floor plan and 4'-6" in a detail. The window says only that it does not know what the number measures.
+- **No full wall height was in the test.** The wall heights in it are low walls of 3.6 to 6.6 ft and one 6" detail. So the test does not say how well Pick height or Auto heights does with walls that go up to the ceiling.
 - **Auto heights found 160 of the 379 heights printed as text** (0.2.3.8: 155). 74 of them are levels and floors. It found 43 of 128 room ceiling heights, none of 8 bulkheads and none of 8 wall heights. Click those with Pick height.
 - A tag of a bulkhead on a ceiling plan can be read as a ceiling height, and a note about the mounting height of equipment as the ceiling height of a sheet. Both happened in the test. Neither starts ticked.
 
@@ -21,16 +22,21 @@ These figures come from 35 projects the app had never seen: 87 measured rooms, 2
 - A level mark is recognised by its name (LEVEL 2, T.O. PLATE, EL.) or its sign. On the development drawings 169 of 1,123 clicks on level marks (15%) still gave a plain height, most often where a number stands alone. The number is right there, but it is a level.
 - A height is refused as a level where it stands at a level mark, also when it is a real height. Type it, or click the mark of the floor below.
 - Four digits beside a room name, behind RM or DOOR, or on a sheet that writes its lengths in feet are offered but not filled in. Elsewhere the number of a room, a door or a detail can still be taken for millimetres. The window then says that no unit is printed.
-- A spacing, a width, a length and a size such as 10'x12' are not filled in when the drawing says so beside the number. A door height such as 8'-0" DOOR is.
-- 9 ft written with other accents, inches printed as a small raised number, and 274cm are not read. Type them.
-- Some PDFs store a fraction without its stroke, so 7'-1 1/2" is 7'-1 1 2" in the text. Pick height reads that (since the change after the test). Auto heights does not: it leaves such a height out.
-- Millimetres under 914 (3 ft) without a unit give nothing. A click on the words of a sentence gives nothing: click the number.
+- A spacing, a width, a length and a size such as 10'x12' are not filled in when the words stand right behind the number in the same line of text (4'-0" O.C., 3'-0" WIDE). WIDTH 6'-0", 4'-0" SPACING and every plain dimension on a plan from 3 to 60 ft are filled in like a height. So is a door height such as 8'-0" DOOR.
+- **Pick height does not warn when the words beside the number say acoustic tile, bulkhead, peak, varies or minimum.** Read them yourself before you save. Auto heights names or leaves out most of these.
+- 9 ft written with other accents, inches printed as a small raised number, sizes that run together without inch marks (10'6X5'0) and 274cm are not read. Type them.
+- Many PDFs store a fraction in pieces, and some put every letter on the sheet by itself. The app puts these together again: 7'-1 1 2" is read as 7'-1 1/2", and 8'-03 4" as 8'-0 3/4". Where Pick height sees that a part is missing, or that two readings are possible, it fills in nothing. **It does not always see it.** In slanted lettering, in text that stands upside down, and where the PDF holds the inches before the feet, the inches or a fraction can still be lost without a word. Compare every figure in the box with the picture, and with the metres if they are printed there. Inches that run into something else (10'6X5'0) or have a foot mark (7'6') are not read, and nothing is filled in.
+- **Pick height also reads numbers that are covered on the drawing,** for example by a coloured area. If the picture shows no number there, do not use the value.
+- Auto heights puts fewer of these fractions together. An 8'-0 3/4" whose 4" is a text of its own can still be read as 8'-3" there, and such a row can start ticked.
+- Still torn apart are letters on a round seal, text that was put on the sheet upside down letter by letter, and some numbers printed twice on top of each other. The search for words, the door and window tables, and the lists in the window **Building takeoff** (sheets with their scales, notes about board and heights, specifications) do not repair torn lettering yet. So a scale in that list can be wrong or missing: check it on the sheet.
+- **A range gives the number you clicked.** 8'-0"-9'-0" gives 8'-0" on the left and 9'-0" on the right. The other number is there as a button, but nothing says that it is a range.
+- Millimetres under 1000 without a unit give nothing. Always click the number itself. A click on words farther along the line of a number gives nothing. But a click on a line of words that has no number can fill in a number from the line right above or below it, and the app does not say so. In slanted lettering a click on the words can take the number of the line. The frame in the picture shows what was read.
 - With two level marks the app does not notice a floor between them.
 - On scanned pages Windows text recognition reads the place. It was tried only on the practice drawing. How often it is right on real scans is not known. Reading a place can take up to a minute, and Esc stops it.
 - On the drawings used in development, 67 of 83 clicks on wall heights gave the right height, and 239 of 291 on ceiling heights. 49 of the other ceilings are printed as elevations, which the app calls levels. The rules were made on these drawings, so expect less on yours.
 
 **Heights from other sheets: limits to know about**
-- They come from two kinds of places only: a room finish schedule or tags on a ceiling plan. Heights in partition types, sections and notes on other sheets are not brought to a room.
+- They come from these places only: a room finish schedule, tags on a ceiling plan, a note for a whole ceiling plan, and heights printed the same way under the number and name of three rooms or more on another plan. These start unticked. A note that names the room (BEDROOM 2 9'-0" CLG) also counts on another sheet titled with the same storey, and that one can start ticked: check it. Heights in partition types, sections and notes on other sheets are not brought to a room.
 - The room number and the room name have to be printed as text inside your outline, or the ceiling plan has to be drawn like the floor plan.
 - Only within one PDF. A plan and a schedule in separate files are not brought together.
 - **Most of these ceilings are acoustic tile, not drywall.** The row says so where the ceiling plan clearly draws a grid, which was the case for 125 of the 311. Many grids are missed, so look at the ceiling plan before you tick a row.
@@ -38,7 +44,8 @@ These figures come from 35 projects the app had never seen: 87 measured rooms, 2
 - It helps on commercial sets with a finish schedule or a tagged ceiling plan. On house plans it does little. Of 48 development sets 7 gave such heights, 311 in all.
 - **A height can belong to only a part of the ceiling.** Of 130 that were compared with the drawing, 2 were wrong: toilets where the 9'-0" beside the building is for a strip of the ceiling. Such rows now say that it may be for one part only.
 - Some finish schedules give nothing: a continued sheet without headings, heights written 2.74 m, 108" or 2,743, and two heights in one cell.
-- When only one of the two sheets names its storey, the height is offered with a warning. Check that both show the same storey.
+- When only one of the two sheets names its storey, a height found by its place, or in a note for the whole ceiling plan, is offered with a warning. One found by room number, as from a finish schedule, is offered without it. Check that both show the same storey.
+- When one of the two sheets prints only the number of the room and no name, the number alone is enough (on your plan only when it stands in a box of its own). The row says so when the app read no name on the other sheet.
 - Auto heights can take longer than before: 23.6 instead of 19.5 seconds on a set of 100 pages. On four other large sets the difference was under a second.
 
 **Rooms: what the test showed**
@@ -48,12 +55,13 @@ These figures come from 35 projects the app had never seen: 87 measured rooms, 2
 - **A doubtful mark means: look. It does not mean wrong.** Of 40 new marks 13 stood on a wrong outline, 24 on a right one, and 3 could not be decided.
 - **The select button still takes wrong outlines.** On 8 plans it took 54: 45 were right, and 9 were wrong or only part of a room, among them an open stair and a screened porch.
 - **A page that shows the same floor more than once** is a trap for the select button. On one page it took 13 outlines for 5 rooms, about three times the area. Draw a frame around one of the plans.
+- **A frame can also add an outline** that the whole page did not have. On 1 of the 8 test plans it added one of 27.9 sq ft with no mark, and the select button takes it.
 
 **Rooms: limits to know about**
 - **More outlines are marked now, also right ones.** On 64 development plans 802 of 1,344 outlines are marked (0.2.3.8: 626 of 1,249). On the rooms with a measured area, 17 of the 60 marked ones were within 10%. Of 46 new marks for an open corner 25 were right, 14 were not needed and 7 were on stairs.
 - **The select button takes fewer rooms:** 309 on those plans, before 366. About 16 of the 57 it no longer takes were good rooms: tick them yourself.
 - **A cut bathroom can still come without a warning.** The rules for tubs and showers rest on few examples.
-- **More rooms are shown that Find room is not sure of:** 96 more outlines on 64 plans, all marked and unticked. Of 30 that were looked at, about 15 had a right outline, 13 were wrong or partial, and 2 stood in a building section.
+- **More rooms are shown that Find room is not sure of:** 96 new outlines on 64 plans, all marked and unticked. Of 30 that were looked at, about 15 had a right outline, 13 were wrong or partial, and 2 stood in a building section.
 - A frame that cuts a room can leave it out, or give a smaller outline without a mark when another line closes it. With frames cut through 82 development sheets on purpose, 3 of 607 outlines came out smaller and unmarked. Keep the outer walls inside the frame.
 - A frame can change a room well inside it a little: 19 of 793 on 41 development plans, most of them by less than 3%.
 - A page has one scale. A plan at another scale on the same page is measured wrongly: leave it out of the frames.
@@ -73,7 +81,7 @@ These figures come from 35 projects the app had never seen: 87 measured rooms, 2
 **Testing**
 - No estimator has checked the answer keys, and nobody has worked through 0.2.3.9 by hand on Windows.
 - At every Windows build the frames, the scan review and Pick height are used with a real mouse pointer and real keys. The other windows are not tested that way.
-- After the test on new drawings two small things were changed (see Blueprint-Validation-Report.pdf). The figures are those from before the change.
+- After the test on new drawings eight things were changed, among them the reading of fractions and of torn lettering (see Blueprint-Validation-Report.pdf). The figures are those from before the change.
 - Scanned pages were not measured again for 0.2.3.9, and Windows text recognition was not used in the test.
 
 ## 0.2.3.8

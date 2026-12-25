@@ -5,25 +5,27 @@ This roadmap lists work that is not finished or could not verify, in the order i
 ## Done in 0.2.3.9
 
 - Pick height: a height clicked on the drawing, or the difference of two level marks, goes to the walls and ceilings the user ticks.
-- Auto heights brings ceiling heights from room finish schedules and ceiling plans to the rooms, by room number, by name and by place. These rows start unticked.
+- Auto heights brings ceiling heights from room finish schedules and ceiling plans to the rooms, by room number, by name and by place. These rows start unticked. Only a note that names the room together with its height can start ticked, as before.
 - Before a scan the user can draw a frame around each floor plan.
-- The scan review has a way back to earlier pages, and nothing reviewed is lost without a question.
+- The scan review has a way back to earlier pages, and Esc, Cancel and the X ask before reviewed pages are lost.
 - More doubtful outlines are marked: bathrooms cut off at the tub or shower, closets joined with a room, rooms far too large for their name, open corners.
 - Rooms that Find room has only with a warning are shown as doubtful.
 - A fresh set of 35 projects was collected and scored once with the code locked. It is now development data, so the next release needs another.
+- After that test eight things were changed. Among them: Pick height puts most fractions together that a PDF stores in pieces, and most numbers that the PDF library tears apart are repaired.
 
 What that test showed, in the order it matters:
 
 1. **New ceiling heights are mostly for tile ceilings.** Of 18 new offers 4 are for drywall and 11 for tile. To do: a note about gypsum board ceilings must not go to a room with a tile grid or a tile tag, and tags such as 8'-0" AFF ACT1 must be read.
 2. **Most printed ceiling heights still do not reach their room** (132 of 165). To do: offer a height from a note for a whole storey or plan to the rooms of that plan, never ticked (26 rooms). Do not take a legend for the title of a plan (12). Read 2750 - AFF and CL @ 2400mm (8). Read schedules with a dot under the height, or with a door schedule beside them (9).
-3. **Pick height takes elevations and storey heights for the height of a room** (16 of 103 values). To do: a clear warning at a level mark without a name, beside a chain of storeys, and where the printed length does not fit the scale of the drawing.
+3. **Pick height takes elevations, storey heights and plain lengths for the height of a room** (18 of 103 values). To do: a clear warning at a level mark without a name, beside a chain of storeys, and where the printed length fits the width of a room and not its height. Also say it when the words beside the number are acoustic tile, bulkhead, peak, varies or minimum, and when the number stands in the line beside the one that was clicked.
+   **No full wall height was in the test.** To do: new drawings with printed wall heights that go up to the ceiling.
 4. **Bathrooms are still cut off** (8 of 33, 2 with no warning). To do: look for the sign of a tub or a shower inside and beside the outline before saying nothing, and do the same for stairs.
 5. **The same floor more than once on a page.** To do: notice it, and ask for a frame.
 6. **Rooms Find room refuses or cuts:** furniture, floor hatch and grey walls (4 of 25), slanted walls (2), tile lines and counters (2), closets with their own walls (2).
-7. **Heights printed as text that are missed:** dimension lines with a number and no word (27 of 101), bare heights on ceiling plans (10), raised inches (9), HEIGHT (TYP), TO BE, and fractions stored without their stroke.
+7. **Heights printed as text that are missed:** dimension lines with a number and no word (27 of 101), bare heights on ceiling plans (10), raised inches (9), HEIGHT (TYP), TO BE, and fractions that the PDF stores in pieces.
 8. **Lettering drawn as lines** (21 rooms). To do: say that a sheet cannot be read, or use text recognition there.
 9. **Plans and schedules in separate PDFs** (9 rooms). To do: look in the other PDFs of the job.
-10. **Still open from before:** inside walls drawn hatched or dashed, room names the app does not know (ENTRY, LOBBY, CORRIDOR, GREAT ROOM, LOFT), and Auto heights does not know that an outline was doubtful.
+10. **Still open from before:** inside walls drawn hatched or dashed, room names the app does not know (ENTRY, LOBBY, CORRIDOR, GREAT ROOM, LOFT), and Auto heights does not know that an outline was doubtful. The search for words, the door and window tables, and the lists in the window Building takeoff do not repair torn lettering yet.
 
 ## 1. Get real accuracy evidence from estimators (highest priority)
 
