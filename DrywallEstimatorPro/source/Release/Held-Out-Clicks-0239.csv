@@ -1,0 +1,292 @@
+file,page,what,printed_as,printed_ft,answer,offered_ft,right
+f1-018.pdf,7,floor,elevation,343.481,level,,yes
+f1-018.pdf,7,floor,elevation,344.980,other,,yes
+f1-018.pdf,7,floor,elevation,344.980,other,,yes
+f1-018.pdf,7,floor,elevation,343.701,other,,yes
+f1-018.pdf,7,floor,elevation,343.701,other,,yes
+f1-018.pdf,7,floor,elevation,343.471,other,,yes
+f1-018.pdf,7,floor,elevation,343.471,other,,yes
+f1-018.pdf,7,no height there,,,nothing,,yes
+f1-018.pdf,8,level-datum,elevation,100.000,level,,yes
+f1-018.pdf,8,level-datum,elevation,100.000,level,,yes
+f1-018.pdf,8,level-datum,elevation,111.000,level,,yes
+f1-018.pdf,8,level-datum,elevation,111.000,level,,yes
+f1-018.pdf,8,no height there,,,nothing,,yes
+f1-018.pdf,13,floor,elevation,344.980,other,,yes
+f1-018.pdf,13,floor,elevation,344.980,other,,yes
+f1-018.pdf,13,floor,elevation,343.701,other,,yes
+f1-018.pdf,13,floor,elevation,343.701,other,,yes
+f1-018.pdf,13,floor,elevation,343.471,other,,yes
+f1-018.pdf,13,no height there,,,nothing,,yes
+f2-009.pdf,17,ceiling,height,8.333,height,8.333333,yes
+f2-009.pdf,17,ceiling,height,8.333,height,8.333333,yes
+f2-009.pdf,17,no height there,,,nothing,,yes
+f2-009.pdf,18,ceiling,height,7.000,height,7,yes
+f2-009.pdf,18,ceiling,height,7.000,choose,7|12,yes
+f2-009.pdf,18,ceiling,height,8.333,height,8.333333,yes
+f2-009.pdf,18,no height there,,,nothing,,yes
+f2-009.pdf,22,ceiling,height,8.333,height,8.333333,yes
+f2-009.pdf,22,ceiling,height,8.333,height,8.333333,yes
+f2-009.pdf,22,ceiling,height,7.000,other,,no
+f2-009.pdf,22,ceiling,height,7.000,other,,no
+f2-009.pdf,22,no height there,,,nothing,,yes
+f3-031.pdf,,ceiling,height,20.013,height,20.013123,yes
+f3-031.pdf,,no height there,,,nothing,,yes
+g1-004.pdf,10,level-datum,elevation,86.333,level,,yes
+g1-004.pdf,10,level-datum,elevation,86.333,level,,yes
+g1-004.pdf,10,level-datum,elevation,100.000,level,,yes
+g1-004.pdf,10,level-datum,elevation,100.000,level,,yes
+g1-004.pdf,10,level-datum,elevation,112.333,level,,yes
+g1-004.pdf,10,level-datum,elevation,112.333,level,,yes
+g1-004.pdf,10,level-datum,height,12.333,height,12.333333,yes
+g1-004.pdf,10,level-datum,height,13.667,height,13.666667,yes
+g1-004.pdf,10,structure,height,1.385,other,,no
+g1-004.pdf,10,no height there,,,nothing,,yes
+g1-004.pdf,30,plate,elevation,112.333,level,,yes
+g1-004.pdf,30,plate,elevation,114.917,level,,yes
+g1-004.pdf,30,level-datum,elevation,100.000,level,,yes
+g1-004.pdf,30,no height there,,,nothing,,yes
+g1-004.pdf,31,floor,elevation,100.000,level,,yes
+g1-004.pdf,31,floor,elevation,100.000,level,,yes
+g1-004.pdf,31,no height there,,,nothing,,yes
+g1-045.pdf,108,level-datum,elevation,0.000,nothing,,yes
+g1-045.pdf,108,level-datum,elevation,0.000,level,,yes
+g1-045.pdf,108,level-datum,elevation,10.250,level,,yes
+g1-045.pdf,108,level-datum,elevation,10.250,level,,yes
+g1-045.pdf,108,no height there,,,nothing,,yes
+g1-045.pdf,109,level-datum,elevation,0.000,level,,yes
+g1-045.pdf,109,level-datum,elevation,0.000,level,,yes
+g1-045.pdf,109,level-datum,elevation,10.250,level,,yes
+g1-045.pdf,109,level-datum,elevation,10.250,level,,yes
+g1-045.pdf,109,no height there,,,nothing,,yes
+g2-020.pdf,1,floor,elevation,81.463,level,,yes
+g2-020.pdf,1,no height there,,,nothing,,yes
+g2-020.pdf,2,floor,elevation,81.693,level,,yes
+g2-020.pdf,2,floor,elevation,81.463,level,,yes
+g2-020.pdf,2,no height there,,,nothing,,yes
+g2-020.pdf,3,floor,elevation,81.693,level,,yes
+g2-020.pdf,3,ceiling,height,7.874,height,7.874016,yes
+g2-020.pdf,3,no height there,,,nothing,,yes
+g2-020.pdf,5,ceiling,height,7.874,height,7.874016,yes
+g2-020.pdf,5,ceiling,height,7.874,height,7.874016,yes
+g2-020.pdf,5,floor,elevation,81.693,level,,yes
+g2-020.pdf,5,floor,elevation,81.693,level,,yes
+g2-020.pdf,5,no height there,,,nothing,,yes
+g2-020.pdf,6,ceiling,height,7.874,height,7.874016,yes
+g2-020.pdf,6,floor,elevation,96.457,level,,yes
+g2-020.pdf,6,floor,elevation,96.457,level,,yes
+g2-020.pdf,6,floor,elevation,96.457,level,,yes
+g2-020.pdf,6,no height there,,,nothing,,yes
+g2-020.pdf,7,ceiling,height,7.874,height,7.874016,yes
+g2-020.pdf,7,ceiling,height,7.874,height,7.874016,yes
+g2-020.pdf,7,ceiling,height,15.748,height,15.748031,yes
+g2-020.pdf,7,bulkhead,height,1.558,nothing,,no
+g2-020.pdf,7,bulkhead,height,1.558,nothing,,no
+g2-020.pdf,7,no height there,,,nothing,,yes
+g2-025.pdf,1,level-datum,elevation,0.000,level,,yes
+g2-025.pdf,1,level-datum,elevation,10.581,level,,yes
+g2-025.pdf,1,level-datum,elevation,20.423,level,,yes
+g2-025.pdf,1,level-datum,elevation,30.594,level,,yes
+g2-025.pdf,1,level-datum,height,10.581,height,10.580709,yes
+g2-025.pdf,1,level-datum,height,9.843,height,9.84252,yes
+g2-025.pdf,1,level-datum,height,9.843,height,9.84252,yes
+g2-025.pdf,1,ceiling,height,9.761,height,9.760499,yes
+g2-025.pdf,1,ceiling,height,8.924,height,8.923885,yes
+g2-025.pdf,1,ceiling,height,8.924,height,8.923885,yes
+g2-025.pdf,1,no height there,,,nothing,,yes
+f3-003.pdf,13,acoustic-ceiling,height,9.000,height,9,yes
+f3-003.pdf,13,acoustic-ceiling,height,9.000,height,9,yes
+f3-003.pdf,13,ceiling,height,9.000,height,9,yes
+f3-003.pdf,13,ceiling,height,9.000,height,9,yes
+f3-003.pdf,13,acoustic-ceiling,height,7.500,height,7.5,yes
+f3-003.pdf,13,acoustic-ceiling,height,7.500,height,7.5,yes
+f3-003.pdf,13,bulkhead,height,6.500,height,6.5,yes
+f3-003.pdf,13,bulkhead,height,6.500,height,6.5,yes
+f3-003.pdf,13,bulkhead,height,7.500,height,7.5,yes
+f3-003.pdf,13,bulkhead,height,7.500,height,7.5,yes
+f3-003.pdf,13,bulkhead,height,7.000,height,7,yes
+f3-003.pdf,13,acoustic-ceiling,height,8.000,height,8,yes
+f3-003.pdf,13,acoustic-ceiling,height,8.000,height,8,yes
+f3-003.pdf,13,no height there,,,nothing,,yes
+g1-001-3.pdf,,level-datum,elevation,34.500,level,,yes
+g1-001-3.pdf,,level-datum,elevation,34.500,level,,yes
+g1-001-3.pdf,,level-datum,elevation,23.000,level,,yes
+g1-001-3.pdf,,level-datum,elevation,23.000,level,,yes
+g1-001-3.pdf,,level-datum,elevation,11.500,level,,yes
+g1-001-3.pdf,,level-datum,elevation,11.500,level,,yes
+g1-001-3.pdf,,level-datum,elevation,0.000,nothing,,yes
+g1-001-3.pdf,,level-datum,elevation,0.000,nothing,,yes
+g1-001-3.pdf,,no height there,,,nothing,,yes
+g2-023.pdf,1,ceiling,height,9.072,height,9.071522,yes
+g2-023.pdf,1,ceiling,height,8.087,height,8.08727,yes
+g2-023.pdf,1,ceiling,height,8.087,height,8.08727,yes
+g2-023.pdf,1,ceiling,height,8.202,height,8.2021,yes
+g2-023.pdf,1,no height there,,,nothing,,yes
+g2-024.pdf,1,ceiling,height,9.219,height,9.21916,yes
+g2-024.pdf,1,ceiling,height,8.809,height,8.809055,yes
+g2-024.pdf,1,ceiling,height,8.809,height,8.809055,yes
+g2-024.pdf,1,ceiling,height,8.038,height,8.038058,yes
+g2-024.pdf,1,ceiling,height,8.035,height,8.034777,yes
+g2-024.pdf,1,no height there,,,nothing,,yes
+f3-021.pdf,8,ceiling,height,9.052,height,9.052083,yes
+f3-021.pdf,8,ceiling,height,9.052,height,9.052083,yes
+f3-021.pdf,8,no height there,,,nothing,,yes
+f3-021.pdf,13,level-datum,elevation,140.000,level,,yes
+f3-021.pdf,13,level-datum,elevation,140.000,level,,yes
+f3-021.pdf,13,level-datum,elevation,131.000,other,,yes
+f3-021.pdf,13,level-datum,elevation,131.000,other,,yes
+f3-021.pdf,13,level-datum,elevation,121.000,other,,yes
+f3-021.pdf,13,level-datum,elevation,121.000,other,,yes
+f3-021.pdf,13,no height there,,,nothing,,yes
+f3-021.pdf,14,level-datum,elevation,140.000,level,,yes
+f3-021.pdf,14,level-datum,elevation,140.000,level,,yes
+f3-021.pdf,14,level-datum,elevation,131.000,other,,yes
+f3-021.pdf,14,level-datum,elevation,131.000,other,,yes
+f3-021.pdf,14,level-datum,elevation,121.000,other,,yes
+f3-021.pdf,14,level-datum,elevation,121.000,other,,yes
+f3-021.pdf,14,no height there,,,nothing,,yes
+f3-021.pdf,19,floor,elevation,121.667,level,,yes
+f3-021.pdf,19,floor,elevation,121.667,level,,yes
+f3-021.pdf,19,no height there,,,nothing,,yes
+g1-002-2.pdf,,level-datum,elevation,2.917,level,,yes
+g1-002-2.pdf,,level-datum,elevation,11.500,level,,yes
+g1-002-2.pdf,,level-datum,elevation,20.083,level,,yes
+g1-002-2.pdf,,level-datum,elevation,28.667,level,,yes
+g1-002-2.pdf,,level-datum,elevation,37.250,level,,yes
+g1-002-2.pdf,,level-datum,elevation,45.833,level,,yes
+g1-002-2.pdf,,level-datum,elevation,54.417,level,,yes
+g1-002-2.pdf,,level-datum,elevation,63.000,level,,yes
+g1-002-2.pdf,,level-datum,elevation,71.542,level,,yes
+g1-002-2.pdf,,level-datum,elevation,81.000,other,,yes
+g1-002-2.pdf,,level-datum,elevation,89.750,level,,yes
+g1-002-2.pdf,,no height there,,,nothing,,yes
+g1-002-2.pdf,,ceiling,height,7.167,height,7.166667,yes
+g1-002-2.pdf,,ceiling,height,7.167,height,7.166667,yes
+g1-002-2.pdf,,ceiling,height,7.000,height,7,yes
+g1-002-2.pdf,,ceiling,height,7.000,height,7,yes
+g1-002-2.pdf,,ceiling,height,8.000,height,8,yes
+g1-002-2.pdf,,ceiling,height,8.000,height,8,yes
+g1-002-2.pdf,,no height there,,,nothing,,yes
+g2-001.pdf,12,level-datum,height,10.000,height,10,yes
+g2-001.pdf,12,level-datum,height,10.000,height,10,yes
+g2-001.pdf,12,level-datum,height,11.000,height,11,yes
+g2-001.pdf,12,structure,height,1.000,other,,no
+g2-001.pdf,12,structure,height,1.000,other,,no
+g2-001.pdf,12,structure,height,1.500,other,,no
+g2-001.pdf,12,structure,height,1.500,other,,no
+g2-001.pdf,12,structure,height,0.833,other,,no
+g2-001.pdf,12,no height there,,,nothing,,yes
+f2-051.pdf,3,plate,height,8.083,height,8.083333,yes
+f2-051.pdf,3,no height there,,,nothing,,yes
+f1-010.pdf,1,ceiling,height,9.083,height,9.083333,yes
+f1-010.pdf,1,ceiling,height,9.083,height,9.083333,yes
+f1-010.pdf,1,no height there,,,nothing,,yes
+f2-017.pdf,7,ceiling,height,7.000,nothing,,no
+f2-017.pdf,7,ceiling,height,8.000,nothing,,no
+f2-017.pdf,7,ceiling,height,8.000,nothing,,no
+f2-017.pdf,7,ceiling,height,8.083,nothing,,no
+f2-017.pdf,7,ceiling,height,8.083,nothing,,no
+f2-017.pdf,7,ceiling,height,8.000,height,8,yes
+f2-017.pdf,7,ceiling,height,8.000,height,8,yes
+f2-017.pdf,7,ceiling,height,8.083,height,8.083333,yes
+f2-017.pdf,7,ceiling,height,8.083,height,8.083333,yes
+f2-017.pdf,7,structure,height,6.750,height,6.75,yes
+f2-017.pdf,7,floor,height,0.500,other,,no
+f2-017.pdf,7,floor,height,0.500,other,,no
+f2-017.pdf,7,no height there,,,nothing,,yes
+f2-026.pdf,51,floor,height,0.500,other,,no
+f2-026.pdf,51,floor,height,0.500,other,,no
+f2-026.pdf,51,structure,height,3.000,height,3,yes
+f2-026.pdf,51,structure,height,3.000,choose,3|0.666667,yes
+f2-026.pdf,51,no height there,,,nothing,,yes
+f2-026.pdf,53,ceiling,height,10.000,height,10,yes
+f2-026.pdf,53,ceiling,height,9.000,height,9,yes
+f2-026.pdf,53,ceiling,height,9.000,height,9,yes
+f2-026.pdf,53,floor,height,1.000,other,,no
+f2-026.pdf,53,floor,height,1.000,other,,no
+f2-026.pdf,53,floor,height,0.500,other,,no
+f2-026.pdf,53,floor,height,0.500,height,7.5,no
+f2-026.pdf,53,no height there,,,nothing,,yes
+f2-026.pdf,57,ceiling,height,9.000,height,9,yes
+f2-026.pdf,57,ceiling,height,9.000,height,9,yes
+f2-026.pdf,57,ceiling,height,8.000,height,8,yes
+f2-026.pdf,57,ceiling,height,10.000,height,10,yes
+f2-026.pdf,57,ceiling,height,10.000,height,10,yes
+f2-026.pdf,57,floor,height,1.000,other,,no
+f2-026.pdf,57,floor,height,1.000,other,,no
+f2-026.pdf,57,floor,height,0.500,other,,no
+f2-026.pdf,57,floor,height,0.500,other,,no
+f2-026.pdf,57,no height there,,,nothing,,yes
+f3-011.pdf,,structure,elevation,31.833,level,,yes
+f3-011.pdf,,structure,elevation,28.917,level,,yes
+f3-011.pdf,,structure,elevation,28.917,level,,yes
+f3-011.pdf,,no height there,,,nothing,,yes
+f3-011.pdf,,structure,height,12.583,height,12.583333,yes
+f3-011.pdf,,bulkhead,height,11.542,height,11.541667,yes
+f3-011.pdf,,bulkhead,height,11.458,height,11.458333,yes
+f3-011.pdf,,bulkhead,height,10.000,height,10,yes
+f3-011.pdf,,no height there,,,nothing,,yes
+f3-026.pdf,6,wall,height,0.500,level,,no
+f3-026.pdf,6,wall,height,0.500,height,4.5,no
+f3-026.pdf,6,no height there,,,nothing,,yes
+g2-003.pdf,7,level-datum,elevation,28.833,level,,yes
+g2-003.pdf,7,level-datum,elevation,28.833,level,,yes
+g2-003.pdf,7,level-datum,elevation,15.917,level,,yes
+g2-003.pdf,7,level-datum,elevation,15.917,level,,yes
+g2-003.pdf,7,level-datum,elevation,7.917,level,,yes
+g2-003.pdf,7,level-datum,elevation,7.917,level,,yes
+g2-003.pdf,7,level-datum,elevation,0.000,level,,yes
+g2-003.pdf,7,level-datum,elevation,0.000,level,,yes
+g2-003.pdf,7,plate,elevation,23.917,level,,yes
+g2-003.pdf,7,plate,elevation,23.917,level,,yes
+g2-003.pdf,7,no height there,,,nothing,,yes
+f3-028.pdf,1,ceiling,height,9.000,height,9,yes
+f3-028.pdf,1,wall,height,3.833,height,3.833333,yes
+f3-028.pdf,1,wall,height,3.833,height,3.833333,yes
+f3-028.pdf,1,wall,height,3.833,height,3.833333,yes
+f3-028.pdf,1,no height there,,,nothing,,yes
+g2-021.pdf,1,level-datum,elevation,35.433,level,,yes
+g2-021.pdf,1,no height there,,,nothing,,yes
+g2-021.pdf,2,ceiling,height,8.832,nothing,,no
+g2-021.pdf,2,ceiling,height,8.832,nothing,,no
+g2-021.pdf,2,bulkhead,height,0.958,other,,no
+g2-021.pdf,2,wall,height,3.609,height,3.608924,yes
+g2-021.pdf,2,no height there,,,nothing,,yes
+g2-021.pdf,3,ceiling,height,7.874,height,7.874016,yes
+g2-021.pdf,3,ceiling,height,7.874,height,7.874016,yes
+g2-021.pdf,3,ceiling,elevation,18.182,height,18.182415,yes
+g2-021.pdf,3,floor,elevation,10.111,height,10.111549,yes
+g2-021.pdf,3,level-datum,elevation,10.276,height,10.275591,yes
+g2-021.pdf,3,wall,height,3.937,height,3.937008,yes
+g2-021.pdf,3,wall,height,6.562,height,6.56168,yes
+g2-021.pdf,3,no height there,,,nothing,,yes
+g2-021.pdf,4,ceiling,elevation,18.182,height,18.182415,yes
+g2-021.pdf,4,ceiling,elevation,18.182,height,18.182415,yes
+g2-021.pdf,4,level-datum,elevation,10.276,level,,yes
+g2-021.pdf,4,level-datum,elevation,10.276,level,,yes
+g2-021.pdf,4,ceiling,elevation,8.832,nothing,,yes
+g2-021.pdf,4,ceiling,elevation,8.832,nothing,,yes
+g2-021.pdf,4,level-datum,elevation,0.000,nothing,,yes
+g2-021.pdf,4,level-datum,elevation,0.000,nothing,,yes
+g2-021.pdf,4,ceiling,height,7.907,height,7.906824,yes
+g2-021.pdf,4,ceiling,height,7.907,height,7.906824,yes
+g2-021.pdf,4,structure,height,1.444,nothing,,no
+g2-021.pdf,4,structure,height,1.444,nothing,,no
+g2-021.pdf,4,ceiling,height,8.832,height,8.832021,yes
+g2-021.pdf,4,ceiling,height,8.832,height,8.832021,yes
+g2-021.pdf,4,no height there,,,nothing,,yes
+g2-021.pdf,5,ceiling,elevation,18.182,height,18.182415,yes
+g2-021.pdf,5,ceiling,elevation,18.182,height,18.182415,yes
+g2-021.pdf,5,level-datum,elevation,10.276,height,10.275591,yes
+g2-021.pdf,5,level-datum,elevation,10.276,level,,yes
+g2-021.pdf,5,ceiling,elevation,8.832,nothing,,yes
+g2-021.pdf,5,ceiling,elevation,8.832,nothing,,yes
+g2-021.pdf,5,level-datum,elevation,0.000,nothing,,yes
+g2-021.pdf,5,level-datum,elevation,0.000,nothing,,yes
+g2-021.pdf,5,ceiling,height,7.907,height,7.906824,yes
+g2-021.pdf,5,ceiling,height,7.907,height,7.906824,yes
+g2-021.pdf,5,structure,height,1.444,nothing,,no
+g2-021.pdf,5,structure,height,1.444,nothing,,no
+g2-021.pdf,5,ceiling,height,8.832,height,8.832021,yes
+g2-021.pdf,5,ceiling,height,8.832,height,8.832021,yes
+g2-021.pdf,5,no height there,,,nothing,,yes

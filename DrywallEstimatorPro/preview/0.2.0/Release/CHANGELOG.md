@@ -1,3 +1,54 @@
+## 0.2.3.9 development preview • 25 December 2026
+
+**Pick height (new, on the toolbar)**
+- Click a height that is printed on the drawing and use it for walls and ceilings on any page. The window shows the place enlarged, what is printed there and what was read, and the area, sheets and price before and after. Nothing is ticked but the measurement you had selected.
+- It reads feet and inches, inches, feet with decimals, millimetres and metres, upright or turned, also when a number is split over several pieces of text. Where no unit is printed it says what it took for granted, or lets you choose. Where several numbers stand together, at a size such as 10'x12', and at four digits that may be a room or door number, it lets you choose. A spacing, a width or a length is named and not filled in.
+- What is printed as a level (T.O. PLATE 109'-1 1/8", LEVEL 2, EL.) is not filled in as a height. "Click the mark of the floor below" takes a second mark on the same page and works out the difference.
+- The saved height counts as set by hand and keeps the page, the place and the words of the drawing. Undo edit takes it back.
+- On a page without text, Windows text recognition reads the clicked place. Esc stops it, and after a minute it gives up. How often it is right on real scans was not measured.
+
+**Ceiling heights from other sheets**
+- Auto heights brings a ceiling height from a room finish schedule or a ceiling plan to the room with the same number and name, or to the room at the same place on the ceiling plan. The row names the sheet and the room, always starts unticked and asks you to check that it is this room.
+- Nothing is offered when the number belongs to more than one room, the names differ, the sheet shows another storey, a demolition or the existing building, or the sheets do not agree. Acoustic tile is named and never offered.
+- The row also says when a tile grid is clearly drawn there, when a bulkhead is printed there, when the height may be for only one part of the ceiling, and when only one of the two sheets names its storey.
+- A height printed in the room starts unticked when the schedule gives this room number another height or a tile ceiling.
+- Read now: finish schedules with two rows of headings or without a column for the material, heights in a box, under a room number or beside the round quartered level mark on a ceiling plan, and ALL CEILINGS 9'-0" UON.
+- Only within one PDF. A plan and a schedule in separate files are not brought together.
+
+**Scan building**
+- New window Frame the floor plans, between the plan settings and the scan. Drag a frame around each floor plan and only what is inside is scanned. Without a frame the whole page is scanned, as before. The main button of the plan settings is now called Continue.
+- A reviewed page can be opened again with "Back to page …", as you left it.
+- Esc, Cancel or the X in the review, and Esc during a scan, ask before reviewed pages are lost. The questions have buttons with names: go back, save the reviewed pages, or throw everything away. They name the pages that saving would leave out. Before, all pages were dropped without a question.
+- When a page cannot be scanned, the reviewed pages before it are kept and you choose how to go on. Before, the scan ended and they were lost.
+- A room that Find room has only with a warning is now shown as doubtful and unticked, with the reason, when its name is printed in it. Before, only the name was listed.
+- When the outline of Find room is smaller than the scanned one and the rest is in no outline, the outline is marked as doubtful. Before, a grey line said so and the select button took it.
+
+**Find room and Scan building**
+- More bathrooms that end at the tub or the shower come with a warning.
+- New warnings: a closet and a bedroom or living space named in one outline, a room far too large for its printed name, a side that runs through the room name, and 3 ft or more beside a corner where no wall was found.
+- Coolers, linen stores, coat rooms and the like are not judged by the size of a closet.
+- More outlines are marked now, also some that are right.
+
+**Smaller things**
+- The two lines under a room in the review no longer run out of the list at the right.
+- Esc and the X stop Auto heights, as Cancel does. Before, the X closed the small progress window and the reading went on with no way to stop it.
+
+**Saved jobs**
+- Nothing changes in saved jobs: 213 test jobs (200 written by 0.2.3.8 and 13 from the sample databases of older versions) gave the same area, sheets, price and quotation in both versions. 202 jobs saved by 0.2.3.9 open in 0.2.3.8 with the same results.
+- The database layout is unchanged (version 3). The worked example still gives 451 sq ft, 16 sheets and $383.35.
+
+**Test on new drawings** (35 projects, scored once with the code locked)
+- Ceiling heights: 29 of 165 rooms with a printed one got it (0.2.3.8: 16), 3 got a wrong one, and 2 got one although none is printed for them. All the new ones start unticked. 11 of the 18 are for tile ceilings, 4 for drywall.
+- Pick height: 61 of 71 clicks on ceiling heights, 8 of 11 on bulkheads and 6 of 8 on wall heights filled in the right one. No misread number was filled in. 16 of the 103 values it filled in are elevations or storey heights.
+- Find room: 48 of 87 rooms within 5% of the area and 62 within 10%, the same as 0.2.3.8. More than 25% off with no warning: 3 (3).
+- Scan building: 43 within 5% (43) and 52 within 10% (51), and an outline for 63 (61).
+- Bathrooms: 8 of 33 were cut off in Find room, 2 of them with no warning, the same as 0.2.3.8.
+- Frames: on 8 plans they took away 115 of 263 outlines. None of the 115 was a room of the framed plan.
+- Heights printed as text: 160 of 379 found (155). None of the 8 printed wall heights.
+- Changed after the test: Pick height reads a fraction stored without its stroke (7'-1 1 2" for 7'-1 1/2"), and a row says when its height comes from a note about gypsum board ceilings.
+- Checks: 3,097, up from 2,747.
+- Scanned pages were not measured again.
+
 ## 0.2.3.8 development preview • 24 December 2026
 
 **Rooms**

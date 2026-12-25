@@ -1,0 +1,481 @@
+file,page,room,has_scanned_name,printed_ceiling_ft,result_0238,offered_0238_ft,starts_ticked_0238,result_0239,offered_0239_ft,starts_ticked_0239
+f3-021.pdf,7,101 CONCESSION,yes,9.052,nothing,,no,nothing,,no
+f3-021.pdf,7,102 LIGHTS,yes,,nothing,,no,nothing,,no
+f3-021.pdf,7,201 CONCESSION,yes,9.052,nothing,,no,nothing,,no
+f3-021.pdf,7,202 LIGHTS,yes,,nothing,,no,nothing,,no
+f3-021.pdf,7,101 CONCESSION,no,9.052,nothing,,no,nothing,,no
+f3-021.pdf,7,102 LIGHTS,no,,nothing,,no,nothing,,no
+f3-021.pdf,7,201 CONCESSION,no,9.052,nothing,,no,nothing,,no
+f3-021.pdf,7,202 LIGHTS,no,,nothing,,no,nothing,,no
+f3-031.pdf,,room 1 (name withheld),yes,20.013,nothing,,no,nothing,,no
+f3-031.pdf,,room 1 (name withheld),no,20.013,nothing,,no,nothing,,no
+f2-026.pdf,53,KITCHEN/BREAKFAST,yes,9,nothing,,no,nothing,,no
+f2-026.pdf,53,GARAGE,yes,10,right,10,yes,right,10,yes
+f2-026.pdf,53,BATH,yes,9,nothing,,no,nothing,,no
+f2-026.pdf,53,HALL,yes,9,nothing,,no,nothing,,no
+f2-026.pdf,53,GRAND,yes,,nothing,,no,nothing,,no
+f2-026.pdf,53,BEDROOM 1,yes,9,right,9,yes,right,9,yes
+f2-026.pdf,53,KITCHEN/BREAKFAST,no,9,nothing,,no,nothing,,no
+f2-026.pdf,53,GARAGE,no,10,right,10,yes,right,10,yes
+f2-026.pdf,53,BATH,no,9,nothing,,no,nothing,,no
+f2-026.pdf,53,HALL,no,9,nothing,,no,nothing,,no
+f2-026.pdf,53,GRAND,no,,nothing,,no,nothing,,no
+f2-026.pdf,53,BEDROOM 1,no,9,right,9,yes,right,9,yes
+f2-026.pdf,55,BONUS ROOM,yes,8,right,8,yes,right,8,yes
+f2-026.pdf,55,JACK AND JILL,yes,8,right,8,yes,right,8,yes
+f2-026.pdf,55,BATHROOM,yes,8,nothing,,no,nothing,,no
+f2-026.pdf,55,BEDROOM 4,yes,8,right,8,yes,right,8,yes
+f2-026.pdf,55,BONUS ROOM,no,8,right,8,yes,right,8,yes
+f2-026.pdf,55,JACK AND JILL,no,8,right,8,yes,right,8,yes
+f2-026.pdf,55,BATHROOM,no,8,nothing,,no,nothing,,no
+f2-026.pdf,55,BEDROOM 4,no,8,right,8,yes,right,8,yes
+f2-026.pdf,53,Office,yes,9,right,9,yes,right,9,yes
+f2-026.pdf,53,Laundry,yes,9,right,9,yes,right,9,yes
+f2-026.pdf,53,Office,no,9,right,9,yes,right,9,yes
+f2-026.pdf,53,Laundry,no,9,right,9,yes,right,9,yes
+f2-017.pdf,7,KITCHEN,yes,8,right,8,yes,right,8,yes
+f2-017.pdf,7,LAUNDRY,yes,8,right,8,yes,right,8,yes
+f2-017.pdf,7,PWD RM,yes,8,right,8,yes,right,8,yes
+f2-017.pdf,7,LIVING ROOM,yes,8.083,right,8.083,yes,right,8.083,yes
+f2-017.pdf,7,P. BEDROOM,yes,8.083,right,8.083,yes,right,8.083,yes
+f2-017.pdf,7,P. BATH,yes,8.083,right,8.083,yes,right,8.083,yes
+f2-017.pdf,7,BEDROOM #3,yes,8.083,right,8.083,yes,right,8.083,yes
+f2-017.pdf,7,HALL,yes,8.083,nothing,,no,nothing,,no
+f2-017.pdf,7,BEDROOM #2,yes,8.083,right,8.083,yes,right,8.083,yes
+f2-017.pdf,7,KITCHEN,no,8,right,8,yes,right,8,yes
+f2-017.pdf,7,LAUNDRY,no,8,right,8,yes,right,8,yes
+f2-017.pdf,7,PWD RM,no,8,right,8,yes,right,8,yes
+f2-017.pdf,7,LIVING ROOM,no,8.083,right,8.083,yes,right,8.083,yes
+f2-017.pdf,7,P. BEDROOM,no,8.083,right,8.083,yes,right,8.083,yes
+f2-017.pdf,7,P. BATH,no,8.083,right,8.083,yes,right,8.083,yes
+f2-017.pdf,7,BEDROOM #3,no,8.083,right,8.083,yes,right,8.083,yes
+f2-017.pdf,7,HALL,no,8.083,nothing,,no,nothing,,no
+f2-017.pdf,7,BEDROOM #2,no,8.083,right,8.083,yes,right,8.083,yes
+f2-017.pdf,7,H. Bath,yes,8.083,right,8.083,yes,right,8.083,yes
+f2-017.pdf,7,H. Bath,no,8.083,right,8.083,yes,right,8.083,yes
+f2-025.pdf,14,NEW SITTING ROOM (rear addition),yes,10.5,nothing,,no,nothing,,no
+f2-025.pdf,14,EX. KITCHEN,yes,8,nothing,,no,nothing,,no
+f2-025.pdf,14,ALT. BATH.,yes,,nothing,,no,nothing,,no
+f2-025.pdf,14,"NEW SITTING ROOM (right side, upper first floor)",yes,8.083,nothing,,no,nothing,,no
+f2-025.pdf,14,ALTERED DEN,yes,,nothing,,no,nothing,,no
+f2-025.pdf,14,NEW SITTING ROOM (rear addition),no,10.5,nothing,,no,nothing,,no
+f2-025.pdf,14,EX. KITCHEN,no,8,nothing,,no,nothing,,no
+f2-025.pdf,14,ALT. BATH.,no,,nothing,,no,nothing,,no
+f2-025.pdf,14,"NEW SITTING ROOM (right side, upper first floor)",no,8.083,nothing,,no,nothing,,no
+f2-025.pdf,14,ALTERED DEN,no,,nothing,,no,nothing,,no
+f2-025.pdf,15,PRIMARY BATHROOM,yes,12,nothing,,no,nothing,,no
+f2-025.pdf,15,BEDROOM #3,yes,8,nothing,,no,nothing,,no
+f2-025.pdf,15,HALL (at the stair),yes,8,nothing,,no,nothing,,no
+f2-025.pdf,15,BEDROOM #2,yes,,nothing,,no,nothing,,no
+f2-025.pdf,15,PRIMARY BEDROOM #1,yes,8,nothing,,no,nothing,,no
+f2-025.pdf,15,PRIMARY BATHROOM,no,12,nothing,,no,nothing,,no
+f2-025.pdf,15,BEDROOM #3,no,8,nothing,,no,nothing,,no
+f2-025.pdf,15,HALL (at the stair),no,8,nothing,,no,nothing,,no
+f2-025.pdf,15,BEDROOM #2,no,,nothing,,no,nothing,,no
+f2-025.pdf,15,PRIMARY BEDROOM #1,no,8,nothing,,no,nothing,,no
+f2-025.pdf,15,Bath (tub and wc compartment),yes,8,nothing,,no,nothing,,no
+f2-025.pdf,15,Office/Bonus Room,yes,8,nothing,,no,nothing,,no
+f2-025.pdf,15,Laundry,yes,8,nothing,,no,nothing,,no
+f2-025.pdf,15,Bath (tub and wc compartment),no,8,nothing,,no,nothing,,no
+f2-025.pdf,15,Office/Bonus Room,no,8,nothing,,no,nothing,,no
+f2-025.pdf,15,Laundry,no,8,nothing,,no,nothing,,no
+f3-019.pdf,,room 5 (name withheld),yes,,nothing,,no,nothing,,no
+f3-019.pdf,,room 6 (name withheld),yes,9.022,nothing,,no,nothing,,no
+f3-019.pdf,,room 7 (name withheld),yes,9.022,nothing,,no,nothing,,no
+f3-019.pdf,,room 8 (name withheld),yes,,nothing,,no,nothing,,no
+f3-019.pdf,,room 9 (name withheld),yes,,nothing,,no,nothing,,no
+f3-019.pdf,,room 10 (name withheld),yes,,nothing,,no,nothing,,no
+f3-019.pdf,,room 11 (name withheld),yes,8.53,nothing,,no,nothing,,no
+f3-019.pdf,,room 12 (name withheld),yes,8.53,nothing,,no,nothing,,no
+f3-019.pdf,,room 13 (name withheld),yes,7.546,nothing,,no,nothing,,no
+f3-019.pdf,,room 4 (name withheld),yes,7.546,nothing,,no,nothing,,no
+f3-019.pdf,,room 5 (name withheld),no,,nothing,,no,nothing,,no
+f3-019.pdf,,room 6 (name withheld),no,9.022,nothing,,no,nothing,,no
+f3-019.pdf,,room 7 (name withheld),no,9.022,nothing,,no,nothing,,no
+f3-019.pdf,,room 8 (name withheld),no,,nothing,,no,nothing,,no
+f3-019.pdf,,room 9 (name withheld),no,,nothing,,no,nothing,,no
+f3-019.pdf,,room 10 (name withheld),no,,nothing,,no,nothing,,no
+f3-019.pdf,,room 11 (name withheld),no,8.53,nothing,,no,nothing,,no
+f3-019.pdf,,room 12 (name withheld),no,8.53,nothing,,no,nothing,,no
+f3-019.pdf,,room 13 (name withheld),no,7.546,nothing,,no,nothing,,no
+f3-019.pdf,,room 4 (name withheld),no,7.546,nothing,,no,nothing,,no
+f3-003.pdf,11,BR-101 RECEPTION,yes,9,nothing,,no,right,9,no
+f3-003.pdf,11,BR-101C MECH,yes,,nothing,,no,"offered, none on the list",9,no
+f3-003.pdf,11,BR-101F OFFICE,yes,9,nothing,,no,right,9,no
+f3-003.pdf,11,BR-110A OFFICE,yes,9,nothing,,no,right,9,no
+f3-003.pdf,11,BR-112 HALL,yes,9,nothing,,no,right,9,no
+f3-003.pdf,11,BR-115 OFFICE,yes,9,nothing,,no,right,9,no
+f3-003.pdf,11,BR-118B NON HD BUFFER ROOM,yes,,nothing,,no,"offered, none on the list",9,no
+f3-003.pdf,11,BR-120 RECEIVING,yes,9,nothing,,no,right,9,no
+f3-003.pdf,11,BR-122 WOMEN'S LOCKERS,yes,8,nothing,,no,WRONG,9,no
+f3-003.pdf,11,BR-125 STAFF LOUNGE,yes,9,nothing,,no,WRONG,7,no
+f3-003.pdf,11,Men's Locker BR-121,yes,8,nothing,,no,WRONG,9,no
+f3-003.pdf,11,Office BR-114,yes,9,nothing,,no,right,9,no
+f3-003.pdf,11,Inpatient Narcotic Vault BR-116,yes,7.5,nothing,,no,right,7.5,no
+f3-003.pdf,11,BR-101 RECEPTION,no,9,nothing,,no,right,9,no
+f3-003.pdf,11,BR-101C MECH,no,,nothing,,no,"offered, none on the list",9,no
+f3-003.pdf,11,BR-101F OFFICE,no,9,nothing,,no,right,9,no
+f3-003.pdf,11,BR-110A OFFICE,no,9,nothing,,no,right,9,no
+f3-003.pdf,11,BR-112 HALL,no,9,nothing,,no,right,9,no
+f3-003.pdf,11,BR-115 OFFICE,no,9,nothing,,no,right,9,no
+f3-003.pdf,11,BR-118B NON HD BUFFER ROOM,no,,nothing,,no,"offered, none on the list",9,no
+f3-003.pdf,11,BR-120 RECEIVING,no,9,nothing,,no,right,9,no
+f3-003.pdf,11,BR-122 WOMEN'S LOCKERS,no,8,nothing,,no,WRONG,9,no
+f3-003.pdf,11,BR-125 STAFF LOUNGE,no,9,nothing,,no,WRONG,7,no
+f3-003.pdf,11,Men's Locker BR-121,no,8,nothing,,no,WRONG,9,no
+f3-003.pdf,11,Office BR-114,no,9,nothing,,no,right,9,no
+f3-003.pdf,11,Inpatient Narcotic Vault BR-116,no,7.5,nothing,,no,right,7.5,no
+f1-010.pdf,1,BATH,yes,9.083,nothing,,no,nothing,,no
+f1-010.pdf,1,BATH,yes,9.083,nothing,,no,nothing,,no
+f1-010.pdf,1,BEDROOM 2,yes,9.083,nothing,,no,nothing,,no
+f1-010.pdf,1,GARAGE,yes,9.083,nothing,,no,nothing,,no
+f1-010.pdf,1,HALL,yes,9.083,nothing,,no,nothing,,no
+f1-010.pdf,1,KITCHEN,yes,9.083,nothing,,no,nothing,,no
+f1-010.pdf,1,OFFICE,yes,9.083,nothing,,no,nothing,,no
+f1-010.pdf,1,SUITE BATH,yes,9.083,nothing,,no,nothing,,no
+f1-010.pdf,1,SUITE BEDROOM,yes,9.083,nothing,,no,nothing,,no
+f1-010.pdf,1,SUITE LIVING,yes,9.083,nothing,,no,nothing,,no
+f1-010.pdf,1,BATH,no,9.083,nothing,,no,nothing,,no
+f1-010.pdf,1,BATH,no,9.083,nothing,,no,nothing,,no
+f1-010.pdf,1,BEDROOM 2,no,9.083,nothing,,no,nothing,,no
+f1-010.pdf,1,GARAGE,no,9.083,nothing,,no,nothing,,no
+f1-010.pdf,1,HALL,no,9.083,nothing,,no,nothing,,no
+f1-010.pdf,1,KITCHEN,no,9.083,nothing,,no,nothing,,no
+f1-010.pdf,1,OFFICE,no,9.083,nothing,,no,nothing,,no
+f1-010.pdf,1,SUITE BATH,no,9.083,nothing,,no,nothing,,no
+f1-010.pdf,1,SUITE BEDROOM,no,9.083,nothing,,no,nothing,,no
+f1-010.pdf,1,SUITE LIVING,no,9.083,nothing,,no,nothing,,no
+f1-010.pdf,1,Laundry,yes,9.083,nothing,,no,nothing,,no
+f1-010.pdf,1,Laundry,no,9.083,nothing,,no,nothing,,no
+f3-026.pdf,5,BATHROOM 219,yes,,nothing,,no,nothing,,no
+f3-026.pdf,5,CR 115F,yes,,nothing,,no,nothing,,no
+f3-026.pdf,5,GIRLS 101,yes,,nothing,,no,nothing,,no
+f3-026.pdf,5,MULTI PURPOSE 105F,yes,,nothing,,no,nothing,,no
+f3-026.pdf,5,PHYS. 117F,yes,,nothing,,no,nothing,,no
+f3-026.pdf,5,ROBERTSON 3-5 107D,yes,,nothing,,no,nothing,,no
+f3-026.pdf,5,Room 109G,yes,,nothing,,no,nothing,,no
+f3-026.pdf,5,Room 122,yes,,nothing,,no,nothing,,no
+f3-026.pdf,5,SPEECH 103D,yes,,nothing,,no,nothing,,no
+f3-026.pdf,5,STORAGE 112E,yes,,nothing,,no,nothing,,no
+f3-026.pdf,5,BATHROOM 219,no,,nothing,,no,nothing,,no
+f3-026.pdf,5,CR 115F,no,,nothing,,no,nothing,,no
+f3-026.pdf,5,GIRLS 101,no,,nothing,,no,nothing,,no
+f3-026.pdf,5,MULTI PURPOSE 105F,no,,nothing,,no,nothing,,no
+f3-026.pdf,5,PHYS. 117F,no,,nothing,,no,nothing,,no
+f3-026.pdf,5,ROBERTSON 3-5 107D,no,,nothing,,no,nothing,,no
+f3-026.pdf,5,Room 109G,no,,nothing,,no,nothing,,no
+f3-026.pdf,5,Room 122,no,,nothing,,no,nothing,,no
+f3-026.pdf,5,SPEECH 103D,no,,nothing,,no,nothing,,no
+f3-026.pdf,5,STORAGE 112E,no,,nothing,,no,nothing,,no
+f3-026.pdf,5,Shared Bathroom 218,yes,,nothing,,no,nothing,,no
+f3-026.pdf,5,Garvin K2 106E (classroom),yes,,nothing,,no,nothing,,no
+f3-026.pdf,5,Storage 104E,yes,,nothing,,no,nothing,,no
+f3-026.pdf,5,Shared Bathroom 218,no,,nothing,,no,nothing,,no
+f3-026.pdf,5,Garvin K2 106E (classroom),no,,nothing,,no,nothing,,no
+f3-026.pdf,5,Storage 104E,no,,nothing,,no,nothing,,no
+g1-036.pdf,5,002 CORRIDOR,yes,7.667,nothing,,no,nothing,,no
+g1-036.pdf,5,122 KITCHEN,yes,,nothing,,no,nothing,,no
+g1-036.pdf,5,141 BATH,yes,7.667,nothing,,no,nothing,,no
+g1-036.pdf,5,160 ENTRY,yes,7.667,nothing,,no,nothing,,no
+g1-036.pdf,5,173 LIVING AREA,yes,,nothing,,no,nothing,,no
+g1-036.pdf,5,192 KITCHEN,yes,,nothing,,no,nothing,,no
+g1-036.pdf,5,211 BATH,yes,7.667,nothing,,no,nothing,,no
+g1-036.pdf,5,230 ENTRY,yes,7.667,nothing,,no,nothing,,no
+g1-036.pdf,5,243 LIVING AREA,yes,,nothing,,no,nothing,,no
+g1-036.pdf,5,262 KITCHEN,yes,,nothing,,no,nothing,,no
+g1-036.pdf,5,002 CORRIDOR,no,7.667,nothing,,no,nothing,,no
+g1-036.pdf,5,122 KITCHEN,no,,nothing,,no,nothing,,no
+g1-036.pdf,5,141 BATH,no,7.667,nothing,,no,nothing,,no
+g1-036.pdf,5,160 ENTRY,no,7.667,nothing,,no,nothing,,no
+g1-036.pdf,5,173 LIVING AREA,no,,nothing,,no,nothing,,no
+g1-036.pdf,5,192 KITCHEN,no,,nothing,,no,nothing,,no
+g1-036.pdf,5,211 BATH,no,7.667,nothing,,no,nothing,,no
+g1-036.pdf,5,230 ENTRY,no,7.667,nothing,,no,nothing,,no
+g1-036.pdf,5,243 LIVING AREA,no,,nothing,,no,nothing,,no
+g1-036.pdf,5,262 KITCHEN,no,,nothing,,no,nothing,,no
+g1-036.pdf,4,Bathroom 014 (Unit B2),yes,,nothing,,no,nothing,,no
+g1-036.pdf,4,Bedroom 015 (Unit B2),yes,,nothing,,no,nothing,,no
+g1-036.pdf,4,Den 023 (Unit B3),yes,,nothing,,no,nothing,,no
+g1-036.pdf,4,Bathroom 014 (Unit B2),no,,nothing,,no,nothing,,no
+g1-036.pdf,4,Bedroom 015 (Unit B2),no,,nothing,,no,nothing,,no
+g1-036.pdf,4,Den 023 (Unit B3),no,,nothing,,no,nothing,,no
+g2-021.pdf,2,BATH,yes,8.832,nothing,,no,nothing,,no
+g2-021.pdf,2,BED 2,yes,8.832,nothing,,no,nothing,,no
+g2-021.pdf,2,BED 3,yes,8.832,nothing,,no,nothing,,no
+g2-021.pdf,2,FAMILY,yes,8.832,nothing,,no,nothing,,no
+g2-021.pdf,2,KITCHEN,yes,8.832,nothing,,no,nothing,,no
+g2-021.pdf,2,THEATRE,yes,8.832,nothing,,no,nothing,,no
+g2-021.pdf,2,WIL,yes,8.832,nothing,,no,nothing,,no
+g2-021.pdf,2,BATH,no,8.832,nothing,,no,nothing,,no
+g2-021.pdf,2,BED 2,no,8.832,nothing,,no,nothing,,no
+g2-021.pdf,2,BED 3,no,8.832,nothing,,no,nothing,,no
+g2-021.pdf,2,FAMILY,no,8.832,nothing,,no,nothing,,no
+g2-021.pdf,2,KITCHEN,no,8.832,nothing,,no,nothing,,no
+g2-021.pdf,2,THEATRE,no,8.832,nothing,,no,nothing,,no
+g2-021.pdf,2,WIL,no,8.832,nothing,,no,nothing,,no
+g2-021.pdf,3,RETREAT,yes,7.874,nothing,,no,nothing,,no
+g2-021.pdf,3,WIR,yes,7.874,nothing,,no,nothing,,no
+g2-021.pdf,3,RETREAT,no,7.874,nothing,,no,nothing,,no
+g2-021.pdf,3,WIR,no,7.874,nothing,,no,nothing,,no
+g2-021.pdf,2,Bed 4,yes,8.832,nothing,,no,nothing,,no
+g2-021.pdf,2,L'dry incl. WIL,yes,8.832,nothing,,no,nothing,,no
+g2-021.pdf,2,Bed 4,no,8.832,nothing,,no,nothing,,no
+g2-021.pdf,2,L'dry incl. WIL,no,8.832,nothing,,no,nothing,,no
+f3-016.pdf,10,109 NS CORRIDOR,yes,9.167,nothing,,no,nothing,,no
+f3-016.pdf,10,159.3 GIRLS DRESSING,yes,,nothing,,no,nothing,,no
+f3-016.pdf,10,160.1 BOYS,yes,,nothing,,no,nothing,,no
+f3-016.pdf,10,161.02 PRAC,yes,10,nothing,,no,nothing,,no
+f3-016.pdf,10,163 BAND ROOM,yes,13.833,nothing,,no,nothing,,no
+f3-016.pdf,10,163.1 STOR.,yes,10,nothing,,no,nothing,,no
+f3-016.pdf,10,T04 FOYER,yes,9.167,nothing,,no,nothing,,no
+f3-016.pdf,10,T163 HALL,yes,10,nothing,,no,nothing,,no
+f3-016.pdf,10,109 NS CORRIDOR,no,9.167,nothing,,no,nothing,,no
+f3-016.pdf,10,159.3 GIRLS DRESSING,no,,nothing,,no,nothing,,no
+f3-016.pdf,10,160.1 BOYS,no,,nothing,,no,nothing,,no
+f3-016.pdf,10,161.02 PRAC,no,10,nothing,,no,nothing,,no
+f3-016.pdf,10,163 BAND ROOM,no,13.833,nothing,,no,nothing,,no
+f3-016.pdf,10,163.1 STOR.,no,10,nothing,,no,nothing,,no
+f3-016.pdf,10,T04 FOYER,no,9.167,nothing,,no,nothing,,no
+f3-016.pdf,10,T163 HALL,no,10,nothing,,no,nothing,,no
+f3-016.pdf,9,155.01 KILN,yes,,nothing,,no,nothing,,no
+f3-016.pdf,9,158 STOR.,yes,9.167,nothing,,no,nothing,,no
+f3-016.pdf,9,155.01 KILN,no,,nothing,,no,nothing,,no
+f3-016.pdf,9,158 STOR.,no,9.167,nothing,,no,nothing,,no
+g1-002-2.pdf,,room 5 (name withheld),yes,8,nothing,,no,nothing,,no
+g1-002-2.pdf,,room 6 (name withheld),yes,8,nothing,,no,nothing,,no
+g1-002-2.pdf,,room 7 (name withheld),yes,8,nothing,,no,nothing,,no
+g1-002-2.pdf,,room 8 (name withheld),yes,7,nothing,,no,nothing,,no
+g1-002-2.pdf,,room 9 (name withheld),yes,7,nothing,,no,nothing,,no
+g1-002-2.pdf,,room 10 (name withheld),yes,7,nothing,,no,nothing,,no
+g1-002-2.pdf,,room 11 (name withheld),yes,7,nothing,,no,nothing,,no
+g1-002-2.pdf,,room 12 (name withheld),yes,8.5,nothing,,no,nothing,,no
+g1-002-2.pdf,,room 5 (name withheld),no,8,nothing,,no,nothing,,no
+g1-002-2.pdf,,room 6 (name withheld),no,8,nothing,,no,nothing,,no
+g1-002-2.pdf,,room 7 (name withheld),no,8,nothing,,no,nothing,,no
+g1-002-2.pdf,,room 8 (name withheld),no,7,nothing,,no,nothing,,no
+g1-002-2.pdf,,room 9 (name withheld),no,7,nothing,,no,nothing,,no
+g1-002-2.pdf,,room 10 (name withheld),no,7,nothing,,no,nothing,,no
+g1-002-2.pdf,,room 11 (name withheld),no,7,nothing,,no,nothing,,no
+g1-002-2.pdf,,room 12 (name withheld),no,8.5,nothing,,no,nothing,,no
+g1-002-2.pdf,,room 13 (name withheld),yes,8,nothing,,no,"named, not offered",,no
+g1-002-2.pdf,,room 14 (name withheld),yes,10.917,nothing,,no,right,10.917,no
+g1-002-2.pdf,,room 13 (name withheld),no,8,nothing,,no,"named, not offered",,no
+g1-002-2.pdf,,room 14 (name withheld),no,10.917,nothing,,no,right,10.917,no
+g1-002-2.pdf,,room 1 (name withheld),yes,7,nothing,,no,nothing,,no
+g1-002-2.pdf,,room 2 (name withheld),yes,7,nothing,,no,nothing,,no
+g1-002-2.pdf,,room 3 (name withheld),yes,8,nothing,,no,nothing,,no
+g1-002-2.pdf,,room 4 (name withheld),yes,8,nothing,,no,nothing,,no
+g1-002-2.pdf,,room 1 (name withheld),no,7,nothing,,no,nothing,,no
+g1-002-2.pdf,,room 2 (name withheld),no,7,nothing,,no,nothing,,no
+g1-002-2.pdf,,room 3 (name withheld),no,8,nothing,,no,nothing,,no
+g1-002-2.pdf,,room 4 (name withheld),no,8,nothing,,no,nothing,,no
+g1-004-1.pdf,23,101 Bedroom (Building 204),yes,9,nothing,,no,right,9,no
+g1-004-1.pdf,23,105B Bath (Building 204),yes,9,nothing,,no,right,9,no
+g1-004-1.pdf,23,110 Bedroom (Building 204),yes,9,nothing,,no,right,9,no
+g1-004-1.pdf,23,118 Garage/Receiving (Building 204),yes,12.208,nothing,,no,nothing,,no
+g1-004-1.pdf,23,126 Soiled Holding (Building 204),yes,9,nothing,,no,nothing,,no
+g1-004-1.pdf,23,100B Corridor (Building 205),yes,9,nothing,,no,nothing,,no
+g1-004-1.pdf,23,104 Bedroom (Building 205),yes,9,nothing,,no,right,9,no
+g1-004-1.pdf,23,108B Bath (Building 205),yes,9,nothing,,no,nothing,,no
+g1-004-1.pdf,23,116 Kitchen (Building 205),yes,9,nothing,,no,nothing,,no
+g1-004-1.pdf,23,125 Med Room (Building 205),yes,9,nothing,,no,nothing,,no
+g1-004-1.pdf,23,101 Bedroom (Building 204),no,9,nothing,,no,right,9,no
+g1-004-1.pdf,23,105B Bath (Building 204),no,9,nothing,,no,right,9,no
+g1-004-1.pdf,23,110 Bedroom (Building 204),no,9,nothing,,no,right,9,no
+g1-004-1.pdf,23,118 Garage/Receiving (Building 204),no,12.208,nothing,,no,nothing,,no
+g1-004-1.pdf,23,126 Soiled Holding (Building 204),no,9,nothing,,no,nothing,,no
+g1-004-1.pdf,23,100B Corridor (Building 205),no,9,nothing,,no,nothing,,no
+g1-004-1.pdf,23,104 Bedroom (Building 205),no,9,nothing,,no,right,9,no
+g1-004-1.pdf,23,108B Bath (Building 205),no,9,nothing,,no,nothing,,no
+g1-004-1.pdf,23,116 Kitchen (Building 205),no,9,nothing,,no,nothing,,no
+g1-004-1.pdf,23,125 Med Room (Building 205),no,9,nothing,,no,nothing,,no
+g1-004-1.pdf,22,Bathing Suite 121 (Building 204),yes,9,nothing,,no,nothing,,no
+g1-004-1.pdf,22,Bath 101B (Building 204),yes,9,nothing,,no,nothing,,no
+g1-004-1.pdf,22,Bedroom 101 (Building 204),yes,9,nothing,,no,nothing,,no
+g1-004-1.pdf,22,Consult 116 (Building 204),yes,9,nothing,,no,nothing,,no
+g1-004-1.pdf,22,Bathing Suite 121 (Building 204),no,9,nothing,,no,nothing,,no
+g1-004-1.pdf,22,Bath 101B (Building 204),no,9,nothing,,no,nothing,,no
+g1-004-1.pdf,22,Bedroom 101 (Building 204),no,9,nothing,,no,nothing,,no
+g1-004-1.pdf,22,Consult 116 (Building 204),no,9,nothing,,no,nothing,,no
+f3-009.pdf,6,100 VESTIBULE,yes,,nothing,,no,nothing,,no
+f3-009.pdf,6,101 RECEPTION,yes,,nothing,,no,nothing,,no
+f3-009.pdf,6,105 CORRIDOR,yes,8.5,nothing,,no,nothing,,no
+f3-009.pdf,6,106 WOMENS,yes,8.5,nothing,,no,nothing,,no
+f3-009.pdf,6,107 MENS,yes,8.5,nothing,,no,nothing,,no
+f3-009.pdf,6,108 CORRIDOR,yes,8.5,nothing,,no,nothing,,no
+f3-009.pdf,6,109 CLOSET,yes,,nothing,,no,nothing,,no
+f3-009.pdf,6,110 OFFICE,yes,,nothing,,no,nothing,,no
+f3-009.pdf,6,112 MECHANICAL,yes,,nothing,,no,nothing,,no
+f3-009.pdf,6,113 STORAGE,yes,,nothing,,no,nothing,,no
+f3-009.pdf,6,100 VESTIBULE,no,,nothing,,no,nothing,,no
+f3-009.pdf,6,101 RECEPTION,no,,nothing,,no,nothing,,no
+f3-009.pdf,6,105 CORRIDOR,no,8.5,nothing,,no,nothing,,no
+f3-009.pdf,6,106 WOMENS,no,8.5,nothing,,no,nothing,,no
+f3-009.pdf,6,107 MENS,no,8.5,nothing,,no,nothing,,no
+f3-009.pdf,6,108 CORRIDOR,no,8.5,nothing,,no,nothing,,no
+f3-009.pdf,6,109 CLOSET,no,,nothing,,no,nothing,,no
+f3-009.pdf,6,110 OFFICE,no,,nothing,,no,nothing,,no
+f3-009.pdf,6,112 MECHANICAL,no,,nothing,,no,nothing,,no
+f3-009.pdf,6,113 STORAGE,no,,nothing,,no,nothing,,no
+f3-009.pdf,6,MENS 107,yes,,nothing,,no,nothing,,no
+f3-009.pdf,6,MENS 107,no,,nothing,,no,nothing,,no
+f3-011.pdf,,room 1 (name withheld),yes,10,nothing,,no,nothing,,no
+f3-011.pdf,,room 2 (name withheld),yes,10,nothing,,no,nothing,,no
+f3-011.pdf,,room 3 (name withheld),yes,10,nothing,,no,nothing,,no
+f3-011.pdf,,room 1 (name withheld),no,10,nothing,,no,nothing,,no
+f3-011.pdf,,room 2 (name withheld),no,10,nothing,,no,nothing,,no
+f3-011.pdf,,room 3 (name withheld),no,10,nothing,,no,nothing,,no
+f3-011.pdf,,room 4 (name withheld),yes,10,nothing,,no,nothing,,no
+f3-011.pdf,,room 5 (name withheld),yes,10,nothing,,no,nothing,,no
+f3-011.pdf,,room 6 (name withheld),yes,,nothing,,no,nothing,,no
+f3-011.pdf,,room 7 (name withheld),yes,,nothing,,no,nothing,,no
+f3-011.pdf,,room 8 (name withheld),yes,10,nothing,,no,nothing,,no
+f3-011.pdf,,room 9 (name withheld),yes,10,nothing,,no,nothing,,no
+f3-011.pdf,,room 10 (name withheld),yes,10,nothing,,no,nothing,,no
+f3-011.pdf,,room 4 (name withheld),no,10,nothing,,no,nothing,,no
+f3-011.pdf,,room 5 (name withheld),no,10,nothing,,no,nothing,,no
+f3-011.pdf,,room 6 (name withheld),no,,nothing,,no,nothing,,no
+f3-011.pdf,,room 7 (name withheld),no,,nothing,,no,nothing,,no
+f3-011.pdf,,room 8 (name withheld),no,10,nothing,,no,nothing,,no
+f3-011.pdf,,room 9 (name withheld),no,10,nothing,,no,nothing,,no
+f3-011.pdf,,room 10 (name withheld),no,10,nothing,,no,nothing,,no
+g1-014.pdf,8,1407A,yes,,nothing,,no,nothing,,no
+g1-014.pdf,8,1409 EXISTING RETAIL STORAGE,yes,,nothing,,no,nothing,,no
+g1-014.pdf,8,1416 FOOD COURT,yes,9.25,nothing,,no,nothing,,no
+g1-014.pdf,8,1442 (E) TOILET WOMEN'S,yes,,nothing,,no,nothing,,no
+g1-014.pdf,8,1444 EXISTING FOOD STORAGE,yes,,nothing,,no,nothing,,no
+g1-014.pdf,8,DINING,yes,9.25,nothing,,no,nothing,,no
+g1-014.pdf,8,EXISTING CONFERENCE ROOM,yes,,nothing,,no,nothing,,no
+g1-014.pdf,8,EXISTING VENDING,yes,,nothing,,no,nothing,,no
+g1-014.pdf,8,STARBUCKS,yes,9.25,nothing,,no,nothing,,no
+g1-014.pdf,8,1407A,no,,nothing,,no,nothing,,no
+g1-014.pdf,8,1409 EXISTING RETAIL STORAGE,no,,nothing,,no,nothing,,no
+g1-014.pdf,8,1416 FOOD COURT,no,9.25,nothing,,no,nothing,,no
+g1-014.pdf,8,1442 (E) TOILET WOMEN'S,no,,nothing,,no,nothing,,no
+g1-014.pdf,8,1444 EXISTING FOOD STORAGE,no,,nothing,,no,nothing,,no
+g1-014.pdf,8,DINING,no,9.25,nothing,,no,nothing,,no
+g1-014.pdf,8,EXISTING CONFERENCE ROOM,no,,nothing,,no,nothing,,no
+g1-014.pdf,8,EXISTING VENDING,no,,nothing,,no,nothing,,no
+g1-014.pdf,8,STARBUCKS,no,9.25,nothing,,no,nothing,,no
+g2-020.pdf,3,BATH,yes,7.874,nothing,,no,nothing,,no
+g2-020.pdf,3,BEDROOM,yes,7.874,nothing,,no,nothing,,no
+g2-020.pdf,3,KITCHEN,yes,7.874,nothing,,no,nothing,,no
+g2-020.pdf,3,LIVING/DINING,yes,7.874,nothing,,no,nothing,,no
+g2-020.pdf,3,BATH,no,7.874,nothing,,no,nothing,,no
+g2-020.pdf,3,BEDROOM,no,7.874,nothing,,no,nothing,,no
+g2-020.pdf,3,KITCHEN,no,7.874,nothing,,no,nothing,,no
+g2-020.pdf,3,LIVING/DINING,no,7.874,nothing,,no,nothing,,no
+g2-020.pdf,3,Living/Dining/Kitchen (open plan),yes,7.874,nothing,,no,nothing,,no
+g2-020.pdf,3,Living/Dining/Kitchen (open plan),no,7.874,nothing,,no,nothing,,no
+g1-045.pdf,104,101 BARANOF MPR,yes,,nothing,,no,nothing,,no
+g1-045.pdf,104,104 VESTIBULE WEST,yes,10.125,nothing,,no,nothing,,no
+g1-045.pdf,104,107 MENS ROOM,yes,8.896,nothing,,no,nothing,,no
+g1-045.pdf,104,112 EAST CORRIDOR,yes,7.75,nothing,,no,nothing,,no
+g1-045.pdf,104,116 VESTIBLE,yes,10.125,nothing,,no,nothing,,no
+g1-045.pdf,104,119 EXHIBIT A,yes,8.833,nothing,,no,nothing,,no
+g1-045.pdf,104,120 LOBBY,yes,8.958,nothing,,no,nothing,,no
+g1-045.pdf,104,122 BLDG. ADMINISTRATION,yes,8.875,nothing,,no,nothing,,no
+g1-045.pdf,104,126 ROUSSEAU,yes,8.833,nothing,,no,nothing,,no
+g1-045.pdf,104,130 STOR. / MECH.,yes,8.917,nothing,,no,nothing,,no
+g1-045.pdf,104,101 BARANOF MPR,no,,nothing,,no,nothing,,no
+g1-045.pdf,104,104 VESTIBULE WEST,no,10.125,nothing,,no,nothing,,no
+g1-045.pdf,104,107 MENS ROOM,no,8.896,nothing,,no,nothing,,no
+g1-045.pdf,104,112 EAST CORRIDOR,no,7.75,nothing,,no,nothing,,no
+g1-045.pdf,104,116 VESTIBLE,no,10.125,nothing,,no,nothing,,no
+g1-045.pdf,104,119 EXHIBIT A,no,8.833,nothing,,no,nothing,,no
+g1-045.pdf,104,120 LOBBY,no,8.958,nothing,,no,nothing,,no
+g1-045.pdf,104,122 BLDG. ADMINISTRATION,no,8.875,nothing,,no,nothing,,no
+g1-045.pdf,104,126 ROUSSEAU,no,8.833,nothing,,no,nothing,,no
+g1-045.pdf,104,130 STOR. / MECH.,no,8.917,nothing,,no,nothing,,no
+g1-045.pdf,104,Women 113,yes,8.83,nothing,,no,nothing,,no
+g1-045.pdf,104,Pantry 119A,yes,8.96,nothing,,no,nothing,,no
+g1-045.pdf,104,Davis 127,yes,8.96,nothing,,no,nothing,,no
+g1-045.pdf,104,Women 113,no,8.83,nothing,,no,nothing,,no
+g1-045.pdf,104,Pantry 119A,no,8.96,nothing,,no,nothing,,no
+g1-045.pdf,104,Davis 127,no,8.96,nothing,,no,nothing,,no
+g1-001-3.pdf,,room 5 (name withheld),yes,8,nothing,,no,nothing,,no
+g1-001-3.pdf,,room 6 (name withheld),yes,8,nothing,,no,nothing,,no
+g1-001-3.pdf,,room 7 (name withheld),yes,8,nothing,,no,nothing,,no
+g1-001-3.pdf,,room 5 (name withheld),no,8,nothing,,no,nothing,,no
+g1-001-3.pdf,,room 6 (name withheld),no,8,nothing,,no,nothing,,no
+g1-001-3.pdf,,room 7 (name withheld),no,8,nothing,,no,nothing,,no
+g1-001-3.pdf,,room 8 (name withheld),yes,8,nothing,,no,nothing,,no
+g1-001-3.pdf,,room 8 (name withheld),no,8,nothing,,no,nothing,,no
+g1-001-3.pdf,,room 9 (name withheld),yes,8,nothing,,no,nothing,,no
+g1-001-3.pdf,,room 10 (name withheld),yes,8,nothing,,no,nothing,,no
+g1-001-3.pdf,,room 11 (name withheld),yes,,nothing,,no,nothing,,no
+g1-001-3.pdf,,room 9 (name withheld),no,8,nothing,,no,nothing,,no
+g1-001-3.pdf,,room 10 (name withheld),no,8,nothing,,no,nothing,,no
+g1-001-3.pdf,,room 11 (name withheld),no,,nothing,,no,nothing,,no
+g1-001-3.pdf,,room 12 (name withheld),yes,8,nothing,,no,nothing,,no
+g1-001-3.pdf,,room 13 (name withheld),yes,8,nothing,,no,nothing,,no
+g1-001-3.pdf,,room 12 (name withheld),no,8,nothing,,no,nothing,,no
+g1-001-3.pdf,,room 13 (name withheld),no,8,nothing,,no,nothing,,no
+g1-001-3.pdf,,room 14 (name withheld),yes,8,nothing,,no,nothing,,no
+g1-001-3.pdf,,room 14 (name withheld),no,8,nothing,,no,nothing,,no
+g1-001-3.pdf,,room 1 (name withheld),yes,8,nothing,,no,nothing,,no
+g1-001-3.pdf,,room 2 (name withheld),yes,,nothing,,no,nothing,,no
+g1-001-3.pdf,,room 3 (name withheld),yes,,nothing,,no,nothing,,no
+g1-001-3.pdf,,room 1 (name withheld),no,8,nothing,,no,nothing,,no
+g1-001-3.pdf,,room 2 (name withheld),no,,nothing,,no,nothing,,no
+g1-001-3.pdf,,room 3 (name withheld),no,,nothing,,no,nothing,,no
+f2-009.pdf,18,(N) Bathroom,yes,8.33,nothing,,no,nothing,,no
+f2-009.pdf,18,(N) Art Studio,yes,8.33,nothing,,no,nothing,,no
+f2-009.pdf,18,(N) Bedroom,yes,8.33,nothing,,no,nothing,,no
+f2-009.pdf,18,(N) Bathroom,no,8.33,nothing,,no,nothing,,no
+f2-009.pdf,18,(N) Art Studio,no,8.33,nothing,,no,nothing,,no
+f2-009.pdf,18,(N) Bedroom,no,8.33,nothing,,no,nothing,,no
+g2-001.pdf,61,"Bathroom (upper, off hall)",yes,,nothing,,no,nothing,,no
+g2-001.pdf,61,"Bedroom (left, upper left corner)",yes,,nothing,,no,nothing,,no
+g2-001.pdf,61,"Bedroom (right, upper right corner)",yes,,nothing,,no,nothing,,no
+g2-001.pdf,61,"Bathroom (upper, off hall)",no,,nothing,,no,nothing,,no
+g2-001.pdf,61,"Bedroom (left, upper left corner)",no,,nothing,,no,nothing,,no
+g2-001.pdf,61,"Bedroom (right, upper right corner)",no,,nothing,,no,nothing,,no
+g2-023.pdf,1,Bedroom 1,yes,8.09,nothing,,no,nothing,,no
+g2-023.pdf,1,Bedroom 2,yes,8.09,nothing,,no,nothing,,no
+g2-023.pdf,1,En Suite to Bedroom 2 (upper),yes,8.09,nothing,,no,nothing,,no
+g2-023.pdf,1,En Suite to Bedroom 1 (lower),yes,8.09,nothing,,no,nothing,,no
+g2-023.pdf,1,Bedroom 1,no,8.09,nothing,,no,nothing,,no
+g2-023.pdf,1,Bedroom 2,no,8.09,nothing,,no,nothing,,no
+g2-023.pdf,1,En Suite to Bedroom 2 (upper),no,8.09,nothing,,no,nothing,,no
+g2-023.pdf,1,En Suite to Bedroom 1 (lower),no,8.09,nothing,,no,nothing,,no
+f2-005.pdf,4,New Bathroom (38 SF),yes,,nothing,,no,nothing,,no
+f2-005.pdf,4,New Bedroom (95 SF),yes,,nothing,,no,nothing,,no
+f2-005.pdf,4,Exist. Bedroom (120 SF),yes,,nothing,,no,nothing,,no
+f2-005.pdf,4,Exist. Bathroom,yes,,nothing,,no,nothing,,no
+f2-005.pdf,4,New Bathroom (38 SF),no,,nothing,,no,nothing,,no
+f2-005.pdf,4,New Bedroom (95 SF),no,,nothing,,no,nothing,,no
+f2-005.pdf,4,Exist. Bedroom (120 SF),no,,nothing,,no,nothing,,no
+f2-005.pdf,4,Exist. Bathroom,no,,nothing,,no,nothing,,no
+f2-042.pdf,39,Rest Room R,yes,9,nothing,,no,nothing,,no
+f2-042.pdf,39,Bedroom B,yes,9,nothing,,no,nothing,,no
+f2-042.pdf,39,Play Room P / Home Office H (one room),yes,9,nothing,,no,nothing,,no
+f2-042.pdf,39,Rest Room R,no,9,nothing,,no,nothing,,no
+f2-042.pdf,39,Bedroom B,no,9,nothing,,no,nothing,,no
+f2-042.pdf,39,Play Room P / Home Office H (one room),no,9,nothing,,no,nothing,,no
+f2-051.pdf,2,Bath (rear),yes,,nothing,,no,nothing,,no
+f2-051.pdf,2,Bedroom (rear),yes,,nothing,,no,nothing,,no
+f2-051.pdf,2,Bedroom (front),yes,,nothing,,no,nothing,,no
+f2-051.pdf,2,Bath (front),yes,,nothing,,no,nothing,,no
+f2-051.pdf,2,Bath (rear),no,,nothing,,no,nothing,,no
+f2-051.pdf,2,Bedroom (rear),no,,nothing,,no,nothing,,no
+f2-051.pdf,2,Bedroom (front),no,,nothing,,no,nothing,,no
+f2-051.pdf,2,Bath (front),no,,nothing,,no,nothing,,no
+f1-004.pdf,3,Bedroom #2 (left unit),yes,,nothing,,no,nothing,,no
+f1-004.pdf,3,Bedroom #3 (right unit),yes,,nothing,,no,nothing,,no
+f1-004.pdf,3,Master Bath (left unit),yes,,nothing,,no,nothing,,no
+f1-004.pdf,3,Master Bedroom (left unit),yes,,nothing,,no,nothing,,no
+f1-004.pdf,3,Bedroom #2 (left unit),no,,nothing,,no,nothing,,no
+f1-004.pdf,3,Bedroom #3 (right unit),no,,nothing,,no,nothing,,no
+f1-004.pdf,3,Master Bath (left unit),no,,nothing,,no,nothing,,no
+f1-004.pdf,3,Master Bedroom (left unit),no,,nothing,,no,nothing,,no
+g2-031.pdf,1,Living (left unit),yes,,nothing,,no,nothing,,no
+g2-031.pdf,1,WC (left unit),yes,,nothing,,no,nothing,,no
+g2-031.pdf,1,Living (left unit),no,,nothing,,no,nothing,,no
+g2-031.pdf,1,WC (left unit),no,,nothing,,no,nothing,,no
+g2-003.pdf,6,Bath (Level 3),yes,,nothing,,no,nothing,,no
+g2-003.pdf,6,Storage (Level 3),yes,,nothing,,no,nothing,,no
+g2-003.pdf,6,Bedroom (Level 3),yes,,nothing,,no,nothing,,no
+g2-003.pdf,6,Bath (Level 3),no,,nothing,,no,nothing,,no
+g2-003.pdf,6,Storage (Level 3),no,,nothing,,no,nothing,,no
+g2-003.pdf,6,Bedroom (Level 3),no,,nothing,,no,nothing,,no

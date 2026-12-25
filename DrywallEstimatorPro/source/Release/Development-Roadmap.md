@@ -1,29 +1,29 @@
-# Drywall Estimator Pro — Development Roadmap after 0.2.3.8
+# Drywall Estimator Pro — Development Roadmap after 0.2.3.9
 
 This roadmap lists work that is not finished or could not verify, in the order it matters to a working estimator. Nothing here is promised by a date. Figures are from Blueprint-Validation-Report.pdf. Sections 1 to 6 were written for 0.2.3.3 and 0.2.3.4 unless they say otherwise.
 
-## Done in 0.2.3.8
+## Done in 0.2.3.9
 
-- Scan building uses Find room's outline where that one has nothing to warn about, adds rooms it missed and lists room names without an outline.
-- Find room and Scan building leave out dimension lines and coloured mark-ups on plans with drawn lines and text.
-- GWB heights are offered on ceiling plans. Heights named as a high or low point are not offered, and ceilings of 7'-0" or less start unticked. So do heights with no finish where the drawings name acoustic tile often enough.
-- A doubtful room whose red line is ticked, but not its box, is no longer left out without a word.
-- Enter after a typed value no longer ends a page of the scan review.
-- More wall heights are read: lengths in two units, tops of walls over a floor line, knee walls and bulkheads.
-- A fresh set of 39 projects was collected and scored once with the code locked. It is now development data, so the next release needs another.
+- Pick height: a height clicked on the drawing, or the difference of two level marks, goes to the walls and ceilings the user ticks.
+- Auto heights brings ceiling heights from room finish schedules and ceiling plans to the rooms, by room number, by name and by place. These rows start unticked.
+- Before a scan the user can draw a frame around each floor plan.
+- The scan review has a way back to earlier pages, and nothing reviewed is lost without a question.
+- More doubtful outlines are marked: bathrooms cut off at the tub or shower, closets joined with a room, rooms far too large for their name, open corners.
+- Rooms that Find room has only with a warning are shown as doubtful.
+- A fresh set of 35 projects was collected and scored once with the code locked. It is now development data, so the next release needs another.
 
 What that test showed, in the order it matters:
 
-1. **Printed ceiling heights do not reach the rooms.** 34 of the 100 measured rooms have one somewhere in the set, and 3 got it. To do: read room finish schedules, read bare heights beside a symbol on ceiling plans (42 missed on 2 projects), and match both to the floor plan by room number.
-2. **Wall heights are still not read.** None of 36 was found. To do: let the user click a number printed on the drawing to use it as the height, and read heights in wall type notes.
-3. **Bathrooms are cut off, and other lines are taken for walls.** This explains 20 of the 40 rooms that Find room got wrong. To do: a warning when an edge ends at a fixture or has no thickness.
-4. **Inside walls drawn hatched, dashed or thin** are not followed (8 of the 40).
-5. **The scan outlines much that is no room:** 107 of 220 outlines on 12 plans. To do: let the user draw a frame around the floor plan before the scan.
-6. **Rooms the scan leaves out although Find room has them, with a warning** (8 of 26). To do: show them as doubtful.
-7. **Marks that get lost.** An outline taken over from Find room can lose a mark the scan had given it. Auto heights does not know that an outline was doubtful, so its height can start ticked.
-8. Taking off dimension lines must not remove the face of a hatched wall (2 rooms refused).
-9. **Names the app does not know as rooms,** such as ENTRY, LOBBY, CORRIDOR, GREAT ROOM and LOFT, are never listed as missing.
-10. Esc, Cancel or No throws away the pages already reviewed, and there is no way back to a page. To do: ask first, and let the user go back.
+1. **New ceiling heights are mostly for tile ceilings.** Of 18 new offers 4 are for drywall and 11 for tile. To do: a note about gypsum board ceilings must not go to a room with a tile grid or a tile tag, and tags such as 8'-0" AFF ACT1 must be read.
+2. **Most printed ceiling heights still do not reach their room** (132 of 165). To do: offer a height from a note for a whole storey or plan to the rooms of that plan, never ticked (26 rooms). Do not take a legend for the title of a plan (12). Read 2750 - AFF and CL @ 2400mm (8). Read schedules with a dot under the height, or with a door schedule beside them (9).
+3. **Pick height takes elevations and storey heights for the height of a room** (16 of 103 values). To do: a clear warning at a level mark without a name, beside a chain of storeys, and where the printed length does not fit the scale of the drawing.
+4. **Bathrooms are still cut off** (8 of 33, 2 with no warning). To do: look for the sign of a tub or a shower inside and beside the outline before saying nothing, and do the same for stairs.
+5. **The same floor more than once on a page.** To do: notice it, and ask for a frame.
+6. **Rooms Find room refuses or cuts:** furniture, floor hatch and grey walls (4 of 25), slanted walls (2), tile lines and counters (2), closets with their own walls (2).
+7. **Heights printed as text that are missed:** dimension lines with a number and no word (27 of 101), bare heights on ceiling plans (10), raised inches (9), HEIGHT (TYP), TO BE, and fractions stored without their stroke.
+8. **Lettering drawn as lines** (21 rooms). To do: say that a sheet cannot be read, or use text recognition there.
+9. **Plans and schedules in separate PDFs** (9 rooms). To do: look in the other PDFs of the job.
+10. **Still open from before:** inside walls drawn hatched or dashed, room names the app does not know (ENTRY, LOBBY, CORRIDOR, GREAT ROOM, LOFT), and Auto heights does not know that an outline was doubtful.
 
 ## 1. Get real accuracy evidence from estimators (highest priority)
 
@@ -48,7 +48,7 @@ What that test showed, in the order it matters:
 
 ## 4. Room and wall reconstruction
 
-- On 100 rooms from new drawings, 0.2.3.8 Find room is within 5% on 52 and Scan building on 43. Next: tubs, showers and toilet stalls, inside walls drawn hatched or dashed, closets with their own walls, and scanned plans.
+- On 87 rooms from new drawings, 0.2.3.9 Find room is within 5% on 48 and Scan building on 43. Next: inside walls drawn hatched or dashed, corners at doors, closets with their own walls, and scanned plans.
 - The 3D model is built from measurements, not from the drawing. Detecting walls and openings from linework, so the model can be checked against the plan, is not started.
 
 ## 5. Speed on the contractor PC

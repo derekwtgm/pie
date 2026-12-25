@@ -1,5 +1,5 @@
 {
- "version": "0.2.3.8",
+ "version": "0.2.3.9",
  "description": "Drawing packages used to develop and test Drywall Estimator Pro. Third-party drawings are not stored in the public repository: each entry gives the public source URL and SHA-256 so the exact file can be fetched and checked.",
  "split_method_0233": "Within each category, projects ordered by SHA-256 of the project name; the first ceil(35%) are validation. Fixed before any recognizer run on these files.",
  "summary_0233": {
@@ -9771,6 +9771,818 @@
     ],
     "url": "https://core-docs.s3.amazonaws.com/documents/asset/uploaded_file/3100/BCS/2763940/RFP_01.23-Addendum3-Drawings.pdf",
     "sha256": "4c74c8dcf217bcc1f8cd662d05a82b7178125ebe1d208075ae55bb3f49404896"
+   }
+  ]
+ },
+ "held_out_0239": {
+  "reference_level": "C (AI-prepared, AI-checked; not verified by an estimator)",
+  "projects": 35,
+  "files": 41,
+  "keyed_pages": 240,
+  "statements": 1225,
+  "rooms": 87,
+  "rule": "Per project, the 8 pages with the lowest SHA-256 of \"<file sha256>:<page>\" over all its files (all pages if 8 or fewer). Same rule as 0.2.3.5 to 0.2.3.8. Where a file is a committee agenda that also holds other projects, only the pages of the listed project take part, and where the drawings are a small part of a long report (g1-045), only the drawing pages. Every project is held out. Fixed before any recognizer run on this collection.",
+  "left_out_before_the_test": {
+   "why": "Left out before any version was run, because of their conditions of use or marks. The choice does not depend on any result.",
+   "projects": [
+    {
+     "project": "361 Albert Street, Nanaimo BC",
+     "reason": "use note on the drawings: no use without written consent"
+    },
+    {
+     "project": "Hogler Crescent (DP1352/1353), Nanaimo BC",
+     "reason": "use note on the drawings: no use without written consent"
+    },
+    {
+     "project": "205 Seventh Street (DVP488), Nanaimo BC",
+     "reason": "use note on the drawings: not to be reused without approval"
+    },
+    {
+     "project": "Browns Lane Townhouses (DP1431), Nanaimo BC",
+     "reason": "landscape sheets forbid use without consent"
+    },
+    {
+     "project": "4701 Ledgerwood Road, Nanaimo BC",
+     "reason": "use note on the drawings: for the project shown only"
+    },
+    {
+     "project": "Streets Alive Supportive Housing, Lethbridge AB",
+     "reason": "use note on the drawings: not to be reproduced or used without permission"
+    },
+    {
+     "project": "UBC project of the campus planning site, Vancouver BC",
+     "reason": "terms of the university, as quoted by a search result, allow only short extracts for personal use; taken out after the download and before any run"
+    },
+    {
+     "project": "Baliwala residence, Waldwick NJ",
+     "reason": "terms of the borough site found doubtful and a note on the drawings that forbids reproduction; taken out after the download and before any run"
+    },
+    {
+     "project": "69 Coeyman Avenue, Nutley NJ",
+     "reason": "edge note: not to be reproduced, published or used on other projects"
+    },
+    {
+     "project": "36th Street and North Clay residences, Garden City ID",
+     "reason": "use note: restricted to the original site"
+    },
+    {
+     "project": "203 Carolina Street, Dewey Beach DE",
+     "reason": "title block: not to be used for any other purpose without written consent"
+    },
+    {
+     "project": "31 Maple Avenue, Fairfax CA",
+     "reason": "use note on the drawings"
+    },
+    {
+     "project": "Four more houses in Nutley NJ (19407, 19604, 20100, 13313)",
+     "reason": "use notes on the drawings"
+    },
+    {
+     "project": "Rockland Pride Center, Nyack NY",
+     "reason": "use note on the drawings"
+    },
+    {
+     "project": "275 Concord, River Edge NJ",
+     "reason": "use note on the drawings"
+    },
+    {
+     "project": "55 Catherine Street, Nyack NY",
+     "reason": "use note on the drawings"
+    },
+    {
+     "project": "Two Rockford IL school sets (23-16, 24-29)",
+     "reason": "title block forbids use without permission"
+    },
+    {
+     "project": "NJSEA Lyndhurst NJ",
+     "reason": "use note or mark on the drawings"
+    },
+    {
+     "project": "Graham Center, Florida International University",
+     "reason": "use note or mark on the drawings"
+    },
+    {
+     "project": "A restaurant in Placerville CA",
+     "reason": "use note or mark on the drawings"
+    },
+    {
+     "project": "Old Bridge NJ service centre",
+     "reason": "use for other purposes forbidden"
+    },
+    {
+     "project": "Three US military sets",
+     "reason": "marked for official use only or controlled; deleted at once"
+    }
+   ],
+   "publishers_left_out_for_their_terms": [
+    "Centre Wellington ON",
+    "City of Delta BC",
+    "City of Edmonton AB (engagement site)",
+    "City of Somerville MA",
+    "City of New Bedford MA",
+    "Borough of Waldwick NJ",
+    "San Francisco Planning (as a precaution)"
+   ]
+  },
+  "order": "drawings chosen and pages fixed, answer keys and room measurements locked, code locked (SHA-256), then both versions scored once",
+  "results": [
+   "Held-Out-Heights-0239.csv",
+   "Held-Out-Rooms-0239.csv",
+   "Held-Out-Ceiling-Heights-0239.csv",
+   "Held-Out-Clicks-0239.csv"
+  ],
+  "status_change": "these projects are development data from now on",
+  "packages": [
+   {
+    "file": "f1-002.pdf",
+    "project": "The Gateway Townhomes, 772 & 774 Dominion Road, Esquimalt",
+    "location": "Esquimalt, British Columbia",
+    "category": "townhouse",
+    "units": "both",
+    "pages": 6,
+    "keyed_pages": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "url": "https://www.esquimalt.ca/sites/default/files/docs/business-development/developments/DVP00127.pdf",
+    "sha256": "f3a8bb2334189668206f14bf70d8fe207e4e1020b0768a8e1b5a3b5bfdde0bc7"
+   },
+   {
+    "file": "f1-004.pdf",
+    "project": "15 Clarence Street Townhomes, Gananoque",
+    "location": "Gananoque, Ontario",
+    "category": "townhouse",
+    "units": "both",
+    "pages": 5,
+    "keyed_pages": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "url": "https://s3.ca-central-1.amazonaws.com/gananoque.ca/s3fs-public/meetings/supporting-materials/DP%20-%20Final%20-%20Textron%20Townhomes.pdf",
+    "sha256": "c61d4124b88d79a148ac47b20bf19181d487d554c50d270f27f9c1aced48eaa9"
+   },
+   {
+    "file": "f1-010.pdf",
+    "project": "Jenkins Road house with suite (RA000494), Nanaimo",
+    "location": "Nanaimo, British Columbia",
+    "category": "single-family",
+    "units": "imperial",
+    "pages": 1,
+    "keyed_pages": [
+     1
+    ],
+    "url": "https://www.nanaimo.ca/whatsbuilding/Files/RA000494/ra494%20Plan_Preliminary%20Building%20Plans.pdf",
+    "sha256": "4b2946a062daf6cdcbea1ced43149075737ee9b6ef0fecff10cb81fa58566070"
+   },
+   {
+    "file": "f1-018.pdf",
+    "project": "Supertech Auto Group, 4319/4321 Boban Drive (DP001388), Nanaimo",
+    "location": "Nanaimo, British Columbia",
+    "category": "industrial",
+    "units": "both",
+    "pages": 13,
+    "keyed_pages": [
+     3,
+     4,
+     6,
+     7,
+     8,
+     10,
+     11,
+     13
+    ],
+    "url": "https://www.nanaimo.ca/whatsbuilding/Files/DP001388/Delegated%20Approval%20Package%20dp1388.pdf",
+    "sha256": "3aee679b7caf4cbd17ee287ca59efc6da293d8f7d2420426e03bef1ab4e9d184"
+   },
+   {
+    "file": "f1-019.pdf",
+    "project": "3397 Tunnah Road townhouses (DP001392), Nanaimo",
+    "location": "Nanaimo, British Columbia",
+    "category": "townhouse",
+    "units": "both",
+    "pages": 24,
+    "keyed_pages": [
+     7,
+     9,
+     10,
+     13,
+     14,
+     16,
+     17,
+     18
+    ],
+    "url": "https://www.nanaimo.ca/whatsbuilding/Files/DP001392/Delegated%20Approval%20Package%20dp1392.pdf",
+    "sha256": "739b6f21cfae7655950682c6c06aea4ea6ee470a7899b90cd30b18d81525aa96"
+   },
+   {
+    "file": "f2-005.pdf",
+    "project": "3 Waldron Avenue, Nyack",
+    "location": "Nyack, New York, USA",
+    "category": "single-family",
+    "units": "imperial",
+    "pages": 11,
+    "keyed_pages": [
+     1,
+     3,
+     4,
+     5,
+     8,
+     9,
+     10,
+     11
+    ],
+    "url": "https://evocloud-prod3-public.s3.us-east-2.amazonaws.com/meetings/21/attachments/10726.pdf",
+    "sha256": "1bbd113e70312f1f528353e0be9919909e5d9021f971d9ba6314998216fd731c"
+   },
+   {
+    "file": "f2-017.pdf",
+    "project": "O'Neill Residence, 164 High Avenue, Nyack",
+    "location": "Nyack, New York, USA",
+    "category": "single-family",
+    "units": "imperial",
+    "pages": 17,
+    "keyed_pages": [
+     2,
+     5,
+     7,
+     11,
+     12,
+     13,
+     16,
+     17
+    ],
+    "url": "https://evocloud-prod3-public.s3.us-east-2.amazonaws.com/meetings/21/attachments/9799.pdf",
+    "sha256": "970e32b156ad03d62cadfff03971a71d31730f3a3728234cb9c4c3b8c77ca60e"
+   },
+   {
+    "file": "f2-009.pdf",
+    "project": "36 Tamalpais Road, Fairfax",
+    "location": "Fairfax, California, USA",
+    "category": "single-family",
+    "units": "imperial",
+    "pages": 23,
+    "keyed_pages": [
+     1,
+     4,
+     5,
+     12,
+     17,
+     18,
+     22,
+     23
+    ],
+    "url": "https://storage.googleapis.com/proudcity/fairfaxca/2025/07/Item-1-36-Tamalpais.pdf",
+    "sha256": "1dac20652cdd6ef88b2fa6f4b1eb003764a4caf85013e2e2da87a1b7cb9e608d"
+   },
+   {
+    "file": "f2-012.pdf",
+    "project": "131 Bothin Road, Fairfax",
+    "location": "Fairfax, California, USA",
+    "category": "single-family",
+    "units": "imperial",
+    "pages": 21,
+    "keyed_pages": [
+     1,
+     4,
+     5,
+     7,
+     13,
+     14,
+     15,
+     21
+    ],
+    "url": "https://storage.googleapis.com/proudcity/fairfaxca/2025/05/Agenda-Item-2-131-Bothin-Road.pdf",
+    "sha256": "8622d6d4294350862c2ba6c614acc53bb10f687193a6659d5a1fdd920780fb4f"
+   },
+   {
+    "file": "f2-025.pdf",
+    "project": "Bernard Residence, 104 Stanley Avenue, Nutley",
+    "location": "Nutley, New Jersey, USA",
+    "category": "single-family",
+    "units": "imperial",
+    "pages": 18,
+    "keyed_pages": [
+     1,
+     8,
+     10,
+     11,
+     14,
+     16,
+     17,
+     18
+    ],
+    "url": "https://evogov.s3.us-west-2.amazonaws.com/meetings/20/attachments/20103.pdf",
+    "sha256": "58201d718828d3667e308abf848b946edfbe318af3f4e6de3b4dd619a1fd9468"
+   },
+   {
+    "file": "f2-026.pdf",
+    "project": "Thomas Residence, 962 Wagon Wheel, McCall",
+    "location": "McCall, Idaho, USA",
+    "category": "single-family",
+    "units": "imperial",
+    "pages": 91,
+    "keyed_pages": [
+     49,
+     51,
+     53,
+     57,
+     58,
+     59,
+     61,
+     63
+    ],
+    "url": "https://evogov.s3.us-west-2.amazonaws.com/meetings/141/attachments/17895.pdf",
+    "sha256": "d9e6b800fdb8e74e68ddfeacfe73978f8dc23a46469658912e95793a3a34ffc5"
+   },
+   {
+    "file": "f2-042.pdf",
+    "project": "110 Ray Street, Shepherdstown",
+    "location": "Shepherdstown, West Virginia, USA",
+    "category": "single-family",
+    "units": "imperial",
+    "pages": 45,
+    "keyed_pages": [
+     37,
+     38,
+     39,
+     40,
+     41,
+     42
+    ],
+    "url": "https://evocloud-prod3-public.s3.us-east-2.amazonaws.com/meetings/104/attachments/d75b8eb1df0a4f2b8fab2c3e745ea090.pdf",
+    "sha256": "477397586f63bf8e63ea87dfc290c147cbdfd00ce2ad5567ca86f51f89e37e03"
+   },
+   {
+    "file": "f2-041.pdf",
+    "project": "Carnation Townhomes, Carnation WA",
+    "location": "Carnation, Washington, USA",
+    "category": "townhouse",
+    "units": "imperial",
+    "pages": 16,
+    "keyed_pages": [
+     1,
+     4,
+     5,
+     6,
+     8,
+     11,
+     13,
+     15
+    ],
+    "url": "https://storage.googleapis.com/proudcity/carnationwa/2025/09/Exhibit-B-Carnation-Townhomes-Site-Development-Design-Review-Plans-Part-1.pdf",
+    "sha256": "725fc5fd8eb9d810383f74ff3cd5fd3ced92e5bd885fd5bf6ede7deaad346298"
+   },
+   {
+    "file": "f2-051.pdf",
+    "project": "6713 Atlantic Avenue townhouse, Ventnor",
+    "location": "Ventnor City, New Jersey, USA",
+    "category": "townhouse",
+    "units": "imperial",
+    "pages": 5,
+    "keyed_pages": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "url": "https://evogov.s3.us-west-2.amazonaws.com/meetings/171/attachments/11922.pdf",
+    "sha256": "498e26afb95d93b6f05e903a85f3123730df1668df1ec8c4b464b89c3cc1d87c"
+   },
+   {
+    "file": "f3-003.pdf",
+    "project": "Upgrade Pharmacy 18, Minneapolis VA Medical Center (618-16-120)",
+    "location": "1 Veterans Drive, Minneapolis, MN 55417, USA",
+    "category": "school/institutional",
+    "units": "imperial",
+    "pages": 29,
+    "keyed_pages": [
+     1,
+     3,
+     4,
+     6,
+     8,
+     10,
+     13,
+     24
+    ],
+    "url": "https://imlive.s3.amazonaws.com/Federal%20Government/ID63785762582680947632624639430686996859/36E77619R0073-0001003.pdf",
+    "sha256": "5404bf01df22f9dff3db4b5bc8dcf66d075359210fb82bd916f0b329b367da20"
+   },
+   {
+    "file": "f3-009.pdf",
+    "project": "Culpeper National Cemetery Public Restroom Improvements",
+    "location": "Culpeper, VA, USA",
+    "category": "commercial office",
+    "units": "imperial",
+    "pages": 10,
+    "keyed_pages": [
+     1,
+     2,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10
+    ],
+    "url": "https://imlive.s3.amazonaws.com/Federal%20Government/ID231944787275960301652044458472799008262/36C78619R0043-004.pdf",
+    "sha256": "d5036acd6ba4c2dac6d778daccac4a6b60e8e2690b42a33d38c183bdf1a0706f"
+   },
+   {
+    "file": "f3-011.pdf",
+    "project": "military building (name withheld)",
+    "location": "USA",
+    "category": "school/institutional",
+    "units": "imperial",
+    "pages": 12,
+    "keyed_pages": [],
+    "url": "not published: drawings of a military building",
+    "sha256": "50d3c1ae90a03344fdcda5980057154cac95f783f4bc78d171aae50d991ff058"
+   },
+   {
+    "file": "f3-016.pdf",
+    "project": "Auburn High School Auditorium HVAC Renovation",
+    "location": "5110 Auburn Street, Rockford, IL 61101, USA",
+    "category": "school/institutional",
+    "units": "imperial",
+    "pages": 40,
+    "keyed_pages": [
+     8,
+     14,
+     16,
+     19,
+     21,
+     23,
+     28,
+     31
+    ],
+    "url": "https://core-docs.s3.us-east-1.amazonaws.com/documents/asset/uploaded_file/4629/rps/4532354/24-03_Bid_Pt._Three.pdf",
+    "sha256": "065a42cbb22e7425d025002fe6deb560c6a92dccdcf9c6a1155f3fee8d7b7b26"
+   },
+   {
+    "file": "f3-019.pdf",
+    "project": "military building (name withheld)",
+    "location": "Japan",
+    "category": "industrial",
+    "units": "metric",
+    "pages": 57,
+    "keyed_pages": [],
+    "url": "not published: drawings of a military building",
+    "sha256": "b8564423804e81f1fd2164f010bbcf6bdb16a3b8055cdc249807c3edf570742c"
+   },
+   {
+    "file": "f3-021.pdf",
+    "project": "Pinewood Bowl Phase 3 Package B Concession/Light Towers",
+    "location": "3403 W Van Dorn Street, Lincoln, NE, USA",
+    "category": "retail/restaurant",
+    "units": "imperial",
+    "pages": 26,
+    "keyed_pages": [
+     7,
+     8,
+     13,
+     14,
+     17,
+     19,
+     22,
+     25
+    ],
+    "url": "https://imlive.s3.amazonaws.com/Lincoln/ID35031699363612995977231639880497612556/21-150%20Pinewood%20Bowl%20Phase%203_Package%20B_Concession-Light%20Towers_6-2-21.pdf",
+    "sha256": "ae88f213acd85a6a69249315af3a43e8cd64a8f3a6187403af48244a10735c41"
+   },
+   {
+    "file": "f3-026.pdf",
+    "project": "Estes Elementary PEP Restrooms Upfit",
+    "location": "275 Overlook Road, Asheville, NC 28803, USA",
+    "category": "school/institutional",
+    "units": "imperial",
+    "pages": 9,
+    "keyed_pages": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     8,
+     9
+    ],
+    "url": "https://core-docs.s3.amazonaws.com/documents/asset/uploaded_file/3100/BCS/2165639/25-14_CORRECTED_DRAWINGS_Restroom_Renovations_WWEESPEP_061814.pdf",
+    "sha256": "f265d4af20a0d7bb8ddbbcae17580eaabbe13b5a3662c0ae2afad36e6346d44b"
+   },
+   {
+    "file": "f3-028.pdf",
+    "project": "Food Lab at Owen Middle School",
+    "location": "730 Old US 70 Road, Swannanoa, NC, USA",
+    "category": "school/institutional",
+    "units": "imperial",
+    "pages": 6,
+    "keyed_pages": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "url": "https://core-docs.s3.amazonaws.com/documents/asset/uploaded_file/3100/BCS/2163010/DRAWINGS_for_RFP__66-18.pdf",
+    "sha256": "9ed1109439f35d4d67e70b44e3d166008dbc229069db7470ff4d5fce6e434e5b"
+   },
+   {
+    "file": "f3-031.pdf",
+    "project": "military building (name withheld)",
+    "location": "South Korea",
+    "category": "school/institutional",
+    "units": "both",
+    "pages": 2,
+    "keyed_pages": [],
+    "url": "not published: drawings of a military building",
+    "sha256": "208ef6813a2a05a82df02e2b038b1a9c3c57f02cd377e511e544246f43f08a82"
+   },
+   {
+    "file": "g1-004-1.pdf",
+    "project": "Construct Replacement CLC - Long Term Rehab, Buildings 204 & 205, Lexington VA Healthcare System, 2250 Leestown Road (VA project 596-333)",
+    "location": "Lexington, Kentucky, USA",
+    "category": "school/institutional",
+    "units": "imperial",
+    "pages": 28,
+    "keyed_pages": [
+     7,
+     19,
+     20
+    ],
+    "url": "https://imlive.s3.amazonaws.com/Federal%20Government/ID69667425761550912918265972087336762030/Rev%20Drawings%20pp%201-28%20(19009%20CLC%20Phase%202).pdf",
+    "sha256": "71d484556ab73989f1320c51f961720cb9bc0fa78bcb9fda98651d8c54402517"
+   },
+   {
+    "file": "g1-004.pdf",
+    "project": "Construct Replacement CLC - Long Term Rehab, Buildings 204 & 205, Lexington VA Healthcare System, 2250 Leestown Road (VA project 596-333)",
+    "location": "Lexington, Kentucky, USA",
+    "category": "school/institutional",
+    "units": "imperial",
+    "pages": 32,
+    "keyed_pages": [
+     10,
+     15,
+     20,
+     30,
+     31
+    ],
+    "url": "https://imlive.s3.amazonaws.com/Federal%20Government/ID69667425761550912918265972087336762030/Rev%20Drawings%20pp%2029-60%20(19009%20CLC%20Phase%202).pdf",
+    "sha256": "51128c9c90c3ac01f42e77d95b809ba6f9a8085b30c12806aaaed051f22d21e5"
+   },
+   {
+    "file": "g1-001-3.pdf",
+    "project": "military building (name withheld)",
+    "location": "USA",
+    "category": "school/institutional",
+    "units": "imperial",
+    "pages": 97,
+    "keyed_pages": [],
+    "url": "not published: drawings of a military building",
+    "sha256": "2c7dddcc80f717989c2ccc06acb88c43c78c1f5b416710e72b72f732b7653860"
+   },
+   {
+    "file": "g1-001-4.pdf",
+    "project": "military building (name withheld)",
+    "location": "USA",
+    "category": "school/institutional",
+    "units": "imperial",
+    "pages": 92,
+    "keyed_pages": [],
+    "url": "not published: drawings of a military building",
+    "sha256": "9f2e1811912923951f92d8732432016d9c59a33a832ec1765ec65d1ba015a574"
+   },
+   {
+    "file": "g1-002-2.pdf",
+    "project": "military building (name withheld)",
+    "location": "USA",
+    "category": "apartment",
+    "units": "imperial",
+    "pages": 157,
+    "keyed_pages": [],
+    "url": "not published: drawings of a military building",
+    "sha256": "c03bfcc2578d48853a071fd7a67907bd2af80e876df57827591480d179c97308"
+   },
+   {
+    "file": "g1-002.pdf",
+    "project": "military building (name withheld)",
+    "location": "USA",
+    "category": "apartment",
+    "units": "imperial",
+    "pages": 37,
+    "keyed_pages": [],
+    "url": "not published: drawings of a military building",
+    "sha256": "7d203545e2709ab9ae959d45686ea5d5fef3e178f3f3c7050bf060d03952f005"
+   },
+   {
+    "file": "g1-036.pdf",
+    "project": "The Lofts at Black Birch, Community Center Redevelopment, 10 Banner Road, East Haddam CT",
+    "location": "East Haddam, Connecticut, USA",
+    "category": "apartment",
+    "units": "imperial",
+    "pages": 16,
+    "keyed_pages": [
+     2,
+     3,
+     5,
+     7,
+     8,
+     10,
+     12,
+     16
+    ],
+    "url": "https://evocloud-prod3-public.s3.us-east-2.amazonaws.com/meetings/11/attachments/3986.pdf",
+    "sha256": "be2c4ab45a497e061cb96e82d68e3285279482e5f3a5c502c8259913d92ed1ae"
+   },
+   {
+    "file": "g1-045.pdf",
+    "project": "Harrigan Centennial Hall Renewal, 330 Harbor Drive, Sitka AK",
+    "location": "Sitka, Alaska, USA",
+    "category": "school/institutional",
+    "units": "imperial",
+    "pages": 236,
+    "keyed_pages": [
+     106,
+     108,
+     109,
+     113,
+     114,
+     116,
+     125,
+     128
+    ],
+    "url": "https://evogov.s3.amazonaws.com/182/media/190219.pdf",
+    "sha256": "19643bfbcd771fb96dd72a6a8f878751c32af00375fbdc642659ae480b5e98af"
+   },
+   {
+    "file": "g1-014.pdf",
+    "project": "Renovate B-500, 1st Floor Canteen, West Los Angeles VA (36C25818Q0301)",
+    "location": "Los Angeles, California, USA",
+    "category": "retail/restaurant",
+    "units": "imperial",
+    "pages": 21,
+    "keyed_pages": [
+     1,
+     2,
+     4,
+     6,
+     7,
+     11,
+     13,
+     17
+    ],
+    "url": "https://imlive.s3.amazonaws.com/Federal%20Government/ID7101969647595541881685239007304505598/36C25818Q0301-002.pdf",
+    "sha256": "0405b284aa16c31274101e969aa288ca185a0d5e3fdc283db36807edaa4696c3"
+   },
+   {
+    "file": "g2-001.pdf",
+    "project": "Valley Spring Family Apartments, 103 N Main Street / 41 N Madison Avenue, Spring Valley NY",
+    "location": "Spring Valley, New York, USA",
+    "category": "apartment",
+    "units": "imperial",
+    "pages": 72,
+    "keyed_pages": [
+     8,
+     9,
+     10,
+     12,
+     13,
+     14,
+     60,
+     62
+    ],
+    "url": "https://evocloud-prod3-public.s3.us-east-2.amazonaws.com/meetings/58/agendas/1002.pdf",
+    "sha256": "c1b10a677bb3a8a36534f7fc4c67dfebbacb94a074a885c7b7062ac37d299bb1"
+   },
+   {
+    "file": "g2-003.pdf",
+    "project": "Carri Residence, 10 Seastrand, Dewey Beach DE",
+    "location": "Dewey Beach, Delaware, USA",
+    "category": "townhouse",
+    "units": "imperial",
+    "pages": 9,
+    "keyed_pages": [
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "url": "https://evocloud-prod3-public.s3.us-east-2.amazonaws.com/meetings/40/attachments/21191.pdf",
+    "sha256": "0495add44890639fad4e84c7246dc5cee17c33816b585d12960b6bbdb8c14d36"
+   },
+   {
+    "file": "g2-020.pdf",
+    "project": "Ancillary dwelling, 10 Llewellyn Way, Two Rocks WA (DA2024/1477)",
+    "location": "Two Rocks (City of Wanneroo), Western Australia, Australia",
+    "category": "single-family",
+    "units": "metric",
+    "pages": 7,
+    "keyed_pages": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "url": "https://hdp-au-prod-app-wan-yoursay-files.s3.ap-southeast-2.amazonaws.com/6717/3320/6898/DA2024_1477_-_Advertising_Copy.PDF",
+    "sha256": "f3c2d5f11f474e1e0d1e60caa277d05037ae98397c8cbf271f449bc94b1aca3b"
+   },
+   {
+    "file": "g2-021.pdf",
+    "project": "Single house, Lot 645 (22) Caricature Street, Alkimos WA (DA2026/159)",
+    "location": "Alkimos (City of Wanneroo), Western Australia, Australia",
+    "category": "single-family",
+    "units": "metric",
+    "pages": 5,
+    "keyed_pages": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "url": "https://hdp-au-prod-app-wan-yoursay-files.s3.ap-southeast-2.amazonaws.com/7517/7457/0970/DA2026159_-_Site_Plan_-_Single_House_-_22_Caricature_Street_ALKIMOS.PDF",
+    "sha256": "939fd6e9f6d45edba8d2747ba8cbfb0e5a2eb62e5bbb8a41978697fe5bf5dfff"
+   },
+   {
+    "file": "g2-023.pdf",
+    "project": "Development at Corballis, Donabate (LRD, Aledo Donabate Ltd)",
+    "location": "Donabate, Co. Dublin, Ireland",
+    "category": "townhouse",
+    "units": "metric",
+    "pages": 1,
+    "keyed_pages": [
+     1
+    ],
+    "url": "https://planningapplication.s3.eu-west-1.amazonaws.com/projects/1102/documents/0921-P-LRD-H-P1-100%20-%20House%20Type%20P1%20(End%20Terrace)%20Plans,%20Elevations%20&%20Sections.pdf",
+    "sha256": "20eaddc680057dba07def56ac8001b99b768c1b4bba25921e995e41edb7730e2"
+   },
+   {
+    "file": "g2-024.pdf",
+    "project": "Development at Corballis, Donabate (LRD, Aledo Donabate Ltd)",
+    "location": "Donabate, Co. Dublin, Ireland",
+    "category": "townhouse",
+    "units": "metric",
+    "pages": 1,
+    "keyed_pages": [
+     1
+    ],
+    "url": "https://planningapplication.s3.eu-west-1.amazonaws.com/projects/1102/documents/0921-P-LRD-H-W-100%20-%20House%20Type%20W%20(End%20Terrace%20Split%20Level)%20Plans%20&%20Section.pdf",
+    "sha256": "4b8ac7c33d21a64347b2a3dc444720ff068aac0be9ce5028e26b80b86fd1195f"
+   },
+   {
+    "file": "g2-025.pdf",
+    "project": "Leixlip Demesne LRD, Block C (12-unit, 3-storey apartments/duplexes)",
+    "location": "Leixlip, Co. Kildare, Ireland",
+    "category": "apartment",
+    "units": "metric",
+    "pages": 1,
+    "keyed_pages": [
+     1
+    ],
+    "url": "https://planningapplication.s3.eu-west-1.amazonaws.com/projects/1096/documents/21026%20-%20Leixlip%20Demesne%20-%20PL28%20-%20Block%20C%20-%20Roof%20Plan%20&%20Section.pdf",
+    "sha256": "48afb018db94062dde24febd35dff7172176e86a6509ec1e8d98af96fc5a3886"
+   },
+   {
+    "file": "g2-027.pdf",
+    "project": "Leixlip Demesne LRD, Block C (12-unit, 3-storey apartments/duplexes)",
+    "location": "Leixlip, Co. Kildare, Ireland",
+    "category": "apartment",
+    "units": "metric",
+    "pages": 1,
+    "keyed_pages": [
+     1
+    ],
+    "url": "https://planningapplication.s3.eu-west-1.amazonaws.com/projects/1096/documents/21026%20-%20Leixlip%20Demesne%20-%20PL26%20-%20Block%20C%20-%20Ground%20Floor%20Plan.pdf",
+    "sha256": "500f30452b2ef712eb3bf4f53898a03d68c8a7d63cc77a4804d5def95a754390"
+   },
+   {
+    "file": "g2-031.pdf",
+    "project": "Leixlip Demesne LRD, Block C (12-unit, 3-storey apartments/duplexes)",
+    "location": "Leixlip, Co. Kildare, Ireland",
+    "category": "apartment",
+    "units": "metric",
+    "pages": 1,
+    "keyed_pages": [
+     1
+    ],
+    "url": "https://planningapplication.s3.eu-west-1.amazonaws.com/projects/1096/documents/21026%20-%20Leixlip%20Demesne%20-%20PL27%20-%20Block%20C%20-%20First%20%26%20Second%20Floor%20Plans.pdf",
+    "sha256": "d6610ea8acd1d58e3a7dfc175f056975c428e04ae26e8e38a5d84ff138624c0d"
    }
   ]
  }

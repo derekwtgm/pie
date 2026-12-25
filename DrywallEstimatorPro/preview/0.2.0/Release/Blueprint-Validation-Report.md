@@ -1,8 +1,130 @@
-# Drywall Estimator Pro 0.2.3.8 / Blueprint validation report
+# Drywall Estimator Pro 0.2.3.9 / Blueprint validation report
 
-Part 1 is the new test of 0.2.3.8. Parts 2 to 4 are the 0.2.3.7, 0.2.3.6 and 0.2.3.5 tests. Part 5 is the 0.2.3.3 report, kept for its OCR, cross-sheet, geometry and speed results, which were not measured again.
+Part 1 is the new test of 0.2.3.9. Parts 2 to 5 are the 0.2.3.8, 0.2.3.7, 0.2.3.6 and 0.2.3.5 tests. Part 6 is the 0.2.3.3 report, kept for its OCR, cross-sheet, geometry and speed results, which were not measured again.
 
-## Part 1: 0.2.3.8 on drawings it had never seen
+## Part 1: 0.2.3.9 on drawings it had never seen
+
+**Summary.**
+- **Ceiling heights from other sheets.** 29 of 165 rooms with a printed ceiling height got it (0.2.3.8: 16). 3 got a wrong height, and 2 got one although none is printed for them (0.2.3.8: none). All 18 new offers start unticked. Only 4 of the 18 are for drywall ceilings, and 11 are for acoustic tile.
+- **Pick height (new).** A click on a printed ceiling height filled in the right one in 61 of 71 cases, on a bulkhead in 8 of 11 and on a wall height in 6 of 8. No misread number was filled in. But 16 of the 103 values it filled in are elevations or storey heights, not the height of a room, and the window gives no special warning.
+- **Rooms.** No better and no worse than 0.2.3.8. Find room was within 10% of the area on 62 of 87 rooms in both versions, Scan building on 52 (51). The new bathroom warnings found nothing here.
+- **Frames.** On 8 plans the frames took away 115 of 263 outlines, and none of the 115 was a room of the framed floor plan.
+- **Heights printed as text with a value.** 160 of 379 found (42.2%; 0.2.3.8: 155, 40.9%). None of the 8 printed wall heights was found.
+- The accuracy targets for walls (80%), ceilings (85%) and area (5%) are still missed.
+- All references are Level C: prepared by AI and checked by a second AI pass. No estimator has verified them.
+
+**How it was run.**
+- 35 projects (41 PDF files, 1,301 pages), new to this work: 24 from the US, 5 from Canada, 2 from Australia, 2 from Ireland, and one each from Japan and South Korea. 25 are in feet and inches, 5 in metric units and 5 in both. 10 are houses, 9 schools and other public buildings, 7 townhouses, 4 apartment buildings, and 5 are industrial, retail or office buildings.
+- Before any run, more drawings were left out because their site or title block limits how they may be used. They are named in Blueprint-Test-Manifest.json. For the same reason the drawings of UBC, Somerville, New Bedford, Winnipeg, Calgary, Surrey, Salmon Arm and CanadaBuys are no longer used in development.
+- For each project, the 8 pages with the lowest SHA-256 of the page label were chosen, the same rule as for 0.2.3.5 to 0.2.3.8: 240 pages.
+- AI readers listed the height statements without seeing the app or its results. A second AI pass made 8 corrections. The key holds 1,225 statements. 1,075 of them are about walls, ceilings or levels. 379 of these, in 23 files, are text in the PDF with a value and make up the main score.
+- 87 rooms on 24 plans were measured twice, independently. The two areas never differed by more than 2.2%.
+- New: 240 rooms on 42 plans were read for their ceiling height, on whatever sheet it is printed. 165 have one and 75 have none. Two readers agree on all of them; 4 more rooms on which they differ were left out.
+- New: 291 places to click, taken from the key by a fixed rule: 245 printed values, and 46 words that are no height.
+- New: the scan was also run with the frame that the measurers had drawn around each floor plan.
+- The keys and the code were locked, then both versions were run once. The figures below are those of the locked code.
+- After the test two small things were changed. (1) Pick height now reads a fraction that the PDF stores without its stroke (7'-1 1 2" for 7'-1 1/2"). The locked code left such a fraction out and did not say so. This was found while two odd clicks were looked at. One of the 41 PDFs stores its fractions that way (f2-026, 162 places). Of 60 that were tried, 57 lost the fraction, up to 7/8 of an inch. Now they are read in full, and at the other 3 nothing is filled in, as before. (2) A height from a note about all gypsum board ceilings now says so in its row.
+- Both changes were run on the same drawings again. Every offered ceiling height and every tick stayed the same. 2 of the 291 clicks give another answer: they now fill in the whole number that is printed at that place.
+- Five of the projects are buildings of the US military. The published files name them only by the name of the file, without room names, pages and addresses.
+
+**Heights printed as text with a value.** "Matched" is the share of the app's readings that agree with the key.
+
+| Surface | In the key | Found by 0.2.3.8 | Found by 0.2.3.9 | Matched, 0.2.3.8 | Matched, 0.2.3.9 |
+|---|---|---|---|---|---|
+| Ceilings, bulkheads and slopes | 209 | 77 (36.8%) | 82 (39.2%) | 83.7% | 80.4% |
+| Walls, plates and structure | 33 | 4 (12.1%) | 4 (12.1%) | 80.0% | 80.0% |
+| Levels | 137 | 74 (54.0%) | 74 (54.0%) | 86.0% | 86.0% |
+| All | 379 | 155 (40.9%) | 160 (42.2%) | 84.7% | 82.9% |
+
+- **Gained 5, lost none.** The five are a note for a whole ceiling plan in f3-003 and four ceiling heights under a room number in g1-002-2. All five are right on the drawing.
+- **By kind:** 43 of 128 room ceilings (0.2.3.8: 38), 1 of 6 acoustic ceilings, 38 of 57 slopes, 3 of 6 plates, 1 of 19 heights of structure, 61 of 103 level marks and 13 of 34 floors. None of 8 bulkheads, 7 vaults, 3 notes about an opening to another floor and 8 wall heights. In 8 of the 23 files nothing was found.
+- **Readings that match nothing in the key:** 33 (0.2.3.8: 28). The 5 more are tags on one ceiling plan (f3-003). 2 are tile ceilings that the key files under another name. The other 3 are the undersides of drywall bulkheads that the app calls Ceiling.
+- **Why 101 of the 144 ceiling, bulkhead and wall heights were missed:** 27 are dimension lines with a number and no word beside it. 16 are given in brick courses. 10 are bare heights on a ceiling plan, away from a room number. 9 stand in a room table with the inches as a small raised number. 6 say "minimum ceiling height", which the app leaves out on purpose. 5 are ceiling levels above a datum. The other 28 are rarer forms, such as HEIGHT (TYP), CL @ 2400mm, 1200mm HIGH WALL, a range, or CEILING HEIGHT TO BE 9'.
+- **One new wrong reading** outside the pages of the key: in f3-011 a note about the mounting height of equipment is read as a 10'-0" ceiling for the whole sheet. It reached no room in the test.
+- Counting everything in the key, with drawn or scanned text and statements with no value: 161 of 1,075 (15.0%; 0.2.3.8: 156). Windows text recognition was not used in this test.
+
+**Ceiling heights that reach a room (240 rooms).**
+
+| | 0.2.3.8 | 0.2.3.9 |
+|---|---|---|
+| 165 rooms with a printed ceiling height: the right one offered | 16 | 29 |
+| A wrong one offered | 0 | 3 |
+| Named in the row, not offered | 0 | 1 |
+| Nothing | 149 | 132 |
+| 75 rooms with none printed: a height offered all the same | 0 | 2 |
+| Heights that start ticked, all as printed | 16 | 16 |
+
+- **The 13 new right ones** come from a note for a whole ceiling plan (7) and a tag on it (1) in f3-003, from room numbers on the ceiling plan of g1-004-1 (4), and from the finish schedule of g1-002-2 (1). No room that 0.2.3.8 had right was lost.
+- **All 5 wrong ones are in f3-003.** Its ceiling plan says ALL GYP BD CEILINGS ARE AT 9'-0" A.F.F. UNO. The app offered this height for 11 rooms, and none of them has a new drywall ceiling: 7 have tile at 9'-0", 2 have tile at 8'-0" (their tags were not read), one has an open ceiling and one keeps its old ceiling. The row showed the note, but did not say that it is about gypsum board. It does now. The fifth is 7'-0", the tag of a lowered strip, in a room with tile at 9'-0". That row warns of both.
+- **Most new rows are not about drywall.** Of the 18 new offers 11 are for tile ceilings, 4 for drywall, and one each for a concrete, an open and an old ceiling. The row says that the ceiling may be tile, or shows a tile grid, for 6 of the 11.
+- **One of the right ones repeats a mistake of the drawing.** The finish schedule of g1-002-2 gives 10'-11" for a room in a storey that is 8'-7" from floor to floor. The app does not compare the two.
+- **One ticked height is only the middle of the ceiling.** A bonus room in f2-026 is 8'-0" high in the middle and slopes down to 5'-0" walls on both sides. The row does not mention the slope, in both versions.
+- **Why 132 rooms got nothing:** in 26 the height stands in a note for a whole storey or plan. In 21 the lettering is drawn as lines, so the PDF holds no words. In 19 the tag has a form the app does not know. In 12, all in one project, the app took the floor plan and the ceiling plan for different states of the building, because of the title of a legend. In 12 the height is printed for a typical unit only, or the room number lies outside the outline. In 11 the finish schedule has a form that is not read. In 9 the room number and the height on the ceiling plan were not brought together. In 9 the schedule is in another PDF. In 7 the height is only on a section or in a general note. The last 6 have other reasons.
+- In 17 of the 22 projects with printed ceiling heights no room got one.
+
+**Clicked heights (291 clicks).**
+
+| What was clicked | Clicks | Printed height filled in | Offered as a choice | Not filled in | Another number filled in |
+|---|---|---|---|---|---|
+| Ceiling heights | 71 | 61 | 1 | 9 | 0 |
+| Heights of acoustic ceilings | 6 | 6 | 0 | 0 | 0 |
+| Bulkheads | 11 | 8 | 0 | 3 | 0 |
+| Wall heights | 8 | 6 | 0 | 1 | 1 |
+| Plates and structure | 15 | 4 | 1 | 10 | 0 |
+| Storey heights, floor to floor | 8 | 8 | 0 | 0 | 0 |
+| Steps and floor thicknesses | 12 | 0 | 0 | 11 | 1 |
+| Elevations above a datum | 114 | 8 | 0 | 106 | 0 |
+| Words that are no height | 46 | 0 | 0 | 46 | 0 |
+| All | 291 | 101 | 2 | 186 | 2 |
+
+- **Reading.** No misread number was filled in. In the 2 clicks with another number the place in the answer key is wrong, and the app read what stands there. The same goes for at least 5 of the clicks where nothing was filled in or a choice was offered.
+- **What it did not give.** With the ceilings printed as elevations there are 105 clicks on ceilings, walls and bulkheads. 86 gave the printed value. Of the other 19, 6 are given in brick courses, 5 have the inches as a small raised number, 3 stood on another number, 2 are a range, 2 have three digits and no unit, and 1 is under 3 ft.
+- **Elevations.** 75 of the 114 were refused as a level, 20 are over 60 ft or under 3 ft, and in 11 nothing was read. 8 were filled in like a height, all on one metric house (g2-021): CL 5542 gives 18.2 ft, where the ceiling is 7.9 ft above its floor.
+- **Storey heights.** The 8 are read as printed, but they include the floor, so they are too high for a wall or a ceiling. For these and for the elevations the window only says what it always says: "The app does not know what the number measures."
+- **A mistake on a drawing is taken over.** One kitchen elevation in g2-020 prints 4800 where the drawing shows about 2400.
+
+**Rooms (87).**
+
+| | Find room 0.2.3.8 | Find room 0.2.3.9 | Scan building 0.2.3.8 | Scan building 0.2.3.9 |
+|---|---|---|---|---|
+| Rooms with a result | 81 | 81 | 61 | 63 |
+| Median area error | 3.7% | 3.7% | 2.1% | 2.5% |
+| Within 5% | 48 | 48 | 43 | 43 |
+| Within 10% | 62 | 62 | 51 | 52 |
+| More than 25% off | 14 | 14 | 5 | 6 |
+| More than 25% off, no warning | 3 | 3 | 1 | 1 |
+| 10 to 25% off, no warning | 3 | 2 | 3 | 2 |
+| Warned | 32 | 34 | 18 | 22 |
+| Warned although within 10% | 19 | 20 | 12 | 14 |
+
+For Scan building "warned" means marked as doubtful. "Added by Find room" is not counted as a warning, although the select button never takes such a room.
+
+- **Bathrooms did not improve.** 33 of the 87 rooms are bathrooms, washrooms or locker rooms. Find room cut off 8 of them by more than a tenth. 6 had a warning and 2 did not, exactly as in 0.2.3.8.
+- **New outlines and marks.** 2 rooms have a scan outline that had none: one is 10% too small and one 41%, both marked as doubtful. 24 rooms have none (0.2.3.8: 26). On the 24 plans 312 of 600 outlines are marked (0.2.3.8: 272 of 574). 40 marks are new: 13 stand on an outline that is wrong or only part of a room, 24 on a right one, and 3 could not be decided. 21 of the 24 right ones are rooms that 0.2.3.8 did not show at all.
+- **What else the scan outlines.** 8 of the 24 plans, taken by a fixed rule, were gone through by eye. Of 263 outlines 81 are rooms with a right outline, 75 are rooms with a wrong one or only part of a room, and 107 are no room: title blocks, dimension strips, racks and porches (0.2.3.8: 260, of these 79, 74 and 107). 105 of the 107 are marked as doubtful or say "Added by Find room".
+- **The select button** took 54 outlines on these 8 plans: 45 right ones and 9 that are wrong or only part of a room (0.2.3.8: 56, 11 of them wrong).
+- **The same floor several times.** One page of f3-009 shows the same floor four times. The button took 13 outlines there with 2,506 sq ft. They are only 5 different rooms with about 820 sq ft.
+- **With the frames** the 8 plans have 149 outlines and not 263. 27 of the 115 that are gone were right rooms, but on other plans of the same page. The button took 39 outlines, 6 of them wrong. On all 24 plans there are 356 outlines and not 600, and the scan took 41 seconds and not 70. The 87 measured rooms came out the same with and without frames.
+- **The mistakes of Find room,** in the 25 rooms that are more than 10% off or have no result: in 5 a tub, shower or toilet stall was left out. In 4 the outline ran out through a door or an open side. 4 were refused because of furniture, notes, floor hatch or grey walls, and 2 because of slanted walls. 3 stopped at a printed name, a dimension or a grid line, and 2 at tile lines or a counter. 2 took in a closet, 1 left out part of a stair, and 2 come from the test itself (see below).
+
+**The silent errors.** Each was looked at on the drawing afterwards.
+
+| Room | Find room | Scan building | What happened |
+|---|---|---|---|
+| Bath (front), f2-051 | -39% | no outline | The shower and a strip at the door were left out |
+| Room 2 of f3-019 (name withheld) | -35% | no outline | A washroom without the shower room beside it. The plan measures the two apart, the answer key together |
+| Room 4 of f3-019 (name withheld) | -26% | -26% | A stair without one of its flights and a passage |
+| Bedroom at the right, g2-001 | +20% | no outline | Find room refused the click in this bedroom. The test clicked again a little beside it and got the bedroom next door |
+| Bedroom (rear), f2-051 | +10% | +15% | Find room took in the built-in closet, Scan building the elevator shaft |
+| Bedroom, g2-020 | within 10% | +12% | Scan building took in the closet |
+
+All of these are the same in 0.2.3.8. That version had one more: a bedroom with its closets in f1-004, 12% too large. It has a warning now.
+
+**Compared with development.** On the 209 rooms used while making the changes, Find room has 126 within 5% (60%) and Scan building 112 (54%). Here it was 48 and 43 of 87 (55% and 49%). Find room outlines that are more than 10% off with no warning went from 11 to 3 there, and from 6 to 5 here. Of 87 rooms there with a printed ceiling height 27 got the right one (31%) and none a wrong one. Here 29 of 165 did (18%), and 3 got a wrong one. Clicks did as well here as there. With those printed as elevations, 66 of 80 ceilings gave the right number (there 239 of 291), and 6 of 8 walls (67 of 83). Expect the lower figures on your own jobs.
+
+Files: Held-Out-Heights-0239.csv, Held-Out-Rooms-0239.csv, Held-Out-Ceiling-Heights-0239.csv, Held-Out-Clicks-0239.csv, and Blueprint-Test-Manifest.json for the source of each drawing.
+
+## Part 2: 0.2.3.8 on drawings it had never seen
 
 **Summary.**
 - Scan building: 43 of 100 rooms within 5% of the area (0.2.3.7: 23), and 74 rooms with an outline (60). More than 25% off and not marked as doubtful: 1 (0). That one was added by Find room, so the select button never takes it.
@@ -83,7 +205,7 @@ For Scan building "warned" means marked as doubtful. "Added by Find room" is not
 
 Files: Held-Out-Heights-0238.csv, Held-Out-Rooms-0238.csv, and Blueprint-Test-Manifest.json for the source of each drawing.
 
-## Part 2: 0.2.3.7 on drawings it had never seen
+## Part 3: 0.2.3.7 on drawings it had never seen
 
 **Summary.**
 - Heights printed as text with a value: 190 of 462 found (41.1%). 0.2.3.6 found 162 (35.1%) on the same pages. None that 0.2.3.6 found was lost.
@@ -158,7 +280,7 @@ Without the CanadaBuys projects, 62 rooms: Find room 29 within 5% (0.2.3.6: 25) 
 
 Files: Held-Out-Heights-0237.csv, Held-Out-Rooms-0237.csv, and Blueprint-Test-Manifest.json for the source of each drawing.
 
-## Part 3: 0.2.3.6 on drawings it had never seen
+## Part 4: 0.2.3.6 on drawings it had never seen
 
 **Summary.**
 - Heights printed as text with a value: 111 of 383 found (29.0%). 0.2.3.5 found 79 (20.6%) on the same pages. 14 of the 32 extra finds are roof slopes.
@@ -221,7 +343,7 @@ Files: Held-Out-Heights-0237.csv, Held-Out-Rooms-0237.csv, and Blueprint-Test-Ma
 
 Files: Held-Out-Heights-0236.csv, Held-Out-Rooms-0236.csv, and Blueprint-Test-Manifest.json for the source of each drawing.
 
-## Part 4: 0.2.3.5 on drawings it had never seen
+## Part 5: 0.2.3.5 on drawings it had never seen
 
 **Summary.**
 - Heights printed as text with a value: 57 of 286 found (19.9%). 0.2.3.4 found 36 (12.6%) on the same pages.
