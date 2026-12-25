@@ -526,17 +526,17 @@ public static class CeilingTags
     {
         (List<Seg> Horizontal, List<Seg> Slanted)? drawn = null;
         HashSet<Pt>? placed = null;
+        List<(RoomMark Room, TextPiece Height)>? stacked = null;
+        List<Seg>? filled = null;
         // The linework of a page takes time to read: once is enough for all its tags.
         IReadOnlyList<Seg>? all = null;
         IReadOnlyList<Seg> Lines() => all ??= strokes();
         foreach (var l in lines)
-            if (CeilingNotes.Read(page, Vertical.Normal(l.Text), sheet, l.Text.Trim(), true) is { } tag && !known.Any(n => n.Page == page && n.At == l.At) && !CeilingNotes.Explained(tag, l, lines)) yield return tag with { At = l.At, Pointed = Drywall(tag) && Points(l, null, Lines()) };
+            if (CeilingNotes.Read(page, Vertical.Normal(l.Text), sheet, l.Text.Trim(), true) is { } tag && !known.Any(n => n.Page == page && n.At == l.At) && !CeilingNotes.Explained(tag, l, lines)) yield return At(tag with { At = l.At }, tag.Surface is "Ceiling" or "Acoustic" ? PointsAt(l, null, Lines()) : null);
         foreach (var v in Vertical.JoinFractions(lines))
         {
             if (v.Text.Length > 16 || v.H <= 0 || v.W <= v.H || Height.Match(Vertical.Normal(v.Text)) is not { Success: true } m) continue;
-            decimal feet = m.Groups["mm"].Success ? int.Parse(m.Groups["mm"].Value, CultureInfo.InvariantCulture) / 304.8m
-                : int.Parse(m.Groups["ft"].Value, CultureInfo.InvariantCulture) + (int.Parse(m.Groups["in"].Value, CultureInfo.InvariantCulture)
-                    + (m.Groups["n"].Success ? decimal.Parse(m.Groups["n"].Value, CultureInfo.InvariantCulture) / int.Parse(m.Groups["d"].Value, CultureInfo.InvariantCulture) : 0)) / 12;
+            decimal feet = Feet(m);
             if (feet is < 6.5m or > 20) continue;
             // The finish is the text right over the height, centred on it or starting at the same edge.
             double h = v.H;
@@ -548,30 +548,90 @@ public static class CeilingTags
             bool marked = mark.Length > 0 && !(mark == "+" && m.Groups["mm"].Success) || after.Length > 0 || m.Groups["unit"].Success;
             // Any other code over the height: only the set's own list of ceiling types can say what it is. Codes asks for these as well.
             string? type = codes && surface == null && over != null ? CeilingNotes.TypeCode(over.Text) : null;
-            bool coded = surface == null && !marked && !(placed ??= CeilingNotes.Placed(lines, t => t.Text.Length <= 16 && t.H > 0 && t.W > t.H && Height.IsMatch(Vertical.Normal(t.Text)))).Contains(v.At);
+            // A height under a room's number, or beside the round mark with two black quarters that stands for a level: on a ceiling plan both are the ceiling's.
+            var under = surface == null ? (stacked ??= RoomLinks.Stacked(lines, IsHeight, false)).FirstOrDefault(r => r.Height.At == v.At).Room : null;
+            bool quartered = surface == null && under == null && !marked && Quartered(v, filled ??= Lines().Where(s => s.Filled).ToList());
+            // Or in a box of its own. Four digits alone in a box can be the number of a room.
+            bool boxed = surface == null && under == null && !quartered && (m.Groups["ft"].Success || m.Groups["unit"].Success) && RoomLinks.Boxed(v, Lines());
+            marked |= quartered || boxed;
+            bool coded = surface == null && !marked && under == null && !(placed ??= CeilingNotes.Placed(lines, t => t.Text.Length <= 16 && t.H > 0 && t.W > t.H && Height.IsMatch(Vertical.Normal(t.Text)))).Contains(v.At);
             if (coded && type == null) continue;
+            // The sample in a legend says what the two lines of such a mark are.
+            if (under != null && lines.Any(t => t.At.X > v.At.X && t.At.X - v.At.X <= 30 * h && Math.Abs(t.At.Y - v.At.Y) <= h && Regex.IsMatch(Vertical.Normal(t.Text), @"^(?:CEILING|CLG) (?:HEIGHT|HT)"))) continue;
             if (surface == null && Dimensions.LetteredWith(v, lines).Any(t => Fixture.IsMatch(Vertical.Normal(t.Text)))) continue;
-            if (surface == null && Dimensions.OnDimensionLine(v, (drawn ??= Dimensions.HorizontalLines(Lines())).Horizontal, drawn.Value.Slanted)) continue;
+            // Nothing but a height is printed with A.F.F.: the lines of a ceiling grid behind it are no dimension lines.
+            if (surface == null && under == null && !quartered && !boxed && after != "AFF" && Dimensions.OnDimensionLine(v, (drawn ??= Dimensions.HorizontalLines(Lines())).Horizontal, drawn.Value.Slanted)) continue;
             if (known.Any(n => n.Page == page && Math.Abs(n.Feet - feet) < .001m && n.At is Pt at && at.Distance(v.At) <= 4 * h)) continue;
-            var note = new HeightNote(page, coded ? "Finish tag" : surface ?? "Ceiling", feet, (surface == null && !coded ? "ceiling plan tag " : over!.Text.Trim() + " ") + v.Text.Trim(), sheet)
+            var note = new HeightNote(page, coded ? "Finish tag" : surface ?? "Ceiling", feet, (under != null ? under + " " : surface == null && !coded ? "ceiling plan tag " : over!.Text.Trim() + " ") + v.Text.Trim(), sheet)
             {
-                At = v.At, Unit = m.Groups["mm"].Success && !m.Groups["unit"].Success ? Vertical.MillimetresInferred : null,
+                At = v.At, Mark = under, Unit = m.Groups["mm"].Success && !m.Groups["unit"].Success ? Vertical.MillimetresInferred : null,
                 Tag = surface != null && Vertical.Normal(over!.Text) is var code && Code.IsMatch(code) ? code : type,
                 Approximate = mark is not ("" or "+" or "@") || after is not ("" or "AFF"),
                 Finish = surface == null ? CeilingNotes.NotKnown : other
             };
-            if (!CeilingNotes.Explained(note, v, lines)) yield return Drywall(note) && Points(v, over, Lines()) ? note with { Pointed = true } : note;
+            if (!CeilingNotes.Explained(note, v, lines)) yield return At(note, note.Surface is "Ceiling" or "Acoustic" ? PointsAt(v, over, Lines()) : null);
         }
     }
+    // On any other plan: a height under the name and the number of a room, the same way at three rooms or more (CUST. over 108 over 9'-0").
+    public static IEnumerable<HeightNote> UnderRooms(int page, string sheet, IReadOnlyList<TextPiece> lines, IReadOnlyList<HeightNote> known)
+    {
+        foreach (var (room, v) in RoomLinks.Stacked(lines, IsHeight, true))
+        {
+            var m = Height.Match(Vertical.Normal(v.Text));
+            if (known.Any(n => n.At is Pt at && at.Distance(v.At) <= 4 * v.H)) continue;
+            yield return new HeightNote(page, "Ceiling", Feet(m), room + " " + v.Text.Trim(), sheet)
+            {
+                At = v.At, Mark = room, Unit = m.Groups["mm"].Success && !m.Groups["unit"].Success ? Vertical.MillimetresInferred : null,
+                Approximate = m.Groups["mark"].Value is not ("" or "+" or "@") || m.Groups["after"].Value is not ("" or "AFF"), Finish = CeilingNotes.NotKnown
+            };
+        }
+    }
+    static decimal Feet(Match m) => m.Groups["mm"].Success ? int.Parse(m.Groups["mm"].Value, CultureInfo.InvariantCulture) / 304.8m
+        : int.Parse(m.Groups["ft"].Value, CultureInfo.InvariantCulture) + (int.Parse(m.Groups["in"].Value, CultureInfo.InvariantCulture)
+            + (m.Groups["n"].Success ? decimal.Parse(m.Groups["n"].Value, CultureInfo.InvariantCulture) / int.Parse(m.Groups["d"].Value, CultureInfo.InvariantCulture) : 0)) / 12;
+    // 9'-0" or 2700 by itself, from 7 ft (1981 mm) up to 20 ft.
+    static bool IsHeight(TextPiece t) => t.Text.Length <= 16 && Height.Match(Vertical.Normal(t.Text)) is { Success: true } m && m.Groups["mark"].Value != "+"
+        && (m.Groups["mm"].Success ? int.Parse(m.Groups["mm"].Value, CultureInfo.InvariantCulture) is >= 1981 and <= 6096 : int.Parse(m.Groups["ft"].Value, CultureInfo.InvariantCulture) is >= 7 and < 20);
+    // The sign for a level: a circle with two opposite quarters filled in, their corners at its middle. Four filled lines of one length run
+    // from there, left, right, up and down. The starting point of a ceiling grid is drawn alike, but has no height beside it.
+    static bool Quartered(TextPiece v, IReadOnlyList<Seg> strokes)
+    {
+        double h = v.H;
+        var near = strokes.Where(s => s.Length <= 2.5 * h && Math.Abs(s.Mid.X - v.At.X) <= v.W / 2 + 4 * h && Math.Abs(s.Mid.Y - v.At.Y) <= 4 * h && (Math.Abs(s.Dx) <= .05 * h || Math.Abs(s.Dy) <= .05 * h)).ToList();
+        foreach (var middle in near.SelectMany(s => new[] { s.A, s.B }).Distinct())
+        {
+            if (Math.Abs(middle.X - v.At.X) > v.W / 2 + 3 * h || Math.Abs(middle.Y - v.At.Y) > 3 * h) continue;
+            // Some programs fill the quarters strip by strip: the side is then a chain of short lines.
+            double Arm(int x, int y)
+            {
+                var end = middle;
+                for (int i = 0; i < 40; i++)
+                {
+                    var next = near.SelectMany(s => new[] { (From: s.A, To: s.B), (From: s.B, To: s.A) }).Where(e => e.From.Distance(end) <= .06 * h
+                        && (x == 0 ? Math.Abs(e.To.X - middle.X) <= .06 * h && (e.To.Y - end.Y) * y > .02 * h : Math.Abs(e.To.Y - middle.Y) <= .06 * h && (e.To.X - end.X) * x > .02 * h)).Select(e => (Pt?)e.To).MaxBy(t => t!.Value.Distance(end));
+                    if (next is not Pt far) break;
+                    end = far;
+                }
+                return end.Distance(middle);
+            }
+            var arms = new[] { Arm(1, 0), Arm(-1, 0), Arm(0, 1), Arm(0, -1) };
+            if (arms.Min() >= .4 * h && arms.Max() <= 1.2 * arms.Min()) return true;
+        }
+        return false;
+    }
+    // Only a drywall height is doubted for its line (Pointed). Where the line of another tag ends is kept as well: it says which room the tag is for.
+    static HeightNote At(HeightNote n, Pt? end) => end == null ? n : n with { Pointed = Drywall(n), PointsAt = end };
     static bool Drywall(HeightNote n) => n.Surface == "Ceiling" && n.Finish == null;
     // GWB 2100 as one text, read by its words (CeilingNotes.CeilingBoard): the same tag as GWB over 2100, so its arrow counts the same.
     public static bool Board(HeightNote n) => Drywall(n) && n.At != null && CeilingNotes.BoardAlone(Vertical.Normal(n.Line));
-    public static HeightNote Arrow(HeightNote n, IReadOnlyList<TextPiece> lines, IReadOnlyList<Seg> strokes) => lines.FirstOrDefault(l => l.At == n.At) is { } piece && Points(piece, null, strokes) ? n with { Pointed = true } : n;
+    public static bool Led(HeightNote n) => Board(n) || n.Surface == "Acoustic" && n.HasValue && n.At != null;
+    public static HeightNote Arrow(HeightNote n, IReadOnlyList<TextPiece> lines, IReadOnlyList<Seg> strokes) => lines.FirstOrDefault(l => l.At == n.At) is { } piece ? At(n, PointsAt(piece, null, strokes)) : n;
     // True when a line starts at the tag, straight or with one bend, and ends in a filled arrowhead or a filled dot somewhere else.
-    static bool Points(TextPiece value, TextPiece? over, IReadOnlyList<Seg> strokes)
+    // The result is where it ends.
+    static Pt? PointsAt(TextPiece value, TextPiece? over, IReadOnlyList<Seg> strokes)
     {
         double h = value.H;
-        if (h <= 0) return false;
+        if (h <= 0) return null;
         var parts = over == null ? new[] { value } : [value, over];
         // The outline drawn around a tag stands a little off its lettering.
         double left = parts.Min(p => p.At.X - p.W / 2) - 3 * h, right = parts.Max(p => p.At.X + p.W / 2) + 3 * h, top = parts.Min(p => p.At.Y - p.H / 2) - h, bottom = parts.Max(p => p.At.Y + p.H / 2) + h;
@@ -612,7 +672,7 @@ public static class CeilingTags
         }
         IEnumerable<(Pt Near, Pt Far)> From(Func<Pt, bool> near) => strokes.Where(s => !s.Filled && s.Length > .4 * h).SelectMany(s => new[] { (s.A, s.B), (s.B, s.A) }).Where(e => near(e.Item1));
         foreach (var (at, far) in From(p => Off(p) <= 0))
-            if (Aims(at, far) && (Head(at, far) || From(p => p.Distance(far) <= .2 * h).Any(e => Head(far, e.Far)))) return true;
-        return false;
+            if (Aims(at, far) && (Head(at, far) ? far : From(p => p.Distance(far) <= .2 * h).Where(e => Head(far, e.Far)).Select(e => (Pt?)e.Far).FirstOrDefault()) is Pt end) return end;
+        return null;
     }
 }

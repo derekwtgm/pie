@@ -32,7 +32,7 @@ public static class HeightResolver
         }
         return inside;
     }
-    static double ToSegment(Pt p,Pt a,Pt b)
+    internal static double ToSegment(Pt p,Pt a,Pt b)
     {
         double dx=b.X-a.X,dy=b.Y-a.Y,l=dx*dx+dy*dy;
         double t=l==0?0:Math.Clamp(((p.X-a.X)*dx+(p.Y-a.Y)*dy)/l,0,1);
@@ -45,7 +45,7 @@ public static class HeightResolver
         return false;
     }
     static bool Closed(Trace t)=>!t.Ceiling && t.Points.Length>=4 && t.Points[0].Distance(t.Points[^1])<=Touch;
-    static double Area(IReadOnlyList<Pt> p)
+    internal static double Area(IReadOnlyList<Pt> p)
     {
         double a=0;
         for(int i=0,j=p.Count-1;i<p.Count;j=i++) a+=(p[j].X+p[i].X)*(p[j].Y-p[i].Y);
@@ -184,7 +184,31 @@ public static class HeightResolver
             || !Vertical.Normal(n.Line).Contains(Vertical.Normal(n.Level),StringComparison.Ordinal)?false:
         storey==null?null:!Datums.SameStorey(n.Level,storey);
 
-    public static HeightProposal Propose(Trace t,IEnumerable<Trace> traces,IReadOnlyList<HeightNote> notes,Func<int,string?> level)
+    // What other sheets say about a room whose own page gives no height (RoomLinks). One height for one ceiling is offered, and it always
+    // starts unticked. Everything else is only said: two heights, tile, a slope, a room that cannot be told from another.
+    static (List<(HeightNote Note,string Why)> Offered,string Said) Away(RoomLinks.Found far,Trace t,IReadOnlyList<(HeightNote Note,string Why)> found,Func<int,string?> level,IReadOnlyList<HeightNote> notes)
+    {
+        var links=far.Links.Where(l=>Elsewhere(l.Note,level(t.Page),notes)!=true).ToList();
+        var heights=links.Where(l=>l.Note.Surface=="Ceiling" && l.Note.Point==null && Unusable(l.Note)==null).ToList();
+        var others=links.Where(l=>l.Note.Surface!="Ceiling" || l.Note.Point!=null).ToList();
+        if(heights.Count+others.Count==0) return ([],far.Unsure.Count==0?"":" "+string.Join(" ",far.Unsure)+" Its height is not used.");
+        // Each height once, with the first place that gives it.
+        string List(IEnumerable<RoomLinks.Linked> some)=>string.Join("; ",some.DistinctBy(l=>(l.Note.Surface,l.Note.Feet,l.Note.Page)).Take(4).Select(RoomLinks.Sentence));
+        if(heights.Count==0) return ([],others.Any(l=>l.Note.Surface=="Acoustic")?$" Not used: {List(others.Where(l=>l.Note.Surface=="Acoustic"))}. That is no drywall ceiling and no wall height.":"");
+        var values=heights.Select(l=>l.Note.Feet).ToList();
+        // A code that nothing explains can stand for the same ceiling, as long as its height is the same.
+        bool Kind(HeightNote n)=>n.Surface is "Acoustic" or "Other finish" || n.Surface=="Finish tag" && values.Any(v=>Math.Abs(v-n.Feet)>Same);
+        string? why=values.Max()-values.Min()>Same || others.Any(l=>Kind(l.Note))?"The drawings give more than one height or more than one kind of ceiling here."
+            :others.Any(l=>l.Note.Surface!="Finish tag")?"The drawings also show a sloped or open ceiling here."
+            :found.Any(x=>x.Note.Surface is "Vault" or "Ceiling varies" or "Open to above" or "Open to below" || x.Note.Point!=null)?"This page says that the ceiling here is sloped, open or not of one height."
+            :found.Any(x=>x.Note.Surface=="Acoustic")?"This page shows an acoustic or suspended ceiling here."
+            :far.Unsure.Count>0?string.Join(" ",far.Unsure):null;
+        if(why!=null) return ([],$" Not used: {List(heights.Concat(others.Where(l=>Kind(l.Note))))}. {why}");
+        string all=List(heights);
+        return (heights.Select(l=>(l.Note,all)).ToList(),"");
+    }
+
+    public static HeightProposal Propose(Trace t,IEnumerable<Trace> traces,IReadOnlyList<HeightNote> notes,Func<int,string?> level,RoomLinks.Found? far=null)
     {
         if(t.Locked) return new(t.Id,HeightStatus.Confirmed,t.Ceiling?t.CeilingLevel:t.Height,t.Ceiling?t.RisePer12:null,"Contractor confirmed",[],"Locked. Automatic heights never change this measurement.");
         var all=Evidence(t,traces,notes,level);
@@ -271,6 +295,12 @@ public static class HeightResolver
             return new(t.Id,HeightStatus.Ambiguous,null,rise,"Ambiguous room name",unsure.Select(x=>x.Note).Distinct().ToArray(),
                 "A note names this room, but several rooms carry that name: "+string.Join(", ",unsure.Select(x=>$"{x.Note.Line} on p{x.Note.Page} ({x.Why})"))+". Confirm which room it belongs to (unit, building, grid or position) and enter the height."+notesText);
         if(unsure.Count>0) notesText+=" Notes naming several rooms were not used: "+string.Join(", ",unsure.Select(x=>x.Note.Line).Distinct())+".";
+        bool away=false;
+        if(used.Count==0 && far!=null)
+        {
+            var (offered,said)=Away(far,t,found,level,notes);
+            away=offered.Count>0;used=offered;notesText=said+notesText;
+        }
         if(used.Count==0)
             return new(t.Id,HeightStatus.Missing,null,rise,"No applicable height",[],"No drawing note applies to this measurement. Enter the height from the drawings."+notesText);
         // Local notes outrank typical notes when both exist.
@@ -310,14 +340,17 @@ public static class HeightResolver
         // An acoustic ceiling at another height noted in the same room, or by its name: the drywall may be only a strip or a border of it.
         bool shared=t.Ceiling && found.Any(x=>x.Note.Surface=="Acoustic" && !x.Note.General && !(x.Note.HasValue && Math.Abs(x.Note.Feet-values[0])<=Same) && Elsewhere(x.Note,level(t.Page),notes)!=true);
         var unplaced=sources.Where(x=>Elsewhere(x,level(t.Page),notes)==null).ToList();
-        string status=direct.Count==0 || uneven || shared || unplaced.Count==sources.Length || sources.All(Vertical.Uncertain)?HeightStatus.Low:
+        // A line of a schedule on another sheet found by the room's name alone is no more certain than one found by its number (Away).
+        bool table=sources.All(x=>x.Mark!=null && x.Page!=t.Page);
+        string status=direct.Count==0 || uneven || shared || table || unplaced.Count==sources.Length || sources.All(Vertical.Uncertain)?HeightStatus.Low:
             used.All(x=>x.Note.General)?HeightStatus.Low:
             Independent(sources.Where(Vertical.Confirms))>1?HeightStatus.High:HeightStatus.Medium;
         // A value printed with a tolerance (+/-) is approximate on the drawing itself: it confirms nothing, so it never makes High.
         bool approximate=sources.Any(x=>x.Approximate);
-        string method=direct.Count==0?"Inferred":used.All(x=>x.Note.General)?"Typical note":subtracted?"Two elevations":"Direct note";
+        string method=away?used.All(x=>x.Note.Page==t.Page)?"Elsewhere on this sheet":"Another sheet":direct.Count==0?"Inferred":used.All(x=>x.Note.General)?"Typical note":subtracted?"Two elevations":"Direct note";
         if(scanned) method+=" (OCR)";
-        return new(t.Id,status,values[0],rise,method,[..sources,..slopes.Select(x=>x.Note).Distinct()],string.Join("; ",used.Select(x=>x.Why).Distinct())+"."+
+        return new(t.Id,status,values[0],rise,method,[..sources,..slopes.Select(x=>x.Note).Distinct()],(away?char.ToUpperInvariant(used[0].Why[0])+used[0].Why[1..]+". Check that it is this room."+(t.Ceiling?"":" The wall is assumed to stop at this ceiling.")
+                :string.Join("; ",used.Select(x=>x.Why).Distinct())+".")+
             (scanned?" Read by OCR from a scanned page: check every digit against the drawing.":"")+
             (unknown?" "+string.Join(" ",sources.Select(x=>x.Finish).Distinct().Select(f=>f==CeilingNotes.TileElsewhere
                 ?"The drawings also have acoustic ceilings, and this note does not say that this one is drywall: check the drawing before you use this height."
@@ -337,10 +370,11 @@ public static class HeightResolver
     }
 
     // OCR correction candidates are never proposed: the contractor picks them by hand in Height review.
-    public static List<HeightProposal> ProposeAll(Project job,IReadOnlyList<HeightNote> notes,Func<int,string?> level)
+    // Links are the heights of other sheets (RoomLinks.Link, from the same notes). They count only where a page itself gives none.
+    public static List<HeightProposal> ProposeAll(Project job,IReadOnlyList<HeightNote> notes,Func<int,string?> level,IReadOnlyDictionary<Guid,RoomLinks.Found>? links=null)
     {
         var usable=notes.Where(n=>n.Method!=OcrText.Suggested).ToList();
-        return job.Traces.Where(t=>(t.ArcThrough==null||!t.Ceiling) && (t.Locked || Protected(t)==null)).Select(t=>Propose(t,job.Traces,usable,level)).ToList();
+        return job.Traces.Where(t=>(t.ArcThrough==null||!t.Ceiling) && (t.Locked || Protected(t)==null)).Select(t=>Propose(t,job.Traces,usable,level,links?.GetValueOrDefault(t.Id))).ToList();
     }
 
     // Records unresolved results without changing any height: a conflict marks

@@ -481,32 +481,67 @@ public partial class Main : Window
         Rules.Require(current.Traces.Length == traces, "The scan review saved a room by itself.");
     }
     // Enter the way Windows sends it to the box that has the keyboard, so that the main button of the window can take it.
-    static bool Enter(TextBox box)
+    static bool Enter(TextBox box) => Send(box, System.Windows.Input.Key.Enter);
+    static bool Send(UIElement at, System.Windows.Input.Key key)
     {
-        if (!box.Focus()) return false;
-        System.Windows.Input.InputManager.Current.ProcessInput(new System.Windows.Input.KeyEventArgs(System.Windows.Input.Keyboard.PrimaryDevice, PresentationSource.FromVisual(box)!, 0, System.Windows.Input.Key.Enter)
+        if (!at.Focus()) return false;
+        System.Windows.Input.InputManager.Current.ProcessInput(new System.Windows.Input.KeyEventArgs(System.Windows.Input.Keyboard.PrimaryDevice, PresentationSource.FromVisual(at)!, 0, key)
             { RoutedEvent = System.Windows.Input.Keyboard.PreviewKeyDownEvent });
         return true;
     }
-    // The whole of Scan building on the practice drawing, in its real windows: Esc and Cancel at every step, nothing selected, not saved, saved and undone.
+    // The whole of Scan building on the practice drawing, in its real windows: Esc and Cancel at every step, every answer to the questions that follow,
+    // frames, back to a page, a page that cannot be read, nothing selected, not saved, saved and undone.
     async Task SmokeScan()
     {
-        await LoadProject(Documents.Sample(true) with { Traces = [] }, s => { using var f = App.SampleStream(); f.CopyTo(s); });
+        // One board of its own, so that a room can be given another board than the usual one.
+        await LoadProject(Documents.Sample(true) with { Traces = [], Catalogue = [new Board("Type X", 4, 12, 20)] }, s => { using var f = App.SampleStream(); f.CopyTo(s); });
         var id = current.Id;
         string esc = "", failure = "", asked = "";
-        int settings = 0, reviews = 0;
+        int settings = 0, framings = 0, reviews = 0;
+        var scans = new List<string>();
+        var questions = new Queue<(string Text, string Press)>();
         void Escape() => RaiseEvent(new System.Windows.Input.KeyEventArgs(System.Windows.Input.Keyboard.PrimaryDevice, PresentationSource.FromVisual(this)!, 0, System.Windows.Input.Key.Escape)
             { RoutedEvent = System.Windows.Input.Keyboard.PreviewKeyDownEvent });
         void Follow(object? sender, EventArgs e)
         {
+            if (Status.Text.StartsWith("Scanning", StringComparison.Ordinal) && Status.Text.EndsWith("• Esc stops", StringComparison.Ordinal) && !Status.Text.Contains("places checked", StringComparison.Ordinal)) scans.Add(Status.Text);
             if (esc == "" || !Status.Text.Contains(esc, StringComparison.Ordinal)) return;
             esc = "";
             // The count of places comes from the work itself. The other lines are shown before it starts, so the key waits until it runs.
             if (Status.Text.Contains("places checked", StringComparison.Ordinal)) Escape(); else Dispatcher.BeginInvoke(Escape);
         }
-        async Task Flow(string name, string key, int[] pages, bool select, bool save, string status, int windows, int looked, string message)
+        static void Click(Button button) => button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        static IEnumerable<Button> Buttons(DependencyObject o) => LogicalTreeHelper.GetChildren(o).OfType<DependencyObject>().SelectMany(Buttons).Concat(o is Button b ? [b] : []);
+        static IEnumerable<string> Texts(DependencyObject o) => LogicalTreeHelper.GetChildren(o).OfType<DependencyObject>().SelectMany(Texts).Concat(o is TextBlock t ? [t.Text] : []);
+        static Button? Back(Dialog d) => Buttons(d).SingleOrDefault(b => b.Content is string text && text.StartsWith("Back to page", StringComparison.Ordinal));
+        // Takes the practice room. One line is no wall, so it is doubtful and needs its own tick.
+        void Take(List<Candidate> rooms, Button good)
         {
-            esc = key; failure = asked = ""; settings = reviews = 0;
+            if (rooms is not [{ Checked: { IsChecked: false } tick }]) { failure = "The practice room is missing, or it is not marked as doubtful."; return; }
+            tick.IsChecked = true;
+            Click(good);
+        }
+        // Every question must be the next one expected, or the scan is thrown away, so that no step can go round for ever.
+        choosing = (d, text, buttons) =>
+        {
+            try
+            {
+                if (failure != "") { Click(buttons[^1]); return; }
+                if (!questions.TryDequeue(out var next) || !text.Contains(next.Text, StringComparison.Ordinal)) { failure = $"unexpected question: {text}"; Click(buttons[^1]); return; }
+                if (questions.Count == 0) Shot("17-scan-question", (FrameworkElement)d.Content);
+                if (next.Press == "X") d.Close();
+                else if (next.Press is "Enter" or "Esc") { if (!Send(buttons[0], next.Press == "Esc" ? System.Windows.Input.Key.Escape : System.Windows.Input.Key.Enter)) failure = "the question did not get the keyboard"; }
+                else if (buttons.SingleOrDefault(b => (string)b.Content == next.Press) is { } button) Click(button);
+                else failure = $"no button \"{next.Press}\" but {string.Join(", ", buttons.Select(b => b.Content))}";
+                if (d.IsVisible && failure == "") failure = $"{next.Press} does not answer the question";
+            }
+            finally { if (d.IsVisible) Click(buttons[^1]); }
+        };
+        // Review is what is done in each review, the count of reviews first. Without it the page is left as it is with Continue. It ends with Continue unless the window is closed already.
+        async Task Flow(string name, string key, int[] pages, Action<int, Dialog, List<Candidate>, Button>? review, (string Text, string Press)[] answers, string status, int windows, int looked, int traces, string message = "", Func<FrameWindow, Task>? framing = null)
+        {
+            esc = key; failure = asked = ""; settings = framings = reviews = 0; scans.Clear(); questions.Clear();
+            foreach (var answer in answers) questions.Enqueue(answer);
             configuringScan = (d, height, boxes) =>
             {
                 try
@@ -516,58 +551,151 @@ public partial class Main : Window
                     height.Text = "8";
                     foreach (var (number, box) in boxes) box.IsChecked = pages.Contains(number);
                     if (!Enter(height)) { failure = "the height box did not get the keyboard"; return; }
-                    if (!d.IsVisible) { failure = "Enter after the typical height starts the scan"; return; }
+                    if (!d.IsVisible) { failure = "Enter after the typical height goes on"; return; }
                     failure = d.Press();
                 }
                 finally { if (d.IsVisible) d.Close(); }
+            };
+            framingScan = async w =>
+            {
+                try
+                {
+                    framings++;
+                    if (framing != null) await framing(w);
+                    if (failure == "" && w.Dialog.IsVisible) failure = w.Dialog.Press();
+                }
+                catch (Exception ex) { failure = $"{ex.GetType().Name} {ex.Message}"; }
+                finally { if (w.Dialog.IsVisible) w.Dialog.Close(); }
             };
             reviewingFloor = (d, rooms, alarm, good, picked) =>
             {
                 try
                 {
                     reviews++;
-                    if (failure != "" || message == "" && !select) return;
-                    if (select)
-                    {
-                        // One line is no wall, so the practice room is doubtful and needs its own tick.
-                        if (rooms is not [{ Checked: { IsChecked: false } tick }]) { failure = "The practice room is missing, or it is not marked as doubtful."; return; }
-                        tick.IsChecked = true;
-                        good.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-                    }
-                    failure = d.Press();
+                    if (failure != "" || reviews > 12) return;
+                    review?.Invoke(reviews, d, rooms, good);
+                    if (failure == "" && d.IsVisible) failure = d.Press();
                 }
                 finally { if (d.IsVisible) d.Close(); }
             };
-            answering = m => { asked = m; return save; };
+            answering = m => { asked = m; return false; };
             await ScanPlans();
             await Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
-            Rules.Require(failure == "" && esc == "", $"Scan building, {name}: {(failure == "" ? "Esc was never pressed" : failure)}");
-            Rules.Require(Status.Text == status && settings == windows && reviews == looked && (message == "" ? asked == "" : asked.Contains(message, StringComparison.Ordinal)) && !busy && Root.IsEnabled,
-                $"Scan building, {name}: status \"{Status.Text}\", {settings} settings and {reviews} reviews opened, message \"{asked}\".");
-            Rules.Require(current.Traces.Length == (save ? 2 : 0) && store.Load(id).Traces.Length == current.Traces.Length, $"Scan building, {name}: {current.Traces.Length} measurements.");
+            Rules.Require(failure == "" && esc == "" && questions.Count == 0, $"Scan building, {name}: {(failure != "" ? failure : esc != "" ? "Esc was never pressed" : $"no question with \"{questions.Peek().Text}\"")}");
+            Rules.Require(Status.Text == status && settings == windows && framings == (pages.Length == 0 ? 0 : windows) && reviews == looked && (message == "" ? asked == "" : asked.Contains(message, StringComparison.Ordinal)) && !busy && Root.IsEnabled,
+                $"Scan building, {name}: status \"{Status.Text}\", {settings} settings, {framings} frame windows and {reviews} reviews opened, message \"{asked}\".");
+            Rules.Require(current.Traces.Length == traces && store.Load(id).Traces.Length == traces, $"Scan building, {name}: {current.Traces.Length} measurements.");
         }
+        async Task Drawn(FrameWindow w, int number)
+        {
+            for (int i = 0; i < 200 && w.Shown() != number; i++) await Task.Delay(100);
+            Rules.Require(w.Shown() == number, $"Page {number} is not shown for its frames.");
+        }
+        static string Named(FrameWindow w, int row) => (string)((ListBoxItem)w.Pages.Items[row]).Content;
+        static void Pull(FrameWindow w, double left, double top, double right, double bottom) { w.Press(new(left, top)); w.Drag(new((left + right) / 2, (top + bottom) / 2)); w.Drag(new(right, bottom)); w.Lift(new(right, bottom)); }
         var status = DependencyPropertyDescriptor.FromProperty(TextBlock.TextProperty, typeof(TextBlock));
         status.AddValueChanged(Status, Follow);
         try
         {
-            const string cancelled = "Scan cancelled.";
-            await Flow("Esc while the schedules are read", "Reading schedules", [1], false, false, cancelled, 0, 0, "");
-            await Flow("Cancel in the settings", "", [], false, false, cancelled, 1, 0, "");
-            await Flow("Esc while the page is drawn", "Scanning page 1", [1], false, false, cancelled, 1, 0, "");
-            await Flow("Esc while the rooms are measured", "places checked", [1], false, false, cancelled, 1, 0, "");
-            await Flow("Cancel in the review", "", [1], false, false, cancelled, 1, 1, "");
-            await Flow("Esc on the second page", "Scanning page 2", [1, 2], true, false, cancelled, 1, 1, "");
-            await Flow("nothing selected", "", [1], false, false, "No measurements selected.", 1, 1, "Page 1 • 0 of 1 areas");
-            await Flow("not saved", "", [1], true, false, "Scan not saved.", 1, 1, "Page 1 • 1 of 1 areas");
-            await Flow("saved", "", [1], true, true, "Scan saved.", 1, 1, "Page 1 • 1 of 1 areas");
+            const string cancelled = "Scan cancelled.", drop = "Throw everything away", save = "Save the reviewed page", unsaved = "Page 1 is reviewed, with 1 room selected.";
+            Action<int, Dialog, List<Candidate>, Button> take = (_, _, rooms, good) => Take(rooms, good), leave = (_, d, _, _) => d.Close();
+            // Nothing is lost, so nothing is asked.
+            await Flow("Esc while the schedules are read", "Reading schedules", [1], null, [], cancelled, 0, 0, 0);
+            await Flow("Cancel in the settings", "", [], null, [], cancelled, 1, 0, 0);
+            await Flow("Cancel in the frames", "", [1], null, [], cancelled, 1, 0, 0, framing: w => { w.Dialog.Close(); return Task.CompletedTask; });
+            await Flow("Esc while the page is drawn", "Scanning page 1", [1], null, [], cancelled, 1, 0, 0);
+            await Flow("Esc while the rooms are measured", "places checked", [1], null, [], cancelled, 1, 0, 0);
+            await Flow("Cancel in the review", "", [1], leave, [], cancelled, 1, 1, 0);
+            // Something was changed. Enter, Esc and the X of the question go back to the same window as it was. Esc is what the Cancel button of the review does too.
+            await Flow("Esc in a changed review", "", [1], (_, d, rooms, good) =>
+            {
+                Take(rooms, good);
+                for (int i = 0; i < 4; i++)
+                {
+                    if (i == 3) d.Close(); else if (!Send(rooms[0].Height, System.Windows.Input.Key.Escape)) { failure = "the height box did not get the keyboard"; return; }
+                    if (d.IsVisible != i < 3 || rooms[0].Include.IsChecked != true || rooms[0].Checked?.IsChecked != true) { failure = $"the review did not stay as it was after answer {i + 1}"; return; }
+                }
+            }, [("You changed page 1.", "Enter"), ("You changed page 1.", "Esc"), ("You changed page 1.", "X"), ("You changed page 1.", drop)], cancelled, 1, 1, 0);
+            await Flow("Esc on the second page, thrown away", "Scanning page 2", [1, 2], take, [("The scan of page 2 was stopped.", drop)], cancelled, 1, 1, 0);
+            await Flow("Esc on the second page, then on again and saved", "Scanning page 2", [1, 2], (n, d, rooms, good) => { if (n == 1) Take(rooms, good); else d.Close(); },
+                [(unsaved, "Enter"), ("Saving now leaves out page 2", save)], "Scan saved without page 2.", 1, 2, 2);
+            Rules.Require(current.Traces.All(t => t.Page == 1), "A page that was not finished was saved.");
+            MoveHistory(false);
+            await Flow("nothing selected", "", [1], null, [], "No measurements selected.", 1, 1, 0, "Page 1 • 0 of 1 areas");
+            await Flow("nothing selected but something changed", "", [1], (_, _, rooms, _) => rooms[0].Name.Text = "DEN", [("No room is selected", "Esc"), ("No room is selected", "End without saving")], "Scan not saved.", 1, 2, 0);
+            await Flow("not saved", "", [1], (n, _, rooms, good) =>
+            {
+                if (n == 1) Take(rooms, good);
+                else if (rooms[0].Include.IsChecked != true || rooms[0].Checked?.IsChecked != true) failure = "the review after the last question is not as it was left";
+            }, [("Page 1 • 1 of 1 areas", "Esc"), ("Page 1 • 1 of 1 areas", drop)], "Scan not saved.", 1, 2, 0);
+            // Page 3 is not in the drawing, so it cannot be read.
+            var whole = current;
+            current = current.Calibrate(3, current.Scales[1]) with { Pages = 3 };
+            try { await Flow("a page that cannot be read", "", [1, 3], take, [("Page 3 could not be scanned: ", "Esc"), ("Page 3 • could not be scanned", drop)], "Scan not saved.", 1, 1, 0); }
+            finally { current = whole; }
+            // Back to the first page and forward again: both pages as they were left, and nothing is scanned twice.
+            var opening = new Opening(3, 7, 1);
+            await Flow("back to the page before", "", [1, 2], (n, d, rooms, good) =>
+            {
+                var room = rooms[0];
+                if (n == 1)
+                {
+                    if (Back(d) != null) { failure = "the first page has a page before it"; return; }
+                    Take(rooms, good);
+                    (room.Name.Text, room.Height.Text, room.Wall.SelectedIndex, room.Ceiling.SelectedIndex, room.Reviewed) = ("DEN", "9.5", 2, 0, true);
+                    room.Openings.Add(opening with { Segment = room.Room.Gaps[0].Edge, Offset = room.Room.Gaps[0].Offset });
+                }
+                else if (n is 2 or 4)
+                {
+                    if (n == 4 && (room.Name.Text != "LOFT" || room.Include.IsChecked == true)) { failure = "the second page is not as it was left"; return; }
+                    if (n == 4) { Take(rooms, good); return; }
+                    room.Name.Text = "LOFT";
+                    if (Back(d) is not { Content: "Back to page 1" } back) { failure = "there is no way back to page 1"; return; }
+                    Shot("18-scan-review-back", (FrameworkElement)d.Content);
+                    Click(back);
+                    if (d.IsVisible) failure = "the button to the page before does nothing";
+                }
+                else if (room.Include.IsChecked != true || room.Checked?.IsChecked != true || room.Name.Text != "DEN" || room.Height.Text != "9.5" || room.Wall.SelectedIndex != 2 || room.Ceiling.SelectedIndex != 0 || !room.Reviewed || room.Openings is not [{ Width: 3, Height: 7 }]
+                    || !Buttons(d).Any(b => b.Content is "Gaps 1/1")) failure = "the first page is not as it was left";
+            }, [("Page 1 • 1 of 1 areas", "Save the 2 reviewed pages")], "Scan saved.", 1, 4, 3);
+            Rules.Require(scans.Count == 2, $"Going back scans again: {string.Join(", ", scans)}");
+            Rules.Require(current.Traces is var made && made.Single(t => t.Page == 1) is { Height: 9.5m, ScannedRoom: "1 DEN", Openings: [{ Height: 7 }] } && made.Count(t => t.Page == 2 && t.ScannedRoom == "1 LOFT") == 2, "The two reviewed pages were not saved as they were set.");
+            MoveHistory(false);
+            // Frames: a click is none, one is taken away, and the plan in the last one is found where it is on the whole page.
+            await Flow("a frame around the plan", "", [1, 2], (n, d, rooms, good) =>
+            {
+                if (n == 1) { if (rooms[0].Room.Corners.Any(c => new[] { new Pt(250, 180), new Pt(730, 180), new Pt(730, 580), new Pt(250, 580) }.Min(c.Distance) > 2)) failure = "the framed room is not in its place"; }
+                else failure = "a page without a room in its frame is reviewed";
+                if (!Texts(d).Any(t => t.StartsWith("Inside your frames •", StringComparison.Ordinal))) failure = "the review does not say that only the frames were scanned";
+            }, [], "No measurements selected.", 1, 1, 0, "Page 2 • no rooms detected", async w =>
+            {
+                await Drawn(w, 1);
+                var drawing = w.Sheet.TransformToAncestor((System.Windows.Media.Visual)w.Dialog.Content).TransformBounds(new(0, 0, w.Sheet.Width, w.Sheet.Height));
+                if (drawing.Width < 400 || drawing.Bottom > ((FrameworkElement)w.Dialog.Content).ActualHeight || w.Dialog.ActualHeight > SystemParameters.WorkArea.Height) { failure = $"the page is not fully in the frame window: {drawing}"; return; }
+                Pull(w, 400, 400, 402, 401);
+                if (Named(w, 0) != "Page 1   •   whole page" || w.Whole.IsEnabled) { failure = "a click without a drag made a frame"; return; }
+                Pull(w, 780, 620, 200, 150); Pull(w, 770, 170, 990, 400);
+                if (Named(w, 0) != "Page 1   •   2 frames" || w.Rows.Children.Count != 2) { failure = "two frames were not kept"; return; }
+                Shot("16-scan-frames", (FrameworkElement)w.Dialog.Content);
+                Click(Buttons(w.Rows).Last());
+                if (Named(w, 0) != "Page 1   •   1 frame" || !framed.Of(this.drawing!, 1).SequenceEqual([new ScanFrame(200, 150, 780, 620)])) { failure = "taking the second frame away did not leave the first"; return; }
+                w.Pages.SelectedIndex = 1;
+                await Drawn(w, 2);
+                Pull(w, 200, 150, 780, 620); Click(w.Whole);
+                if (Named(w, 1) != "Page 2   •   whole page") { failure = "Whole page did not take the frame away"; return; }
+                Pull(w, 770, 170, 990, 400);
+            });
+            await Flow("frames are remembered", "", [1], leave, [], cancelled, 1, 1, 0, framing: w => { if (Named(w, 0) != "Page 1   •   1 frame") failure = "the frame of page 1 was forgotten"; w.Whole.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); return Task.CompletedTask; });
+            await Flow("saved", "", [1], take, [("Page 1 • 1 of 1 areas", save)], "Scan saved.", 1, 1, 2);
             var saved = store.Load(id);
             var area = saved.Calculate().Area;
             // 44 ft of wall at 8 ft and 120 sq ft of ceiling. No opening was entered, so none is deducted.
             Rules.Require(saved.Traces.All(t => t.ScannedRoom != null) && Math.Abs(area.Ceiling - 120) < 2 && Math.Abs(area.Installed - 472) < 6, $"Scan building saved {area.Installed:N1} sq ft, {area.Ceiling:N1} of it ceiling.");
+            await Flow("a page that was scanned before", "", [1], take, [("Saving replaces every prior scan and its edits on the accepted pages.", drop)], "Scan not saved.", 1, 1, 2);
             MoveHistory(false);
             Rules.Require(store.Load(id).Traces.Length == 0, "Undo did not take the scan back.");
         }
-        finally { status.RemoveValueChanged(Status, Follow); configuringScan = null; reviewingFloor = null; answering = null; }
+        finally { status.RemoveValueChanged(Status, Follow); configuringScan = null; framingScan = null; reviewingFloor = null; choosing = null; answering = null; }
     }
     // Floor heights in the real window. The practice wall has a typed height, so 9 ft typed for its page changes
     // it only with the replace tick, and the locked ceiling never. One undo puts the saved project back.
@@ -604,6 +732,93 @@ public partial class Main : Window
             && Status.Text.StartsWith("Heights saved for 1 wall."), "The floor height was not saved.");
         MoveHistory(false);
         Rules.Require(Stored() == before, "Undo did not put the floor heights back.");
+    }
+    // Pick height: the "12 ft" printed on the practice page is clicked for the selected wall, then a pair of level marks, then a place
+    // without text. Every window that opens is closed by its hook.
+    async Task SmokePickHeight()
+    {
+        await LoadProject(Documents.Sample(true), s => { using var f = App.SampleStream(); f.CopyTo(s); });
+        string Stored() => System.Text.Json.JsonSerializer.Serialize(store.Load(current.Id));
+        string before = Stored(), failure = "";
+        var wall = current.Traces.Single(t => !t.Ceiling);
+        // work gives the message of what went wrong, or an empty one.
+        async Task Open(Func<Task> click, Func<Dialog, PickParts, string> work)
+        {
+            failure = "The Pick height window did not open.";
+            pickingHeight = (d, parts) =>
+            {
+                try { failure = work(d, parts); }
+                catch (Exception ex) { failure = ex.Message; }
+                finally { if (d.IsVisible) d.Close(); }
+            };
+            try { await click(); }
+            finally { pickingHeight = null; }
+            Rules.Require(failure == "", "Pick height: " + failure);
+        }
+
+        Refresh(wall.Id);
+        PickHeightButton.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+        Rules.Require(mode == Mode.Height && Hint.Text.StartsWith("Click a height printed on the drawing", StringComparison.Ordinal), "The Pick height button does not ask for a click.");
+        // The mode goes on after turning the page, and the wall selected on page 1 is still the one ticked.
+        await Navigate(2);
+        Rules.Require(page == 2 && mode == Mode.Height, "Turning the page ends Pick height.");
+        await Open(() => PickHeightAt(new(490, 130)), (d, w) =>
+        {
+            var line = w.Lines.Single(l => l.Row.Trace == wall.Id);
+            if (w.Box.Text != "12'-0\"") return "12 ft was not read: " + w.Box.Text + " " + w.Said.Text;
+            if (w.Lines.Count != 2 || w.Lines.Any(l => l.Tick.IsChecked == true != (l == line)) || w.Lock.IsChecked == true) return "not only the selected wall starts ticked.";
+            line.Tick.IsChecked = false;
+            if (!d.Press().StartsWith("Tick at least one", StringComparison.Ordinal)) return "saving without a tick is not refused: " + d.Message;
+            w.Kind.SelectedIndex = 1;
+            w.All.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+            if (w.Lines.Any(l => l.Tick.IsChecked == true != (l == line))) return "\"Tick all shown\" does not keep to the walls shown.";
+            w.Kind.SelectedIndex = 0;
+            w.Box.Text = "tall";
+            if (!d.Press().Contains("is not a height", StringComparison.Ordinal)) return "a wrong height is not refused: " + d.Message;
+            w.Box.Text = "12'-0\"";
+            if (!w.Total.Text.StartsWith("Ticked: 1 wall.", StringComparison.Ordinal) || !w.Total.Text.Contains("With this height: ", StringComparison.Ordinal)) return "the estimate is wrong: " + w.Total.Text;
+            Shot("15-pick-height", (FrameworkElement)d.Content);
+            return d.Shows(w.Total) ? d.Press() : "the estimate is hidden until the window is scrolled.";
+        });
+        Rules.Require(store.Load(current.Id).Traces.Single(t => t.Id == wall.Id) is { Height: 12, HeightSource: "Manual • picked on page 2: 12 ft" } saved && saved.Evidence() is [{ Page: 2, At: not null }]
+            && mode == Mode.Pan && Status.Text.StartsWith("12 ft saved for 1 wall.", StringComparison.Ordinal), "The picked height was not saved: " + Status.Text);
+        MoveHistory(false);
+        Rules.Require(Stored() == before, "Undo did not put the picked height back.");
+
+        // Two level marks. The practice drawing has none, so two readings are given to the same window.
+        async Task Mark(string text, double y)
+        {
+            var at = new Pt(400, y);
+            var picture = await drawing!.Part(page, at, 100, 42, 960);
+            ShowPicked(new(page, at, ClickedHeight.Read([new TextPiece(text, at, 6) { W = 40, H = 6 }], at)), picture);
+        }
+        PickHeight(this, new RoutedEventArgs());
+        await Open(() => Mark("EL. 109'-1\"", 300), (d, w) =>
+        {
+            if (w.Box.Text != "" || w.Floor.Visibility != Visibility.Visible) return "a level mark is filled in as a height: " + w.Box.Text;
+            w.Floor.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+            return d.IsVisible ? "the button for the second mark does not close the window." : "";
+        });
+        Rules.Require(mode == Mode.Height && Hint.Text.StartsWith("Click the mark of the floor below", StringComparison.Ordinal), "The second mark is not asked for.");
+        await Open(() => Mark("EL. 100'-0\"", 400), (d, w) => w.Box.Text == "9'-1\"" && w.Said.Text.Contains("109'-1\" minus 100'-0\" = 9'-1\"", StringComparison.Ordinal) ? "" : "the marks are not subtracted: " + w.Box.Text + " " + w.Said.Text);
+        Rules.Require(mode == Mode.Pan && Stored() == before && Status.Text == "No height was changed.", "Closing the Pick height window changes something.");
+
+        // A place without text: nothing is filled in, whether or not this computer has text recognition.
+        PickHeight(this, new RoutedEventArgs());
+        await Open(() => PickHeightAt(new(860, 520)), (d, w) => w.Box.Text == "" && w.Said.Text.Contains("text recognition", StringComparison.Ordinal) && w.Lock.IsChecked != true ? "" : "an empty place gives a height: " + w.Box.Text + " " + w.Said.Text);
+        PickHeight(this, new RoutedEventArgs());
+        RaiseEvent(new System.Windows.Input.KeyEventArgs(System.Windows.Input.Keyboard.PrimaryDevice, PresentationSource.FromVisual(this)!, 0, System.Windows.Input.Key.Escape) { RoutedEvent = System.Windows.Input.Keyboard.PreviewKeyDownEvent });
+        Rules.Require(mode == Mode.Pan, "Esc does not end Pick height.");
+
+        // Reported and not required, as the other results of Windows text recognition: "12 ft" read from its picture alone.
+        string recognized;
+        try
+        {
+            var at = new Pt(490, 130); var part = await drawing!.Part(1, at, 160, 160); var lines = await RecognizePart(part);
+            recognized = ClickedHeight.Recognized(part.Pieces(lines, PagePart.Way.Upright), at) is { Height: 12 } ? "PASS Windows OCR clicked place" : "REVIEW Windows OCR clicked place read: " + string.Join(" | ", lines.Select(l => l.Text));
+        }
+        catch (Exception ex) { recognized = "UNVERIFIED Windows OCR clicked place " + ex.Message; }
+        File.AppendAllLines(Path.Combine(Path.GetTempPath(), "DrywallEstimatorPro-ocr.log"), [recognized]);
     }
     // Measurement only (CI): DEP_OCR_JOBS lists downloaded drawings and pages ("path|1,2,3;path|4").
     // Every listed page is read with Windows OCR, whether or not it has a text layer, and the height
@@ -646,7 +861,7 @@ public partial class Main : Window
         if (Testing) { Width = 1366; Height = 820; }
         await LoadProject(Documents.Sample(true), s => { using var f = App.SampleStream(); f.CopyTo(s); });
         Rules.Require(Plan.Source != null && Rows.Items.Count == 1 && current.Calculate().Area.Installed == 451, "First page smoke failed.");
-        Rules.Require(VersionLabel.Text.StartsWith("0.2.3.8 "), "Header shows the wrong version: " + VersionLabel.Text);
+        Rules.Require(VersionLabel.Text.StartsWith("0.2.3.9 "), "Header shows the wrong version: " + VersionLabel.Text);
         Rules.Require(StartVersion.Text.EndsWith("    " + AppVersion), "Start page shows the wrong version: " + StartVersion.Text);
         await Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
         Shot("01-worked-example");
@@ -881,6 +1096,8 @@ public partial class Main : Window
         SmokeRoomWarning();
         SmokeScanReview();
         SmokeFloorHeights();
+        await SmokePickHeight();
         await SmokeScan();
+        await SmokeRoomLinks();
     }
 }

@@ -60,6 +60,7 @@
        <Button Content="Read scan" Click="ReadScan"/>
        <Button Content="Search text" Click="SearchPlans"/>
        <Button Content="Heights" Click="HeightReview"/>
+       <Button x:Name="PickHeightButton" Content="Pick height" Click="PickHeight" ToolTip="Click a height printed on the drawing to use it for walls or ceilings"/>
       <Button Content="Auto heights" Click="AutoHeights" ToolTip="Read height notes on every page and propose heights for review"/>
       <Button Content="Floor heights" Click="EnterFloorHeights" ToolTip="Type the wall and ceiling height once for each page"/>
       <Button Content="3D model" Click="RoomPreview"/>

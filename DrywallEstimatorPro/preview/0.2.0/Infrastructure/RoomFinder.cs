@@ -10,6 +10,10 @@ public record RoomCandidate(Pt[] Corners, int Support)
     internal double LeftOut { get; init; }
     // Width and depth in feet of a strip beside the outline that may belong to the room, or 0.
     internal (double Width, double Depth) Strip { get; init; }
+    // Feet of a side beside a corner where nothing is drawn, or 0.
+    internal double Open { get; init; }
+    // Whether the only warning is a hint from the room names or an open corner. A scan shows such an outline all the same and marks it.
+    internal bool Hint { get; init; }
 }
 
 public static class RoomFinder
@@ -79,6 +83,9 @@ public static class RoomFinder
         if (room.Warning != null) notes.Add(room.Warning);
         else if (RoomWords.Two(words, room.Corners) is { } names)
             notes.Add($"\"{names.Wet}\" and \"{names.Living}\" are both printed inside this outline. It may cover more than one room.");
+        string? hint = notes.Count > 0 ? null : Named(words, room.Corners, area)
+            ?? (room.Open > 0 ? $"No wall was found along about {room.Open:N0} ft of one side, beside a corner. If the room goes on there, trace the room instead." : null);
+        if (hint != null) notes.Add(hint);
         if (area < Small) notes.Add($"This outline is only {area:N0} sq ft. Check that it is a whole room and not a tub, a shower, a shaft or part of a room.");
         if (room.LeftOut is > 0 and <= Fixture)
             notes.Add($"A corner of about {room.LeftOut:N0} sq ft is left out. If that is a tub or shower and not a separate space, trace the room instead.");
@@ -86,8 +93,15 @@ public static class RoomFinder
         double strip = room.Strip.Width * room.Strip.Depth;
         if (strip >= (double)Same * area)
             notes.Add($"A strip of about {strip:N0} sq ft beside one side is left out. If it is a tub or shower, a counter or shelves of this room, trace the room instead.");
-        return room with { Warning = notes.Count == 0 ? null : string.Join(" ", notes) };
+        return room with { Warning = notes.Count == 0 ? null : string.Join(" ", notes), Hint = hint != null && notes.Count == 1 };
     }
+
+    // What the room names say against an outline, or null.
+    static string? Named(IReadOnlyList<TextPiece>? words, Pt[] corners, double area) =>
+        RoomWords.WithCloset(words, corners) is { } both ? $"\"{both.Closet}\" and \"{both.Living}\" are both printed inside this outline. If the closet has walls of its own, trace the two separately."
+        : RoomWords.TooLarge(words, corners, area) is { } small ? $"\"{small}\" is printed inside this outline, but {area:N0} sq ft is far more than such a room usually has. Check every edge against the plan."
+        : RoomWords.Cut(words, corners) is { } cut ? $"One side of this outline runs through the room name \"{cut}\", so a part of the room may be left out. Check that side or trace the room."
+        : null;
 
     // One outline and what speaks for it.
     sealed record Reading(RoomCandidate Room, decimal Area, double Share, double Inside)
@@ -181,7 +195,10 @@ public static class RoomFinder
         // it. A tub or a shaft is not chosen over a room.
         bool useScan = found.Area < (decimal)Small != scan.Area < (decimal)Small ? found.Area < scan.Area : scan.Value >= found.Value - Lead;
         var (shown, rejected) = useScan ? (scan, found) : (found, scan);
-        if (Settled(shown, rejected)) return shown.Room;
+        // Find room stops at the lines near the click, in a bathroom often at the tub or shower. A scanned outline with room for one more is not passed over in silence.
+        bool bath = !useScan && RoomWords.Bathroom(words, shown.Room.Corners) && rejected.Area > shown.Area && rejected.Area - shown.Area <= (decimal)Fixture;
+        if (Settled(shown, rejected))
+            return !bath ? shown.Room : Warn(shown, $"Scan building has {rejected.Area - shown.Area:N0} sq ft more for this bathroom. If a tub, a shower or another part of the room is left out here, trace the room instead.");
         return Warn(shown, $"Two ways of finding this room disagree: {shown.Area:N0} sq ft (shown) and {rejected.Area:N0} sq ft. Check every edge against the plan.");
     }
 
@@ -194,7 +211,7 @@ public static class RoomFinder
         double left = walls.Doubtful(corners, room.LeftOut, RoomWords.Use(words, corners));
         (corners, double asked) = walls.WithoutClosets(corners, click, RoomWords.Use(words, corners));
         if (asked > 0 && (left == 0 || asked < left)) left = asked;
-        return walls.Check(corners == room.Corners ? room : room with { Corners = corners, Support = walls.Weakest(corners) }) with { Strip = (width, depth), LeftOut = left };
+        return walls.Check(corners == room.Corners ? room : room with { Corners = corners, Support = walls.Weakest(corners) }) with { Strip = (width, depth), LeftOut = left, Open = walls.Open(corners) };
     }
 
     // For each room of a scan the reason to doubt its outline, in plain
@@ -223,6 +240,10 @@ public static class RoomFinder
             if (whole.Inside >= WallEvidence.LongInside) reasons.Add($"a wall about {whole.Inside:N0} ft long runs inside it, so it may be more than one room");
             if (room.Unconfirmed.Length > 0) reasons.Add($"{room.Unconfirmed.Length} of its {space.Corners.Length} sides {(room.Unconfirmed.Length == 1 ? "does" : "do")} not follow a wall");
             if (RoomWords.Apart(words, space.Corners, 1 / (double)scale.Factor) is { } names) reasons.Add($"\"{names.First}\" and \"{names.Second}\" are both printed inside it, so it may be more than one room");
+            else if (RoomWords.WithCloset(words, space.Corners) is { } both) reasons.Add($"\"{both.Closet}\" and \"{both.Living}\" are both printed inside it, so it may take in a closet with walls of its own");
+            else if (RoomWords.TooLarge(words, space.Corners, (double)space.Area) is { } small) reasons.Add($"\"{small}\" is printed inside it, but {space.Area:N0} sq ft is far more than such a room usually has");
+            else if (RoomWords.Cut(words, space.Corners) is { } cut) reasons.Add($"one side runs through the room name \"{cut}\", so a part of the room may be left out");
+            else if (reasons.Count == 0 && walls.Open(space.Corners) is > 0 and var open) reasons.Add($"no wall was found along about {open:N0} ft of one side, beside a corner, so the room may go on there");
             if (reasons.Count == 0 && share < WallEvidence.LeastShare) reasons.Add("much of its outline does not follow walls");
             if (space.Area < (decimal)Small) reasons.Add($"it is only {space.Area:N0} sq ft, which may be a tub, a shower or a shaft");
             decimal more = whole.Area - space.Area;

@@ -9,6 +9,8 @@ public partial class Main
     List<HeightNote>? heightNotes;
     Dictionary<int,string> heightLevels=[];
     List<int> heightUnread=[];
+    // For the smoke test: called when the window is on screen, with its rows.
+    Action<Dialog,List<(CheckBox Box,HeightProposal Proposal)>>? checkingHeights;
 
     static Brush HeightInk(Trace t)=>t.Locked?Brushes.ForestGreen:t.HeightStatus switch
     {
@@ -38,11 +40,12 @@ public partial class Main
         var stop=new Button{Content="Cancel",HorizontalAlignment=HorizontalAlignment.Right};
         stop.Click+=(_,_)=>cancel.Cancel();
         panel.Children.Add(line);panel.Children.Add(stop);progress.Content=panel;
-        if(heightNotes==null)
+        if(busy) return;
+        busy=true;progress.Show();IsEnabled=false;
+        List<HeightNote> notes;List<string> corrected;Dictionary<Guid,RoomLinks.Found> elsewhere;
+        try
         {
-            if(busy) return;
-            busy=true;progress.Show();IsEnabled=false;
-            try
+            if(heightNotes==null)
             {
                 var problems=new List<string>();
                 var result=await pdf.Heights(new Progress<int>(i=>line.Text=$"Page {i} of {pdf.Count}"),cancel.Token,HeightOcr(pdf,x=>line.Text=x,problems));
@@ -53,13 +56,16 @@ public partial class Main
                     (pdf.Quality.Values.Count(q=>q.Kind==PageQuality.Corrupted) is int bad and >0?$" ({bad} with a corrupted text layer, also sent to OCR)":"")+
                     (problems.Count>0?" • OCR unavailable: "+problems[0]:"");
             }
-            catch(OperationCanceledException){Status.Text="Height reading cancelled. Nothing changed.";return;}
-            catch(Exception ex){Error(ex);return;}
-            finally{busy=false;IsEnabled=true;progress.Close();}
+            // The project's own correction rules are applied to every reading first.
+            (notes,corrected)=Corrections.Apply(heightNotes,current.Corrections);
+            line.Text="Comparing your rooms with the other sheets…";
+            var (job,readings,levels)=(current,notes,heightLevels);
+            elsewhere=await Task.Run(()=>pdf.HeightsElsewhere(job,readings,levels,cancel.Token));
         }
-        // The project's own correction rules are applied to every reading first.
-        var (notes,corrected)=Corrections.Apply(heightNotes,current.Corrections);
-        var proposals=HeightResolver.ProposeAll(current,notes,p=>heightLevels.GetValueOrDefault(p));
+        catch(OperationCanceledException){Status.Text="Height reading cancelled. Nothing changed.";return;}
+        catch(Exception ex){Error(ex);return;}
+        finally{busy=false;IsEnabled=true;progress.Close();}
+        var proposals=HeightResolver.ProposeAll(current,notes,p=>heightLevels.GetValueOrDefault(p),elsewhere);
         var numbers=current.Traces.GroupBy(t=>t.Page).SelectMany(g=>g.Select((t,i)=>(t.Id,N:i+1))).ToDictionary(x=>x.Id,x=>x.N);
         var d=new Dialog(this,"Automatic heights","Apply ticked",900);
         d.Note("Each row is one measurement. Ticked rows are applied. High and medium confidence rows start ticked, except a ceiling that has both a height and a slope; low confidence rows and heights you typed, picked or confirmed start unticked. Conflicts and missing heights never change anything. Locked measurements are never changed.");
@@ -111,6 +117,7 @@ public partial class Main
         rescan.Click+=(_,_)=>{heightNotes=null;rescan.IsEnabled=false;};
         d.Add(rescan);
         Compare();
+        if(checkingHeights!=null) d.ContentRendered+=(_,_)=>checkingHeights(d,boxes);
         d.Run(()=>
         {
             var skipped=new List<string>();

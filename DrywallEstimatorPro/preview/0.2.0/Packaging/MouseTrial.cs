@@ -1,4 +1,4 @@
-// Not part of the app. MouseTrial.ps1 adds this file to a copy of the source: the scan review used with a real mouse pointer and real keys.
+// Not part of the app. MouseTrial.ps1 adds this file to a copy of the source: the frame window, the scan review and Pick height used with a real mouse pointer and real keys.
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows;
@@ -15,7 +15,7 @@ public partial class Main
     [DllImport("user32.dll")] static extern void keybd_event(byte key, byte scan, uint flags, UIntPtr extra);
 
     // Twelve rooms on a white page. Every third one is doubtful, and the rows are of several heights, so that all kinds of rows are cut off at the edge of the list.
-    bool MouseTrial()
+    async Task<bool> MouseTrial()
     {
         var scale = current.Scales[page];
         double unit = scale.A.Distance(scale.B) / (double)scale.Feet;
@@ -30,6 +30,7 @@ public partial class Main
             notes.Add(i % 4 == 2 ? "Outline from Find room." : null);
         }
         var lines = new List<string>(); bool ended = false;
+        FrameTrial(lines);
         reviewingFloor = async (d, rooms, alarm, good, picked) =>
         {
             try { await MouseSteps(d, rooms, good, picked, lines); }
@@ -44,10 +45,113 @@ public partial class Main
         }
         finally { reviewingFloor = null; }
         if (!ended) lines.Add($"BAD\tthe window closed before the trial had ended\tafter step {lines.Count}");
+        await PickTrial(lines);
         File.WriteAllLines(Path.Combine(Path.GetTempPath(), "mouse-trial.txt"), lines);
         var bad = lines.Where(l => l.StartsWith("BAD")).ToArray();
         Rules.Require(bad.Length == 0, $"{bad.Length} of {lines.Count} steps, first: {bad.FirstOrDefault()?.Replace('\t', ' ')}");
         return true;
+    }
+
+    // A frame dragged around the plan of page 1, a click that is no drag, a drag beyond the edge of the page, and the buttons, all with the real mouse.
+    void FrameTrial(List<string> lines)
+    {
+        void Report(bool ok, string what, string detail) => lines.Add((ok ? "OK" : "BAD") + "\t" + what + "\t" + detail);
+        bool ended = false;
+        framingScan = async w =>
+        {
+            try
+            {
+                var d = w.Dialog;
+                (d.Left, d.Top, d.Topmost) = (5, 5, true); d.Activate();
+                for (int i = 0; i < 200 && w.Shown() != 1; i++) await Task.Delay(100);
+                d.UpdateLayout(); await Task.Delay(400);
+                async Task To(Visual on, double x, double y) { var at = on.PointToScreen(new(x, y)); SetCursorPos((int)Math.Round(at.X), (int)Math.Round(at.Y)); mouse_event(1, 0, 0, 0, UIntPtr.Zero); await Task.Delay(60); }
+                async Task Pull(double left, double top, double right, double bottom)
+                {
+                    await To(w.Sheet, left, top); mouse_event(2, 0, 0, 0, UIntPtr.Zero); await Task.Delay(90);
+                    for (int i = 1; i <= 8; i++) await To(w.Sheet, left + (right - left) * i / 8, top + (bottom - top) * i / 8);
+                    mouse_event(4, 0, 0, 0, UIntPtr.Zero); await Task.Delay(140);
+                }
+                async Task Push(FrameworkElement button) { await To(button, button.ActualWidth / 2, button.ActualHeight / 2); mouse_event(2, 0, 0, 0, UIntPtr.Zero); await Task.Delay(90); mouse_event(4, 0, 0, 0, UIntPtr.Zero); await Task.Delay(200); }
+                ScanFrame[] Now() => framed.Of(drawing!, 1);
+                string Said() => string.Join(" ", Now().Select(f => $"{f.Left:N0},{f.Top:N0},{f.Right:N0},{f.Bottom:N0}"));
+                bool Near(ScanFrame f, double left, double top, double right, double bottom) => new[] { f.Left - left, f.Top - top, f.Right - right, f.Bottom - bottom }.All(x => Math.Abs(x) <= 3);
+                await Pull(200, 150, 780, 620);
+                Report(Now() is [var first] && Near(first, 200, 150, 780, 620), "frame: a drag draws it where the mouse went", $"[{Said()}], page shown {w.Sheet.TransformToAncestor(d).TransformBounds(new(0, 0, w.Sheet.Width, w.Sheet.Height))}");
+                await Pull(400, 400, 400, 400);
+                Report(Now().Length == 1, "frame: a click without a drag is none", $"[{Said()}]");
+                await Pull(850, 300, 1060, 420);
+                Report(Now() is [_, var second] && Near(second, 850, 300, 1000, 420), "frame: a drag beyond the page ends at its edge", $"[{Said()}]");
+                d.UpdateLayout();
+                if (w.Rows.Children.Count == 2) await Push(((Panel)w.Rows.Children[0]).Children.OfType<Button>().Single());
+                Report(Now() is [var left] && Near(left, 850, 300, 1000, 420), "frame: Take away takes that frame", $"[{Said()}]");
+                await Push(w.Whole);
+                Report(Now().Length == 0, "frame: Whole page takes all away", $"[{Said()}]");
+            }
+            catch (Exception ex) { lines.Add("BAD\tframe: stopped\t" + ex.GetType().Name + " " + ex.Message); }
+            finally { ended = true; mouse_event(4, 0, 0, 0, UIntPtr.Zero); if (w.Dialog.IsVisible) w.Dialog.Close(); }
+        };
+        try { FramePlans(drawing!, [1]); }
+        finally { framingScan = null; }
+        if (!ended) lines.Add("BAD\tframe: its window closed before the steps had ended\t");
+    }
+
+    // Pick height from its button to the saved height: the next page, a click on a printed height, a tick, Save height, and Esc, all with the real mouse and keys.
+    async Task PickTrial(List<string> lines)
+    {
+        void Report(bool ok, string what, string detail) => lines.Add((ok ? "OK" : "BAD") + "\t" + what + "\t" + detail);
+        static async Task Click(Visual on, double x, double y)
+        {
+            var at = on.PointToScreen(new(x, y));
+            SetCursorPos((int)Math.Round(at.X), (int)Math.Round(at.Y)); mouse_event(1, 0, 0, 0, UIntPtr.Zero); await Task.Delay(90);
+            mouse_event(2, 0, 0, 0, UIntPtr.Zero); await Task.Delay(90); mouse_event(4, 0, 0, 0, UIntPtr.Zero); await Task.Delay(200);
+        }
+        static Task Push(FrameworkElement item, double right = 0) => Click(item, right > 0 ? right : item.ActualWidth / 2, item.ActualHeight / 2);
+        static async Task<bool> Until(Func<bool> done) { for (int i = 0; i < 300 && !done(); i++) await Task.Delay(100); return done(); }
+        static IEnumerable<Button> Buttons(DependencyObject parent) => Enumerable.Range(0, VisualTreeHelper.GetChildrenCount(parent)).Select(i => VisualTreeHelper.GetChild(parent, i))
+            .SelectMany(child => child is Button found ? [found] : Buttons(child));
+        try
+        {
+            await LoadProject(Documents.Sample(true), s => { using var f = App.SampleStream(); f.CopyTo(s); });
+            Topmost = true; Activate(); UpdateLayout(); await Task.Delay(500);
+            var wall = current.Traces.Single(t => !t.Ceiling);
+            await Push(PickHeightButton);
+            Report(mode == Mode.Height, "pick: the button starts it", Hint.Text);
+            await Push(Navigation.Children.OfType<Button>().Single(b => b.ToolTip as string == "Next page"));
+            bool turned = await Until(() => page == 2 && mode == Mode.Height);
+            await Task.Delay(300); UpdateLayout();
+            Report(turned, "pick: it goes on after the next page", $"page {page}, {Hint.Text}");
+            bool opened = false, closed = false;
+            pickingHeight = async (d, w) =>
+            {
+                opened = true;
+                try
+                {
+                    (d.Left, d.Top, d.Topmost) = (5, 5, true); d.Activate(); d.UpdateLayout(); await Task.Delay(400);
+                    Report(w.Box.Text == "12'-0\"", "pick: a click on the printed 12 ft reads it", $"[{w.Box.Text}] {w.Said.Text}");
+                    var tick = w.Lines.Single(l => l.Row.Trace == wall.Id).Tick; bool before = tick.IsChecked == true;
+                    await Push(tick, 8); bool changed = tick.IsChecked == true != before;
+                    if (before) await Push(tick, 8);
+                    Report(changed && tick.IsChecked == true, "pick: a click ticks the wall", $"ticked before {before}, now {tick.IsChecked}");
+                    await Push(Buttons(d).Single(b => b.Content as string == "Save height"));
+                }
+                catch (Exception ex) { lines.Add("BAD\tpick: stopped in its window\t" + ex.GetType().Name + " " + ex.Message); }
+                finally { closed = true; mouse_event(4, 0, 0, 0, UIntPtr.Zero); if (d.IsVisible) d.Close(); }
+            };
+            // "12 ft" of the practice drawing, in page units.
+            await Click(Sheet, 490 * zoom, 130 * zoom);
+            await Until(() => closed); await Until(() => mode == Mode.Pan);
+            var saved = store.Load(current.Id).Traces.Single(t => t.Id == wall.Id);
+            Report(opened && saved.Height == 12 && saved.HeightSource?.StartsWith("Manual • picked on page 2", StringComparison.Ordinal) == true, "pick: Save height saves it", $"window opened {opened}, {saved.Height} ft, {saved.HeightSource}, {Status.Text}");
+            opened = false; pickingHeight = (d, _) => { opened = true; d.Close(); };
+            await Click(Sheet, 490 * zoom, 130 * zoom); await Task.Delay(1500);
+            Report(!opened && mode == Mode.Pan, "pick: after saving, a click on the plan opens nothing", $"window opened {opened}, {mode}");
+            await Push(PickHeightButton); bool on = mode == Mode.Height;
+            keybd_event(0x1B, 0, 0, UIntPtr.Zero); await Task.Delay(40); keybd_event(0x1B, 0, 2, UIntPtr.Zero); await Task.Delay(250);
+            Report(on && mode == Mode.Pan, "pick: Esc ends it", $"started {on}, now {mode}");
+        }
+        catch (Exception ex) { lines.Add("BAD\tpick: stopped\t" + ex.GetType().Name + " " + ex.Message); }
+        finally { pickingHeight = null; Topmost = false; mouse_event(4, 0, 0, 0, UIntPtr.Zero); }
     }
 
     static T? Inside<T>(DependencyObject parent) where T : DependencyObject

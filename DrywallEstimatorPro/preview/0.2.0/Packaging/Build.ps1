@@ -35,15 +35,15 @@ Confirm-ExitCode
 dotnet publish Desktop -c Release -m:1 --no-restore -o $folder -p:DebugType=None
 Confirm-ExitCode
 Copy-Item -Path 'Start-Here.txt','Samples\Practice.pdf','Licenses' -Destination $folder -Recurse
-foreach ($doc in 'Release\DrywallEstimatorPro-0.2.3.8-UserManual.pdf','Release\Known-Limitations.md') {
+foreach ($doc in 'Release\DrywallEstimatorPro-0.2.3.9-UserManual.pdf','Release\Known-Limitations.md') {
     if (Test-Path $doc) { Copy-Item -Path $doc -Destination $folder } else { Write-Warning "Not yet written: $doc" }
 }
 Write-FileHashes $folder ((Get-ChildItem $folder -Recurse -File).FullName)
-$zip = Join-Path $dir 'DrywallEstimatorPro-0.2.3.8-Portable.zip'
+$zip = Join-Path $dir 'DrywallEstimatorPro-0.2.3.9-Portable.zip'
 Compress-Archive -Path "$folder\*" -DestinationPath $zip
 & $nsis 'Packaging\Setup.nsi'
 Confirm-ExitCode
-$setup = Join-Path $dir 'DrywallEstimatorPro-0.2.3.8-Setup.exe'
+$setup = Join-Path $dir 'DrywallEstimatorPro-0.2.3.9-Setup.exe'
 $check = Join-Path $dir 'expanded'
 Expand-Archive $zip $check
 Invoke-CheckedProcess "$check\DrywallEstimatorPro.exe" '--smoke'

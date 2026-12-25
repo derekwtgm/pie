@@ -16,7 +16,8 @@ public sealed record PageScan(List<Space> Rooms, string?[] Notes, string?[] Doub
 // Scan building follows whatever closes a room, Find room the walls around a click. Find room is right more
 // often, but it needs a click and has a warning where the walls are not clear. So the scan of a page clicks
 // in every room it found, in every other place with walls on four sides and beside every room name that is
-// left, and takes the outline of Find room where that has nothing to warn about.
+// left, and takes the outline of Find room where that has nothing to warn about. Where only a printed name or an
+// open corner speaks against it, it is taken and marked as doubtful.
 public static class ScanRooms
 {
     // So many more clicks in the same room must give the same area, within this share of it, out of so many tried.
@@ -46,13 +47,15 @@ public static class ScanRooms
             catch (ArgumentException) { return 0; }
         }
         // The outline of the first click that gives one, or null unless nothing speaks against it and other clicks in it give the same.
-        Space? Sure(IEnumerable<Pt> clicks)
+        // One with a warning goes to its place in the second list.
+        Space? Sure(IEnumerable<Pt> clicks, ref (Space Room, string Doubt)? warned)
         {
             foreach (var click in clicks)
             {
                 if (Look(click) is not { } found) continue;
                 var room = new Space(found.Corners, Area(found.Corners), []);
-                if (found.Warning != null || room.Area == 0 || RoomWords.Apart(words, room.Corners, foot) != null) return null;
+                if (found.Warning != null && room.Area > 0) warned = (room, Unsure(found));
+                if (found.Warning != null && !found.Hint || room.Area == 0 || RoomWords.Apart(words, room.Corners, foot) != null) return null;
                 int same = 0, other = 0;
                 foreach (var again in Spread(room, click).Take(Clicks))
                 {
@@ -77,36 +80,61 @@ public static class ScanRooms
                 if (room != null && !rooms.Any(r => Clash(r, room)) && !Slanted(room) && !RoomWords.Outdoors(words, room.Corners) && !sheet.Margin(room.Corners)) rooms.Add(room);
         }
         bool Free(Pt at) => !rooms.Any(r => r.Contains(at));
-        Add(sheet.Each(scanned.Count, token, i => Sure(RoomFinder.Clicks(scanned[i]).Take(1))));
+        var unsure = new List<(Space Room, string Doubt)?>();
+        void Try(int count, Func<int, IEnumerable<Pt>> clicks)
+        {
+            var warned = new (Space, string)?[count];
+            Add(sheet.Each(count, token, i => Sure(clicks(i), ref warned[i])));
+            unsure.AddRange(warned);
+        }
+        Try(scanned.Count, i => RoomFinder.Clicks(scanned[i]).Take(1));
         // Where the scan has a room of the same size a click was tried already.
         var places = sheet.Enclosed(token).Where(p => Free(p.At) && !scanned.Any(s => s.Contains(p.At) && RoomFinder.Agree(s.Area, (decimal)p.Area))).ToArray();
-        Add(sheet.Each(places.Length, token, i => Sure([places[i].At])));
+        Try(places.Length, i => [places[i].At]);
         // A name in a title, a schedule or a note has no walls around it. A room may be open to one side.
         var names = (words ?? []).Where(w => RoomWords.Title(w.Text) && sheet.Walled(w.At) >= 3).ToArray();
         var left = names.Where(n => Free(n.At)).ToArray();
-        Add(sheet.Each(left.Length, token, i => Sure(Around(left[i], foot))));
+        Try(left.Length, i => Around(left[i], foot));
         int sure = rooms.Count;
         // The scan keeps its outline where Find room has none that is sure.
         var gone = scanned.Where(s => rooms.Take(sure).Sum(r => Common(s, r)) > Replaced * s.Area).ToList();
         rooms.AddRange(scanned.Except(gone));
-        var why = RoomFinder.Doubts(image, scale, rooms.Skip(sure).ToList(), token, words, ink, sheet);
+        // Where a room is named on the plan and nothing has an outline for it, one that Find room warns about is better than none.
+        // It is marked, so the user decides on it.
+        int kept = rooms.Count;
+        var doubted = new List<string>();
+        foreach (var (room, doubt) in unsure.OfType<(Space Room, string Doubt)>())
+        {
+            Add(names.Any(n => Free(n.At) && room.Contains(n.At)) ? [room] : []);
+            if (rooms.Count > kept + doubted.Count) doubted.Add(doubt);
+        }
+        var why = RoomFinder.Doubts(image, scale, rooms.Skip(sure).Take(kept - sure).ToList(), token, words, ink, sheet);
+        Space Open(Space room) => room with { Gaps = sheet.Openings(room.Corners, openings(room.Corners)) };
         var all = rooms.Select((room, i) =>
         {
+            if (i >= kept) return (Room: Open(room), Note: (string?)"Added by Find room. Check that it is on the floor plan and not in a section.", Doubt: (string?)doubted[i - kept], Loose: true);
             if (i >= sure)
                 return (Room: room, Note: null, Doubt: sheet.Margin(room.Corners) ? Beside : why[i - sure] ?? Crossed(room, rooms.Take(sure), scale), Loose: false);
             var before = gone.Where(s => Clash(s, room)).MaxBy(s => Common(s, room));
             // Where the scan has several outlines in one of Find room it follows a wall that Find room does not.
             var parts = scanned.Where(s => Common(s, room) > Replaced * s.Area).Select(s => $"{s.Area:N0}").ToArray();
             string? split = parts.Length < 2 ? null : $"Scan building has {parts.Length} outlines here, of {string.Join(", ", parts[..^1])} and {parts[^1]} sq ft, so it may be more than one room";
+            // What Find room asks about a room that it is sure of otherwise.
+            split ??= unsure.OfType<(Space Room, string Doubt)>().FirstOrDefault(u => ReferenceEquals(u.Room, room)).Doubt;
             if (before != null && before.Corners.SequenceEqual(room.Corners)) return (before, null, split, false);
             bool loose = before == null;
             string note = before == null ? "Added by Find room." : $"{before.Area:N0}" == $"{room.Area:N0}" ? "Outline from Find room."
                 : $"Outline from Find room. Scan building has {before.Area:N0} sq ft here.";
-            if (before != null && before.Area - rooms.Sum(r => Common(before, r)) is var rest && rest > Unclaimed * before.Area) note += $" About {rest:N0} sq ft of that is in no outline now.";
+            if (before != null && before.Area - rooms.Sum(r => Common(before, r)) is var rest && rest > Unclaimed * before.Area)
+            {
+                note += $" About {rest:N0} sq ft of that is in no outline now.";
+                // With no other room in the scanned outline, nothing says that what is left belongs to another one.
+                if (!rooms.Any(r => r != room && Clash(before, r))) split ??= $"about {rest:N0} sq ft of the outline of Scan building is in no outline now, so a part of this room may be missing";
+            }
             // Rooms cut through in a section have names and walls on four sides too.
             if (loose) note += RoomWords.Named(words, room.Corners) ? " Check that it is on the floor plan and not in a section."
                 : " No room name was recognised in it, so check that it is a room and not a balcony, a roof or a detail.";
-            return (Room: room with { Gaps = sheet.Openings(room.Corners, openings(room.Corners)) }, Note: (string?)note, Doubt: split, Loose: loose);
+            return (Room: Open(room), Note: (string?)note, Doubt: split, Loose: loose);
         }).OrderByDescending(r => r.Room.Area).ToArray();
         return new([.. all.Select(r => r.Room)], [.. all.Select(r => r.Note)], [.. all.Select(r => r.Doubt)], [.. all.Select(r => r.Loose)],
             [.. names.Where(n => Free(n.At))]) { Scanned = scanned };
@@ -114,6 +142,10 @@ public static class ScanRooms
 
     // Boxes of the title block have four sides and lettering like a room.
     public const string Beside = "it lies at the edge of the sheet, where the title block and the notes usually are";
+
+    // The warning of Find room as the reason of a doubt. The review does not draw single sides in orange.
+    static string Unsure(RoomCandidate found) => "Find room is not sure of it: " + found.Warning!.Replace(WallEvidence.Orange,
+        $"{found.Unconfirmed.Length} of its {found.Corners.Length} sides {(found.Unconfirmed.Length == 1 ? "does" : "do")} not follow a wall.").TrimEnd('.');
 
     static bool Clash(Space a, Space b, Calibration scale) => Footprints.Intersection(a.Corners, b.Corners, scale) > Overlap * Math.Min(a.Area, b.Area);
 

@@ -35,8 +35,8 @@ public static class CeilingNotes
     public static string? Other(string words, bool beside) => Board.IsMatch(words) ? null : Other(string.Join(" ", words.Split(' ').Reverse().TakeWhile(w => Rest(w).Length == 0)));
 
     // Words that say nothing about what is measured or how high it is.
-    static readonly HashSet<string> Plain = [.. ("EXISTING EXIST EXG EX XSTG XST'G NEW PROPOSED PAINTED PTD PNT PAINT EPOXY ACCENT P EP ALL TYP TYPICAL UNO U N O UNLESS NOTED OTHERWISE NORMAL " +
-        "U/S UNDERSIDE B/O BO BOTTOM OF OFF LINE EDGE DASHED FINISHED FIN FINISH FINISHES FLOOR SECURE RATED FIRE FIRE-RATED RATING FRR ASSEMBLY SYSTEM THE A AN AND & OR ON MATCH AFF FF ABOVE HIGH HEIGHT HT HGT LEVEL ELEV ELEVATION EL IS TO AT @ = : - . \u2022 E " +
+    static readonly HashSet<string> Plain = [.. ("EXISTING EXIST EXG EX XSTG XST'G NEW PROPOSED PAINTED PTD PNT PAINT EPOXY ACCENT P EP ALL TYP TYPICAL UNO UON U N O UNLESS NOTED OTHERWISE NORMAL " +
+        "U/S UNDERSIDE B/O BO BOTTOM OF OFF LINE EDGE DASHED FINISHED FIN FINISH FINISHES FLOOR SECURE RATED FIRE FIRE-RATED RATING FRR ASSEMBLY SYSTEM THE A AN AND & OR ON MATCH AFF FF ABOVE HIGH HEIGHT HEIGHTS HT HGT ARE SHALL LEVEL ELEV ELEVATION EL IS TO AT @ = : - . \u2022 E " +
         "CLEAR CLR APPROX APPROXIMATELY APPROXIMATE NOMINAL NOM SITE FIELD CONFIRM CONFIRMED VERIFY VERIFIED VIF BE TILE TILES PANEL PANELS GRID CONTINUOUS PROVIDE INSTALL SUSPENDED SUSP").Split(' ')];
     // A limit, a condition, a distance from the ceiling, a wall or a size: the number is not the ceiling's height.
     static readonly Regex Refused = Words(@"MIN|MINIMUM|MAX|MAXIMUM|LEAST|OVER|UNDER|LESS|MORE|GREATER|THAN|EXCEED(?:S|ING)?|NOT|NO|SEE|REFER|IF|WHERE|WHEN|VAR(?:Y|IES|IABLE)|FROM|BELOW|BETWEEN|BTWN|SLOP(?:E|ES|ED|ING)|VAULT(?:ED|S)?|CATHEDRAL|REMOVED?|DEMO(?:LISH)?|RAISE|EXTEND|" +
@@ -51,7 +51,7 @@ public static class CeilingNotes
     // 10'+ CEILINGS: ten feet or more, not a height.
     static readonly Regex OrMore = new(@"^\s?\+(?!\s*/?\s*-)", RegexOptions.CultureInvariant, Limit);
     static readonly Regex Lead = new(@"(?:@|=|\bAT)\s*(?:E|EL(?:EV(?:ATION)?)?)?\s*[=@:]?\s*$|\bE\s*[=@:]\s*$", RegexOptions.CultureInvariant, Limit);
-    static readonly Regex Elevation = Words(@"EL(?:EV(?:ATION)?)?"), Underside = Words(@"U/S|UNDERSIDE|B/?O|BOTTOM OF|LEVEL|CLEAR|EL(?:EV(?:ATION)?)?"), Everywhere = Words("ALL|TYP|TYPICAL|UNO|UNLESS|U N O"), Rough = Words("APPROX(?:IMATE(?:LY)?)?");
+    static readonly Regex Elevation = Words(@"EL(?:EV(?:ATION)?)?"), Underside = Words(@"U/S|UNDERSIDE|B/?O|BOTTOM OF|LEVEL|CLEAR|EL(?:EV(?:ATION)?)?"), Everywhere = Words("ALL|TYP|TYPICAL|UNO|UON|UNLESS|U N O"), Rough = Words("APPROX(?:IMATE(?:LY)?)?");
     static readonly Regex RoomName = new(@"^(?=.*[A-Z]{2}|[A-Z]\d)[A-Z][A-Z0-9'&/#-]*(?: [A-Z0-9'&/#-]+){0,2}$", RegexOptions.CultureInvariant, Limit);
 
     static decimal? Feet(Match m, out string? unit)
@@ -411,8 +411,10 @@ public static class CeilingNotes
     // for ceilings, its material) and HEIGHT. A door or window schedule has HEIGHT too, so its other headings rule it out.
     static readonly Regex HeightHead = new(@"^(?:(?:CEILING|CLG) )?(?:HEIGHT|HT|HGT)(?: ?\(?(?<unit>MM|M|FT)\)?)?$", RegexOptions.CultureInvariant);
     static readonly Regex RoomHead = new(@"^(?:(?:ROOM|RM|SPACE)(?: (?:NO|NUMBER|NAME|#))?|NO|NUMBER|NAME)$", RegexOptions.CultureInvariant), CeilingHead = new(@"^(?:CEILINGS?|CLG)(?: (?:FINISH|TYPE|MATERIAL))?$|^MATERIAL$", RegexOptions.CultureInvariant);
+    static readonly Regex CeilingTitle = new(@"^(?:CEILINGS?|CLGS?)(?: (?:FINISH(?:ES)?))?$", RegexOptions.CultureInvariant), MaterialHead = new(@"^(?:MAT|MATL|MAT'L|MATERIALS?|FIN|FINISH|TYPE)$", RegexOptions.CultureInvariant);
     static readonly Regex OtherTable = Words("DOORS?|WIDTH|THICKNESS|THK|LEAFS?|LEAVES|FRAME|SILL|JAMB|HEAD|GLASS|GLAZING|LOUVRE|LOUVER|HARDWARE|HDWR|MARK|LAMP|MOUNTING|WATTS?|QTY|COUNT");
-    static readonly Regex Cell = new(@"^(?:EX(?:IST(?:ING)?)?\s)?(?:±|\+\s*/\s*-)?\s*(?:(?<mm>\d{4})(?:\s?(?<unit>MM))?|(?<ft>\d{1,2})'\s*-?\s*(?<in>\d{1,2})(?:\s+(?<n>\d{1,2})/(?<d>\d{1,2}))?\s?"")\s*(?:±|\+\s*/\s*-)?\s*(?:EX(?:IST(?:ING)?)?|AFF)?$", RegexOptions.CultureInvariant);
+    // Behind the height the number of a remark can follow: 10'-0" 3.
+    static readonly Regex Cell = new(@"^(?:EX(?:IST(?:ING)?)?\s)?(?:±|\+\s*/\s*-)?\s*(?:(?<mm>\d{4})(?:\s?(?<unit>MM))?|(?<ft>\d{1,2})'\s*-?\s*(?<in>\d{1,2})(?:\s+(?<n>\d{1,2})/(?<d>\d{1,2}))?\s?"")\s*(?:±|\+\s*/\s*-)?\s*(?:EX(?:IST(?:ING)?)?|AFF)?(?:(?<="")\s\d{1,2}(?:, ?\d{1,2})*)?$", RegexOptions.CultureInvariant);
     public static List<HeightNote> Schedule(int page, string sheet, IReadOnlyList<TextPiece> lines)
     {
         var result = new List<HeightNote>();
@@ -424,16 +426,23 @@ public static class CeilingNotes
                 .TakeWhile(l => !HeightHead.IsMatch(Vertical.Normal(l.Text))).Reverse().SkipWhile(l => !RoomHead.IsMatch(Vertical.Normal(l.Text))).Append(head).ToList();
             var ids = heads.Where(h => RoomHead.IsMatch(Vertical.Normal(h.Text))).ToList();
             var ceiling = heads.LastOrDefault(h => CeilingHead.IsMatch(Vertical.Normal(h.Text)));
-            if (ids.Count == 0 || ceiling == null || lines.Any(l => Math.Abs(l.At.Y - head.At.Y) <= 1.2 * s && l.At.X > Left(heads[0]) && l.At.X < head.At.X + 60 * s && OtherTable.IsMatch(Vertical.Normal(l.Text)))) continue;
+            // Two rows of headings: CEILING over MAT. and HEIGHT. Each column belongs to the nearest heading over it. A column titled CEILING
+            // HEIGHT, on one line or on two, needs no column for the material: then nothing says what the ceiling is made of.
+            string? Over(TextPiece h) => lines.Where(l => l.W > l.H && h.At.Y - l.At.Y is var up && up > .8 * s && up <= 3 * s && Math.Abs(l.At.X - h.At.X) <= 20 * s).MinBy(l => Math.Abs(l.At.X - h.At.X))?.Text;
+            bool named = Vertical.Normal(head.Text).StartsWith('C') || ceiling == null && Over(head) is { } title && CeilingTitle.IsMatch(Vertical.Normal(title));
+            if (ceiling == null && named) ceiling = heads.LastOrDefault(h => h != head && MaterialHead.IsMatch(Vertical.Normal(h.Text)) && Over(h) is { } over && CeilingTitle.IsMatch(Vertical.Normal(over)));
+            if (ids.Count == 0 || ceiling == null && !named || lines.Any(l => Math.Abs(l.At.Y - head.At.Y) <= 1.2 * s && l.At.X > Left(heads[0]) && l.At.X < head.At.X + 60 * s && OtherTable.IsMatch(Vertical.Normal(l.Text)))) continue;
             // MATERIAL alone says ceiling only in a table titled for ceilings (RCP - OFFICE).
-            if (Vertical.Normal(ceiling.Text) == "MATERIAL" && !lines.Any(l => l.Text.Length <= 60 && l.W > l.H && head.At.Y - l.At.Y > 0 && head.At.Y - l.At.Y <= 12 * s && l.At.X > Left(heads[0]) && l.At.X < head.At.X + head.W && Overhead.IsMatch(Vertical.Normal(l.Text)))) continue;
+            if (ceiling != null && !named && Vertical.Normal(ceiling.Text) == "MATERIAL" && !lines.Any(l => l.Text.Length <= 60 && l.W > l.H && head.At.Y - l.At.Y > 0 && head.At.Y - l.At.Y <= 12 * s && l.At.X > Left(heads[0]) && l.At.X < head.At.X + head.W && Overhead.IsMatch(Vertical.Normal(l.Text)))) continue;
             var rows = new List<HeightNote>();
             bool metric = HeightHead.Match(Vertical.Normal(head.Text)).Groups["unit"].Value == "MM";
-            double last = head.At.Y;
-            foreach (var cell in lines.Where(l => l.W > 0 && l.At.Y > head.At.Y && Math.Abs(l.At.X - head.At.X) <= (head.W + l.W) / 2 + 2 * s).OrderBy(l => l.At.Y))
+            // The table goes on as long as its rows do, also where rows give no ceiling height.
+            double end = head.At.Y;
+            foreach (double y in lines.Where(l => l.W > l.H && l.At.Y > head.At.Y && ids.Append(head).Any(h => Math.Abs(l.At.X - h.At.X) <= (h.W + l.W) / 2 + 2 * s)).Select(l => l.At.Y).Order())
+                if (y - end <= 12 * s) end = y;
+                else break;
+            foreach (var cell in lines.Where(l => l.W > 0 && l.At.Y > head.At.Y && l.At.Y <= end && Math.Abs(l.At.X - head.At.X) <= (head.W + l.W) / 2 + 2 * s).OrderBy(l => l.At.Y))
             {
-                if (cell.At.Y - last > 12 * s) break;
-                last = cell.At.Y;
                 if (Cell.Match(Vertical.Normal(cell.Text)) is not { Success: true } m || Feet(m, out _) is not decimal feet || feet is < 6.5m or > 40) continue;
                 var row = lines.Where(l => l != cell && l.W > l.H && Math.Abs(l.At.Y - cell.At.Y) <= .6 * s && Left(l) >= Left(heads[0]) - 4 * s && l.At.X < Left(cell)).ToList();
                 // A cell starts under its heading, or left of a heading centred over the column. Columns without a heading of their own
@@ -441,17 +450,23 @@ public static class CeilingNotes
                 string? Under(TextPiece heading) => row.Where(l => heads.First(h => h == head || h.At.X + h.W / 2 >= Left(l) + .5 * s) == heading)
                     .MinBy(l => Math.Min(Math.Abs(l.At.X - heading.At.X), Math.Abs(Left(l) - Left(heading))))?.Text.Trim();
                 var names = ids.Select(Under).OfType<string>().ToList();
-                if (Under(ceiling) is not { } material || !material.Any(char.IsLetter) || names.Count == 0) continue;
+                string material = ceiling == null ? "" : Under(ceiling) ?? "";
+                if (ceiling != null && !material.Any(char.IsLetter) || names.Count == 0) continue;
                 var text = Vertical.Normal(material);
-                string? surface = CeilingTags.Finish(text, out var other), code = surface == null || Regex.IsMatch(text, @"^C ?-? ?\d") ? TypeCode(text) : null;
-                rows.Add(new(page, surface ?? "Ceiling", feet, $"{string.Join(" ", names)}: {material} {cell.Text.Trim()}", sheet)
+                string? surface = CeilingTags.Finish(text, out var other);
+                // PT GWB, GWB / PAINT: drywall with other words beside it. Both kinds in one cell say nothing about which part is how high.
+                if (surface == null) surface = Board.IsMatch(text) && !Tile.IsMatch(text) ? "Ceiling" : Tile.IsMatch(text) && !Board.IsMatch(text) ? "Acoustic" : null;
+                string? code = surface == null || Regex.IsMatch(text, @"^C ?-? ?\d") ? TypeCode(text) : null;
+                rows.Add(new(page, surface ?? "Ceiling", feet, $"{string.Join(" ", names)}: {(material.Length == 0 ? "" : material + " ")}{cell.Text.Trim()}", sheet)
                 {
-                    At = cell.At, Unit = m.Groups["mm"].Success && !m.Groups["unit"].Success && !metric ? Vertical.MillimetresInferred : null, Room = names.Where(n => n.Count(char.IsLetter) >= 3).Select(Vertical.Normal).LastOrDefault(),
+                    At = cell.At, Mark = RoomLinks.Mark(names, cell), Unit = m.Groups["mm"].Success && !m.Groups["unit"].Success && !metric ? Vertical.MillimetresInferred : null, Room = names.Where(n => n.Count(char.IsLetter) >= 3).Select(Vertical.Normal).LastOrDefault(),
                     Tag = code, Finish = surface == null ? NotKnown : other, Approximate = Tolerance.IsMatch(cell.Text)
                 });
             }
             // One line under a heading is no table yet.
-            if (rows.Count >= 2) result.AddRange(rows);
+            if (rows.Count < 2) continue;
+            // Several rooms with one name and different ceilings: only the number tells them apart (RoomLinks).
+            result.AddRange(rows.Select(r => r.Room != null && r.Mark?.Number != null && rows.Any(o => o.Room == r.Room && o.Mark?.Number != r.Mark.Number && (o.Feet != r.Feet || o.Surface != r.Surface || o.Finish != r.Finish)) ? r with { Room = null } : r));
         }
         return result;
     }

@@ -1,4 +1,4 @@
-# The scan review used with a real mouse pointer and real keys, in a copy of the source that is thrown away afterwards.
+# The frame window, the scan review and Pick height used with a real mouse pointer and real keys, in a copy of the source that is thrown away afterwards.
 # With -Broken the list of this copy may scroll while the mouse button is down, as in 0.2.3.7. Clicks are lost then, and the steps must notice it.
 # For Windows with a desktop session. Do not touch the mouse or the keyboard while it runs. Nothing of this is in the app itself.
 param([string]$Work, [switch]$Broken)
@@ -17,7 +17,7 @@ function Set-Line([string]$File, [string]$Old, [string]$New) {
 }
 # The automatic test of the app stops where the trial has ended.
 $next = '        SmokeFloorHeights();'
-Set-Line "$Work/Desktop/Main.xaml.cs" $next "        if (MouseTrial()) return;`n$next"
+Set-Line "$Work/Desktop/Main.xaml.cs" $next "        if (await MouseTrial()) return;`n$next"
 if ($Broken) { Set-Line "$Work/Desktop/Building.cs" 'both.RequestBringIntoView += (_, e) => e.Handled = System.Windows.Input.Mouse.LeftButton == System.Windows.Input.MouseButtonState.Pressed;' '' }
 dotnet build "$Work/Desktop" -c Release -m:1 -p:RestoreLockedMode=true -v:q -nologo | Out-Host
 if ($LASTEXITCODE -ne 0) { throw 'The copy does not build.' }
@@ -28,12 +28,15 @@ $process = Start-Process -FilePath $exe.FullName -ArgumentList '--smoke' -PassTh
 $ended = $process.WaitForExit(420000)
 if (!$ended) { $process.Kill(); $process.WaitForExit() }
 $lines = if (Test-Path $steps) { @(Get-Content $steps) } else { @() }
+$frames = @($lines | Where-Object { $_ -like "*`tframe: *" }); $picks = @($lines | Where-Object { $_ -like "*`tpick: *" })
 $name = if ($Broken) { 'BROKEN' } else { 'MOUSE' }
 $lines | ForEach-Object { "$name`t$_" }
 $failed = @($lines | Where-Object { $_ -notlike "OK`t*" })
 if (!$ended) { throw 'The mouse trial did not end within 7 minutes.' }
 # No steps, or too few, must never count as a pass.
-if ($lines.Count -lt 100 -or $lines -like "BAD`tthe *") { throw "The mouse trial is not complete: $($lines.Count) steps. $(if (Test-Path $log) { Get-Content $log -TotalCount 1 })" }
+if ($lines.Count -lt 112 -or $lines -like "BAD`tthe *") { throw "The mouse trial is not complete: $($lines.Count) steps. $(if (Test-Path $log) { Get-Content $log -TotalCount 1 })" }
+if ($frames.Count -ne 5 -or $frames -like "BAD`t*") { throw "The frame window failed with a real mouse: $($frames -join ' / ')" }
+if ($picks.Count -ne 7 -or $picks -like "BAD`t*") { throw "Pick height failed with a real mouse: $($picks -join ' / ')" }
 if ($Broken) {
     foreach ($what in 'tick: a click sets it','tick: a double click sets it and takes it back','tick: two clicks set it and take it back','red line: a click sets it','Gaps: a click opens the window') {
         if (!($failed -like "BAD`t$what`t*")) { throw "The mouse trial did not notice the lost clicks: $what" }

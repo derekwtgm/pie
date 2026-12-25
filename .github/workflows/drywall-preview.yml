@@ -41,7 +41,7 @@ jobs:
           $diff = Compare-Object (Get-Tree preview) (Get-Tree DrywallEstimatorPro/source)
           if ($diff) { $diff | ForEach-Object { "SOURCE`t$($_.SideIndicator)`t$($_.InputObject)" }; throw 'DrywallEstimatorPro/source differs from the reconstructed source.' }
           "SOURCE`tidentical`t$((Get-Tree preview).Count) files"
-          tar.exe -a -cf DrywallEstimatorPro-0.2.3.8-Source.zip -C preview .
+          tar.exe -a -cf DrywallEstimatorPro-0.2.3.9-Source.zip -C preview .
           if ($LASTEXITCODE -ne 0) { throw 'Source packaging failed.' }
           if (!(Test-Path "${env:ProgramFiles(x86)}\NSIS\makensis.exe")) {
             choco install nsis -y --no-progress
@@ -63,16 +63,16 @@ jobs:
           dotnet "$env:GITHUB_WORKSPACE/preview/Checks/bin/Release/net10.0/Checks.dll" --performance "$env:RUNNER_TEMP\perf.csv"
           if ($LASTEXITCODE -ne 0) { Write-Warning "Performance test failed ($LASTEXITCODE)." } else { Get-Content "$env:RUNNER_TEMP\perf.csv" | ForEach-Object { "PERF`t$_" } }
           $global:LASTEXITCODE = 0
-          # No drawings are downloaded here since 0.2.3.8, and no text of drawings is printed: some plan sites do not allow it.
+          # No drawings are downloaded here since 0.2.3.9, and no text of drawings is printed: some plan sites do not allow it.
           # Windows OCR is still tested by the installed app on its own practice pages (Build.ps1 -VerifyInstall).
           Set-Location $env:GITHUB_WORKSPACE
           $out = New-Item -ItemType Directory -Path distribution
-          Copy-Item DrywallEstimatorPro-0.2.3.8-Source.zip "$out/DrywallEstimatorPro-0.2.3.8-Source.zip"
-          Copy-Item preview/out/DrywallEstimatorPro-0.2.3.8-Setup.exe "$out/DrywallEstimatorPro-0.2.3.8-Setup.exe"
-          Copy-Item preview/out/DrywallEstimatorPro-0.2.3.8-Portable.zip "$out/DrywallEstimatorPro-0.2.3.8-Portable.zip"
+          Copy-Item DrywallEstimatorPro-0.2.3.9-Source.zip "$out/DrywallEstimatorPro-0.2.3.9-Source.zip"
+          Copy-Item preview/out/DrywallEstimatorPro-0.2.3.9-Setup.exe "$out/DrywallEstimatorPro-0.2.3.9-Setup.exe"
+          Copy-Item preview/out/DrywallEstimatorPro-0.2.3.9-Portable.zip "$out/DrywallEstimatorPro-0.2.3.9-Portable.zip"
           Copy-Item preview/out/Windows-tests.txt "$out/Windows-Validation-Results.txt"
           "Commit $env:GITHUB_SHA" | Add-Content "$out/Windows-Validation-Results.txt"
-          $release = 'DrywallEstimatorPro-0.2.3.8-UserManual.pdf','DrywallEstimatorPro-0.2.3.8-Progress-Report.pdf','Blueprint-Validation-Report.pdf',
+          $release = 'DrywallEstimatorPro-0.2.3.9-UserManual.pdf','DrywallEstimatorPro-0.2.3.9-Progress-Report.pdf','Blueprint-Validation-Report.pdf',
             'Blueprint-Test-Manifest.json','Height-Recognition-Results.csv','OCR-Validation-Results.csv','Cross-Sheet-Validation-Results.csv',
             'Geometry-Validation-Results.csv','Complete-Takeoff-Validation.csv','Performance-Benchmarks.csv','Regression-Test-Results.txt',
             'Known-Limitations.md','Development-Roadmap.md','CHANGELOG.md',
@@ -81,7 +81,8 @@ jobs:
             'Held-Out-Heights-0235.csv','Held-Out-Rooms-0235.csv',
             'Held-Out-Heights-0236.csv','Held-Out-Rooms-0236.csv',
             'Held-Out-Heights-0237.csv','Held-Out-Rooms-0237.csv',
-            'Held-Out-Heights-0238.csv','Held-Out-Rooms-0238.csv'
+            'Held-Out-Heights-0238.csv','Held-Out-Rooms-0238.csv',
+            'Held-Out-Heights-0239.csv','Held-Out-Rooms-0239.csv','Held-Out-Ceiling-Heights-0239.csv','Held-Out-Clicks-0239.csv'
           foreach ($f in $release) { if (Test-Path "preview/Release/$f") { Copy-Item "preview/Release/$f" $out } else { Write-Warning "Missing release file $f" } }
           # Pictures saved by the smoke test, printed for the user manual (artifacts are not always retrievable).
           Get-ChildItem "$env:TEMP\dep-shots" -File -ErrorAction SilentlyContinue | ForEach-Object {
@@ -103,12 +104,12 @@ jobs:
       - uses: actions/upload-artifact@v5
         if: always()
         with:
-          name: drywall-0.2.3.8-windows
+          name: drywall-0.2.3.9-windows
           path: distribution/
           if-no-files-found: warn
   prerelease:
     needs: verify
-    if: github.event_name == 'push' && github.ref == 'refs/heads/drywall-estimator-pro' && startsWith(github.event.head_commit.message, 'Publish Drywall Estimator Pro 0.2.3.8 snapshot')
+    if: github.event_name == 'push' && github.ref == 'refs/heads/drywall-estimator-pro' && startsWith(github.event.head_commit.message, 'Publish Drywall Estimator Pro 0.2.3.9 snapshot')
     runs-on: ubuntu-latest
     permissions:
       actions: read
@@ -116,7 +117,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v5
         with:
-          name: drywall-0.2.3.8-windows
+          name: drywall-0.2.3.9-windows
           path: distribution
       - name: Verify files and publish development assets
         env:
@@ -124,9 +125,9 @@ jobs:
         run: |
           cd distribution
           sha256sum --check SHA256SUMS.txt
-          test -s DrywallEstimatorPro-0.2.3.8-Setup.exe
-          test -s DrywallEstimatorPro-0.2.3.8-Portable.zip
-          for f in DrywallEstimatorPro-0.2.3.8-Source.zip DrywallEstimatorPro-0.2.3.8-UserManual.pdf DrywallEstimatorPro-0.2.3.8-Progress-Report.pdf \
+          test -s DrywallEstimatorPro-0.2.3.9-Setup.exe
+          test -s DrywallEstimatorPro-0.2.3.9-Portable.zip
+          for f in DrywallEstimatorPro-0.2.3.9-Source.zip DrywallEstimatorPro-0.2.3.9-UserManual.pdf DrywallEstimatorPro-0.2.3.9-Progress-Report.pdf \
             Blueprint-Validation-Report.pdf Blueprint-Test-Manifest.json Height-Recognition-Results.csv OCR-Validation-Results.csv \
             Cross-Sheet-Validation-Results.csv Geometry-Validation-Results.csv Complete-Takeoff-Validation.csv Performance-Benchmarks.csv \
             Regression-Test-Results.txt Windows-Validation-Results.txt Known-Limitations.md Development-Roadmap.md CHANGELOG.md \
@@ -135,9 +136,10 @@ jobs:
             Held-Out-Heights-0235.csv Held-Out-Rooms-0235.csv \
             Held-Out-Heights-0236.csv Held-Out-Rooms-0236.csv \
             Held-Out-Heights-0237.csv Held-Out-Rooms-0237.csv \
-            Held-Out-Heights-0238.csv Held-Out-Rooms-0238.csv; do test -s "$f"; done
+            Held-Out-Heights-0238.csv Held-Out-Rooms-0238.csv \
+            Held-Out-Heights-0239.csv Held-Out-Rooms-0239.csv Held-Out-Ceiling-Heights-0239.csv Held-Out-Clicks-0239.csv; do test -s "$f"; done
           grep -F 'PASS  installed app' Windows-Validation-Results.txt
           grep -F 'PASS  uninstall removed executable' Windows-Validation-Results.txt
-          gh release create drywall-v0.2.3.8 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
-            --title 'Drywall Estimator Pro 0.2.3.8' \
-            --notes 'Unsigned Windows x64 development preview. Back up your projects before testing. Read Known-Limitations.md first. NEW: Scan building uses the outline of Find room where that one has nothing to warn about, and adds rooms it used to miss. You tick each added room yourself. Boxes of the title block at the right or lower edge of a sheet with a drawn frame are marked as doubtful, so the select button leaves them out. More doubtful heights start unticked: ceilings of 7 ft or less, ceilings with both a height and a slope, and heights with no finish where the drawings name acoustic tile on the same page or in three places or more. A height whose note says it is the peak or ridge of a ceiling is no longer offered. FIXED: in the scan review, a doubtful room with only its red line ticked was left out of the takeoff without a word (since 0.2.3.6). Now a message says so before you go on. Enter after a typed wall height ended a page of the review, and every room not ticked yet was left out. Now it does not. In the room list, the first click on a tick did nothing when the row was cut off at the edge of the list, and the mouse wheel changed a board that was just used. Both are fixed. When you correct the same reading twice, the newest correction counts. Esc during a scan ends it without an error message. TESTED once on 39 projects held back until the code was locked. On 100 rooms from 30 of them, Scan building was within 5% of the area on 43 (0.2.3.7: 23) and gave an outline for 74 (60). Find room was within 5% on 52 (51), and more than 25% off with no warning on 3 (8). Heights did not improve: 268 of 677 heights printed as text were found, the same ones as in 0.2.3.7 and most of them floor and roof levels. None of 36 printed wall heights was found, so enter wall heights by hand. WATCH OUT: on 12 of the plans the button that selects the rooms took 40 outlines. 29 were right, 4 were wrong and 7 were no room at all. 26 of the 100 rooms got no outline. Bathrooms are often cut off at the tub or the shower. 2 of the 5 heights that started ticked were wrong. Scanning a page takes about one and a half times as long and needs about twice the memory. Check every room and every height against the plan. All references are Level C (prepared and checked by AI, not verified by an estimator). The database layout is unchanged since 0.2.3.3, and jobs saved with 0.2.0 to 0.2.3.7 keep their area, sheets and price.' ./*
+          gh release create drywall-v0.2.3.9 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
+            --title 'Drywall Estimator Pro 0.2.3.9' \
+            --notes 'Click a height printed on the drawing to use it for walls and ceilings. Ceiling heights from finish schedules and ceiling plans are offered for the right rooms. Draw a frame around the floor plan before a scan, go back to a reviewed page, and be asked before reviewed pages are lost. Bathrooms that may be cut off at the tub or shower are marked.' ./*

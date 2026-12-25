@@ -43,6 +43,9 @@ public static class RoomWords
     // Printed for fixtures, centre lines and the like as often as for a room.
     static readonly Regex Fixture = new(@"^\W*(CL|SHOWERS?|SHWR|TOILETS?|TLT|COATS?|LINEN)\W*$", Options);
 
+    // A size from a centre line or of a ceiling, not a closet.
+    static readonly Regex Centre = new(@"^\W*CL\W*\d+ ?['’""″]", Options);
+
     // In a note that points somewhere else or names a part of a room.
     static readonly Regex Note = new(@"\b(SEE|REFER|DRAWINGS?|DWGS?|BELOW|ABOVE|DOORS?|WALLS?|ISLAND|TUB|ROD|CURB|SINK)\b", Options);
 
@@ -59,11 +62,77 @@ public static class RoomWords
         return null;
     }
 
+    // CL alone is left out: it is printed for centre lines too.
+    static readonly Regex Closet = new(@"\b(CLOSETS?|CLO|WIC|W\.I\.C|W\.I|WALK-?IN|LINEN|COATS?)\b", Options);
+
+    // Hooks and shelves, wrought iron (W.I.) and powder coated metal, not a closet or a powder room.
+    static readonly Regex Fitting = new(@"\b(HOOKS?|RACKS?|SHELF|SHELVES|SHELVING|CABINETS?|RAIL|RAILS|RAILINGS?|GUARDS?|GATES?|COATED|COATING|POWDER ?COAT)\b", Options);
+
+    // The names of a closet and of a living space or bedroom printed inside one outline, or null.
+    public static (string Closet, string Living)? WithCloset(IReadOnlyList<TextPiece>? words, Pt[] corners)
+    {
+        var names = Inside(words, corners).Where(n => Title(n) && !Fitting.IsMatch(n)).ToArray();
+        return names.FirstOrDefault(n => Closet.IsMatch(n) && !Living.IsMatch(n) && !Wet.IsMatch(n)) is { } closet
+            && names.FirstOrDefault(Living.IsMatch) is { } living ? (closet.Trim(), living.Trim()) : null;
+    }
+
+    // The room name that a side of an outline with no other room name in it runs through, or null. Less than this share of the
+    // lettering on either side of the line is a name printed close to a wall.
+    const double Edge = .15;
+    public static string? Cut(IReadOnlyList<TextPiece>? words, Pt[] corners)
+    {
+        double left = corners.Min(c => c.X), right = corners.Max(c => c.X), top = corners.Min(c => c.Y), bottom = corners.Max(c => c.Y);
+        string? cut = null;
+        var space = new Space(corners, 0, []);
+        foreach (var w in words ?? [])
+        {
+            if (w.W <= 0 || w.H <= 0 || w.At.X + w.W < left || w.At.X - w.W > right || w.At.Y + w.H < top || w.At.Y - w.H > bottom || !Title(w.Text)) continue;
+            // A grid of 100 points over the lettering.
+            int inside = Enumerable.Range(0, 100).Count(i => space.Contains(new(w.At.X + ((i % 10 + .5) / 10 - .5) * w.W, w.At.Y + ((i / 10 + .5) / 10 - .5) * w.H)));
+            if (inside > 100 * (1 - Edge)) return null;
+            if (inside > 100 * Edge) cut ??= w.Text.Trim();
+        }
+        return cut;
+    }
+
+    // Square feet that rooms with these names hardly ever have. The largest measured on 64 real plans are a closet of 64,
+    // a walk-in closet of 91, a powder room of 39, a pantry of 56, an ensuite of 129 and a toilet room of 88. Public toilet
+    // rooms are much larger, and no elevator was measured: its limit is a car 10 by 12 ft. The limits lie well above
+    // these sizes, so that a large room is not asked about.
+    const double LargestCloset = 100, LargestWalkIn = 150, LargestPowder = 60, LargestPantry = 120, LargestBath = 250, LargestToilets = 500, LargestElevator = 120;
+    // The first that fits a name counts. CL alone also stands for a centre line, and a name with a second room in it may be of any size.
+    static readonly (Regex Name, double Largest)[] Limits =
+    [
+        // ELEV with a longer number or feet behind it is the level of a floor.
+        (new(@"^\W*(ELEVATORS?\W*(NO|SHAFT)?[\W\d]*|ELEV\W*((NO|SHAFT)\W*)?\d?[\s.)]*)$", Options), LargestElevator),
+        (new(@"\b(WIC|W\.I\.C|W\.I|WALK-?IN)\b", Options), LargestWalkIn),
+        (new(@"\b(WC|W/C|W\.C|WATER CLOSETS?|TOILETS?|TOIL|TLT|WASH ?(ROOMS?|RM)|WSHRM|LAVATORY|LAV|W/R|REST ?(ROOMS?|RM))\d{0,2}\b", Options), LargestToilets),
+        (new(@"\b(CLOSETS?|CLO|LINEN|COATS?)\b", Options), LargestCloset),
+        (new(@"\b(POWDER|PDWR|PWDR|PWD|PDR)\b", Options), LargestPowder),
+        (new(@"\b(BATHS?|BATH ?(ROOMS?|RM)|EN[ -]?SUITES?|ENS)\d{0,2}\b", Options), LargestBath),
+        (new(@"\bPANTRY\b", Options), LargestPantry),
+    ];
+
+    // The name of a small room inside an outline far too large for it, or null. Every room name inside must be of that
+    // kind: next to the name of a larger room the outline may be that one.
+    public static string? TooLarge(IReadOnlyList<TextPiece>? words, Pt[] corners, double area)
+    {
+        string? small = null;
+        double limit = 0;
+        foreach (var name in Inside(words, corners).Where(n => Title(n) && !Fitting.IsMatch(n) || Limits[0].Name.IsMatch(n)))
+        {
+            var fits = Limits.FirstOrDefault(l => l.Name.IsMatch(name));
+            if (fits.Name == null || Living.IsMatch(name)) return null;
+            if (fits.Largest > limit) (small, limit) = (name.Trim(), fits.Largest);
+        }
+        return small != null && area > limit ? small : null;
+    }
+
     // Whether a piece of text is the name of a room: a word for a room and at most one more beside numbers and
     // signs. Longer ones are notes about a room.
     public static bool Title(string text)
     {
-        if (text.Length > 30 || Fixture.IsMatch(text) || Note.IsMatch(text) || !(Wet.IsMatch(text) || Service.IsMatch(text) || Store.IsMatch(text) || Living.IsMatch(text))) return false;
+        if (text.Length > 30 || Fixture.IsMatch(text) || Centre.IsMatch(text) || Note.IsMatch(text) || !(Wet.IsMatch(text) || Service.IsMatch(text) || Store.IsMatch(text) || Living.IsMatch(text))) return false;
         string rest = Living.Replace(Store.Replace(Service.Replace(Wet.Replace(text, " "), " "), " "), " ");
         return Regex.Matches(rest, @"\p{L}{2,}").Count(m => !Room.IsMatch(m.Value)) <= 1;
     }

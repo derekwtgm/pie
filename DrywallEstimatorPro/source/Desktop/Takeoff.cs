@@ -7,7 +7,7 @@ namespace Drywall;
 
 public partial class Main
 {
-    enum Mode { Pan, Scale, Wall, Arc, Ceiling, Room, Guide, MovePoint }
+    enum Mode { Pan, Scale, Wall, Arc, Ceiling, Room, Guide, MovePoint, Height }
     Mode mode;
     readonly List<Pt> draft = [];
     int? movingPoint;
@@ -26,7 +26,7 @@ public partial class Main
         bool calibrated = current.Scales.ContainsKey(page);
         ArcButton.IsEnabled = GuideButton.IsEnabled = RoomButton.IsEnabled = WallButton.IsEnabled = CeilingButton.IsEnabled = calibrated;
         Actions.Visibility = mode is Mode.Pan or Mode.Scale ? Visibility.Collapsed : Visibility.Visible;
-        UndoPoint.Visibility = FinishTrace.Visibility = mode is Mode.MovePoint or Mode.Room ? Visibility.Collapsed : Visibility.Visible;
+        UndoPoint.Visibility = FinishTrace.Visibility = mode is Mode.MovePoint or Mode.Room or Mode.Height ? Visibility.Collapsed : Visibility.Visible;
         CloseWall.Visibility = mode == Mode.Wall ? Visibility.Visible : Visibility.Collapsed;
         Sheet.Cursor = mode == Mode.Pan ? Cursors.Hand : Cursors.Cross;
         Hint.Text = mode switch
@@ -35,6 +35,8 @@ public partial class Main
             Mode.MovePoint => "Click the new location for the highlighted point. Esc cancels.",
             Mode.Guide => (forceAngles?"Free angles • ":"")+$"Mark every inside corner, including bends ({draft.Count} marked). Finish to fit the outline. Backspace undoes.",
             Mode.Room => "Click a blank spot inside a room with square corners. Avoid labels and door gaps. Esc cancels.",
+            Mode.Height when upperMark != null => $"Click the mark of the floor below {upperMark.Print.Print} on this page. Esc cancels.",
+            Mode.Height => "Click a height printed on the drawing, for example 8'-0\" or 2440. Esc cancels.",
             Mode.Scale => "Click both ends of a known dimension. Enter its length in feet. Esc cancels.",
             Mode.Arc => draft.Count switch
             {
@@ -294,8 +296,11 @@ public partial class Main
     }
     async Task Navigate(int target)
     {
+        bool picking = mode == Mode.Height;
         if (target == page || target < 1 || target > current.Pages || !Discard()) return;
         await Run("Rendering page…", () => Turn(target));
+        // Heights are often printed on another page than the measurement: Pick height goes on there.
+        if (picking && page == target) { upperMark = null; Begin(Mode.Height); }
     }
     async Task Turn(int target)
     {
@@ -366,6 +371,12 @@ public partial class Main
         {
             e.Handled = true;
             Guard(() => ReviewRoom(pt));
+            return;
+        }
+        if (mode == Mode.Height)
+        {
+            e.Handled = true;
+            _ = PickHeightAt(pt);
             return;
         }
         if (vertices.Length > 0 && mode != Mode.Guide && (mode != Mode.MovePoint || movingPoint.HasValue))

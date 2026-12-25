@@ -8,12 +8,13 @@ using System.Text.Json;
 // ("Find room", RoomFinder.Find), the correction step a contractor uses when the scan misses a room.
 static class TakeoffField
 {
-    public static async Task Run(string referenceJson, string output)
+    public static async Task Run(string referenceJson, string output, bool framed = false)
     {
         var inv = CultureInfo.InvariantCulture;
         using var json = JsonDocument.Parse(File.ReadAllBytes(referenceJson));
         var rooms = json.RootElement.EnumerateArray().ToArray();
         var lines = new List<string> { "file,page,category,room,reference_area_sf,reference_perimeter_ft,scan_area_sf,scan_perimeter_ft,scan_area_error_pct,scan_perimeter_error_pct,find_area_sf,find_perimeter_ft,find_area_error_pct,find_perimeter_error_pct,ceiling_height_ft,scan_seconds,note" };
+        var pages = new List<string> { "file,page,units_per_foot,frames,outlines,doubtful,added,seconds" };
         string root = Path.GetDirectoryName(Path.GetFullPath(referenceJson))!;
         foreach (var byFile in rooms.GroupBy(r => r.GetProperty("file").GetString()!))
         {
@@ -29,10 +30,16 @@ static class TakeoffField
                     var scale = new Calibration(new(0, 0), new(byScale.Key, 0), 1);
                     var timer = System.Diagnostics.Stopwatch.StartNew();
                     PageScan scan; string scanNote = "";
+                    // With frames: around each plan of the page as the measurers of the reference drew them, and used the way the app does.
+                    static ScanFrame? Frame(JsonElement r, double ratio) => !r.TryGetProperty("plan_frame", out var f) || f.ValueKind != JsonValueKind.Object ? null
+                        : ScanFrames.Between(new(f.GetProperty("x1").GetDouble(), f.GetProperty("y1").GetDouble()), new(f.GetProperty("x2").GetDouble(), f.GetProperty("y2").GetDouble()), ratio);
+                    ScanFrame[] frames = framed ? [.. byPage.Select(r => Frame(r, raster.Ratio)).OfType<ScanFrame>().Distinct()] : [];
                     // The outlines and the reasons the scan review shows. Find room is given what the app gives it, the scan by itself.
-                    try { scan = ScanRooms.Detect(raster, scale, words, ink); } catch (ArgumentException e) { scan = new([], [], [], [], []); scanNote = "scan refused: " + e.Message; }
+                    try { scan = ScanFrames.Doubt(ScanRooms.Detect(ScanFrames.Only(raster, frames), scale, ScanFrames.Words(frames, words), ink), frames, scale, raster.Ratio); } catch (ArgumentException e) { scan = new([], [], [], [], []); scanNote = "scan refused: " + e.Message; }
                     var (shown, doubts, spaces) = (scan.Rooms, scan.Doubts, scan.Scanned);
                     double seconds = timer.Elapsed.TotalSeconds;
+                    pages.Add(string.Join(",", "\"" + byFile.Key + "\"", byPage.Key.ToString(inv), byScale.Key.ToString(inv), frames.Length.ToString(inv), shown.Count.ToString(inv),
+                        doubts.Count(d => d != null).ToString(inv), scan.Notes.Count(n => n?.StartsWith("Added", StringComparison.Ordinal) == true).ToString(inv), seconds.ToString("0.0", inv)));
                     foreach (var r in byScale)
                     {
                         var at = new Pt(r.GetProperty("inside_point").GetProperty("x").GetDouble(), r.GetProperty("inside_point").GetProperty("y").GetDouble());
@@ -73,5 +80,6 @@ static class TakeoffField
             }
         }
         File.WriteAllLines(output, lines);
+        File.WriteAllLines(output + ".pages.csv", pages);
     }
 }

@@ -26,9 +26,13 @@ public record HeightNote(int Page,string Surface,decimal Feet,string Line,string
     public string? Finish { get; init; }
     // A line with an arrowhead or a dot at its end runs from this ceiling plan tag to another place (CeilingTags.Points): it may be a beam or a bulkhead there.
     public bool Pointed { get; init; }
+    // Where that line ends.
+    public Pt? PointsAt { get; init; }
     // What a ceiling height is when it is only that of the high or low point of a slope (CeilingNotes.AtPoint): "the height under the
     // ridge beam". It is never the height of a flat ceiling or of the walls. Null for every other note.
     public string? Point { get; init; }
+    // The room a schedule line or a tag under a room number is for, as the drawing marks it (RoomLinks). Null for every other note.
+    public RoomMark? Mark { get; init; }
     // The lettering of a level marker's name, which shows the column it stands in.
     internal TextPiece? Marker { get; init; }
     // Where the first storey named below it in that column without a value that could be read stands (Datums.Unread).

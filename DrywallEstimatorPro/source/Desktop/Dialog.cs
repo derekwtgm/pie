@@ -11,6 +11,7 @@ sealed class Dialog : Window
     readonly TextBlock error = new() { Foreground = Brushes.Firebrick, TextWrapping = TextWrapping.Wrap, Margin = new(4) };
     readonly Button confirm;
     readonly ScrollViewer scroll;
+    readonly StackPanel buttons;
     // Without enter, the main button must be pressed itself: Enter after a typed value does not end the window.
     public Dialog(Window owner, string title, string label = "Save", int width = 480, bool cancel = true, bool enter = true)
     {
@@ -22,7 +23,7 @@ sealed class Dialog : Window
         Content = pane;
         var header = new TextBlock { Text = title, FontSize = 21, FontWeight = FontWeights.SemiBold, Margin = new(0, 0, 0, 12) };
         DockPanel.SetDock(header, Dock.Top); pane.Children.Add(header);
-        var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new(0, 10, 0, 0) };
+        buttons = new() { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new(0, 10, 0, 0) };
         DockPanel.SetDock(buttons, Dock.Bottom); pane.Children.Add(buttons);
         if (cancel) buttons.Children.Add(new Button { Content = "Cancel", IsCancel = true });
         confirm = new() { Content = label, IsDefault = enter, IsCancel = !cancel, Style = (Style)FindResource("Primary") };
@@ -51,6 +52,39 @@ sealed class Dialog : Window
     {
         Note(label);
         var box = new ComboBox { ItemsSource = options, SelectedIndex = selected }; Add(box); return box;
+    }
+    // One more button before the others, with its own name.
+    public Button Extra(string label, Action press)
+    {
+        var button = new Button { Content = label };
+        button.Click += (_, _) => press();
+        buttons.Children.Insert(0, button); return button;
+    }
+    // One item instead of the list of fields. It gets all the room there is in a window as high as the screen allows.
+    public void Fill(UIElement item)
+    {
+        var pane = (Panel)Content;
+        pane.Children.Remove(scroll); pane.Children.Add(item);
+        SizeToContent = SizeToContent.Manual;
+        // Over a small or low main window it would otherwise begin or end off the screen.
+        WindowStartupLocation = WindowStartupLocation.CenterScreen;
+        Height = MaxHeight = SystemParameters.WorkArea.Height - 30;
+    }
+    // How far the fields are scrolled. It can be set before the window is open.
+    public double Place { get => scroll.VerticalOffset; set => scroll.ScrollToVerticalOffset(value); }
+    // A question with up to three answers, each on its own button. Enter, Esc and the X give the first one, which must be the safe one.
+    // Opened is for the smoke test: it gets the window and its buttons in the order of the answers.
+    public static int Choose(Window owner, string title, string message, string[] answers, Action<Dialog, string, Button[]>? opened = null)
+    {
+        int answer = 0;
+        var d = new Dialog(owner, title, answers[0], 700, cancel: false);
+        d.Add(new TextBlock { Text = message, TextWrapping = TextWrapping.Wrap, Margin = new(0, 4, 0, 4) });
+        var others = answers.Skip(1).Select((label, i) => d.Extra(label, () => { answer = i + 1; d.Close(); })).ToArray();
+        // The keyboard starts on the safe answer, so that the space bar gives it too.
+        d.Loaded += (_, _) => d.confirm.Focus();
+        if (opened != null) d.ContentRendered += (_, _) => opened(d, message, [d.confirm, .. others]);
+        d.Run(() => { });
+        return answer;
     }
     public bool Run(Action save)
     {

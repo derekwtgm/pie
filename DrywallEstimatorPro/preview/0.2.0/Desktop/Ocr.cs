@@ -150,6 +150,10 @@ public partial class Main
         return OcrText.Pieces(lines, width);
     }
 
+    // One part of a page for Pick height (ClickReader). The lines are in pixels of the picture given.
+    static async Task<List<OcrLine>> RecognizePart(PagePart part) =>
+        OcrText.Parse(await RunOcr(ReadLinesScript, BitmapSource.Create(part.Width, part.Height, 96, 96, PixelFormats.Bgra32, null, part.Pixels, 4 * part.Width), TimeSpan.FromSeconds(40)));
+
     // OCR for Auto heights: scanned pages only. After the first failure (no OCR language,
     // PowerShell blocked) the remaining scanned pages are left unread and reported.
     Func<int, CancellationToken, Task<List<TextPiece>>> HeightOcr(Blueprint pdf, Action<string> report, List<string> problems) =>

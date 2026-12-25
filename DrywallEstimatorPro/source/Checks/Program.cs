@@ -12,6 +12,9 @@ if(args is ["--refs",..var rFiles]) {await ReferenceChecks.Dump(rFiles);return;}
 if(args is ["--dims",..var dimFiles]) {await DimensionChecks.Dump(dimFiles);return;}
 if (Environment.GetEnvironmentVariable("DEP_WORKERS") is string dw) Blueprint.Workers = int.Parse(dw);
 if(args is ["--takeoff",var takeoffRef,var takeoffOut]) { await TakeoffField.Run(takeoffRef,takeoffOut); return; }
+if(args is ["--takeoff",var framedRef,var framedOut,"framed"]) { await TakeoffField.Run(framedRef,framedOut,true); return; }
+if(args is ["--clicks",var clicksJson,var clicksOut]) { await ClickField.Run(clicksJson,clicksOut); return; }
+if(args is ["--room-heights",var roomRef,var roomOut]) { await RoomHeightField.Run(roomRef,roomOut); return; }
 if(args is ["--performance",var perfOut,..var perfSizes])
 {
     var sizes=perfSizes.Length>0?perfSizes.Select(int.Parse).ToArray():Performance.Sizes;
@@ -68,11 +71,14 @@ RoomDetectionChecks.Run(Test);
 SceneChecks.Run(Test);
 ReviewChecks.Run(Test);
 FloorHeightChecks.Run(Test,Reject,folder);
+ScanFrameChecks.Run(Test);
 HierarchyChecks.Run(Test,folder);
 OcrCandidateChecks.Run(Test);
 await HeightWindowChecks.Run(Test,Reject);
+await ClickedHeightChecks.Run(Test,Reject,folder);
 TableChecks.Run(Test);
 ReadingTableChecks.Run(Test);
+await RoomLinkChecks.Run(Test);
 JoinChecks.Run(Test);
 await JoinChecks.Pages(Test,folder);
 await PerformanceChecks.Run(Test,folder);

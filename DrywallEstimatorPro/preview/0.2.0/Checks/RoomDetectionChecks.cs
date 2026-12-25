@@ -93,6 +93,10 @@ static class RoomDetectionChecks
         Passages(test);
         TwoNames(test);
         ScanTakesOver(test);
+        CutBathrooms(test);
+        NamesAgainstOutlines(test);
+        ScanKeepsMarks(test);
+        OpenCorners(test);
     }
 
     // With the page calibration. `spaces` stands in for the scan of the page; null scans it.
@@ -1217,7 +1221,7 @@ static class RoomDetectionChecks
             FindNamed(r, At(26, 26), [], ("BEDROOM #3", 24, 23), ("ENSUITE #3", 33, 23))?.Warning == "\"ENSUITE #3\" and \"BEDROOM #3\" are both printed inside this outline. It may cover more than one room.");
         test("Find room: a bathroom named beside the outline is not", FindNamed(r, At(26, 26), [], ("BEDROOM #3", 24, 23), ("ENSUITE #3", 40, 23)) is { Warning: null });
         test("Find room: a note about a bathroom in a bedroom names no second room", FindNamed(r, At(26, 26), [], ("BEDROOM #3", 24, 23), ("SEE BATH DETAIL", 33, 23)) is { Warning: null });
-        test("Find room: one name for both is not two rooms", FindNamed(r, At(26, 26), [], ("BEDROOM / BATH", 24, 23), ("CLOSET", 33, 23)) is { Warning: null });
+        test("Find room: one name for both is not two rooms", FindNamed(r, At(26, 26), [], ("BEDROOM / BATH", 24, 23), ("STORAGE", 33, 23)) is { Warning: null });
     }
 
     // Scan building with the outlines of Find room where those are clear.
@@ -1320,7 +1324,7 @@ static class RoomDetectionChecks
         var island = Paper();
         Box(island, 20, 20, 60, 44, 3); Box(island, 38, 30, 44, 34, 3);
         foreach (double y in new[] { 29.2, 33.8 }) Fill(island, 39.8, y, 42.2, y + 1, 255);
-        var over = Scanned(island, ("WC", 41, 32)); Tell("a room inside a room", over);
+        var over = Scanned(island, ("STORAGE", 41, 32)); Tell("a room inside a room", over);
         test("Scan building: a scanned room that Find room takes in with another is mentioned", over.Rooms.Count == 1 && over.Scanned.Count == 2 && over.Missed.Length == 0
             && over.Doubts[0] is string both && both.StartsWith("Scan building has 2 outlines here, of 960 and "));
 
@@ -1408,4 +1412,185 @@ static class RoomDetectionChecks
         test("Scan building: what goes wrong in one room is told in its own words", refused == "no room");
     }
     sealed class Told(Action<string> say) : IProgress<string> { public void Report(string value) => say(value); }
+
+    // Bathrooms that end at a shower or a line across the room instead of the wall.
+    static void CutBathrooms(Action<string, bool> test)
+    {
+        // Side walls 12 or 18 ft long and 6 ft apart, across them a short piece of wall with the glass and the curb of a shower beside it, and the back wall 3.5 ft behind.
+        static Raster Shower(double top = 20, bool broken = false, double deep = 4)
+        {
+            var r = Paper();
+            Box(r, 20, top, 26, 28 + deep, 3);
+            HWall(r, 28, 1, 20, 22, 3); HLine(r, 28, 22, 26, 3); Fill(r, 22.2, 28.1, 25.8, 28.25, 205); HLine(r, 28.3, 22.2, 25.8, 1);
+            // The walls of a closet or another room break the faces of the walls they meet.
+            if (broken) foreach (double x in new[] { 20.0, 26 }) Fill(r, x - .1, 28.1, x + .1, 28.45, 255);
+            return r;
+        }
+        const string Strip = "A strip of about 23 sq ft beside one side is left out. If it is a tub or shower, a counter or shelves of this room, trace the room instead.";
+        var room = FindScaled(Shower(), At(23, 24), []);
+        test("Find room: a shower behind glass and a short wall is asked about in a small room", room != null && Near(Area(room.Corners), 48, 2) && room.Warning == Strip);
+        test("Find room: also where the room is named as a bathroom", FindNamed(Shower(16), At(23, 24), [], ("BATH", 23, 25))?.Warning == Strip);
+        test("Find room: in a room as large as a bedroom the same is a closet", FindScaled(Shower(16), At(23, 24), []) is { Warning: null } large && Near(Area(large.Corners), 72, 2));
+        test("Find room: a wall that breaks the walls it meets is not taken for a shower", FindScaled(Shower(broken: true), At(23, 24), []) is { Warning: null });
+        test("Find room: a space behind a wall too shallow for a tub is not taken for one", FindNamed(Shower(deep: 1.8), At(23, 24), [], ("BATH", 23, 25)) is { Warning: null });
+        var open = Shower(); Fill(open, 23.4, 27.8, 24.4, 28.8, 255);
+        test("Find room: nor one with an opening in its front", FindNamed(open, At(23, 24), [], ("BATH", 23, 25)) is { Warning: null } entry && Near(Area(entry.Corners), 48, 2));
+        // Filled walls run on into each other, so nothing breaks their faces.
+        var filled = Paper();
+        foreach (double x in new[] { 19.5, 26 }) Fill(filled, x, 19.5, x + .5, 32.5);
+        foreach (double y in new[] { 19.5, 28, 32 }) Fill(filled, 19.5, y, 26.5, y + .5);
+        test("Find room: a filled wall is not taken for the front of a shower", FindNamed(filled, At(23, 24), [], ("BATH", 23, 25)) is { Warning: null } solid && Near(Area(solid.Corners), 48, 2));
+
+        // A beam drawn as two lines runs across the room and through both walls, 2.4 ft before the lower wall. Most of that wall is an opening, so the scan is not sure of its outline.
+        var beam = Paper();
+        Box(beam, 20, 20, 27.5, 27, 3); Fill(beam, 20.5, 26.9, 25, 27.7, 255);
+        HLine(beam, 24.6, 10, 40, 3); HLine(beam, 25.2, 10, 40, 3);
+        List<Space> scan = [new(Corners(20, 20, 27.5, 27), 52.5m, [])];
+        var bath = FindNamed(beam, At(23, 22), scan, ("BATH", 24, 23));
+        test("Find room: another outline with room for a tub is mentioned in a bathroom", bath != null && Near(Area(bath.Corners), 34.5m, 2) && bath.Warning is string more
+            && more.StartsWith("Scan building has 18 sq ft more for this bathroom. If a tub, a shower or another part of the room is left out here, trace the room instead."));
+        var longer = Paper();
+        Box(longer, 20, 20, 27.5, 32, 3); Fill(longer, 20.5, 31.9, 25, 32.7, 255);
+        HLine(longer, 24.6, 10, 40, 3); HLine(longer, 25.2, 10, 40, 3);
+        test("Find room: a scanned outline larger by another room is not", FindNamed(longer, At(23, 22), [new(Corners(20, 20, 27.5, 32), 90, [])], ("BATH", 24, 23)) is { Warning: null });
+        test("Find room: and not in other rooms", FindNamed(beam, At(23, 22), scan, ("OFFICE", 24, 23)) is { Warning: null });
+    }
+
+    // Room names that cannot be right for an outline.
+    static void NamesAgainstOutlines(Action<string, bool> test)
+    {
+        var r = Paper();
+        Box(r, 20, 20, 36, 30, 3);
+        Space space = new(Corners(20, 20, 36, 30), 160, []);
+        string? Click(params (string, double, double)[] words) => FindNamed(r, At(26, 26), [], words)?.Warning;
+        test("Find room: a closet named in the outline of a bedroom is reported", Click(("BEDROOM 3", 24, 23), ("W.I.C.", 33, 23))
+            == "\"W.I.C.\" and \"BEDROOM 3\" are both printed inside this outline. If the closet has walls of its own, trace the two separately.");
+        test("Find room: a closet beside it, a centre line or a note about a closet is not", Click(("BEDROOM 3", 24, 23), ("W.I.C.", 40, 23)) == null
+            && Click(("BEDROOM 3", 24, 23), ("CL 2", 33, 23)) == null && Click(("BEDROOM 3", 24, 23), ("CLOSET ROD", 33, 23)) == null);
+        test("Scan review: a closet named in the outline of a bedroom is reported", Doubt(r, Words(("BEDROOM 3", 24, 23), ("W.I.C.", 33, 23)), space)
+            == "\"W.I.C.\" and \"BEDROOM 3\" are both printed inside it, so it may take in a closet with walls of its own");
+
+        test("Find room: a closet of 160 sq ft is reported", Click(("CLOSET", 24, 23))
+            == "\"CLOSET\" is printed inside this outline, but 160 sq ft is far more than such a room usually has. Check every edge against the plan.");
+        test("Scan review: a closet of 160 sq ft is reported", Doubt(r, Words(("CLOSET", 24, 23)), space) == "\"CLOSET\" is printed inside it, but 160 sq ft is far more than such a room usually has");
+        test("Find room: a storage room of 160 sq ft is not", Click(("STORAGE", 24, 23)) == null);
+        // The largest size without a word and what is over it, for each kind of small room.
+        foreach (var (name, limit) in new[] { ("CLOSET", 100), ("LINEN CLO", 100), ("WALK-IN CLOSET", 150), ("W.I.C.", 150), ("POWDER ROOM", 60), ("PANTRY", 120), ("ENSUITE", 250), ("BATH 2", 250),
+            ("MEN'S WASHROOM", 500), ("ADA TOILET", 500), ("WATER CLOSET", 500), ("ELEV", 120), ("ELEVATOR 2", 120) })
+            test($"Room names: the size a {name} may have", RoomWords.TooLarge(Words((name, 24, 23)), space.Corners, limit) == null && RoomWords.TooLarge(Words((name, 24, 23)), space.Corners, limit + 1) == name);
+        test("Room names: a name of a larger room beside it, an elevator lobby or a centre line sets no limit", RoomWords.TooLarge(Words(("CLOSET", 24, 23), ("STORAGE", 33, 23)), space.Corners, 900) == null
+            && RoomWords.TooLarge(Words(("ELEVATOR LOBBY", 24, 23)), space.Corners, 900) == null && RoomWords.TooLarge(Words(("CL 2", 24, 23)), space.Corners, 900) == null);
+        test("Room names: a floor level, coat hooks or powder coated metal is no small room", new[] { "ELEV. 100'-0\"", "ELEV 9'", "ELEV 101.5", "COAT HOOKS", "W.I. RAILING", "POWDER COATED" }
+            .All(n => RoomWords.TooLarge(Words((n, 24, 23)), space.Corners, 900) == null) && RoomWords.TooLarge(Words(("ELEV. NO. 2", 24, 23)), space.Corners, 121) != null
+            && RoomWords.WithCloset(Words(("CLASSROOM", 24, 23), ("COAT HOOKS", 33, 23)), space.Corners) == null && RoomWords.WithCloset(Words(("HALL", 24, 23), ("COAT CLOSET", 33, 23)), space.Corners) != null);
+        test("Room names: a size from a centre line is no room name", !RoomWords.Title("CL 1'-11\"") && RoomWords.Title("CL 2"));
+        test("Room names: of two small rooms the larger limit counts", RoomWords.TooLarge(Words(("CLOSET", 24, 23), ("BATH", 33, 23)), space.Corners, 240) == null
+            && RoomWords.TooLarge(Words(("BATH", 24, 23), ("CLOSET", 33, 23)), space.Corners, 240) == null);
+        test("Room names: one name for two rooms, or a water closet, names no closet in another room", RoomWords.TooLarge(Words(("BEDROOM / BATH", 24, 23)), space.Corners, 900) == null
+            && RoomWords.WithCloset(Words(("BEDROOM", 24, 23), ("HALL / CLOSET", 33, 23)), space.Corners) == null && RoomWords.WithCloset(Words(("BEDROOM", 24, 23), ("WATER CLOSET", 33, 23)), space.Corners) == null);
+
+        // Lettering 4 ft wide and 1 ft high.
+        static List<TextPiece> Wide(params (string Text, double X, double Y)[] words) => [.. words.Select(w => new TextPiece(w.Text, At(w.X, w.Y), 8) { W = At(4, 0).X, H = At(1, 0).X })];
+        string? Side(params (string, double, double)[] words) => RoomFinder.Find(r, At(26, 26), Scale, [], Wide(words)).Warning;
+        test("Find room: a side that runs through the room name is reported", Side(("WC", 36.5, 23))
+            == "One side of this outline runs through the room name \"WC\", so a part of the room may be left out. Check that side or trace the room.");
+        test("Find room: a name printed close to a wall, or another room's when this one has its own, is not", Side(("WC", 37.8, 23)) == null && Side(("WC", 34.2, 23)) == null && Side(("WC", 36.5, 23), ("OFFICE", 26, 23)) == null);
+        test("Scan review: a side that runs through the room name is reported", Doubt(r, Wide(("WC", 36.5, 23)), space) == "one side runs through the room name \"WC\", so a part of the room may be left out");
+    }
+
+    // What a scan must not lose when it takes outlines from Find room.
+    static void ScanKeepsMarks(Action<string, bool> test)
+    {
+        const byte grey = 150;
+        // The scan has 266 sq ft up to furniture 2.8 ft into the next room. A grey wall ends the outline of Find room 42 sq ft earlier.
+        static Raster Two(bool second)
+        {
+            var r = Paper();
+            Box(r, 20, 20, 50.5, 34, 3);
+            foreach (double x in new[] { 36.0, 36.5 }) VLine(r, x, 20.2, 33.8, 3, grey);
+            if (second) return r;
+            foreach (double x in new[] { 39.0, 42, 45 }) Fill(r, x, 20.5, x + .2, 33.5);
+            return r;
+        }
+        var one = Scanned(Two(false)); Tell("one room of a scanned outline", one);
+        int at = Array.FindIndex(one.Notes, n => n?.Contains("in no outline now") == true);
+        test("Scan building: an outline that leaves out a part of the scanned one is marked", at >= 0
+            && one.Doubts[at] == "about 42 sq ft of the outline of Scan building is in no outline now, so a part of this room may be missing");
+        test("Scan building: two rooms that fill the scanned outline are not marked", Scanned(Two(true)) is { Rooms.Count: 2 } two && two.Doubts.All(d => d == null));
+        // Names or an open corner are a reason to look, not to go back to the outline of the scan that runs two rooms together.
+        var hinted = Scanned(Two(true), ("BEDROOM", 28, 25), ("W.I.C.", 28, 30)); Tell("a closet named in a bedroom", hinted);
+        test("Scan building: an outline that only the names speak against is taken and marked", hinted.Rooms.Count == 2 && Near(hinted.Rooms[0].Area, 224, 1)
+            && hinted.Doubts[0] == "Find room is not sure of it: \"W.I.C.\" and \"BEDROOM\" are both printed inside this outline. If the closet has walls of its own, trace the two separately" && hinted.Doubts[1] == null);
+
+        // A third room behind the second one, filled with furniture. The scan has all three as one.
+        var three = Paper();
+        Box(three, 20, 20, 48, 34, 3);
+        foreach (double x in new[] { 27.0, 27.5, 34, 34.5 }) VLine(three, x, 20.2, 33.8, 3, grey);
+        foreach (double x in new[] { 37.0, 40, 43 }) Fill(three, x, 20.5, x + .2, 33.5);
+        var part = Scanned(three); Tell("two of three rooms of a scanned outline", part);
+        test("Scan building: nor two rooms of a scanned outline with a third one left", part.Notes.Select((n, i) => (n, Doubt: part.Doubts[i])).Where(r => r.n?.Contains("in no outline now") == true).ToArray() is { Length: 2 } both && both.All(r => r.Doubt == null));
+
+        // A room the scan does not see, with one line instead of a wall on its right side.
+        static Raster Line()
+        {
+            var r = Paper();
+            Box(r, 20, 20, 36, 34, 3); Box(r, 60, 20, 74, 34, 3);
+            foreach (var (x0, y0, x1, y1) in new[] { (59.0, 19.0, 75.0, 35.0) })
+                for (int i = 0; i < r.Pixels.Length; i++)
+                {
+                    int x = i / 4 % W, y = i / 4 / W;
+                    if (i % 4 < 3 && x > x0 * Foot && x < x1 * Foot && y > y0 * Foot && y < y1 * Foot && r.Pixels[i] < 128) r.Pixels[i] = grey;
+                }
+            Fill(r, 74.2, 18.5, 75, 35.5, 255);
+            return r;
+        }
+        var warned = Scanned(Line(), ("OFFICE", 66, 26)); Tell("a named room Find room warns about", warned);
+        test("Scan building: a named room without an outline is shown with the warning of Find room, for the user to decide", warned.Scanned.Count == 1 && warned.Rooms.Count == 2 && Near(warned.Rooms[1].Area, 196, 1)
+            && warned.Doubts[1] is string why && why.StartsWith("Find room is not sure of it: 1 of its 4 sides does not follow a wall") && !why.Contains("orange") && !why.EndsWith('.')
+            && warned.Notes[1] == "Added by Find room. Check that it is on the floor plan and not in a section." && warned.Loose[1] && warned.Missed.Length == 0);
+        // Walls on all four sides and one 7 ft long inside, so it is looked at without a name too.
+        static Raster Inner()
+        {
+            var r = Paper();
+            Box(r, 20, 20, 36, 34, 3);
+            for (double d = 0; d <= .5; d += .5)
+            {
+                HLine(r, 20 - d, 59.5, 78.5, 3, grey); HLine(r, 34 + d, 59.5, 78.5, 3, grey); VLine(r, 60 - d, 19.5, 34.5, 3, grey); VLine(r, 78 + d, 19.5, 34.5, 3, grey);
+                VLine(r, 73 + d, 22, 29, 3, grey);
+            }
+            return r;
+        }
+        var inner = Scanned(Inner(), ("OFFICE", 66, 26)); Tell("a wall inside", inner);
+        test("Scan building: without a name one that Find room warns about is left out", inner.Rooms.Count == 2 && inner.Doubts.Any(d => d?.Contains("runs inside") == true) && Scanned(Inner()).Rooms.Count == 1);
+        test("Scan building: a deck Find room warns about is left out", Scanned(Line(), ("DECK", 66, 26)).Rooms.Count == 1);
+        test("Scan building: two names in it add it once", Scanned(Line(), ("OFFICE", 66, 23), ("OFFICE", 66, 31)).Rooms.Count == 2);
+    }
+
+    // The left wall stops short of the lower corner while the lower wall runs on, but no wall closes a passage there.
+    static void OpenCorners(Action<string, bool> test)
+    {
+        static Raster Room(double open, bool stub = false, bool line = false)
+        {
+            var r = Paper();
+            HWall(r, 20, -1, 19.5, 36.5, 3); HWall(r, 32, 1, 12, 36.5, 3); VWall(r, 36, 1, 19.5, 32.5, 3); VWall(r, 20, -1, 19.5, 32 - open, 3);
+            if (stub) VWall(r, 20, -1, 31.4, 32, 3);
+            if (line) VLine(r, 20, 32 - open, 32, 1);
+            return r;
+        }
+        static bool Only(RoomCandidate? c, string? warning) => c != null && Near(Area(c.Corners), 192, 2) && c.Warning == warning;
+        test("Find room: a side open for 4 ft at a corner is reported", Only(FindScaled(Room(4), At(28, 25), []), "No wall was found along about 4 ft of one side, beside a corner. If the room goes on there, trace the room instead."));
+        test("Find room: an opening as wide as a door is not", Only(FindScaled(Room(2.6), At(28, 25), []), null));
+        test("Find room: nor a wide door with a stub at the corner that holds its frame", Only(FindScaled(Room(4, stub: true), At(28, 25), []), null));
+        test("Find room: nor one with a line across it", Only(FindScaled(Room(4, line: true), At(28, 25), []), null));
+        // A sill or a step just outside most of the opening.
+        var sill = Room(4); Fill(sill, 19.65, 28, 19.7, 31.4);
+        test("Find room: nor one with a line just outside most of it", Only(FindScaled(sill, At(28, 25), []), null));
+        Space space = new(Corners(20, 20, 36, 32), 192, []);
+        test("Scan review: a side open for 4 ft at a corner is reported", Doubt(Room(4), null, space) == "no wall was found along about 4 ft of one side, beside a corner, so the room may go on there"
+            && Doubt(Room(4, stub: true), null, space) == null);
+        // A door 3.4 ft wide beside a corner that points into the room. The wall does not run on there.
+        var el = Paper();
+        HWall(el, 20, -1, 19.5, 36.5, 3); VWall(el, 36, 1, 19.5, 38.5, 3); HWall(el, 38, 1, 27.5, 36.5, 3); VWall(el, 20, -1, 19.5, 27.5, 3); HWall(el, 27, 1, 19.5, 28, 3); VWall(el, 28, -1, 30.4, 38.5, 3);
+        test("Scan review: a door beside a corner that points into the room is not", Doubt(el, null, new([At(20, 20), At(36, 20), At(36, 38), At(28, 38), At(28, 27), At(20, 27)], 200, [])) == null);
+    }
 }

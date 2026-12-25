@@ -310,7 +310,8 @@ static class JoinChecks
 
         // The quotation and the customer PDF name the same extra items.
         var job = Documents.Sample(true) with { Company = "Co", Customer = "Client", Address = "1 Main St", Terms = new(LabourCost: .5m, Tax: 5, Method: Pricing.Markup) };
-        string Html(JobCosts extras) => Revision.Create(job with { Extras = extras }, "Quotation", "Scope", "April", "Due", "Terms", "Review", 0).Html;
+        // Without the job's own random number, which could hold the digits looked for below.
+        string Html(JobCosts extras) => Revision.Create(job with { Extras = extras }, "Quotation", "Scope", "April", "Due", "Terms", "Review", 0).Html.Replace(job.Id.ToString("N"), "", StringComparison.Ordinal);
         const string None = "<h2>Additional supplies</h2><p>Excluded</p>";
         string plain = Html(new()), other = Html(new(Other: 250)), priced = Html(new() { Expenses = [new("Insulation", 90), new("Delivery", 0)] }), supplies = Html(new(Other: 250) { Supplies = [new("Compound", 400, 20)] });
         test("Together: a quotation with nothing else priced says other supplies are excluded", plain.Contains(None, StringComparison.Ordinal) && !plain.Contains("Additional scope included", StringComparison.Ordinal));

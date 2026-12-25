@@ -137,12 +137,14 @@ public sealed partial class Blueprint
                 // Ceiling tags are read where the sheet is a reflected ceiling plan; its lines tell a tag from a dimension.
                 if(page!=null && CeilingTags.Sheet(lines))
                 {
-                    // An arrow from GWB 2100 can lead to a lowered strip, whether the two are one text or two.
-                    if(page.Notes.Any(CeilingTags.Board)) page=page with {Notes=page.Notes.Select(n=>CeilingTags.Board(n)?CeilingTags.Arrow(n,lines,Strokes(p).Strokes):n).ToList()};
+                    // An arrow from GWB 2100 can lead to a lowered strip, whether the two are one text or two. One from a tile tag leads to its room.
+                    if(page.Notes.Any(CeilingTags.Led)) page=page with {Notes=page.Notes.Select(n=>CeilingTags.Led(n)?CeilingTags.Arrow(n,lines,Strokes(p).Strokes):n).ToList()};
                     var tags=CeilingTags.Read(p,Vertical.SheetType(text),lines,page.Notes,()=>Strokes(p).Strokes,true).Select(n=>CeilingNotes.AtPoint(n,lines)).ToList();
                     if(PageLevel(p,text) is string level) tags=tags.Select(n=>n with {Level=level}).ToList();
                     if(tags.Count>0) (dims??=[]).AddRange(tags);
                 }
+                else if(page!=null && CeilingTags.UnderRooms(p,Vertical.SheetType(text),lines,page.Notes).ToList() is {Count:>0} under)
+                    (dims??=[]).AddRange(PageLevel(p,text) is string storey?under.Select(n=>n with {Level=storey}):under);
                 if(method!=null) dims=dims?.Select(n=>n with {Method=method}).ToList();
                 long t4=System.Diagnostics.Stopwatch.GetTimestamp();
                 Stage("1 text extraction",t1-t0);Stage("2 page quality",t2-t1);Stage("3 height notes",t3-t2);Stage("4 dimension lines",t4-t3);

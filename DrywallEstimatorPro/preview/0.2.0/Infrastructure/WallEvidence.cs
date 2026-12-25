@@ -371,6 +371,7 @@ sealed partial class WallEvidence
         return (dy < dx, (int)(at * unit), (int)(Math.Min(from, to) * unit), (int)(Math.Max(from, to) * unit));
     }
 
+    internal const string Orange = "The edges in orange do not follow a wall. Check them against the plan.";
     // Flag sides that mostly do not follow a wall, and walls left inside the outline.
     public RoomCandidate Check(RoomCandidate room)
     {
@@ -380,7 +381,7 @@ sealed partial class WallEvidence
             .Where(i => corners[i].Distance(corners[(i + 1) % corners.Length]) * unit >= Foot * 2
                 && Place(corners, i) is { } e && !Follows(e.Horizontal, e.Line, e.From, e.To, .4)).ToArray();
         var notes = new List<string>();
-        if (weak.Length > 0) notes.Add("The edges in orange do not follow a wall. Check them against the plan.");
+        if (weak.Length > 0) notes.Add(Orange);
         else if (Share(corners) < LeastShare) notes.Add($"Only {100 * Share(corners):N0}% of this outline follows walls. Check every edge.");
         double inside = Inside(corners);
         if (inside >= LongInside) notes.Add($"A wall about {inside:N0} ft long runs inside this outline. It may cover more than one room.");

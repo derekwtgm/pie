@@ -225,6 +225,16 @@ sealed partial class WallEvidence
         return front.Tone < .12 || front.Tone < .6 * tone;
     }
 
+    // Smaller than any bedroom: building codes ask for 70 sq ft or more.
+    const double Bedroom = 70;
+
+    // Whether a strip has the size of a tub or a shower, 2.5 ft or more wide and 2 ft or more deep, while the walls at both its ends run on
+    // past the front without a break and most of the front is thinner than any wall. A short piece of wall in that front
+    // may hold the glass of a shower as well as the door of a closet, so it is asked about where the room is too
+    // small for a bedroom.
+    bool Bay(Strip s, double w, double d) => w >= 2.5 && d >= 2 && s.Front >= .9 && s.GapFirst < .12 && s.GapLast < .12
+        && Build(s.Horizontal, s.Line, s.Out, s.From + 3, s.To - 3) is { Thick: < .28, Tone: < .5 };
+
     // A second line at the thickness of a wall beside one end of the front that does not run on to its middle.
     bool Stub(Strip s, int end, int inward)
     {
@@ -259,8 +269,12 @@ sealed partial class WallEvidence
             foreach (var s in Strips(corners))
             {
                 double w = s.Width(Foot), d = s.Depth(Foot);
-                if (d < 1.2 || !Stands(s, use)) continue;
                 bool whole = s.First && s.Last;
+                if (d < 1.2 || !Stands(s, use))
+                {
+                    if (whole && Bay(s, w, d) && (use == RoomUse.Wet || use == RoomUse.Unknown && Size(corners) < Bedroom) && w * d > width * depth) (width, depth) = (w, d);
+                    continue;
+                }
                 // A bedroom is wider than this, so what fills the end of a narrower room is no closet of it.
                 if (whole && (w <= 6.6 || d < 1.8 || use != RoomUse.Unknown) || use == RoomUse.Wet && w >= 2.5)
                 {
@@ -327,6 +341,40 @@ sealed partial class WallEvidence
             corners = larger;
         }
         return corners;
+    }
+
+    // Feet along one side, from a corner that points out of the room, where no wall is drawn and not even the stub that holds a door frame, or 0.
+    // The room may run on there to its door. Up to 3 ft may be the door itself.
+    internal double Open(Pt[] corners)
+    {
+        double unit = width / 1000.0, longest = 0;
+        int n = corners.Length, band = (int)Math.Max(2, Foot * .2);
+        int Feet(double feet) => (int)(feet * Foot);
+        for (int side = 0; side < n; side++)
+        foreach (bool first in new[] { true, false })
+        {
+            Pt corner = corners[first ? side : (side + 1) % n], other = corners[first ? (side + 1) % n : side], next = corners[first ? (side + n - 1) % n : (side + 2) % n];
+            if (Place(corners, side) is not { } e || ends.Any(m => m == (e.Horizontal, e.Line, e.From, e.To))) continue;
+            bool level = e.Horizontal;
+            int near = (int)((level ? corner.X : corner.Y) * unit), turn = Math.Sign(level ? other.X - corner.X : other.Y - corner.Y), o = -Math.Sign(level ? next.Y - corner.Y : next.X - corner.X);
+            Pt beyond = level ? new(corner.X + turn * Foot / unit, corner.Y + o * Foot / unit) : new(corner.X + o * Foot / unit, corner.Y + turn * Foot / unit);
+            if (turn == 0 || o == 0 || new Space(corners, 0, []).Contains(beyond)) continue;
+            int bare = 0;
+            for (int d = Feet(.15); d < e.To - e.From; d += step)
+            {
+                bool wall = false;
+                for (int k = -band; k <= band && !wall; k++) wall = Bit(level ? acrossSide : downSide, level ? acrossWords : downWords, e.Line + k, (near + turn * d) / step);
+                if (wall) break;
+                bare = d;
+            }
+            if (bare < Feet(Door)) continue;
+            // Lettering or a line may stand in the opening, but nothing along most of it.
+            bool open = true;
+            for (int d = -Feet(.1); d <= Feet(.5) && open; d++)
+                open = Inked(level, e.Line + o * d, near + turn * Feet(.15), near + turn * (bare - Feet(.2)), 1) <= .6 && Inked(level, e.Line + o * d, near + turn * Feet(.15), near + turn * Feet(.4), 1) <= .7;
+            if (open) longest = Math.Max(longest, bare / Foot);
+        }
+        return longest;
     }
 
     // Ends of passages, which may be all door.
